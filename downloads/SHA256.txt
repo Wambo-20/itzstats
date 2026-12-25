@@ -1,3 +1,4 @@
 10ab09b825edd98c080c70304ad89b2e8d7e42dc45199788da5cfa92ec8c8fb6  itzStats-0.4.0-Windows-x64.zip
 d1cacd4a9920cfeab30d06551bc5f678579e62670b0fc69fa79f7bac24a4a455  itzStats-0.4.0-HomeAssistant-Umzugsupdate.zip
 48b4560ba8a0b2fc44586060081ff7b946dac6594d754abe45d414e8aa5cedd3  itzStats-Windows-Transfer.zip
+9426b93186580aaa5091616cd2366ea92f3dab0884b7f1de815e4e62c2ffcb35  itzStats-0.4.1-Windows-x64.zip

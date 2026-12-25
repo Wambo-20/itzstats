@@ -18,15 +18,27 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 
 Weitere Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren.
 
-## Windows (64 Bit)
+## Downloads
 
-**[itzStats 0.4.0 Beta für Windows herunterladen](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)**
+### Windows (64 Bit)
+
+**[itzStats 0.4.1 Beta für Windows herunterladen](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true)**
+
+Neu: automatische Versionsprüfung beim Start und manuell in den Einstellungen. Der Download bleibt manuell. Es werden dafür keine Druckerdaten übertragen.
+
+[Vorherige Version 0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
 ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann entweder der PC selbst oder eine laufende itzStats-App auf Home Assistant bzw. NAS sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
 Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
 
 [SHA256-Prüfsumme](downloads/SHA256.txt)
+
+### NAS (Docker, Linux amd64)
+
+[Installation und Updates über GitHub Container Registry](nas/README.md). Der Wechsel ist möglich, sobald das Container-Paket veröffentlicht und öffentlich zugänglich ist. Bestehende Datenvolumes behalten.
+
+[Lokale Hub-API für eigene Anzeige-Clients](API.md).
 
 ## Home Assistant OS installieren
 

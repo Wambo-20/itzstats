@@ -29,8 +29,6 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(cat nas/VERSION)"
-      - 'nas/SHA256.txt'
-      - 'nas/THIRD-PARTY.md'
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta[0-9]+$ ]]
           IMAGE=ghcr.io/wambo-20/itzstats-nas
           (cd nas && sha256sum -c SHA256.txt)
@@ -52,8 +50,6 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(cat nas/VERSION)"
-      - 'nas/SHA256.txt'
-      - 'nas/THIRD-PARTY.md'
           IMAGE=ghcr.io/wambo-20/itzstats-nas
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$VERSION"
