@@ -6,7 +6,17 @@ itzStats erfasst Druckzeit, Druckverlauf sowie den verfügbaren geschätzten Mat
 
 **Beta:** keine offizielle Bambu Lab oder Home Assistant App. Getestet wurden X1C, H3C und P3C in der bisherigen lokalen Installation. Weitere Drucker sind nicht garantiert kompatibel.
 
-## Installieren
+## Windows (64 Bit)
+
+**[itzStats 0.4.0 Beta für Windows herunterladen](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)**
+
+ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann entweder der PC selbst oder eine laufende itzStats-App auf Home Assistant bzw. NAS sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
+
+Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
+
+[SHA256-Prüfsumme](downloads/SHA256.txt)
+
+## Home Assistant OS installieren
 
 Home Assistant OS: **Einstellungen → Apps → App installieren → Menü (⋮) → Repositories**. Füge dort `https://github.com/Wambo-20/itzStats` hinzu und installiere **itzStats**. Seitenleiste aktivieren und App starten.
 
