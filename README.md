@@ -4,7 +4,19 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst Druckzeit, Druckverlauf sowie den verfügbaren geschätzten Materialverbrauch deiner Bambu Lab Drucker. Medaillen und Druckserien machen aus den Zahlen eine persönliche Sammlung. Die App läuft auf Home Assistant OS auch bei ausgeschaltetem PC.
 
-**Beta:** keine offizielle Bambu Lab oder Home Assistant App. Getestet wurden X1C, H3C und P3C in der bisherigen lokalen Installation. Weitere Drucker sind nicht garantiert kompatibel.
+**Beta:** keine offizielle Bambu Lab oder Home Assistant App.
+
+## Getestete Drucker
+
+Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modellen:
+
+- A1
+- X1 Carbon (X1C)
+- X2D
+- H3C
+- P3C
+
+Weitere Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren.
 
 ## Windows (64 Bit)
 
