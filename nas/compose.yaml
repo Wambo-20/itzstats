@@ -1,0 +1,23 @@
+services:
+  itzstats:
+    image: ghcr.io/wambo-20/itzstats-nas:beta
+    container_name: itzstats
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      ITZSTATS_PASSWORD: "${ITZSTATS_PASSWORD:?Eigenes Passwort mit mindestens 14 Zeichen setzen}"
+      ITZSTATS_LISTEN: "0.0.0.0:8765"
+      TZ: "Europe/Berlin"
+      ITZSTATS_SYNC: "true"
+    volumes:
+      - itzstats_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  itzstats_data:
+    name: itzstats_data

@@ -1,0 +1,33 @@
+# itzStats NAS (Linux amd64)
+
+Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800.
+
+## Einmaliger Wechsel vom lokalen TAR-Image
+
+Erst ein Backup des Datenvolumes erstellen. Laufende Version nicht deinstallieren
+und das Volume niemals löschen. Nachdem das GHCR-Paket öffentlich verfügbar ist,
+im bisherigen Compose-Projekt nur die Image-Zeile auf
+`ghcr.io/wambo-20/itzstats-nas:beta` ändern und `pull_policy: never` entfernen.
+Passwort, sonstige Einstellungen und Volume `itzstats_data:/data` beibehalten.
+Image herunterladen und Container neu bereitstellen. Die Daten bleiben im Volume.
+
+## Weitere Updates
+
+Im selben Compose-Verzeichnis:
+
+```sh
+docker compose pull itzstats
+docker compose up -d itzstats
+```
+
+Alternativ im NAS-GUI neues Image herunterladen und Projekt erneut bereitstellen.
+Kein automatisches Ersetzen laufender Container. Keine Portweiterleitung ins Internet.
+
+## Neuinstallation
+
+Die Compose-Datei verwenden und ITZSTATS_PASSWORD individuell setzen (mindestens
+14 Zeichen). Anmelden als itzstats. Weboberfläche: http://NAS-IP:8765.
+Port 8766 ist nur für den verschlüsselten lokalen Nur-Lesezugang.
+Das Docker-Image wird jeweils mit Versions-Tag und dem beweglichen Tag beta
+veröffentlicht. Linux amd64 auf weiteren Geräten (z. B. Steam Deck) ist noch
+nicht praktisch getestet. Voraussetzung ist eine passende Linux-Container-Laufzeit.
