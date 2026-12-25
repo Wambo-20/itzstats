@@ -36,7 +36,7 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 
 ### NAS (Docker, Linux amd64)
 
-[Installation und Updates über GitHub Container Registry](nas/README.md). Der Wechsel ist möglich, sobald das Container-Paket veröffentlicht und öffentlich zugänglich ist. Bestehende Datenvolumes behalten.
+[Installation und Updates über GitHub Container Registry](nas/README.md). Das Image `ghcr.io/wambo-20/itzstats-nas:beta` ist veröffentlicht. Beim Wechsel bestehende Datenvolumes und das individuelle Passwort beibehalten. Weitere Updates über Image-Download und erneute Bereitstellung. Linux amd64.
 
 [Lokale Hub-API für eigene Anzeige-Clients](API.md).
 
