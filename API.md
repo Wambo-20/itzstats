@@ -36,8 +36,10 @@ Antwort bei Erfolg: HTTP 200 mit JSON. Status liefert die Felder devices, jobs,
 cur, best und seriesStatus. Beispiel einer leeren Installation (schematisch):
 
 ```json
-{"devices":[],"jobs":[],"cur":0,"best":0,"seriesStatus":""}
+{"devices":[],"jobs":[],"cur":0,"best":0,"seriesStatus":"lost"}
 ```
+
+seriesStatus: done (heute abgeschlossen), pending (Serie aktiv, heute noch nicht abgeschlossen), lost (keine aktive Serie).
 
 Geräteobjekte: Name, IP, SN, Online, Printing, Progress, Link, Files, Issue.
 Druckaufträge: ID, SN, Name, State, Task, File, Plate, Nozzle, Note, Start,
