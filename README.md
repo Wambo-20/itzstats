@@ -34,7 +34,7 @@ Home Assistant OS: **Einstellungen → Apps → App installieren → Menü (⋮)
 
 Unterstützt: aarch64 (z. B. Green) und amd64. Die App wird aus einem vorgebauten Programm ohne externen Basisimage-Download lokal als Container erstellt. Keine Cloud, kein Konto. Die Drucker müssen im lokalen Netz erreichbar sein.
 
-Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Siehe Dokumentation zum Datenumzug. Die Repository-Installation hat einen eigenen Datenbereich.
+Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Die Repository-Installation hat einen eigenen Datenbereich. Für den Umzug von der alten lokalen 0.3.9-Version gibt es das [lokale Umzugsupdate](downloads/itzStats-0.4.0-HomeAssistant-Umzugsupdate.zip?raw=true). Nur auf die bisherige lokale App anwenden und die Dokumentation zum Datenumzug beachten.
 
 ## Datenschutz
 
