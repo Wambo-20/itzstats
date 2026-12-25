@@ -36,6 +36,12 @@ Unterstützt: aarch64 (z. B. Green) und amd64. Die App wird aus einem vorgebaute
 
 Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Die Repository-Installation hat einen eigenen Datenbereich. Für den Umzug von der alten lokalen 0.3.9-Version gibt es das [lokale Umzugsupdate](downloads/itzStats-0.4.0-HomeAssistant-Umzugsupdate.zip?raw=true). Nur auf die bisherige lokale App anwenden und die Dokumentation zum Datenumzug beachten.
 
+## Umzug von Windows zu Home Assistant
+
+**[Windows-Transfer-Helfer herunterladen](downloads/itzStats-Windows-Transfer.zip?raw=true)**
+
+Die bisherige Windows-App vollständig beenden, ZIP entpacken und den Helfer als denselben Windows-Benutzer starten. Die erzeugte verschlüsselte Transferdatei und den separaten Schlüssel in der Home-Assistant-App unter Einstellungen → Daten übernehmen prüfen und importieren. Die Windows-Datenbank bleibt unverändert. Danach die Windows-App im Servermodus verwenden, um eine doppelte Erfassung zu vermeiden. Transferdatei und Schlüssel nicht veröffentlichen.
+
 ## Datenschutz
 
 Druckhistorie und Druckerzugänge bleiben lokal. Optionaler verschlüsselter Nur-Lesezugang für die Windows-App im Heimnetz. Port 8766 niemals ins Internet weiterleiten. Zugangscodes, Verbindungsschlüssel, Transferdateien und Drucker-IP-Adressen nicht in Issues veröffentlichen.
