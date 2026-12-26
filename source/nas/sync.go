@@ -166,7 +166,7 @@ func (s *syncState) handler() http.Handler {
 			return
 		}
 		switch msg.Op {
-		case "status", "achievements", "notificationLog", "reminderPrefs":
+		case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState":
 		default:
 			http.Error(w, "Nur lesender Zugriff", 403)
 			return

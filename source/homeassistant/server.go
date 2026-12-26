@@ -138,6 +138,8 @@ func first(s string) string {
 }
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
+		return maintenanceRequest(op, d)
 	case "storyName":
 		return storyNameAt(root)
 	case "storyNameSave":
@@ -533,6 +535,7 @@ func main() {
 	loadHAOptions()
 	stop := make(chan struct{})
 	defer close(stop)
+	go monitorDailySnapshots(root, stop)
 	go cacheLoop(root, stop)
 	go monitorServer(stop)
 	var b [32]byte

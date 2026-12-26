@@ -356,7 +356,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "status", "achievements", "notificationLog", "reminderPrefs":
+		case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState":
 			return remoteRequest(op, d)
 		}
 	}
@@ -364,6 +364,8 @@ func request(op string, d Device) (any, error) {
 }
 func localRequest(op string, d Device) (any, error) {
 	switch op {
+	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
+		return maintenanceRequest(op, d)
 	case "retry":
 		j := readJob(d.Name)
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
@@ -569,6 +571,7 @@ func main() {
 		}()
 	})
 	if desktopMode == "local" {
+		go monitorDailySnapshots(root, cacheStop)
 		go cacheLoop(root, cacheStop)
 		for _, d := range rows[Device]("devices") {
 			if code, e := protect(d.Secret, false); e == nil {

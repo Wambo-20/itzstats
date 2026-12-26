@@ -169,7 +169,7 @@ func remoteRequest(op string, d Device) (any, error) {
 	case "quit":
 		ui.Dispatch(func() { ui.Terminate() })
 		return true, nil
-	case "status", "achievements", "notificationLog", "reminderPrefs":
+	case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState":
 		g := currentGreen()
 		if g == nil {
 			return nil, fmt.Errorf("Bitte zuerst mit einem itzStats-Server verbinden.")

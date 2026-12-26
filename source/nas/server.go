@@ -127,6 +127,8 @@ func first(s string) string {
 }
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
+		return maintenanceRequest(op, d)
 	case "storyName":
 		return storyNameAt(root)
 	case "storyNameSave":
@@ -460,6 +462,7 @@ func main() {
 	}
 	stop := make(chan struct{})
 	defer close(stop)
+	go monitorDailySnapshots(root, stop)
 	go cacheLoop(root, stop)
 	go monitorServer(stop)
 	if os.Getenv("ITZSTATS_SYNC") == "true" {
