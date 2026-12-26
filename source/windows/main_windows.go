@@ -95,6 +95,11 @@ func proc(h, m, w, l uintptr) uintptr {
 			return 0
 		}
 	case 0x8009:
+		if l == 0x405 { // NIN_BALLOONUSERCLICK
+			display(false)
+			ui.Dispatch(func() { ui.Eval("openBuddyMessage()") })
+			return 0
+		}
 		if l == 0x203 {
 			swallow = true
 			display(false)

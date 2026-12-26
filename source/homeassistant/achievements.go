@@ -121,9 +121,8 @@ func collections(jobs []Job, t time.Time) []Collection {
 			vals[3]++
 			if j.Seconds > 0 {
 				vals[4] += float64(j.Seconds) / 3600
-				if !j.Partial {
-					vals[5] = max(vals[5], float64(j.Seconds)/3600)
-				}
+				// Count only recorded running seconds; unobserved gaps are not added.
+				vals[5] = max(vals[5], float64(j.Seconds)/3600)
 			}
 			for i := range c.Categories {
 				for k := range c.Categories[i].Pins {

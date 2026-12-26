@@ -31,7 +31,7 @@ func TestCollectionsAnnualLifetime(t *testing.T) {
 	if c[0].Categories[3].Pins[0].Date != finish(2027, 1, 1) {
 		t.Fatal("first print")
 	}
-	if c[0].Categories[5].Pins[0].Date != finish(2027, 1, 1) || c[0].Categories[5].Pins[1].Date != 0 {
+	if c[0].Categories[5].Pins[0].Date != finish(2027, 1, 1) || c[0].Categories[5].Pins[1].Date != finish(2027, 1, 3) {
 		t.Fatal("partial marathon")
 	}
 	for _, g := range goals {
@@ -103,5 +103,32 @@ func TestFirstOfficialCollection(t *testing.T) {
 	c = collections([]Job{job, {State: "FINISH", Last: next.Unix()}}, next)
 	if c[0].Year != 2027 || c[0].Earned != 1 || c[0].Categories[3].Pins[0].Date != next.Unix() {
 		t.Fatal(c)
+	}
+}
+
+func TestMarathonRecordedWithGap(t *testing.T) {
+	now := time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)
+	job := Job{State: "FINISH", Last: now.Unix() - 60, Seconds: 94332, Partial: true}
+	failed := Job{State: "FAILED", Last: now.Unix(), Seconds: 150000}
+	c := collections([]Job{job, failed}, now)
+	pins := c[len(c)-1].Categories[5].Pins
+	for i, p := range pins {
+		if i < 3 && p.Date != job.Last || i >= 3 && p.Date != 0 {
+			t.Fatal(i, p)
+		}
+	}
+	// Reevaluate an existing notification state from before marathon eligibility changed.
+	state := NotificationState{}
+	prefs := ReminderPrefs{false, 18, 21, "sachlich"}
+	state.advance([]Job{job}, now, prefs, true)
+	for _, key := range []string{"0/marathon/6", "0/marathon/12", "0/marathon/24"} {
+		delete(state.Seen, key)
+	}
+	fresh := state.advance([]Job{job, failed}, now, prefs, false)
+	if len(fresh) != 3 {
+		t.Fatal(fresh)
+	}
+	if len(state.advance([]Job{job, failed}, now, prefs, false)) != 0 {
+		t.Fatal("duplicate notifications")
 	}
 }

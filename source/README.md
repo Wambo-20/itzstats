@@ -1,9 +1,9 @@
 # itzStats source code
 
 Source snapshots of the current beta implementations:
-- `windows/`: 0.5.2 (Windows x64; Bambu, Prusa and Moonraker)
-- `homeassistant/`: 0.5.2-ha-beta1 (Linux amd64/aarch64; Bambu, Prusa and Moonraker)
-- `nas/`: 0.5.2-beta1 (Linux amd64; Bambu)
+- `windows/`: 0.5.3 (Windows x64; Bambu, Prusa and Moonraker)
+- `homeassistant/`: 0.5.3-ha-beta1 (Linux amd64/aarch64; Bambu, Prusa and Moonraker)
+- `nas/`: 0.5.3-beta1 (Linux amd64; Bambu)
 
 This first public source baseline has no private developer maintenance utilities. Those utilities were unreachable in the distributed application. Local test paths and personal notes were omitted or anonymized. The existing prebuilt beta packages remain unchanged; new builds from this source are functionally intended to be equivalent, not byte-identical to past downloads. No user databases, printer access codes or connection keys are included.
 
