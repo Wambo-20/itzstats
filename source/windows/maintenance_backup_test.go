@@ -38,3 +38,22 @@ func TestMaintenanceAndDailySnapshot(t *testing.T) {
  defer copyDB.Close()
  if err:=copyDB.View(func(tx *bolt.Tx)error{if tx.Bucket([]byte("maintenance"))==nil {t.Fatal("maintenance missing in snapshot")};return nil});err!=nil{t.Fatal(err)}
 }
+
+
+func TestMaintenanceSplitAndMigration(t *testing.T) {
+ old:=maintenanceMark{At:100,Seconds:3600}
+ updated:=maintenanceMark{At:200,Seconds:7200}
+ e:=maintenanceNormalize(maintenanceEntry{SN:"test",Profile:"generic-fdm",Marks:map[string]maintenanceMark{"general_inspection":old,"belts":updated}})
+ if e.Marks["guides"]!=old||e.Marks["bed"]!=old||e.Marks["belts"]!=updated {t.Fatalf("migration lost marks: %#v",e.Marks)}
+ if len(e.Marks)!=6 {t.Fatalf("expected five checks plus legacy mark: %#v",e.Marks)}
+}
+
+func TestMaintenanceAutoProfile(t *testing.T) {
+ for _,tc:=range []struct{device Device;want string}{
+  {Device{Name:"Prusa XL",Brand:"prusa"},"prusa-xl"},
+  {Device{Name:"CORE One",Brand:"prusa"},"prusa-core-one"},
+  {Device{Name:"Franks Drucker",Brand:"prusa"},"generic-fdm"},
+  {Device{Name:"XL",Brand:"bambu"},"generic-fdm"},
+  {Device{Name:"Snapmaker U1",Brand:"moonraker"},"snapmaker-u1"},
+ } {if got:=maintenanceAutoProfile(tc.device);got!=tc.want{t.Errorf("%s: got %s want %s",tc.device.Name,got,tc.want)}}
+}
