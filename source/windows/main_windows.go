@@ -300,6 +300,14 @@ var sourceMu sync.Mutex
 
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "storyName":
+		return storyNameAt(root)
+	case "storyNameSave":
+		return storeStoryName(root, d.Name)
+	case "storyQuotes":
+		return storyQuotes(), nil
+	case "storyExport":
+		return saveStoryPNG(d.Secret)
 	case "updateCheck":
 		return refreshRelease()
 	case "updateStatus":

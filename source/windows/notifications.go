@@ -103,7 +103,8 @@ func awardText(g Category, i int, tone string) string {
 	}
 	msg := basic
 	if j := jokes[g.Key]; i < len(j) {
-		msg = j[i]
+		variants := append([]string{j[i]}, extraStoryQuotes[g.Key][i]...)
+		msg = variants[rand.Intn(len(variants))]
 	}
 	if tone == "derb" && rand.Intn(3) == 0 {
 		msg += []string{" Junge, Junge.", " Alter Schwede!", " Heilige Düse."}[rand.Intn(3)]

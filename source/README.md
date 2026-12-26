@@ -1,9 +1,9 @@
 # itzStats source code
 
 Source snapshots of the current beta implementations:
-- `windows/`: 0.5.1 (Windows x64; Bambu, Prusa and Moonraker)
-- `homeassistant/`: 0.5.1-ha-beta1 (Linux amd64/aarch64; Bambu, Prusa and Moonraker)
-- `nas/`: 0.4.0 (Linux amd64; Bambu)
+- `windows/`: 0.5.2 (Windows x64; Bambu, Prusa and Moonraker)
+- `homeassistant/`: 0.5.2-ha-beta1 (Linux amd64/aarch64; Bambu, Prusa and Moonraker)
+- `nas/`: 0.5.2-beta1 (Linux amd64; Bambu)
 
 This first public source baseline has no private developer maintenance utilities. Those utilities were unreachable in the distributed application. Local test paths and personal notes were omitted or anonymized. The existing prebuilt beta packages remain unchanged; new builds from this source are functionally intended to be equivalent, not byte-identical to past downloads. No user databases, printer access codes or connection keys are included.
 
@@ -49,7 +49,7 @@ go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o ../../itzSt
 
 The checked-in icon and version resource is derived from `app.ico` and `desktopVersion`. Rebuild it after version changes with `python version_resource.py`. Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
 
-Local builds are unsigned; there is no code signing service or signing key in this repository. GitHub Actions provides the public build/check workflow. An explicit change to `release/windows-version.txt` triggers the Windows beta package workflow, which tests the source, checks PE version metadata and publishes a versioned archive and its SHA256 manifest in a single commit.
+Local builds are unsigned; there is no code signing service or signing key in this repository. GitHub Actions provides the public build/check workflow. An explicit change to `release/windows-version.txt` triggers the unified beta package workflow, which tests all three source modules, checks PE version metadata, builds the Home Assistant and NAS binaries and publishes versioned artifacts and checksums. The NAS image is published to GHCR.
 
 ## License
 

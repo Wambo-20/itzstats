@@ -127,6 +127,12 @@ func first(s string) string {
 }
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "storyName":
+		return storyNameAt(root)
+	case "storyNameSave":
+		return storeStoryName(root, d.Name)
+	case "storyQuotes":
+		return storyQuotes(), nil
 	case "syncCode":
 		if syncService == nil {
 			return nil, fmt.Errorf("Windows-Verbindung nicht verfügbar")

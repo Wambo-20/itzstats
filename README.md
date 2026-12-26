@@ -32,6 +32,10 @@ Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assista
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. HTTP nur im privaten Netz, kein Portforwarding.
 
+## Medaillen teilen (ab 0.5.2)
+
+Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine freigeschaltete Medaille öffnen und „Story teilen“ auswählen. Die Vorschau zeigt einen von vier zufälligen Sprüchen; „Anderen Spruch anzeigen“ wechselt die Variante. Als PNG im Format 1080 × 1920 speichern. Die Bilder enthalten keine Druckernamen oder Zugangsdaten und werden nicht automatisch veröffentlicht.
+
 ## Downloads
 
 ### Windows (64 Bit)
@@ -107,3 +111,4 @@ Druckhistorie und Druckerzugänge bleiben lokal. Optionaler verschlüsselter Nur
 itzStats und der öffentlich bereitgestellte eigene Quellcode stehen unter der [GNU GPLv3](LICENSE). Drittanbieter-Lizenzen und Quellen: [LICENSES.txt](itzstats/LICENSES.txt), [THIRD-PARTY.md](itzstats/THIRD-PARTY.md).
 
 Feedback und Fehler bitte als GitHub Issue melden.
+
