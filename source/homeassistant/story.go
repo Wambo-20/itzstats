@@ -63,5 +63,6 @@ func storyQuotes() map[string][][]string {
 			out[key] = append(out[key], variants)
 		}
 	}
+	out["secret"] = secretQuotes
 	return out
 }

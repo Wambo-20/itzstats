@@ -8,12 +8,14 @@ import (
 	"time"
 )
 
-//go:embed pins/*.jpg
+//go:embed pins/*.jpg pins/secret.webp
 var pinArt embed.FS
 
 type Pin struct {
 	Goal, Value float64
 	Date        int64
+	Name string `json:",omitempty"`
+	Rule string `json:",omitempty"`
 }
 type Category struct {
 	Key, Title, Unit string
@@ -39,6 +41,11 @@ var goals = []goalSet{
 }
 
 func pinImage(key string) (string, error) {
+	if key == "secret" {
+		b, e := pinArt.ReadFile("pins/secret.webp")
+		if e != nil { return "", e }
+		return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
+	}
 	if key == "lifetime" {
 		b, e := pinArt.ReadFile("pins/lifetime.jpg")
 		if e != nil {
@@ -142,6 +149,12 @@ func collections(jobs []Job, t time.Time) []Collection {
 					c.Earned++
 				}
 			}
+		}
+		if year == 0 {
+			secret := secretAwards(sorted, t)
+			c.Categories = append(c.Categories, secret)
+			c.Total += len(secret.Pins)
+			for _, pin := range secret.Pins { if pin.Date > 0 { c.Earned++ } }
 		}
 		out = append(out, c)
 	}

@@ -16,7 +16,7 @@ func TestCollectionsAnnualLifetime(t *testing.T) {
 		{State: "FINISH", Last: finish(2027, 1, 3), Seconds: 43200, Partial: true, Parts: []Material{{Grams: 600, Meters: 600}}},
 	}
 	c := collections(jobs, time.Unix(finish(2027, 1, 4), 0).In(loc))
-	if len(c) != 2 || c[0].Year != 2027 || c[1].Year != 0 || c[0].Total != 48 || c[1].Total != 54 {
+	if len(c) != 2 || c[0].Year != 2027 || c[1].Year != 0 || c[0].Total != 48 || c[1].Total != 65 {
 		t.Fatal(c)
 	}
 	if c[1].Categories[0].Pins[0].Date != finish(2027, 1, 1) {
@@ -125,7 +125,7 @@ func TestMarathonRecordedWithGap(t *testing.T) {
 		delete(state.Seen, key)
 	}
 	fresh := state.advance([]Job{job, failed}, now, prefs, false)
-	if len(fresh) != 3 {
+	if len(fresh) != 4 {
 		t.Fatal(fresh)
 	}
 	if len(state.advance([]Job{job, failed}, now, prefs, false)) != 0 {

@@ -98,6 +98,10 @@ func validTone(s string) string {
 }
 func awardText(g Category, i int, tone string) string {
 	p := g.Pins[i]
+	if g.Key == "secret" {
+		if validTone(tone) == "sachlich" {return secretDefinitions[i].Name + ": " + secretDefinitions[i].Rule}
+		return secretQuotes[i][rand.Intn(len(secretQuotes[i]))]
+	}
 	basic := fmt.Sprintf("%g %s erreicht. Deine Auszeichnung wurde freigeschaltet.", p.Goal, g.Unit)
 	if validTone(tone) == "sachlich" {
 		return basic
@@ -145,7 +149,7 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 					continue
 				}
 				s.Seen[key] = true
-				if initial {
+				if initial || (g.Key == "secret" && pin.Date < t.Add(-24*time.Hour).Unix()) {
 					continue
 				}
 				group := fmt.Sprintf("%s/%g", g.Key, pin.Goal)
@@ -166,6 +170,10 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	for _, k := range order {
 		v := found[k]
 		pin := v.g.Pins[v.i]
+		if v.g.Key == "secret" {
+			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i,p.Tone), t.Unix()})
+			continue
+		}
 		fresh = append(fresh, Notification{fmt.Sprintf("%s · %g %s (%s)", v.g.Title, pin.Goal, v.g.Unit, strings.Join(v.scopes, " / ")), awardText(v.g, v.i, p.Tone), t.Unix()})
 	}
 	today := t.Format("2006-01-02")

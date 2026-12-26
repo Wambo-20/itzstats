@@ -55,7 +55,7 @@ func TestStoryQuotes(t *testing.T) {
 			}
 		}
 	}
-	if n != 54 {
+	if n != 65 {
 		t.Fatal(n)
 	}
 	if q["distance"][3][1] != "Zehn Kilometer. Langsam wäre ein Kilometerzähler am Drucker angebracht. Ach ne, haste ja jetzt." {

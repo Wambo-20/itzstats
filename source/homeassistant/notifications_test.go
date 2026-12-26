@@ -12,7 +12,7 @@ func TestAllJokes(t *testing.T) {
 	life := c[len(c)-1]
 	n := 0
 	for _, g := range life.Categories {
-		if len(jokes[g.Key]) != len(g.Pins) {
+		if g.Key != "secret" && len(jokes[g.Key]) != len(g.Pins) {
 			t.Fatal(g.Key)
 		}
 		for i := range g.Pins {
@@ -23,7 +23,7 @@ func TestAllJokes(t *testing.T) {
 			}
 		}
 	}
-	if n != 54 {
+	if n != 65 {
 		t.Fatal(n)
 	}
 }
