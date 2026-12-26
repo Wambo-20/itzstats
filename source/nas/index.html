@@ -69,9 +69,102 @@ function renderPins(){
  modal('Medaillen','<div class="yearSelector"><select aria-label="Kollektion" id="pinYear">'+pinCollections.map(x=>'<option value="'+x.Year+'" '+(x.Year===c.Year?'selected':'')+'>'+(x.Year?'Jahreskollektion '+x.Year:'Lebenswerk')+'</option>').join('')+'</select><small>'+c.Earned+' von '+c.Total+' Pins</small></div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b><small>'+esc(p.Date?pinDate(p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/p.Goal*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
  $('modal').classList.add('collection');$('pinYear').onchange=e=>{selectedCollection=+e.target.value;renderPins()};loadPinSheets().catch(e=>notify(e.message))
 }
+// Story cards are rendered locally from the selected, genuinely earned pin.
+let storyQuotesCache=null,storyGeneration=0
+const storyColors={
+ streak:['#d45a0a','#008c93','#6c9615','#1262a6','#087451','#d24b49','#7831b1','#253a92','#b28b26'],
+ distance:['#487e08'],weight:['#087d80'],prints:['#1849b2'],time:['#7831b1'],marathon:['#c54016']
+}
+function storyColor(key,i){const colors=storyColors[key]||['#0969df'];return colors[i]||colors[0]}
+function storyPale(hex){return '#'+hex.slice(1).match(/../g).map(s=>Math.round(255+(parseInt(s,16)-255)*.10).toString(16).padStart(2,'0')).join('')}
+function storyImage(src){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Medaillenbild konnte nicht geladen werden.'));im.src=src})}
+function storyCrop(g,i,im){
+ const special=i>=8,cols=special?3:4,idx=special?({streak:0,weight:1,distance:2,prints:3,time:4,marathon:5}[g.Key]):i,w=im.naturalWidth/cols,h=im.naturalHeight/2
+ return [(idx%cols)*w,Math.floor(idx/cols)*h,w,h]
+}
+function storyUnit(key,goal){return ({streak:'in Folge gedruckt',distance:'Filament verdruckt',weight:'Filament verdruckt',prints:goal===1?'erfolgreicher Druck':'erfolgreiche Drucke',time:'Druckzeit gesammelt',marathon:'an einem Stück gedruckt'})[key]||''}
+function storyNumber(g,p){return fmt(p.Goal,0)+(g.Key==='prints'?'':' '+(g.Key==='streak'&&p.Goal===1?'Tag':g.Unit))}
+function storyText(ctx,text,x,y,size,weight,color,maxWidth=860){
+ ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color
+ do{ctx.font=weight+' '+size+'px "Segoe UI", Arial, sans-serif';if(ctx.measureText(text).width<=maxWidth||size<=18)break;size--}while(true)
+ ctx.fillText(text,x,y)
+}
+function storyWrap(ctx,text,maxWidth,size){
+ ctx.font='600 '+size+'px "Segoe UI", Arial, sans-serif'
+ const lines=[];let line=''
+ for(let word of text.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=word}else line=next}
+ if(line)lines.push(line)
+ return lines
+}
+function drawStory(canvas,s,name){
+ const ctx=canvas.getContext('2d');const {g,p,c,i,im,logo}=s,color=storyColor(g.Key,i)
+ const grad=ctx.createLinearGradient(0,0,0,1920)
+ grad.addColorStop(0,storyPale(color));grad.addColorStop(.18,'#fff');grad.addColorStop(.72,'#fff');grad.addColorStop(1,storyPale(color))
+ ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1920)
+ ctx.drawImage(logo,426,146,51,51);storyText(ctx,'itzStats',558,186,38,700,'#13171d',140)
+ storyText(ctx,name,540,266,38,500,'#434851')
+ storyText(ctx,(g.Key==='prints'?'Druckaufträge':g.Title).toUpperCase(),540,351,28,700,color)
+ const [sx,sy,sw,sh]=storyCrop(g,i,im)
+ ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,sw,sh,209,387,662,662)
+ // Fade the tile's white margins into the card, preserving the original pin.
+ for(const [x,y,w,h,axis,reverse] of [[209,387,28,662,'x',false],[843,387,28,662,'x',true],[209,387,662,17,'y',false],[209,1032,662,17,'y',true]]){
+  const edge=axis==='x'?ctx.createLinearGradient(x,0,x+w,0):ctx.createLinearGradient(0,y,0,y+h)
+  edge.addColorStop(reverse?1:0,'#fff');edge.addColorStop(reverse?0:1,'#ffffff00')
+  ctx.fillStyle=edge;ctx.fillRect(x,y,w,h)
+ }
+ storyText(ctx,storyNumber(g,p),540,1165,128,750,'#13171d')
+ storyText(ctx,storyUnit(g.Key,p.Goal),540,1230,40,500,'#505761')
+ ctx.fillStyle=color;ctx.fillRect(507,1300,66,5)
+ let size=47,lines=storyWrap(ctx,s.quote,860,size)
+ while(lines.length>4&&size>26){size-=2;lines=storyWrap(ctx,s.quote,860,size)}
+ lines.forEach((line,j)=>storyText(ctx,line,540,1393+j*(size+16),size,600,'#13171d'))
+ storyText(ctx,c.Year?'KOLLEKTION '+c.Year:'LEBENSWERK',540,1714,26,650,color)
+ storyText(ctx,pinDate(p),540,1762,26,400,'#626970')
+}
+function storyChoose(quotes,prev){let list=quotes.filter(q=>q!==prev);if(!list.length)list=quotes;return list[Math.floor(Math.random()*list.length)]}
+const storyLogo='data:image/png;base64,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'
+function storyNameField(name){return '<label>Benutzername<input id="storyNameInput" maxlength="32" autocomplete="nickname" placeholder="z. B. @itzdruckt" value="'+esc(name)+'"></label>'}
+async function storySettings(){
+ modal('Story-Profil','<p>Profil wird geladen …</p>')
+ const name=await rpc('storyName');if($('title').textContent!=='Story-Profil'||!$('modal').open)return
+ modal('Story-Profil','<button class="plain" onclick="settings()">‹ Einstellungen</button><p>Dieser Benutzername erscheint auf deinen geteilten Medaillen. Er wird nur lokal gespeichert.</p>'+storyNameField(name)+'<button class="blue wide" id="storySaveName">Speichern</button>')
+ $('storySaveName').onclick=async()=>{await rpc('storyNameSave',{Name:$('storyNameInput').value});settings()}
+}
+async function openStory(gi,i){
+ const c=pinCollections.find(x=>x.Year===selectedCollection),g=c?.Categories[gi],p=g?.Pins[i]
+ if(!p?.Date)return
+ const token=++storyGeneration
+ modal('Story teilen','<p>Deine Medaille wird vorbereitet …</p>')
+ const special=i>=8,key=special?'lifetime':g.Key
+ const [name,quotes,art,logo]=await Promise.all([rpc('storyName'),storyQuotesCache?Promise.resolve(storyQuotesCache):rpc('storyQuotes'),pinSheets[key]?Promise.resolve(pinSheets[key]):rpc('pinArt',{Name:key}),storyImage(storyLogo)])
+ storyQuotesCache=quotes;pinSheets[key]=art
+ const im=await storyImage(art)
+ if(token!==storyGeneration||!$('modal').open||$('title').textContent!=='Story teilen')return
+ const options=quotes[g.Key]?.[i]||[]
+ if(!options.length)throw Error('Für diese Medaille ist kein Spruch vorhanden.')
+ const s={c,g,p,i,im,logo,options,quote:storyChoose(options)}
+ modal('Story teilen','<button class="plain" onclick="pinDetails('+gi+','+i+')">‹ Medaille</button>'+storyNameField(name)+'<canvas id="storyCanvas" width="1080" height="1920" aria-label="Vorschau der Story" style="display:block;width:min(100%,290px);height:auto;margin:16px auto;border:1px solid var(--line);border-radius:14px"></canvas>'+(options.length>1?'<button class="wide" id="storyReroll">Anderen Spruch anzeigen</button>':'')+'<button class="blue wide" id="storyDownload">Bild speichern · PNG</button><p class="tiny" id="storyResult">1080 × 1920 Pixel · Nur die ausgewählte Medaille und dein Benutzername werden exportiert.</p>')
+ const input=$('storyNameInput'),canvas=$('storyCanvas'),button=$('storyDownload'),result=$('storyResult')
+ function redraw(){const n=input.value.trim();drawStory(canvas,s,n||'Dein Benutzername');button.disabled=!n}
+ input.oninput=redraw
+ if($('storyReroll'))$('storyReroll').onclick=()=>{s.quote=storyChoose(s.options,s.quote);redraw()}
+ button.onclick=async()=>{
+  button.disabled=true;const original=input.value;input.disabled=true
+  if($('storyReroll'))$('storyReroll').disabled=true
+  try{
+   const saved=await rpc('storyNameSave',{Name:original});if(!saved)throw Error('Bitte gib einen Benutzernamen ein.')
+   input.value=saved;drawStory(canvas,s,saved)
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.')
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itzStats-Story-'+(c.Year||'Lebenswerk')+'-'+g.Key+'-'+p.Goal+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);result.textContent='Download gestartet.' 
+  }catch(e){result.textContent=e.message}
+  finally{input.disabled=false;button.disabled=!input.value.trim();if($('storyReroll'))$('storyReroll').disabled=false}
+ }
+ redraw()
+}
+
 function pinDetails(gi,i){
  let c=pinCollections.find(x=>x.Year===selectedCollection),g=c.Categories[gi],p=g.Pins[i]
- modal(g.Title,'<button class="plain" onclick="renderPins()">‹ Medaillen</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit)+'</p>'+(p.Date?'':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>');loadPinSheets().catch(e=>notify(e.message))
+ modal(g.Title,'<button class="plain" onclick="renderPins()">‹ Medaillen</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit)+'</p>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>');loadPinSheets().catch(e=>notify(e.message))
 }
 async function fix(i){
  const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p>')
@@ -236,7 +329,7 @@ async function syncView(){
  modal('Windows verbinden','<p>Das NAS bleibt der einzige Datensammler. Der Windows-Client liest denselben Verlauf per verschlüsselter Verbindung im Heimnetz.</p><p class="tiny">Im Docker-Projekt ITZSTATS_SYNC auf true setzen. Verwende die private IP des NAS im Windows-Client. Port 8766 bleibt im Heimnetz. Keine Portweiterleitung ins Internet.</p><label>Verbindungsschlüssel<input readonly id="syncCode" type="text"></label><p class="tiny">Der Schlüssel enthält einen privaten Lesezugang. Nicht weitergeben oder in Screenshots zeigen.</p><button id="syncRotate" class="wide">Verbindungsschlüssel erneuern</button><p id="syncErr" class="tiny"></p>')
  try{$('syncCode').value=await rpc('syncCode');$('syncCode').onclick=e=>e.target.select();$('syncRotate').onclick=async()=>{if(!confirm('Alle bisherigen Windows-Verbindungen werden ungültig. Fortfahren?'))return;try{$('syncCode').value=await rpc('syncRotate')}catch(e){$('syncErr').textContent=e.message}}}catch(e){$('syncErr').textContent=e.message}
 }
-function settings(){modal('Einstellungen','<p class="tiny">Die Erfassung läuft auf deinem NAS weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats 0.4.0 · NAS-Beta</p>');$('export').onclick=()=>location.href='/export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch('/import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
+function settings(){modal('Einstellungen','<button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem NAS weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats 0.4.0 · NAS-Beta</p>');$('export').onclick=()=>location.href='/export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch('/import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
 let lastEvents=null;
 async function pollBuddy(){try{const list=await rpc('notificationLog'),keys=new Set(list.map(n=>JSON.stringify(n)));if(lastEvents!==null){const n=list.find(n=>!lastEvents.has(JSON.stringify(n)));if(n&&!$('modal').open)showBuddy(n.Title,n.Text)}lastEvents=keys}catch(e){}}
 pollBuddy();setInterval(pollBuddy,8000);
