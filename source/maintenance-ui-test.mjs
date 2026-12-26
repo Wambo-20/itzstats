@@ -67,4 +67,8 @@ for(const [platform,mode,theme,width,height] of [
  const result=spawnSync(chrome,[...args,'--screenshot='+join(out,base+'.png'),url],{encoding:'utf8',timeout:45000,maxBuffer:1024*1024});
  if(result.status!==0||!existsSync(join(out,base+'.png')))throw Error(base+' screenshot: '+result.stderr.slice(-700));
  console.log(base+': passed');
+ if(base==='windows-single-dark-980'||base==='homeassistant-all-dark-1448'){
+  const img=readFileSync(join(out,base+'.png')).toString('base64');
+  for(let i=0;i<img.length;i+=3200){console.log('ITZSCREEN '+base+' '+(i/3200)+' '+img.slice(i,i+3200))}
+ }
 }
