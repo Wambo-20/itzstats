@@ -356,6 +356,7 @@ func (w *Watch) record(b []byte, code string) {
 				}
 				event(w.d.Name + " · " + note)
 				old.Parts = parts
+ if pred:=planFromNote(note);pred>0{old.CachePlan=pred}
 				old.Note = note
 				save("jobs", old.ID, old)
 				if w.job.ID == old.ID {

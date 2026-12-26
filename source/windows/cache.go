@@ -46,6 +46,7 @@ func cacheEntry(data []byte, name string, t int64) (CacheEntry, error) {
 		if strings.HasSuffix(strings.ToLower(f.Name), ".gcode") {
 			if p := plateRE.FindString(strings.ToLower(f.Name)); p != "" {
 				plates[p] = true
+ if c.Prediction[p]==0 {if r,e:=f.Open();e==nil{b,_:=io.ReadAll(io.LimitReader(r,128<<10));r.Close();if pred:=headerPlan(b);pred>0{c.Prediction[p]=pred}}}
 			}
 		}
 		if strings.EqualFold(f.Name, "Metadata/slice_info.config") {
@@ -158,7 +159,9 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 		for _, c := range entries {
 			if strings.EqualFold(c.MD5, j.MD5) {
 				if a := cacheParts(c, j); len(a) > 0 {
-					return a, "PC-Cache · Prüfsumme", c.Prediction[plateName(j)]
+					pred:=cachePrediction(c,j)
+ if j.State!="" {if why:=filePlanCheck(j,pred,true);why!=""{return nil,why,pred}}
+ return a, "PC-Cache · Prüfsumme", pred
 				}
 			}
 		}
@@ -169,7 +172,7 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 		return nil, "PC-Cache · Druckplatte unbekannt", 0
 	}
 	var found []Material
-	var pred int64
+	var pred,rejected int64
 	matches := 0
 	for _, c := range entries {
 		if !sameCacheName(c, j) || len(c.Plates[plate]) == 0 {
@@ -188,6 +191,7 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 				continue
 			}
 		} else if j.State != "FINISH" || !plausibleTime(j, p) {
+ if j.State=="FINISH"{rejected=p}
 			continue
 		}
 		found = c.Plates[plate]
@@ -198,6 +202,7 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 		return nil, "PC-Cache · mehrere passende Dateien", 0
 	}
 	if matches == 0 {
+ if rejected>0{return nil,filePlanCheck(j,rejected,false),rejected}
 		return nil, "PC-Cache · Name, Platte oder Druckzeit passen nicht", 0
 	}
 	if active(j.State) {
@@ -206,18 +211,17 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 	return found, "PC-Cache · Name, Platte und Zeit plausibel (Schätzung)", pred
 }
 func cached(j Job) ([]Material, string) {
-	a, n, _ := cacheMatch(j, rows[CacheEntry]("slicerCache"))
-	return a, n
+	a, n, pred := cacheMatch(j, rows[CacheEntry]("slicerCache"))
+	return a, withPlan(n,pred)
 }
 func extractWithCache(d Device, code string, j Job) ([]Material, string, string) {
-	if a, n := cached(j); len(a) > 0 {
-		return a, n, "ok"
-	}
-	a, n, k := extract(d, code, j)
+	a0,cn:=cached(j);if len(a0)>0{return a0,cn,"ok"}
+ a,n,k:=extract(d,code,j)
 	if len(a) > 0 {
 		return a, n, k
 	}
-	return nil, n + " · PC-Cache ohne sichere Zuordnung", k
+	if strings.Contains(cn,"Datei abgelehnt"){return nil,cn,k}
+ return nil, n + " · PC-Cache ohne sichere Zuordnung", k
 }
 func cacheList(j Job) []CacheEntry {
 	out := []CacheEntry{}
@@ -382,4 +386,42 @@ func cacheLoop(root string, stop <-chan struct{}) {
 		case <-ticker.C:
 		}
 	}
+}
+
+var planHeader = regexp.MustCompile("(?im)^;\\s*(?:total estimated time|estimated printing time(?:\\s*\\(normal mode\\))?|estimated print time|total printing time)\\s*[:=]\\s*([^\\r\\n;]+)")
+var planUnits = regexp.MustCompile("(?i)([0-9]+)\\s*([dhms])")
+var planNote = regexp.MustCompile(" · Slicerzeit ([0-9]+) s$")
+func headerPlan(data []byte) int64 {
+ m:=planHeader.FindSubmatch(data);if len(m)<2{return 0}
+ raw:=strings.TrimSpace(string(m[1]));var seconds int64
+ for _,p:=range planUnits.FindAllStringSubmatch(raw,-1){
+  n,e:=strconv.ParseInt(p[1],10,64);if e!=nil||n>14*86400{return 0}
+  factor:=map[string]int64{"d":86400,"h":3600,"m":60,"s":1}[strings.ToLower(p[2])]
+  seconds+=n*factor
+ }
+ if strings.TrimSpace(planUnits.ReplaceAllString(raw,""))!=""||seconds<=0||seconds>=14*86400{return 0}
+ return seconds
+}
+func cachePrediction(c CacheEntry,j Job) int64{
+ if p:=plateName(j);p!=""{return c.Prediction[p]}
+ if len(c.Plates)==1{for p:=range c.Plates{return c.Prediction[p]}}
+ return 0
+}
+func withPlan(note string,pred int64)string{
+ if pred>0{return fmt.Sprintf("%s · Slicerzeit %d s",note,pred)}
+ return note
+}
+func planFromNote(note string)int64{
+ m:=planNote.FindStringSubmatch(note);if len(m)!=2{return 0}
+ p,_:=strconv.ParseInt(m[1],10,64);return p
+}
+// Never attach a name-only file without a matching plan; partial recordings
+// also need a matching observed wall-clock interval. Hash identity alone is
+// sufficient only when a file has no prediction, and then it remains unverified.
+func filePlanCheck(j Job,pred int64,hash bool)string{
+ if active(j.State){return "Druckende abwarten"}
+ if j.State!="FINISH"{return "Druck nicht erfolgreich abgeschlossen"}
+ if pred<=0{if hash{return ""};return "Datei abgelehnt: Slicerzeit fehlt"}
+ if !plausibleTime(j,pred){return fmt.Sprintf("Datei abgelehnt: Plan %d min, erfasst %d min; Druckzeit passt nicht",pred/60,j.Seconds/60)}
+ return ""
 }

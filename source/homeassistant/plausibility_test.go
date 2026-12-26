@@ -12,3 +12,13 @@ func TestPlausibilityChecks(t *testing.T){
  if !explicitZero(header([]byte("; filament used [g] = 0\n; filament used [mm] = 0\n"))){t.Fatal("explicit zero header")}
  if explicitZero(header([]byte("; no data\n"))){t.Fatal("unknown header")}
 }
+
+func TestPlausibleFileAssignment(t *testing.T){
+ j:=Job{State:"FINISH",Start:100,Last:400,Seconds:300,Name:"same",Plate:"plate_1.gcode"}
+ if filePlanCheck(j,120*3600,false)==""{t.Fatal("120 h file assigned to 5 min job")}
+ if filePlanCheck(j,120*3600,true)==""{t.Fatal("hash must not override time mismatch")}
+ if filePlanCheck(j,310,false)!=""{t.Fatal("reasonable duration rejected")}
+ if filePlanCheck(j,0,false)==""{t.Fatal("name alone accepted")}
+ if headerPlan([]byte("; total estimated time: 1h 2m 3s\n"))!=3723{t.Fatal("header time")}
+ j.State="RUNNING";if filePlanCheck(j,310,true)==""{t.Fatal("uncompleted print assigned")}
+}

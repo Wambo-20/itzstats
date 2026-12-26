@@ -1,6 +1,7 @@
 package main
 
 import (
+ "crypto/md5"
 	"errors"
 	"fmt"
 	"github.com/jlaffaye/ftp"
@@ -132,14 +133,18 @@ func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
 	if ce != nil {
 		return nil, "Datenkanal · " + reason(ce), nil
 	}
-	if strings.HasSuffix(strings.ToLower(p), ".gcode") {
-		if a := header(data[:min(len(data), 128<<10)]); len(a) > 0 {
-			return a, "G-Code", nil
-		}
-		return nil, "G-Code ohne Verbrauchswerte", nil
-	}
-	a, n := usage(data, j)
-	return a, n, nil
+
+ hash:=validMD5(j.MD5)&&strings.EqualFold(j.MD5,fmt.Sprintf("%x",md5.Sum(data)))
+ if validMD5(j.MD5)&&!hash{return nil,"Datei abgelehnt: Prüfsumme stimmt nicht überein",nil}
+ var parts []Material;var note string;var pred int64
+ if strings.HasSuffix(strings.ToLower(p),".gcode"){
+  head:=data[:min(len(data),128<<10)];parts=header(head);pred=headerPlan(head);note="G-Code"
+ }else{
+  c,_:=cacheEntry(data,p,0);pred=cachePrediction(c,j);parts,note=usage(data,j)
+ }
+ if why:=filePlanCheck(j,pred,hash);why!=""{return nil,withPlan(why,pred),nil}
+ if len(parts)==0{return nil,"Datei ohne Verbrauchswerte",nil}
+ return parts,withPlan(note,pred),nil
 }
 func extract(d Device, code string, j Job) ([]Material, string, string) {
 	if d.FilePin == "" {
@@ -163,7 +168,7 @@ func extract(d Device, code string, j Job) ([]Material, string, string) {
 		if len(a) > 0 {
 			return a, n, "ok"
 		}
-		note = n
+		if !strings.Contains(note,"Datei abgelehnt")||strings.Contains(n,"Datei abgelehnt"){note=n}
 	}
 	if note != "" {
 		return nil, note, ""

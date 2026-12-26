@@ -63,6 +63,7 @@ func amend(id string, parts []Material, note string, manual bool) error {
 	}
 	j.Parts = parts
 	j.Note = note
+ if pred:=planFromNote(note);pred>0{j.CachePlan=pred}
 	if e := save("jobs", j.ID, j); e != nil {
 		return e
 	}

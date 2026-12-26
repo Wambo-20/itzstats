@@ -28,11 +28,9 @@ func assessPrint(j Job, t time.Time) (string,string,bool) {
   if math.IsNaN(p.Grams)||math.IsNaN(p.Meters)||math.IsInf(p.Grams,0)||math.IsInf(p.Meters,0)||p.Grams<0||p.Meters<0 {return "excluded","Ungültige Verbrauchswerte",false}
   grams+=p.Grams;meters+=p.Meters
  }
+ if strings.Contains(j.Note,"Datei abgelehnt")||strings.Contains(j.CacheNote,"Datei abgelehnt") {return "review","Dateizuordnung konnte nicht bestätigt werden",false}
  if explicitZero(j.Parts) {return "excluded","Explizit kein Filamentverbrauch gemeldet",false}
- if j.CachePlan>0 && j.Seconds>0 && !j.Partial {
-  delta:=math.Abs(float64(j.Seconds)-float64(j.CachePlan))
-  if delta>math.Max(600,float64(j.CachePlan)*.40) {return "review","Erfasste Zeit weicht deutlich von der Slicerzeit ab",false}
- }
+ if j.CachePlan>0 && j.Seconds>0 && j.Start>0 && !j.Partial && !plausibleTime(j,j.CachePlan) {return "review","Erfasste Zeit weicht deutlich von der Slicerzeit ab",false}
  if grams>0 && meters>0 && (grams/meters<.1||grams/meters>25) {return "review","Gewicht und Filamentlänge passen ungewöhnlich schlecht zusammen",false}
  if j.Seconds>=6*3600 && (grams>0||meters>0) {
   hours:=float64(j.Seconds)/3600
