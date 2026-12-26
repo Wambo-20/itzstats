@@ -100,10 +100,12 @@ func TestStrictFTPS(t *testing.T) {
 					t.Fatalf("%s: %v (%d files)", dir, e, len(a))
 				}
 			}
-			p, n, e := readMedia(c, "/cache/Black cat tree ornament.gcode.3mf", Job{Plate: "plate_2.gcode"})
+			p, n, e := readMedia(c, "/cache/Black cat tree ornament.gcode.3mf", Job{Plate: "plate_2.gcode", State:"FINISH",Start:100,Last:432100,Seconds:432000})
 			if e != nil || len(p) != 2 {
 				t.Fatal(e, n, p)
 			}
+ p,n,e=readMedia(c,"/cache/Black cat tree ornament.gcode.3mf",Job{Plate:"plate_2.gcode",State:"FINISH",Start:100,Last:400,Seconds:300})
+ if e!=nil||len(p)!=0||!strings.Contains(n,"Datei abgelehnt"){t.Fatal("120 h file wrongly attributed to 5 min",e,n,p)}
 		})
 	}
 }

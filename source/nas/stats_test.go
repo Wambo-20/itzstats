@@ -65,7 +65,7 @@ func archive() []byte {
 	var b bytes.Buffer
 	z := zip.NewWriter(&b)
 	f, _ := z.Create("Metadata/slice_info.config")
-	io.WriteString(f, `<config><plate><metadata key="index" value="1"/><filament type="PETG" used_g="21.5" used_m="7"/></plate><plate><metadata key="index" value="2"/><filament type="PLA" color="#FF0000" used_g="12" used_m="4"/><filament type="PLA" used_g="3" used_m="1"/></plate></config>`)
+	io.WriteString(f, `<config><plate><metadata key="index" value="1"/><filament type="PETG" used_g="21.5" used_m="7"/></plate><plate><metadata key="index" value="2"/><metadata key="prediction" value="432000"/><filament type="PLA" color="#FF0000" used_g="12" used_m="4"/><filament type="PLA" used_g="3" used_m="1"/></plate></config>`)
 	z.Close()
 	return b.Bytes()
 }
@@ -197,7 +197,7 @@ func TestFiles(t *testing.T) {
 	}()
 	cert, _ := x509.ParseCertificate(cfg.Certificates[0].Certificate[0])
 	pin := fmt.Sprintf("%x", sha256.Sum256(cert.RawSubjectPublicKeyInfo))
-	p, n, _ := extract(Device{IP: "127.0.0.1", FilePin: pin}, "12345678", Job{File: "A.3mf", Plate: "plate_2.gcode"})
+	p, n, _ := extract(Device{IP: "127.0.0.1", FilePin: pin}, "12345678", Job{File: "A.3mf", Plate: "plate_2.gcode", State:"FINISH",Start:100,Last:432100,Seconds:432000})
 	if len(p) != 2 {
 		t.Fatal(n)
 	}
