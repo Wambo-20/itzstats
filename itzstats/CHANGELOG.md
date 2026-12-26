@@ -1,3 +1,10 @@
+## 0.5.1-ha-beta1
+
+- Moonraker / Klipper als weiterer Druckertyp (Beta).
+- Historie ab Einrichtung, Status, Druckzeit, Filamentlänge und vorhandenes Slicer-Gewicht.
+- Keine Vermischung von Bambu-Cache und Prusa-/Moonraker-Aufträgen.
+- Bestehende Datenbank und Server-Lesezugriff bleiben unverändert.
+
 ## 0.5.0-ha-beta1
 - PrusaLink-Lesezugriff für XL und CORE ONE (experimentell; Hardwaretest ausstehend).
 - Druckerwahl Bambu Lab oder Prusa; manuelle Eingabe von IPv4 und API-Schlüssel.

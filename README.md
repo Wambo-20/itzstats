@@ -18,19 +18,23 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 
 Weitere Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren.
 
-## PrusaLink (Home Assistant Beta)
+## PrusaLink (Home Assistant / Windows Beta)
 
-Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assistant-App. Lokale IP und PrusaLink-API-Schlüssel eingeben, keine Cloud-Anmeldung. Reale Hardwaretests stehen noch aus; beim ersten Test normalen Text-G-Code verwenden. BGCODE wird noch nicht ausgewertet. Windows im Servermodus übernimmt dieselben Statistikdaten. Die lokale Windows- und NAS-Erfassung ist weiterhin Bambu-spezifisch.
+Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assistant-App. Lokale IP und PrusaLink-API-Schlüssel eingeben, keine Cloud-Anmeldung. Reale Hardwaretests stehen noch aus; beim ersten Test normalen Text-G-Code verwenden. BGCODE wird noch nicht ausgewertet. Windows im Servermodus übernimmt dieselben Statistikdaten. Ab Windows 0.5.0 auch in der lokalen Windows-Erfassung. Die NAS-Erfassung ist weiterhin Bambu-spezifisch.
+
+## Moonraker (Home Assistant / Windows Beta)
+
+Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. HTTP nur im privaten Netz, kein Portforwarding.
 
 ## Downloads
 
 ### Windows (64 Bit)
 
-**[itzStats 0.4.1 Beta für Windows herunterladen](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true)**
+**[itzStats 0.5.0 Beta für Windows herunterladen](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true)**
 
-Neu: automatische Versionsprüfung beim Start und manuell in den Einstellungen. Der Download bleibt manuell. Es werden dafür keine Druckerdaten übertragen.
+Neu: automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Der Download bleibt manuell. Es werden dafür keine Druckerdaten übertragen.
 
-[Vorherige Version 0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
+[Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
 ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann entweder der PC selbst oder eine laufende itzStats-App auf Home Assistant bzw. NAS sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
@@ -54,6 +58,8 @@ Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Die Reposit
 
 ## Umzug von Windows zu Home Assistant
 
+Der bisherige Transfer-Helfer ist für Bambu-Drucker gedacht. Moonraker- und Prusa-Drucker zunächst direkt auf der gewünschten Datenquelle einrichten.
+
 **[Windows-Transfer-Helfer herunterladen](downloads/itzStats-Windows-Transfer.zip?raw=true)**
 
 Die bisherige Windows-App vollständig beenden, ZIP entpacken und den Helfer als denselben Windows-Benutzer starten. Die erzeugte verschlüsselte Transferdatei und den separaten Schlüssel in der Home-Assistant-App unter Einstellungen → Daten übernehmen prüfen und importieren. Die Windows-Datenbank bleibt unverändert. Danach die Windows-App im Servermodus verwenden, um eine doppelte Erfassung zu vermeiden. Transferdatei und Schlüssel nicht veröffentlichen.
@@ -66,7 +72,7 @@ Druckstatus und Druckzeit werden unabhängig von den Materialdaten erfasst. Für
 
 Aktiviere am Bambu Lab Drucker in den Druckoptionen **„Speichern gesendeter Dateien auf externem Speicher“** bzw. die entsprechende Speicheroption für dein Modell. Falls der Drucker dafür eine SD-Karte oder einen USB-Stick benötigt, muss dieser vorhanden und einsatzbereit sein. Je nach Modell und Firmware unterscheidet sich die Verfügbarkeit des Druckerspeichers.
 
-### Kann ich Verbrauchsdaten nachträglich ergänzen?
+### Kann ich Bambu-Verbrauchsdaten nachträglich ergänzen?
 
 Ja, sofern der Druckauftrag bereits erfasst wurde und seine ursprüngliche geslicte Druckdatei noch vorliegt. Das Nachladen wurde auch praktisch am X2D erfolgreich getestet.
 
