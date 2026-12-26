@@ -2524,5 +2524,83 @@
   "next_update_ui_notes": {
     "medals": "Keep established pin shape, material finish, angle and visual style; new secret and monthly pins should match the existing collection.",
     "buddy": "Mark notifications read when reviewed, remove them from unread badge/active pop-up. Provide dismiss/delete from inbox; preserve independently earned medals and history. Sync read state in hub mode, avoid re-creating dismissed notification IDs."
+  },
+  "generic_fdm_fallback": {
+    "id": "generic-fdm",
+    "status": "itzstats_recommendation_not_manufacturer_interval",
+    "applies_when": "No validated model-specific maintenance schedule available; never override verified model-specific tasks or printer alerts. FDM only.",
+    "label": {
+      "de": "Allgemeine itzStats-Empfehlung",
+      "en": "General itzStats recommendation"
+    },
+    "tasks": [
+      {
+        "id": "general_inspection",
+        "label": {
+          "de": "Allgemeine Sicht- und Funktionsprüfung",
+          "en": "General visual and functional inspection"
+        },
+        "trigger": {
+          "kind": "any_of",
+          "intervals": [
+            {
+              "kind": "print_hours",
+              "min": 250,
+              "max": 250
+            },
+            {
+              "kind": "calendar_months",
+              "min": 3,
+              "max": 3
+            }
+          ]
+        },
+        "checks": {
+          "de": [
+            "Führungen und Spindeln auf Verschmutzung oder ungewöhnliche Bewegung prüfen",
+            "Riemen auf sichtbaren Verschleiß und Auffälligkeiten kontrollieren",
+            "Lüfter und Lüftungsöffnungen auf Staub oder Blockaden prüfen",
+            "Düse, Extruder und Filamentführung auf Rückstände oder Verschleiß prüfen",
+            "Druckbett und Innenraum auf Rückstände prüfen"
+          ],
+          "en": [
+            "Inspect guides and lead screws for contamination or abnormal motion",
+            "Inspect belts for visible wear or irregularities",
+            "Inspect fans and vents for dust or blockage",
+            "Inspect nozzle, extruder and filament path for residue or wear",
+            "Inspect build plate and chamber for debris"
+          ]
+        },
+        "note": {
+          "de": "250 Druckstunden oder 3 Monate, je nachdem was zuerst erreicht wird. Eigene itzStats-Empfehlung zur Kontrolle, keine Herstellerfrist. Nicht pauschal ölen, fetten, nachspannen, zerlegen oder Teile ersetzen. Modellanleitung und Druckermeldungen beachten; bei unbekannter Wartungshistorie keinen falschen Status anzeigen.",
+          "en": "Every 250 print hours or 3 calendar months, whichever comes first. itzStats inspection recommendation, not a manufacturer interval. Do not prescribe blanket lubrication, tension adjustment, disassembly or replacement. Follow model documentation and printer alerts; unknown maintenance history stays unknown."
+        },
+        "user_adjustable": true
+      },
+      {
+        "id": "print_surface",
+        "label": {
+          "de": "Druckplatte und Druckraum auf Rückstände prüfen",
+          "en": "Inspect build plate and print area for debris"
+        },
+        "trigger": {
+          "kind": "event",
+          "name": "before_print"
+        },
+        "notification": false
+      },
+      {
+        "id": "abnormal_condition",
+        "label": {
+          "de": "Auffälligkeiten überprüfen",
+          "en": "Investigate abnormal condition"
+        },
+        "trigger": {
+          "kind": "event",
+          "name": "abnormal_noise_quality_or_printer_alert"
+        },
+        "notification": false
+      }
+    ]
   }
 }
