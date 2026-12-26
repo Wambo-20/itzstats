@@ -90,6 +90,7 @@ var headerLine = regexp.MustCompile("(?im)^;\\s*(?:total )?filament (?:used|leng
 
 func header(data []byte) []Material {
 	var g, m float64
+ var seenG,seenM bool
 	for _, row := range headerLine.FindAllSubmatch(data, -1) {
 		v := 0.0
 		for _, p := range strings.FieldsFunc(string(row[2]), func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\t' }) {
@@ -101,14 +102,18 @@ func header(data []byte) []Material {
 		}
 		switch strings.ToLower(string(row[1])) {
 		case "g":
+ seenG=true
 			g = v
 		case "mm":
+ seenM=true
 			m = v / 1000
 		case "m":
+ seenM=true
 			m = v
 		}
 	}
-	if (g > 0 || m > 0) && g < 1e6 && m < 1e6 {
+	if seenG&&seenM&&g==0&&m==0 {return zeroMaterial()}
+ if (g > 0 || m > 0) && g < 1e6 && m < 1e6 {
 		return []Material{{Grams: g, Meters: m, Type: "G-Code"}}
 	}
 	return nil
@@ -117,6 +122,7 @@ func usage(data []byte, j Job) ([]Material, string) {
 	plate := plateName(j)
 	parts, e := parse3mf(data, plate)
 	if e == nil {
+ if explicitZero(parts){return parts,"3MF · kein Filament geplant"}
 		var g, m float64
 		for _, p := range parts {
 			g += p.Grams
@@ -176,6 +182,7 @@ func day(t time.Time) int64 {
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC).Unix() / 86400
 }
 func series(jobs []Job, t time.Time) (int, int) {
+ jobs=awardJobs(jobs,t)
 	days := map[int64]bool{}
 	for _, j := range jobs {
 		if j.State == "FINISH" && j.Last > 0 && j.Last <= t.Unix() {

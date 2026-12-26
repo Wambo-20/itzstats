@@ -36,6 +36,8 @@ type Job struct {
 	CachePlan                                            int64
 	Remaining                                            int
 	RemainingAt                                          int64
+	Plausibility, PlausibilityReason                     string `json:",omitempty"`
+	RankCandidate                                        bool `json:",omitempty"`
 	Parts                                                []Material
 }
 type Packet struct {
@@ -157,7 +159,13 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 						Key   string `xml:"key,attr"`
 						Value string `xml:"value,attr"`
 					} `xml:"metadata"`
-					Parts []Material `xml:"filament"`
+					Parts []struct {
+ Type string `xml:"type,attr"`
+ Color string `xml:"color,attr"`
+ Grams *float64 `xml:"used_g,attr"`
+ Meters *float64 `xml:"used_m,attr"`
+ ID string `xml:"id,attr"`
+ } `xml:"filament"`
 				} `xml:"plate"`
 			}
 			if e = xml.NewDecoder(io.LimitReader(r, 4<<20)).Decode(&doc); e != nil {
@@ -174,7 +182,9 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 					continue
 				}
 				var valid []Material
-				for _, m := range p.Parts {
+				knownZero:=len(p.Parts)>0
+				for _, raw := range p.Parts {
+ m:=Material{Type:raw.Type,Color:raw.Color,ID:raw.ID};if raw.Grams!=nil {m.Grams=*raw.Grams};if raw.Meters!=nil {m.Meters=*raw.Meters};if raw.Grams==nil||raw.Meters==nil||m.Grams!=0||m.Meters!=0 {knownZero=false}
 					if (m.Grams > 0 || m.Meters > 0) && m.Grams >= 0 && m.Grams < 1e6 && m.Meters >= 0 && m.Meters < 1e6 {
 						valid = append(valid, m)
 					}
@@ -182,6 +192,7 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 				if len(valid) > 0 {
 					return valid, nil
 				}
+ if knownZero{return zeroMaterial(),nil}
 			}
 		}
 	}

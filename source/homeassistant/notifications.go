@@ -118,6 +118,7 @@ func awardText(g Category, i int, tone string) string {
 }
 func pickText(ss ...string) string { return ss[rand.Intn(len(ss))] }
 func successfulOn(jobs []Job, t time.Time) bool {
+ jobs=awardJobs(jobs,t)
 	for _, j := range jobs {
 		if j.State == "FINISH" && j.Last > 0 && j.Last <= t.Unix() && day(time.Unix(j.Last, 0).In(t.Location())) == day(t) {
 			return true

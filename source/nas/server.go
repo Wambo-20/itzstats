@@ -216,6 +216,7 @@ func request(op string, d Device) (any, error) {
 		}
 		jobs := rows[Job]("jobs")
 		now := time.Now()
+ jobs=checkedJobs(jobs,now)
 		cur, best := series(jobs, now)
 		return map[string]any{"devices": ss, "jobs": jobs, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":

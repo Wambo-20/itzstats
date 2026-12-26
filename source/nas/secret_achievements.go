@@ -76,7 +76,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
    if len(color)==6 { if _,err:=hex.DecodeString(color); err==nil { colors[color]=true } }
   }
   if len(colors)>=4 { unlock(2,j.Last) }
-  if j.Seconds>=48*3600 { unlock(3,j.Last) }
+  if j.Seconds>=48*3600 && j.Plausibility!="review" { unlock(3,j.Last) }
   if f:=lastFailure[j.SN]; j.SN!="" && f>0 && j.Last>f && j.Last-f<=86400 { unlock(5,j.Last) }
   if when.Month()==time.December && when.Day()>=24 && when.Day()<=26 { unlock(6,j.Last) }
   if when.Month()==time.January && when.Day()==1 { unlock(7,j.Last) }

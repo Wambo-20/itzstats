@@ -146,7 +146,7 @@ function closeModal(){if(modalBack){const back=modalBack;modalBack=null;back()}e
 $('modal').addEventListener('cancel',e=>{if(modalBack){e.preventDefault();closeModal()}})
 
 const fmt=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d}),len=n=>n>=1000?fmt(n/1000,3)+' km':n?fmt(n,3)+' m':'–',mass=n=>n>=1000?fmt(n/1000,2)+' kg':n?fmt(n,2)+' g':'–'
-function total(jobs,key){return jobs.reduce((n,j)=>n+(j.State==='FINISH'?(j.Parts||[]).reduce((a,p)=>a+p[key],0):0),0)}
+function total(jobs,key){return jobs.reduce((n,j)=>n+(j.State==='FINISH'&&j.Plausibility!=='excluded'?(j.Parts||[]).reduce((a,p)=>a+p[key],0):0),0)}
 const status={RUNNING:'Druckt',PREPARE:'Vorbereitung',PAUSE:'Pausiert',FINISH:'Fertig',FAILED:'Fehler / Abbruch',IDLE:'Ende unklar',UNKNOWN:'Lücke',SLICING:'Slicing'}
 const date=j=>new Date(j.Start*1000)
 let shift=0,mode='g'
@@ -346,7 +346,7 @@ async function fix(i){
  try{await rpc('retry',{Name:j.ID});await refresh();if(el.isConnected)historyView()}catch(e){if(el.isConnected)el.textContent=e.message}
 }
 function breakdown(){
- const jobs=shown.filter(j=>j.State==='FINISH'),n=jobs.length
+ const jobs=shown.filter(j=>j.State==='FINISH'&&j.Plausibility!=='excluded'),n=jobs.length
  let secs=jobs.map(j=>j.Seconds),valid=jobs.filter(j=>j.Parts?.length),ds=state.devices
  let fields=[['Erfolgreich',n],['Fehler oder Abbruch',shown.filter(j=>j.State==='FAILED').length],['Ohne Verbrauchsdaten',n-valid.length],['Längster erfasster Druck',n?fmt(Math.max(...secs)/60)+' min':'–'],['Ø pro Druck mit Daten',mass(total(valid,'Grams')/(valid.length||1))]]
  modal('Details im Zeitraum',fields.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'<p><b>Nach Drucker</b></p>'+[...new Set(shown.map(j=>j.SN))].map(sn=>{let a=shown.filter(j=>j.SN===sn);return '<div class="row"><div>'+esc(ds.find(d=>d.SN===sn)?.Name||sn)+'<small>'+a.length+' Aufträge</small></div><b>'+mass(total(a,'Grams'))+'</b></div>'}).join(''))
@@ -372,19 +372,20 @@ function paint(){
  let label=period===-1?start.toLocaleDateString('de-DE',{dateStyle:'long'}):period===0?start.toLocaleDateString('de-DE')+' bis '+new Date(end-1).toLocaleDateString('de-DE'):period===1?start.toLocaleDateString('de-DE',{month:'long',year:'numeric'}):String(y)
  $('nav').innerHTML=period===3?'Seit Beginn der Aufzeichnung':'<button class="plain" onclick="move(-1)">‹</button>'+label+'<button class="plain" '+(shift===0?'disabled':'')+' onclick="move(1)">›</button>'
  shown=jobs.filter(j=>(!$('filter').value||j.SN===$('filter').value)&&date(j)>=start&&date(j)<end)
- spoolUpdate(shown,ds)
- let complete=shown.filter(j=>j.State==='FINISH'),ended=shown.filter(j=>['FINISH','FAILED'].includes(j.State)),measured=complete.filter(j=>j.Parts?.length),secs=shown.reduce((a,j)=>a+j.Seconds,0)
- $('length').textContent=len(total(shown,'Meters'));$('weight').textContent=mass(total(shown,'Grams'))
- $('duration').textContent=secs>=3600?fmt(secs/3600)+' h':fmt(secs/60)+' min';$('count').textContent=fmt(shown.length);$('success').textContent=ended.length?fmt(100*complete.length/ended.length)+' %':'–'
+ let counted=shown.filter(j=>j.Plausibility!=='excluded')
+ spoolUpdate(counted,ds)
+ let complete=counted.filter(j=>j.State==='FINISH'),ended=counted.filter(j=>['FINISH','FAILED'].includes(j.State)),measured=complete.filter(j=>j.Parts?.length),secs=counted.reduce((a,j)=>a+j.Seconds,0)
+ $('length').textContent=len(total(counted,'Meters'));$('weight').textContent=mass(total(counted,'Grams'))
+ $('duration').textContent=secs>=3600?fmt(secs/3600)+' h':fmt(secs/60)+' min';$('count').textContent=fmt(counted.length);$('success').textContent=ended.length?fmt(100*complete.length/ended.length)+' %':'–'
  let labels=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],idx=d=>d.getMonth(),name='Monat'
  if(period===-1){labels=Array.from({length:12},(_,i)=>String(i*2).padStart(2,'0')+' h');idx=d=>Math.floor(d.getHours()/2);name='2 Stunden'}
  if(period===0){labels=['Mo','Di','Mi','Do','Fr','Sa','So'];idx=d=>(d.getDay()+6)%7;name='Tag'}
  if(period===1){labels=Array.from({length:Math.ceil(new Date(y,m+1,0).getDate()/7)},(_,i)=>'ab '+(i*7+1)+'.');idx=d=>Math.floor((d.getDate()-1)/7);name='7 Tage'}
- if(period===3&&shown.some(j=>date(j).getFullYear()!==today.getFullYear())){labels=[...new Set(shown.map(j=>date(j).getFullYear()))].sort();idx=d=>labels.indexOf(d.getFullYear());name='Jahr'}
+ if(period===3&&counted.some(j=>date(j).getFullYear()!==today.getFullYear())){labels=[...new Set(counted.map(j=>date(j).getFullYear()))].sort();idx=d=>labels.indexOf(d.getFullYear());name='Jahr'}
  let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}
- let vals=labels.map((_,i)=>{let a=shown.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})
+ let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})
  let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)
- $('graph').innerHTML=!shown.length?'<div class="empty"><h3>'+(ds.length?'Noch keine Drucke in diesem Zeitraum':'Deinen ersten Drucker verbinden')+'</h3><p>'+(ds.length?'Der Green erfasst neue Drucke auch bei ausgeschaltetem PC.':'Dein Drucker bleibt mit Bambu Handy verbunden. Die Statistik liegt auf deinem Home Assistant.')+'</p><button class="blue" onclick="devices()">'+(ds.length?'Verbindung prüfen':'Drucker anzeigen')+'</button></div>':'<div class="chart"><div class="flex"><h3>'+(mode==='g'||mode==='m'?'Verbrauch':options[mode])+' pro '+name+'</h3><select id="chartMode" onchange="mode=this.value;paint()">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(k===mode?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="bars">'+labels.map((l,i)=>'<div title="'+l+' · '+val(vals[i])+'"><i style="height:'+100*vals[i]/Math.max(.000001,...vals)+'%"></i><span>'+l+'</span></div>').join('')+'</div><small>Verbrauchsdaten für '+measured.length+' von '+complete.length+' erfolgreichen Drucken. Druckzeit nur während der Erfassung.</small></div>'
+ $('graph').innerHTML=!counted.length?'<div class="empty"><h3>'+(ds.length?'Noch keine Drucke in diesem Zeitraum':'Deinen ersten Drucker verbinden')+'</h3><p>'+(ds.length?'Der Green erfasst neue Drucke auch bei ausgeschaltetem PC.':'Dein Drucker bleibt mit Bambu Handy verbunden. Die Statistik liegt auf deinem Home Assistant.')+'</p><button class="blue" onclick="devices()">'+(ds.length?'Verbindung prüfen':'Drucker anzeigen')+'</button></div>':'<div class="chart"><div class="flex"><h3>'+(mode==='g'||mode==='m'?'Verbrauch':options[mode])+' pro '+name+'</h3><select id="chartMode" onchange="mode=this.value;paint()">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(k===mode?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="bars">'+labels.map((l,i)=>'<div title="'+l+' · '+val(vals[i])+'"><i style="height:'+100*vals[i]/Math.max(.000001,...vals)+'%"></i><span>'+l+'</span></div>').join('')+'</div><small>Verbrauchsdaten für '+measured.length+' von '+complete.length+' erfolgreichen Drucken. Druckzeit nur während der Erfassung.</small></div>'
  let daily=jobs.filter(j=>date(j)>=today)
  $('quick').innerHTML='<small>Heute · geschätzt</small><div class="big">'+len(total(daily,'Meters'))+'</div><p class="weight">'+mass(total(daily,'Grams'))+'</p>'+ds.map(d=>'<div class="row"><div>' +light(d)+''+esc(d.Name)+'</div><b>'+len(total(daily.filter(j=>j.SN===d.SN),'Meters'))+'</b></div>').join('')+'<button class="wide" onclick="rpc(\'full\')">Statistik öffnen</button>'
 }
@@ -427,7 +428,7 @@ function spoolShadow(ctx){
 }
 function favoriteFilament(jobs){
  const groups=new Map();let total=0
- for(const j of jobs)if(j.State==='FINISH')for(const p of j.Parts||[]){
+ for(const j of jobs)if(j.State==='FINISH'&&j.Plausibility!=='excluded')for(const p of j.Parts||[]){
   const g=Number(p.Grams);if(!Number.isFinite(g)||g<=0)continue
   total+=g;const type=(p.Type||'Unbekannt').trim()||'Unbekannt',color=/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p.Color)?p.Color.slice(0,7).toUpperCase():''
   const k=JSON.stringify([type.toUpperCase(),color]),a=groups.get(k)||{type,color,grams:0};a.grams+=g;groups.set(k,a)
@@ -498,8 +499,8 @@ function setupBambu(d,edit=false){modal(edit?'Verbindung':'Drucker hinzufügen',
 function materials(){let data=new Map()
  for(let j of shown)if(j.State==='FINISH')for(let p of j.Parts||[]){let key=(p.Type||'Unbekannt')+' '+(p.Color||'');if(!data.has(key))data.set(key,{g:0,m:0,c:p.Color});let a=data.get(key);a.g+=p.Grams;a.m+=p.Meters}
  modal('Material und Farben','<p class="tiny">Aktueller Filter · Schätzwerte aus erfolgreichen Drucken</p>'+(data.size?[...data].sort((a,b)=>b[1].g-a[1].g).map(([k,a])=>'<div class="row"><div><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(a.c)?a.c:'#ddd')+'"></i> '+esc(k)+'</div><div class="right"><b>'+mass(a.g)+'</b><small>'+len(a.m)+'</small></div></div>').join(''):'Noch keine Materialdaten vorhanden.'))}
-function filterMissing(checked){document.querySelectorAll(".historyEntry").forEach(e=>e.hidden=checked&&e.dataset.missing!=="yes")}
-function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.length+' Aufträge. Aufklappen für Material und Plandaten. Abbrüche zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min erfasst '+(j.Partial?'· Lücke möglich':'')+' '+(j.Nozzle?'· Düse '+esc(j.Nozzle)+' mm':'')+'<br>'+esc(j.Note)+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(p.Type)+' '+esc(p.Color)+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+(j.State==='FINISH'&&!j.Parts?.length?(sourceMode==='local'?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">Datei erneut prüfen</button>':'<span class="tiny">Dateiprüfung auf dem Server</span>'):'')+'</details>').join('')+'</div>')}
+function filterMissing(){const missing=$("missingOnly").checked,review=$("reviewOnly").checked;document.querySelectorAll(".historyEntry").forEach(e=>e.hidden=(missing&&e.dataset.missing!=="yes")||(review&&!["review","excluded"].includes(e.dataset.check)))}
+function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.length+' Aufträge. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min erfasst '+(j.Partial?'· Lücke möglich':'')+' '+(j.Nozzle?'· Düse '+esc(j.Nozzle)+' mm':'')+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(p.Type)+' '+esc(p.Color)+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+(j.State==='FINISH'&&!j.Parts?.length?(sourceMode==='local'?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">Datei erneut prüfen</button>':'<span class="tiny">Dateiprüfung auf dem Server</span>'):'')+'</details>').join('')+'</div>')}
 
 function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
 function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}
@@ -621,7 +622,7 @@ function renderMaintenance(){
  for(const b of document.querySelectorAll('[data-maint-done]'))b.onclick=async()=>{if(!confirm('Wurde diese Wartung tatsächlich durchgeführt?'))return;b.disabled=true;try{await rpc('maintenanceDone',{SN:d.SN,Name:profile.tasks[+b.dataset.maintDone].id});maintenanceView(maintenanceBack)}catch(e){notify(e.message);b.disabled=false}}
 }
 
-function yearStats(jobs,year){const selected=jobs.filter(j=>['FINISH','FAILED'].includes(j.State)&&j.Last>0&&new Date(j.Last*1000).getFullYear()===year),ok=selected.filter(j=>j.State==='FINISH'),measured=ok.filter(j=>j.Parts?.length);
+function yearStats(jobs,year){const selected=jobs.filter(j=>j.Plausibility!=='excluded'&&['FINISH','FAILED'].includes(j.State)&&j.Last>0&&new Date(j.Last*1000).getFullYear()===year),ok=selected.filter(j=>j.State==='FINISH'),measured=ok.filter(j=>j.Parts?.length);
  return {count:ok.length,measured:measured.length,grams:total(ok,'Grams'),meters:total(ok,'Meters'),hours:ok.reduce((a,j)=>a+Math.max(0,j.Seconds||0),0)/3600,longest:ok.reduce((a,j)=>Math.max(a,j.Seconds||0),0)/3600,printers:new Set(ok.map(j=>j.SN)).size}
 }
 let recapYear=new Date().getFullYear();

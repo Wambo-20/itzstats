@@ -471,5 +471,6 @@ func prusaMaterials(mm, g []float64, types, colors []string) ([]Material, error)
 		}
 		parts = append(parts, p)
 	}
-	return parts, nil
+	if len(parts)==0 {return zeroMaterial(),nil}
+ return parts, nil
 }

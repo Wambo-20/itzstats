@@ -440,6 +440,7 @@ func localRequest(op string, d Device) (any, error) {
 		a, _ := startup("")
 		jobs := rows[Job]("jobs")
 		now := time.Now()
+ jobs=checkedJobs(jobs,now)
 		cur, best := series(jobs, now)
 		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":

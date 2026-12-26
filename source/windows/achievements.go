@@ -65,6 +65,7 @@ func pinImage(key string) (string, error) {
 	return "", fmt.Errorf("Kategorie unbekannt")
 }
 func collections(jobs []Job, t time.Time) []Collection {
+ jobs=awardJobs(jobs,t)
 	const firstYear = 2027
 	years := map[int]bool{max(t.Year(), firstYear): true}
 	for _, j := range jobs {
@@ -129,7 +130,7 @@ func collections(jobs []Job, t time.Time) []Collection {
 			if j.Seconds > 0 {
 				vals[4] += float64(j.Seconds) / 3600
 				// Count only recorded running seconds; unobserved gaps are not added.
-				vals[5] = max(vals[5], float64(j.Seconds)/3600)
+				if j.Plausibility!="review" {vals[5] = max(vals[5], float64(j.Seconds)/3600)}
 			}
 			for i := range c.Categories {
 				for k := range c.Categories[i].Pins {
