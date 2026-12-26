@@ -138,6 +138,10 @@ func first(s string) string {
 }
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "uiSettings":
+		return readUISettings(root)
+	case "uiSettingsSave":
+		return writeUISettings(root, d.Secret)
 	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
 		return maintenanceRequest(op, d)
 	case "storyName":

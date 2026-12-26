@@ -61,15 +61,49 @@ html[data-theme="dark"] .pinCell .progress{background:#43536c}
 .maintenanceTask .flex{flex-wrap:wrap}
 .noticeItem{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
 .noticeActions{display:flex;justify-content:flex-end;gap:8px}
+
+/* Compact desktop rail. Expanding it reveals labels without changing navigation. */
+body{--rail:64px;--railBg:#f1f5fb;padding-left:var(--rail)}
+body.railExpanded{--rail:192px}
+.appRail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--railBg);border-right:1px solid var(--line);z-index:6;display:flex;flex-direction:column;padding:14px 8px;gap:12px;overflow:auto;scrollbar-width:thin}
+.appRail button{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;height:44px;min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--muted);padding:0 10px;white-space:nowrap;box-shadow:none}
+.appRail button svg{width:23px;height:23px;flex-shrink:0}
+.appRail button span{display:none;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.appRail .railItems{display:flex;flex-direction:column;gap:5px}
+.appRail .railToggle{margin-bottom:3px}
+.appRail button.active{background:#dcecff;color:#0762cc;font-weight:650}
+.appRail button:hover{background:#e2ebf8;color:#075abd}
+.appRail button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.railExpanded .appRail button{justify-content:flex-start}
+.railExpanded .appRail button span{display:block}
+html[data-theme="dark"] body{--railBg:#151e2b}
+html[data-theme="dark"] .appRail button{background:transparent;color:#aab8ca}
+html[data-theme="dark"] .appRail button:hover{background:#29384f;color:#e5efff}
+html[data-theme="dark"] .appRail button.active{background:#263e60;color:#a4ccff}
+.appStatus{justify-content:flex-start}
+.awardGroup .awardRule{margin:-5px 0 12px;color:var(--muted);font-size:13px;letter-spacing:0;line-height:1.45}
+.pinDetail .pinRule{max-width:340px;text-align:center;color:var(--muted);line-height:1.5;margin:3px 0}
+.showcaseIntro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 20px}
+.showcaseIntro strong{font-size:34px;letter-spacing:-.05em}
+.showcaseIntro .tiny{margin:0}
+.showcaseGroup{border-top:1px solid var(--line);padding:18px 0}
+.showcaseGroup .pinGrid{margin-top:10px}
+.showcaseEmpty{padding:24px;text-align:center;border:1px solid var(--line);border-radius:16px}
+.showcaseEmpty p{color:var(--muted)}
+@media(max-width:720px){body.railExpanded{--rail:64px}.railExpanded .appRail button{justify-content:center}.railExpanded .appRail button span{display:none}#railToggle{display:none}}
+@media(max-width:520px){body{--rail:46px}.appRail{padding:8px 4px;gap:4px}.appRail button{height:39px;min-height:39px;padding:0 5px}.appRail button svg{width:21px;height:21px}.appRail .railItems{gap:4px}.brand{gap:4px}.headerActions{gap:2px}}
+body[data-platform="windows"] .appRail{display:flex}
+@media(max-width:520px){body[data-platform="windows"]{padding-left:0}body[data-platform="windows"] .appRail{display:none}}
 </style>
-<main><header><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" stroke="white" fill="none" stroke-width="1.45"><ellipse cx="16" cy="7" rx="11" ry="4"/><ellipse cx="16" cy="7" rx="4" ry="1.5"/><path d="M5 7v2q11 8 22 0V7M8 11v11q8 5 16 0V11M8 20q-7 3 0 6q8 4 16 0q7-3 0-6M8 14q8 5 16 0M8 17q8 5 16 0M8 20q8 5 16 0"/></svg></div>itzStats<button id="series" title="Druckserie" onclick="trophy()"><span class="streakFlame lost" aria-hidden="true">🔥</span> 0</button></div><div class="headerActions"><button id="buddyLauncher" title="Buddy · Meldungen" aria-label="Buddy: Meldungen öffnen" onclick="notificationHistory()"><span class="buddyMascot" aria-hidden="true"></span><span id="buddyCount" hidden></span></button><button class="plain" id="manage" onclick="devices()">Drucker ＋</button></div></header>
+<nav class="appRail" aria-label="Hauptnavigation"><button type="button" class="railToggle" id="railToggle" title="Navigation aufklappen" aria-label="Navigation aufklappen" aria-expanded="false" onclick="toggleRail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Navigation</span></button><div class="railItems"><button type="button" class="railBtn active" data-nav="home" title="Übersicht" aria-label="Übersicht" onclick="railAction('home',()=>railHome())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Übersicht</span></button><button type="button" class="railBtn" data-nav="medals" title="Medaillen" aria-label="Medaillen" onclick="railAction('medals',()=>trophy())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15" r="6"/><path d="m8 10-4-7h5l3 5 3-5h5l-4 7m-6 5 2 2 3-4"/></svg><span>Medaillen</span></button><button type="button" class="railBtn" data-nav="showcase" title="Vitrine" aria-label="Vitrine" onclick="railAction('showcase',()=>showcase())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18M8 20v2m8-2v2"/><circle cx="12" cy="10" r="3"/></svg><span>Vitrine</span></button><button type="button" class="railBtn" data-nav="details" title="Details" aria-label="Details" onclick="railAction('details',()=>breakdown())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-4m4 4V8m4 8V5m4 11v-6"/></svg><span>Details</span></button><button type="button" class="railBtn" data-nav="material" title="Material" aria-label="Material" onclick="railAction('material',()=>materials())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M7 9v8m5-7v8m5-9v8"/></svg><span>Material</span></button><button type="button" class="railBtn" data-nav="history" title="Druckverlauf" aria-label="Druckverlauf" onclick="railAction('history',()=>historyView())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7m2-5v5l3 2"/></svg><span>Druckverlauf</span></button><button type="button" class="railBtn" data-nav="maintenance" title="Wartung" aria-label="Wartung" onclick="railAction('maintenance',()=>maintenanceView())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7 3 3 4-4a6 6 0 0 1-7 8l-7 7-4-4 7-7a6 6 0 0 1 8-7z"/></svg><span>Wartung</span></button><button type="button" class="railBtn" data-nav="recap" title="Jahresrückblick" aria-label="Jahresrückblick" onclick="railAction('recap',()=>yearReview())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3m-10 3h3"/></svg><span>Jahresrückblick</span></button><button type="button" class="railBtn" data-nav="message" title="Meldungen" aria-label="Meldungen" onclick="railAction('message',()=>notificationHistory())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 17H7l-4 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-1 3zM7 8h10M7 12h7"/></svg><span>Meldungen</span></button><button type="button" class="railBtn" data-nav="settings" title="Einstellungen" aria-label="Einstellungen" onclick="railAction('settings',()=>settings())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>Einstellungen</span></button></div></nav><main><header><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" stroke="white" fill="none" stroke-width="1.45"><ellipse cx="16" cy="7" rx="11" ry="4"/><ellipse cx="16" cy="7" rx="4" ry="1.5"/><path d="M5 7v2q11 8 22 0V7M8 11v11q8 5 16 0V11M8 20q-7 3 0 6q8 4 16 0q7-3 0-6M8 14q8 5 16 0M8 17q8 5 16 0M8 20q8 5 16 0"/></svg></div>itzStats<button id="series" title="Druckserie" onclick="trophy()"><span class="streakFlame lost" aria-hidden="true">🔥</span> 0</button></div><div class="headerActions"><button id="buddyLauncher" title="Buddy · Meldungen" aria-label="Buddy: Meldungen öffnen" onclick="notificationHistory()"><span class="buddyMascot" aria-hidden="true"></span><span id="buddyCount" hidden></span></button><button class="plain" id="manage" onclick="devices()">Drucker ＋</button></div></header>
 <p id="syncState" class="tiny" style="margin:6px 0">Datenquelle wird geprüft …</p><button id="updateBanner" class="plain" style="display:none;margin:0 0 8px" onclick="updateView()"></button><section id="full"><div class="flex"><h1>Übersicht</h1><div id="choose"><button id="picked" onclick="toggleList()">Alle Drucker</button><div id="picker" hidden></div></div><select hidden aria-label="Druckerauswahl" id="filter" onchange="paint()"><option value="">Alle Drucker</option></select></div>
 <div class="hero"><button class="spoolLive" type="button" onclick="filamentCard()" aria-label="Dein meistgedrucktes Filament"><canvas id="spoolCanvas" width="1152" height="768"></canvas></button><div class="segment" id="period"></div><div id="nav"></div><p class="headline">Filamentverbrauch</p><div class="big" id="length">–</div><div class="weight" id="weight">–</div></div>
 <div class="stats"><div><small>Druckzeit</small><b id="duration">–</b></div><div><small>Druckaufträge</small><b id="count">–</b></div><div><small>Erfolgsquote</small><b id="success">–</b></div></div>
-<section id="graph"></section><footer><span class="tiny"><span id="syncFooter">Noch keine Datenquelle</span></span><button class="plain" onclick="trophy()">Medaillen</button><button class="plain" onclick="breakdown()">Details</button><button class="plain" onclick="materials()">Material</button><button class="plain" onclick="historyView()">Druckverlauf</button><button class="plain" onclick="notificationHistory()">Meldungen</button><button class="plain" onclick="settings()">Einstellungen</button></footer></section>
+<section id="graph"></section><footer class="appStatus"><span class="tiny"><span id="syncFooter">Noch keine Datenquelle</span></span></footer></section>
 <section id="quick"></section></main>
 <dialog id="modal"><div class="flex modalHead"><h2 id="title"></h2><button id="modalClose" class="plain" onclick="closeModal()" aria-label="Schließen">✕</button></div><div id="body"></div></dialog><div id="notice"></div><aside id="buddy" hidden><div class="buddyFace"><span class="buddyMascot" aria-hidden="true"></span></div><div id="buddyPin"></div><div class="buddyCopy"><b id="buddyTitle"></b><small id="buddyText"></small><button class="plain" id="buddyLink" onclick="openBuddyMessage()">Meldungen</button></div><button class="plain buddyClose" onclick="$('buddy').hidden=true" aria-label="Schließen">✕</button></aside>
 <script>
+document.body.dataset.platform="windows";
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 let seq=0,pending={},state={devices:[],jobs:[]},period=3,shown=[],timer
 function done(id,value,error){let p=pending[id];delete pending[id];if(p)error?p.reject(Error(error)):p.resolve(value)}
@@ -132,10 +166,41 @@ async function trophy(){
  pinCollections=c;selectedCollection=selectedCollection===null?c[0].Year:selectedCollection
  renderPins()
 }
+
+const awardRules={
+ streak:'An aufeinanderfolgenden Kalendertagen mindestens einen Druck erfolgreich abschließen. Mehrere Drucke am selben Tag zählen als ein Tag. Ein fehlender Tag unterbricht die Serie.',
+ distance:'Die Filamentlänge aller erfolgreich abgeschlossenen Drucke mit verfügbaren Verbrauchsdaten wird addiert. Abbrüche zählen nicht.',
+ weight:'Das Filamentgewicht aller erfolgreich abgeschlossenen Drucke mit verfügbaren Verbrauchsdaten wird addiert. Abbrüche zählen nicht.',
+ prints:'Jeder erfolgreich abgeschlossene Druckauftrag zählt einmal. Abgebrochene und fehlgeschlagene Drucke zählen nicht.',
+ time:'Die erfasste Laufzeit aller erfolgreich abgeschlossenen Drucke wird addiert. Pausen und nicht erfasste Zeit werden nicht hinzugerechnet.',
+ marathon:'Ein einzelner Druck muss erfolgreich abgeschlossen sein und mindestens die angegebene erfasste Laufzeit erreichen. Mehrere Drucke werden nicht addiert.'
+};
+function pinRule(g,p){const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
+let showcaseScroll=0,showcaseItems=[];
+async function showcase(){
+ modal('Medaillenvitrine','<p class="tiny">Deine Auszeichnungen werden geladen …</p>');$('modal').classList.add('collection');
+ const epoch=modalEpoch;
+ try{const c=await rpc('achievements');if(epoch!==modalEpoch||!$('modal').open)return;pinCollections=c;renderShowcase()}catch(e){if(epoch===modalEpoch)modal('Medaillenvitrine','<p>'+esc(e.message)+'</p>')}
+}
+function renderShowcase(restore=false){
+ showcaseItems=[];const groups=pinCollections.map(c=>({c,items:c.Categories.flatMap((g,gi)=>g.Pins.map((p,i)=>({year:c.Year,g,gi,p,i})).filter(x=>x.p.Date>0)).sort((a,b)=>b.p.Date-a.p.Date)})).filter(x=>x.items.length);
+ const n=groups.reduce((a,x)=>a+x.items.length,0);
+ const content=groups.map(({c,items})=>'<section class="showcaseGroup"><h3>'+esc(c.Year?'Jahreskollektion '+c.Year:'Lebenswerk')+' <small>'+items.length+' gesammelt</small></h3><div class="pinGrid">'+items.map(x=>{const idx=showcaseItems.push(x)-1;return '<button class="pinCell" onclick="openShowcasePin('+idx+')">'+pinArt(x.g,x.i,x.p)+'<b>'+esc(pinLabel(x.g,x.p))+'</b><small>'+esc(x.g.Title)+'</small><small>'+esc(pinDate(x.p))+'</small></button>'}).join('')+'</div></section>').join('');
+ modal('Medaillenvitrine','<div class="showcaseIntro"><div><strong>'+n+'</strong><p class="tiny">Gesammelte Medaillen</p></div><button class="plain" onclick="trophy()">Alle Medaillen ansehen ›</button></div>'+(n?content:'<div class="showcaseEmpty"><h3>Deine Vitrine ist noch leer</h3><p>Erreichte Meilensteine erscheinen hier automatisch.</p><button class="blue" onclick="trophy()">Medaillen entdecken</button></div>')+'<p class="tiny">Jahreskollektionen und Lebenswerk werden getrennt ausgestellt.</p>');
+ $('modal').classList.add('collection');if(restore)$('body').scrollTop=showcaseScroll;loadPinSheets().catch(e=>notify(e.message));
+}
+function openShowcasePin(i){const x=showcaseItems[i];if(!x)return;showcaseScroll=$('body').scrollTop;selectedCollection=x.year;pinDetails(x.gi,x.i,()=>renderShowcase(true),'Vitrine')}
+function railActive(k){for(const b of document.querySelectorAll('.railBtn')){b.classList.toggle('active',b.dataset.nav===k);if(b.dataset.nav===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
+function railHome(){if($('modal').open)$('modal').close();railActive('home')}
+function railAction(k,fn){railActive(k);fn()}
+$('modal').addEventListener('close',()=>railActive('home'));
+function toggleRail(){uiPrefs.Expanded=!uiPrefs.Expanded;applyRail();saveUIPrefs()}
+function applyRail(){document.body.classList.toggle('railExpanded',!!uiPrefs.Expanded);$('railToggle').setAttribute('aria-expanded',String(!!uiPrefs.Expanded));$('railToggle').title=uiPrefs.Expanded?'Navigation einklappen':'Navigation aufklappen';$('railToggle').setAttribute('aria-label',$('railToggle').title)}
+
 function renderPins(restore=false){
  let c=pinCollections.find(x=>x.Year===selectedCollection)||pinCollections[0];if(!c)return
  selectedCollection=c.Year
- modal('Medaillen','<div class="yearSelector"><select aria-label="Kollektion" id="pinYear">'+pinCollections.map(x=>'<option value="'+x.Year+'" '+(x.Year===c.Year?'selected':'')+'>'+(x.Year?'Jahreskollektion '+x.Year:'Lebenswerk')+'</option>').join('')+'</select><small>'+c.Earned+' von '+c.Total+' Pins</small></div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b><small>'+esc(p.Date?pinDate(p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/p.Goal*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
+ modal('Medaillen','<div class="yearSelector"><select aria-label="Kollektion" id="pinYear">'+pinCollections.map(x=>'<option value="'+x.Year+'" '+(x.Year===c.Year?'selected':'')+'>'+(x.Year?'Jahreskollektion '+x.Year:'Lebenswerk')+'</option>').join('')+'</select><small>'+c.Earned+' von '+c.Total+' Pins</small><button class="plain" onclick="showcase()">Vitrine ›</button></div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><p class="awardRule">'+esc(awardRules[g.Key]||'')+'</p><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b><small>'+esc(p.Date?pinDate(p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/p.Goal*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
  $('modal').classList.add('collection');if(restore)$('body').scrollTop=collectionScroll;$('pinYear').onchange=e=>{selectedCollection=+e.target.value;renderPins()};loadPinSheets().catch(e=>notify(e.message))
 }
 // Story cards are rendered locally from the selected, genuinely earned pin.
@@ -235,7 +300,7 @@ function pinDetails(gi,i,from=null,fromLabel='Medaillen'){
  if($('modal').classList.contains('collection'))collectionScroll=$('body').scrollTop;
  pinReturn=from||(()=>renderPins(true));pinFrom=fromLabel;
  let c=pinCollections.find(x=>x.Year===selectedCollection),g=c.Categories[gi],p=g.Pins[i]
- modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit)+'</p>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message))
+ modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><p class="tiny pinRule">'+esc(awardRules[g.Key]||'')+'</p><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit)+'</p>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message))
 }
 async function fix(i){
  const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p>')
@@ -397,10 +462,11 @@ function materials(){let data=new Map()
  modal('Material und Farben','<p class="tiny">Aktueller Filter · Schätzwerte aus erfolgreichen Drucken</p>'+(data.size?[...data].sort((a,b)=>b[1].g-a[1].g).map(([k,a])=>'<div class="row"><div><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(a.c)?a.c:'#ddd')+'"></i> '+esc(k)+'</div><div class="right"><b>'+mass(a.g)+'</b><small>'+len(a.m)+'</small></div></div>').join(''):'Noch keine Materialdaten vorhanden.'))}
 function filterMissing(checked){document.querySelectorAll(".historyEntry").forEach(e=>e.hidden=checked&&e.dataset.missing!=="yes")}
 function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.length+' Aufträge. Aufklappen für Material und Plandaten. Abbrüche zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min erfasst '+(j.Partial?'· Lücke möglich':'')+' '+(j.Nozzle?'· Düse '+esc(j.Nozzle)+' mm':'')+'<br>'+esc(j.Note)+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(p.Type)+' '+esc(p.Color)+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+(j.State==='FINISH'&&!j.Parts?.length?(sourceMode==='local'?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">Datei erneut prüfen</button>':'<span class="tiny">Dateiprüfung auf dem Server</span>'):'')+'</details>').join('')+'</div>')}
-let notificationItems=[],messageScroll=0,readEvents=new Set(),dismissedEvents=new Set(),lastEvents=null
-try{dismissedEvents=new Set(JSON.parse(localStorage.getItem('itzstats.buddy.dismissed')||'[]'))}catch(e){}
-try{readEvents=new Set(JSON.parse(localStorage.getItem('itzstats.buddy.read')||'[]'))}catch(e){}
-const eventKey=n=>JSON.stringify([n.At,n.Title,n.Text])
+
+function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
+function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}
+function readLegacyEvents(name){try{return new Set(JSON.parse(localStorage.getItem(name)||'[]').map(raw=>{if(/^\d+:[a-f0-9]{16}$/.test(raw))return raw;const e=JSON.parse(raw);return eventKey({At:e[0],Title:e[1],Text:e[2]})}))}catch(e){return new Set()}}
+let notificationItems=[],messageScroll=0,readEvents=readLegacyEvents('itzstats.buddy.read'),dismissedEvents=readLegacyEvents('itzstats.buddy.dismissed'),lastEvents=null;
 function awardReference(title,collections){
  const match=title.replace(/ \(\+\d+ Meldungen\)$/, '').match(/^(.+) · ([0-9.]+) (.+) \(([^)]+)\)$/)
  if(!match)return null
@@ -411,7 +477,7 @@ function awardReference(title,collections){
  return null
 }
 function updateBuddyCount(list){const n=list.filter(n=>!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).length;$('buddyCount').hidden=!n;$('buddyCount').textContent=n>99?'99+':n}
-function markRead(list){for(const n of list)readEvents.add(eventKey(n));try{localStorage.setItem('itzstats.buddy.read',JSON.stringify([...readEvents]))}catch(e){}updateBuddyCount(list)}
+function markRead(list){let changed=false;for(const n of list){const k=eventKey(n);if(!readEvents.has(k)){readEvents.add(k);changed=true}}if(changed)saveUIPrefs();updateBuddyCount(list)}
 async function notificationHistory(restore=false,openTitle=null){
  $('buddy').hidden=true;
  modal('Meldungen','<p class="tiny">Deine Meldungen werden geladen …</p>');$('modal').classList.add('messages');
@@ -428,11 +494,11 @@ async function notificationHistory(restore=false,openTitle=null){
  $('modal').classList.add('messages');if(restore)$('body').scrollTop=messageScroll;markRead(list||[]);loadPinSheets().catch(e=>notify(e.message));
  if(openTitle){const name=openTitle.replace(/ \(\+\d+ Meldungen\)$/, '');const i=notificationItems.findIndex(x=>x.ref&&x.n.Title===name);if(i>=0)openNotificationPin(i)}
 }
-function storeDismissed(){try{localStorage.setItem('itzstats.buddy.dismissed',JSON.stringify([...dismissedEvents]))}catch(e){notify('Meldungen konnten nicht dauerhaft gespeichert werden.')}}
+function storeDismissed(){saveUIPrefs()}
 function dismissMessage(i){const n=notificationItems[i]?.n;if(!n)return;dismissedEvents.add(eventKey(n));storeDismissed();notificationHistory()}
 function dismissAllMessages(){if(!confirm('Alle sichtbaren Meldungen entfernen? Deine Medaillen bleiben erhalten.'))return;for(const x of notificationItems)dismissedEvents.add(eventKey(x.n));storeDismissed();notificationHistory()}
 function openNotificationPin(i){const ref=notificationItems[i]?.ref;if(!ref)return;messageScroll=$('body').scrollTop;selectedCollection=ref.year;pinDetails(ref.gi,ref.i,()=>notificationHistory(true),'Meldungen')}
-async function pollBuddy(){try{const list=(await rpc('notificationLog'))||[];updateBuddyCount(list);const keys=new Set(list.map(eventKey));
+async function pollBuddy(){if(!uiReady)return;try{const list=(await rpc('notificationLog'))||[];updateBuddyCount(list);const keys=new Set(list.map(eventKey));
  if(lastEvents!==null){const n=list.find(n=>!lastEvents.has(eventKey(n))&&!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n)));if(n&&!$('modal').open&&false)showBuddy(n.Title,n.Text)}
  lastEvents=keys}catch(e){}}
 
@@ -453,10 +519,25 @@ async function sourceSetup(){
  $('serverSource').onclick=()=>{$('sourceForm').innerHTML='<p class="tiny">Auf Home Assistant oder NAS: itzStats → Einstellungen → Windows verbinden. Port 8766 aktivieren. Der PC erfasst dann keine Drucke selbst.</p><form id="hubForm"><label>Private IP-Adresse<input id="hubIP" required value="'+esc(info.IP)+'"></label><label>Verbindungsschlüssel<input id="hubKey" type="password" autocomplete="off" required></label><button class="blue wide" id="hubSave">Verbinden und speichern</button></form>'; $('hubForm').onsubmit=async e=>{e.preventDefault();const b=$('hubSave');b.disabled=true;await save({Name:'server',IP:$('hubIP').value,Secret:$('hubKey').value});if(b.isConnected)b.disabled=false}}
 }
 
+
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
-function currentTheme(){try{return localStorage.getItem('itzstats.theme')||'system'}catch(e){return 'system'}}
+function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
+let uiPrefs={Theme:'system',Expanded:false,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+function currentTheme(){return validTheme(uiPrefs.Theme)}
 function applyTheme(){const c=currentTheme();document.documentElement.dataset.theme=c==='dark'||(c==='system'&&themeQuery.matches)?'dark':'light'}
-function themeView(){modal('Darstellung','<label>Farbschema<select id="themeChoice" style="width:100%;max-width:100%"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>',settings);$('themeChoice').value=currentTheme();$('themeChoice').onchange=e=>{try{localStorage.setItem('itzstats.theme',e.target.value)}catch(err){notify('Einstellung konnte nicht gespeichert werden.')}applyTheme()}}
+function persistedKeys(set){return [...set].slice(-180)}
+function saveUIPrefs(){
+ uiPrefs.Read=persistedKeys(readEvents);uiPrefs.Dismissed=persistedKeys(dismissedEvents);
+ const payload=JSON.stringify(uiPrefs)
+ uiSaveQueue=uiSaveQueue.catch(()=>{}).then(()=>rpc('uiSettingsSave',{Secret:payload})).catch(e=>notify('Einstellungen konnten nicht gespeichert werden. '+e.message));
+ return uiSaveQueue
+}
+async function initUIPrefs(){
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
+ finally{uiReady=true;applyTheme();applyRail()}
+}
+function themeView(){modal('Darstellung','<label>Farbschema<select id="themeChoice" style="width:100%;max-width:100%"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>',settings);$('themeChoice').value=currentTheme();$('themeChoice').onchange=e=>{uiPrefs.Theme=validTheme(e.target.value);applyTheme();saveUIPrefs()}}
 themeQuery.addEventListener('change',applyTheme);applyTheme();
 
 let maintenanceData=null,maintenancePrinter='';
@@ -470,7 +551,7 @@ function maintenanceDue(t,mark,seconds,now){
  else{const base=new Date(mark.At*1000);if(t.kind==='calendar_months'){low=+addMonthsClamped(base,t.min);high=+addMonthsClamped(base,t.max)}else{low=+base+t.min*86400000;high=+base+t.max*86400000}value=+now}
  return value>=high?'Prüfung fällig':value>=low?'Wartungsfenster erreicht':'Noch nicht fällig'
 }
-async function maintenanceView(){modal('Wartung','<p>Wartungsdaten werden geladen …</p>',settings);const epoch=modalEpoch;try{const data=await rpc('maintenanceState');if(epoch!==modalEpoch||!$('modal').open)return;maintenanceData=data;renderMaintenance()}catch(e){if(epoch===modalEpoch)modal('Wartung','<p>'+esc(e.message)+'</p><p>Bei Serverbetrieb muss auch der Server aktualisiert werden.</p>',settings)}}
+async function maintenanceView(){modal('Wartung','<p>Wartungsdaten werden geladen …</p>',settings);const epoch=modalEpoch;try{const data=await rpc('maintenanceState');if(epoch!==modalEpoch||!$('modal').open)return;maintenanceData=data;renderMaintenance()}catch(e){if(epoch===modalEpoch)modal('Wartung','<p>'+esc(e.message)+'</p><p>Für die Wartungsübersicht wird ein itzStats-Server ab 0.6.0 benötigt. Deine Druckstatistiken bleiben unverändert.</p>',settings)}}
 function renderMaintenance(){
  const ds=state.devices||[];if(!ds.length){modal('Wartung','<p>Füge zuerst einen Drucker hinzu.</p>',settings);return}
  if(!ds.some(d=>d.SN===maintenancePrinter))maintenancePrinter=ds[0].SN
@@ -511,7 +592,7 @@ async function yearReview(){
  button.onclick=async()=>{button.disabled=true;input.disabled=true;sel.disabled=true;try{const saved=await rpc('storyNameSave',{Name:input.value});if(!saved)throw Error('Bitte Benutzernamen eingeben.');input.value=saved;draw();button.disabled=true;const path=await rpc('storyExport',{Secret:canvas.toDataURL('image/png')});result.textContent='Gespeichert: '+path;}catch(e){result.textContent=e.message}finally{input.disabled=false;sel.disabled=false;button.disabled=!input.value.trim()}}
 }
 
-function settings(){modal('Einstellungen','<button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="maintenanceView()">Wartung</button><button class="wide" onclick="yearReview()">Jahresrückblick</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p><b>Datenquelle:</b> '+(sourceMode==='local'?'Dieser PC':sourceMode==='server'?'Home Assistant / NAS':'Nicht ausgewählt')+'</p><button class="wide" onclick="sourceSetup()">Datenquelle ändern</button><label><input id="auto" type="checkbox" '+(state.auto?'checked':'')+'> Mit Windows im Hintergrund starten</label><p class="tiny">'+(sourceMode==='local'?'Wenn der PC ausgeschaltet ist, können Drucke fehlen.':'Der Server sammelt weiter, auch wenn Windows aus ist.')+'</p>'+(sourceMode?'<button class="wide" onclick="reminderSettings()">Benachrichtigungen</button>':'')+(sourceMode==='local'?'<button class="wide" id="export">Alle Drucke als CSV exportieren</button><button class="wide" id="importDir">Slicer-Import öffnen</button><button class="wide" id="folder">Lokalen Datenordner öffnen</button>':'')+'<button class="wide" onclick="checkUpdate(true)">Nach Updates suchen</button><button class="wide" id="quit">itzStats beenden</button><p class="tiny">itzStats 0.5.4 · Beta</p>');$('auto').onchange=async e=>{e.target.checked=await rpc('auto',{Name:e.target.checked?'on':'off'})};for(let id of ['export','importDir','folder','quit'])if($(id))$(id).onclick=()=>rpc(id)}
+function settings(){modal('Einstellungen','<button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="maintenanceView()">Wartung</button><button class="wide" onclick="yearReview()">Jahresrückblick</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p><b>Datenquelle:</b> '+(sourceMode==='local'?'Dieser PC':sourceMode==='server'?'Home Assistant / NAS':'Nicht ausgewählt')+'</p><button class="wide" onclick="sourceSetup()">Datenquelle ändern</button><label><input id="auto" type="checkbox" '+(state.auto?'checked':'')+'> Mit Windows im Hintergrund starten</label><p class="tiny">'+(sourceMode==='local'?'Wenn der PC ausgeschaltet ist, können Drucke fehlen.':'Der Server sammelt weiter, auch wenn Windows aus ist.')+'</p>'+(sourceMode?'<button class="wide" onclick="reminderSettings()">Benachrichtigungen</button>':'')+(sourceMode==='local'?'<button class="wide" id="export">Alle Drucke als CSV exportieren</button><button class="wide" id="importDir">Slicer-Import öffnen</button><button class="wide" id="folder">Lokalen Datenordner öffnen</button>':'')+'<button class="wide" onclick="checkUpdate(true)">Nach Updates suchen</button><button class="wide" id="quit">itzStats beenden</button><p class="tiny">itzStats 0.6.0 Test 2 · Beta</p>');$('auto').onchange=async e=>{e.target.checked=await rpc('auto',{Name:e.target.checked?'on':'off'})};for(let id of ['export','importDir','folder','quit'])if($(id))$(id).onclick=()=>rpc(id)}
 let updateInfo=null,updateBusy=false;
 async function checkUpdate(manual=false){
  if(updateBusy)return;updateBusy=true;
@@ -537,6 +618,6 @@ async function installUpdate(){
  finally{installing=false}
 }
 checkUpdate();setInterval(()=>checkUpdate(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});
-rpc('sourceInfo').then(x=>{sourceMode=x.Mode;state.auto=x.auto;if(!sourceMode||(sourceMode==='server'&&!x.IP))sourceSetup();else {refresh();pollBuddy()}})
+initUIPrefs().then(()=>rpc('sourceInfo')).then(x=>{sourceMode=x.Mode;state.auto=x.auto;if(!sourceMode||(sourceMode==='server'&&!x.IP))sourceSetup();else {refresh();pollBuddy()}})
 setInterval(()=>{if(sourceMode)pollBuddy()},8000);setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script>

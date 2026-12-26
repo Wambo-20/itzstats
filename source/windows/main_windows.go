@@ -305,6 +305,10 @@ var sourceMu sync.Mutex
 
 func request(op string, d Device) (any, error) {
 	switch op {
+	case "uiSettings":
+		return readUISettings(root)
+	case "uiSettingsSave":
+		return writeUISettings(root, d.Secret)
 	case "storyName":
 		return storyNameAt(root)
 	case "storyNameSave":
