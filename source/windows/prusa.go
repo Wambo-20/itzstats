@@ -1,0 +1,449 @@
+package main
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"net"
+	"net/http"
+	"net/url"
+	"path"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// All PrusaLink requests are GET-only, restricted to the configured private IPv4.
+type prusaClient struct {
+	base, key string
+	client    *http.Client
+}
+
+func newPrusaClient(ip, key string) *prusaClient {
+	tr := &http.Transport{DialContext: (&net.Dialer{Timeout: 4 * time.Second}).DialContext, MaxIdleConnsPerHost: 2, IdleConnTimeout: 30 * time.Second}
+	return &prusaClient{"http://" + ip, key, &http.Client{Transport: tr, Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+}
+func (c *prusaClient) get(p string) (*http.Response, error) {
+	u, e := url.ParseRequestURI(p)
+	if e != nil || u.IsAbs() || u.Host != "" || !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(u.Path, "\\\r\n\x00") || path.Clean(u.Path) != u.Path {
+		return nil, fmt.Errorf("Ungültiger PrusaLink-Pfad")
+	}
+	r, e := http.NewRequest(http.MethodGet, c.base+p, nil)
+	if e != nil {
+		return nil, e
+	}
+	if c.key != "" {
+		r.Header.Set("X-Api-Key", c.key)
+	}
+	return c.client.Do(r)
+}
+func (c *prusaClient) json(p string, v any) error {
+	r, e := c.get(p)
+	if e != nil {
+		return fmt.Errorf("PrusaLink nicht erreichbar")
+	}
+	defer r.Body.Close()
+	if r.StatusCode == 204 {
+		return io.EOF
+	}
+	if r.StatusCode != 200 {
+		return fmt.Errorf("PrusaLink HTTP %d", r.StatusCode)
+	}
+	b, e := io.ReadAll(io.LimitReader(r.Body, (1<<20)+1))
+	if e != nil || len(b) > 1<<20 || json.Unmarshal(b, v) != nil {
+		return fmt.Errorf("PrusaLink Antwort ungültig")
+	}
+	return nil
+}
+
+type prusaInfo struct {
+	Serial string  `json:"serial"`
+	Nozzle float64 `json:"nozzle_diameter"`
+}
+type prusaJob struct {
+	ID            *int64   `json:"id"`
+	Progress      *float64 `json:"progress"`
+	TimeRemaining *int     `json:"time_remaining"`
+	TimePrinting  *int     `json:"time_printing"`
+	State         string   `json:"state"`
+	File          struct {
+		Name, Path  string
+		DisplayName string `json:"display_name"`
+		Refs        struct{ Download string }
+	}
+}
+type prusaStatus struct {
+	Printer struct{ State string }
+	Job     *prusaJob
+}
+
+func prusaIdentity(serial string) string {
+	h := sha256.Sum256([]byte("prusa:" + serial))
+	return fmt.Sprintf("PRUSA%x", h[:10])[:24]
+}
+func pairPrusa(d Device) (string, error) {
+	key := d.Secret
+	d.Secret = ""
+	d.Pin = ""
+	d.FilePin = ""
+	if !local(d.IP) || strings.TrimSpace(d.Name) == "" || len(d.Name) > 90 || len(key) < 4 || len(key) > 128 || strings.ContainsAny(key, "\r\n\x00") {
+		return "", fmt.Errorf("Name, private IPv4 und PrusaLink-Schlüssel prüfen")
+	}
+	c := newPrusaClient(d.IP, key)
+	defer c.client.CloseIdleConnections()
+	var info prusaInfo
+	if e := c.json("/api/v1/info", &info); e != nil {
+		return "", e
+	}
+	info.Serial = strings.TrimSpace(info.Serial)
+	if info.Serial == "" || len(info.Serial) > 128 {
+		return "", fmt.Errorf("PrusaLink meldet keine gültige Seriennummer")
+	}
+	sn := prusaIdentity(info.Serial)
+	if d.SN != "" && d.SN != sn {
+		return "", fmt.Errorf("Seriennummer stimmt nicht mit dem bestehenden Drucker überein")
+	}
+	d.SN = sn
+	d.HardwareSerial = info.Serial
+	d.Brand = "prusa"
+	var st prusaStatus
+	if e := c.json("/api/v1/status", &st); e != nil {
+		return "", e
+	}
+	if st.Printer.State == "" {
+		return "", fmt.Errorf("Kein Druckerstatus")
+	}
+	for _, v := range rows[Device]("devices") {
+		if v.SN == sn && v.Brand != "prusa" {
+			return "", fmt.Errorf("Geräte-ID bereits belegt")
+		}
+	}
+	var e error
+	d.Secret, e = protect(key, true)
+	if e != nil {
+		return "", e
+	}
+	if e = save("devices", d.SN, d); e != nil {
+		return "", e
+	}
+	start(d, key)
+	return "PrusaLink verbunden · " + info.Serial + " · Beta", nil
+}
+func prusaState(s string) string {
+	switch strings.ToUpper(s) {
+	case "PRINTING":
+		return "RUNNING"
+	case "PAUSED", "ATTENTION":
+		return "PAUSE"
+	case "FINISHED":
+		return "FINISH"
+	case "STOPPED":
+		return "FAILED"
+	default:
+		return "UNKNOWN"
+	}
+}
+func prusaPacket(st prusaStatus) (Packet, bool) {
+	p := Packet{State: prusaState(st.Printer.State)}
+	if st.Job != nil && st.Job.ID != nil && *st.Job.ID >= 0 {
+		p.Task = strconv.FormatInt(*st.Job.ID, 10)
+	}
+	if st.Job != nil && st.Job.Progress != nil {
+		v := *st.Job.Progress
+		if v >= 0 && v <= 100 {
+			n := int(v)
+			p.Progress = &n
+		}
+	}
+	if st.Job != nil && st.Job.TimeRemaining != nil && *st.Job.TimeRemaining >= 0 && *st.Job.TimeRemaining < 1209600 {
+		n := (*st.Job.TimeRemaining + 59) / 60
+		p.Remaining = &n
+	}
+	if active(p.State) && p.Task == "" {
+		return p, false
+	}
+	return p, true
+}
+func startPrusa(d Device, key string) {
+	mu.Lock()
+	if old := fleet[d.SN]; old != nil {
+		close(old.stop)
+	}
+	w := &Watch{d: d, s: Status{Name: d.Name, IP: d.IP, SN: d.SN, Brand: "prusa", Link: "PrusaLink · verbinde …", Files: "Materialdaten aus G-Code (Beta)"}, stop: make(chan struct{}), job: latest(d.SN)}
+	fleet[d.SN] = w
+	mu.Unlock()
+	go w.prusaLoop(key)
+}
+func (w *Watch) prusaLoop(key string) {
+	c := newPrusaClient(w.d.IP, key)
+	defer c.client.CloseIdleConnections()
+	verified := false
+	lastSeen := int64(0)
+	nextFile := int64(0)
+	for {
+		select {
+		case <-w.stop:
+			return
+		default:
+		}
+		if !verified {
+			var i prusaInfo
+			e := c.json("/api/v1/info", &i)
+			if e != nil || strings.TrimSpace(i.Serial) != w.d.HardwareSerial {
+				w.prusaOffline("PrusaLink · Identität oder Verbindung prüfen")
+				if !w.prusaWait(10) {
+					return
+				}
+				continue
+			}
+			verified = true
+		}
+		var st prusaStatus
+		if e := c.json("/api/v1/status", &st); e != nil || st.Printer.State == "" {
+			verified = false
+			lastSeen = 0
+			w.prusaOffline("PrusaLink · offline")
+			if !w.prusaWait(5) {
+				return
+			}
+			continue
+		}
+		p, valid := prusaPacket(st)
+		t := now()
+		mu.Lock()
+		if fleet[w.d.SN] != w {
+			mu.Unlock()
+			return
+		}
+		w.s.Online = true
+		w.s.Link = "PrusaLink · " + st.Printer.State
+		w.s.Printing = p.State == "RUNNING"
+		if p.Progress != nil {
+			w.s.Progress = *p.Progress
+		}
+		j := &w.job
+		// Never label an unobserved, terminal job as completed. After gaps or a changed job ID, keep the old job unknown.
+		gap := lastSeen == 0 || t-lastSeen > 15
+		wasActive := active(j.State)
+		if wasActive && ((p.Task != "" && p.Task != j.Task) || p.State == "UNKNOWN" || (!active(p.State) && gap) || (gap && p.Progress != nil && *p.Progress+5 < j.Progress)) {
+			j.State = "UNKNOWN"
+			j.Partial = true
+			j.Note = "PrusaLink · Ende nicht eindeutig beobachtet"
+			_ = save("jobs", j.ID, j)
+		}
+		if valid && (active(p.State) || active(j.State)) {
+			oldID := j.ID
+			if active(j.State) && gap {
+				j.Partial = true
+				j.Last = t
+			}
+			if j.step(p, w.d.SN, t) {
+				if oldID != j.ID {
+					j.Note = "PrusaLink · Materialdaten noch offen"
+					nextFile = 0
+					if st.Job != nil && st.Job.TimePrinting != nil && *st.Job.TimePrinting > 15 {
+						j.Partial = true
+					}
+				}
+				if lastSeen == 0 || t-lastSeen > 15 {
+					j.Partial = true
+				}
+				if p.State == "FINISH" {
+					j.Progress = 100
+				}
+				_ = save("jobs", j.ID, j)
+			}
+		}
+		current := *j
+		shouldFetch := valid && current.Task != "" && p.Task == current.Task && (active(current.State) || (wasActive && !gap && current.State == "FINISH")) && (current.File == "" || len(current.Parts) == 0) && t >= nextFile
+		if shouldFetch {
+			nextFile = t + 45
+		}
+		lastSeen = t
+		mu.Unlock()
+		if shouldFetch {
+			var detail prusaJob
+			if c.json("/api/v1/job", &detail) == nil && detail.ID != nil && strconv.FormatInt(*detail.ID, 10) == current.Task {
+				name := detail.File.DisplayName
+				if name == "" {
+					name = detail.File.Name
+				}
+				file := detail.File.Path
+				if file == "" {
+					file = detail.File.Name
+				}
+				mu.Lock()
+				if fleet[w.d.SN] == w && w.job.ID == current.ID && w.job.Task == current.Task && (w.job.File == "" || file == w.job.File) {
+					if name != "" {
+						w.job.Name = name
+					}
+					if file != "" {
+						w.job.File = file
+					}
+					_ = save("jobs", w.job.ID, w.job)
+					if len(w.job.Parts) == 0 && w.fetching != w.job.ID {
+						w.fetching = w.job.ID
+						go w.prusaMaterial(key, current.ID, current.Task, detail)
+					}
+				}
+				mu.Unlock()
+			}
+		}
+		if !w.prusaWait(3) {
+			return
+		}
+	}
+}
+func (w *Watch) prusaWait(seconds int) bool {
+	select {
+	case <-w.stop:
+		return false
+	case <-time.After(time.Duration(seconds) * time.Second):
+		return true
+	}
+}
+func (w *Watch) prusaOffline(msg string) {
+	mu.Lock()
+	defer mu.Unlock()
+	if fleet[w.d.SN] == w {
+		w.s.Online = false
+		w.s.Printing = false
+		w.s.Link = msg
+	}
+}
+func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
+	c := newPrusaClient(w.d.IP, key)
+	defer c.client.CloseIdleConnections()
+	c.client.Timeout = 45 * time.Second
+	parts, note := prusaReadMaterial(c, detail)
+	c.client.Timeout = 12 * time.Second
+	// Re-check the job identity after downloading; never attach material from a different print.
+	var verify prusaJob
+	if c.json("/api/v1/job", &verify) != nil || verify.ID == nil || strconv.FormatInt(*verify.ID, 10) != task || verify.File.Path != detail.File.Path || verify.File.Refs.Download != detail.File.Refs.Download {
+		parts = nil
+		note = "PrusaLink · Dateizuordnung nicht bestätigt"
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if fleet[w.d.SN] != w {
+		return
+	}
+	if w.fetching == id {
+		w.fetching = ""
+	}
+	if w.job.ID != id || w.job.Task != task || len(w.job.Parts) > 0 {
+		return
+	}
+	w.job.Parts = parts
+	w.job.Note = note
+	w.s.Files = note
+	_ = save("jobs", id, w.job)
+}
+func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
+	ref := j.File.Refs.Download
+	if ref == "" {
+		return nil, "PrusaLink · kein Dateilink"
+	}
+	u, e := url.ParseRequestURI(ref)
+	if e != nil || u.IsAbs() || u.Host != "" || u.RawQuery != "" || u.Fragment != "" {
+		return nil, "PrusaLink · ungültiger Dateilink"
+	}
+	if !strings.HasPrefix(u.Path, "/usb/") && !strings.HasPrefix(u.Path, "/api/files/") {
+		return nil, "PrusaLink · Dateipfad nicht unterstützt"
+	}
+	f := strings.ToLower(u.Path)
+	if strings.HasSuffix(f, ".bgcode") || strings.HasSuffix(strings.ToLower(j.File.Name), ".bgcode") {
+		return nil, "PrusaLink · BGCODE noch nicht unterstützt; bitte Text-G-Code verwenden"
+	}
+	if !strings.HasSuffix(f, ".gcode") && !strings.HasSuffix(f, ".gcode/raw") {
+		return nil, "PrusaLink · kein Text-G-Code"
+	}
+	r, e := c.get(ref)
+	if e != nil {
+		return nil, "PrusaLink · Datei nicht erreichbar"
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return nil, fmt.Sprintf("PrusaLink · Datei HTTP %d", r.StatusCode)
+	}
+	const capBytes = 64 << 20
+	if r.ContentLength > capBytes {
+		return nil, "PrusaLink · Datei größer als 64 MiB"
+	}
+	lr := &io.LimitedReader{R: r.Body, N: capBytes + 1}
+	parts, e := parsePrusaGcode(lr)
+	if e != nil || lr.N == 0 || len(parts) == 0 {
+		return nil, "PrusaLink · keine sicheren Verbrauchsdaten"
+	}
+	return parts, "PrusaLink · G-Code Plandaten"
+}
+func prusaNums(v string) []float64 {
+	fields := strings.Split(v, ",")
+	if len(fields) > 32 {
+		return nil
+	}
+	out := make([]float64, 0, len(fields))
+	for _, s := range fields {
+		n, e := strconv.ParseFloat(strings.TrimSpace(s), 64)
+		if e != nil || n < 0 || math.IsNaN(n) || math.IsInf(n, 0) || n > 1e9 {
+			return nil
+		}
+		out = append(out, n)
+	}
+	return out
+}
+func parsePrusaGcode(r io.Reader) ([]Material, error) {
+	scanner := bufio.NewScanner(r)
+	scanner.Buffer(make([]byte, 4096), 256<<10)
+	var mm, g []float64
+	var types, colors []string
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if !strings.HasPrefix(line, ";") {
+			continue
+		}
+		k, v, ok := strings.Cut(strings.TrimPrefix(line, ";"), "=")
+		if !ok {
+			continue
+		}
+		k = strings.TrimSpace(k)
+		v = strings.TrimSpace(v)
+		switch k {
+		case "filament used [mm]":
+			mm = prusaNums(v)
+		case "filament used [g]":
+			g = prusaNums(v)
+		case "filament_type":
+			types = strings.Split(v, ";")
+		case "filament_colour":
+			colors = strings.Split(v, ";")
+		}
+	}
+	if e := scanner.Err(); e != nil {
+		return nil, e
+	}
+	if len(mm) == 0 || len(mm) != len(g) {
+		return nil, fmt.Errorf("Keine zusammenpassenden Filamentwerte")
+	}
+	parts := []Material{}
+	for i := range mm {
+		if mm[i] == 0 && g[i] == 0 {
+			continue
+		}
+		if mm[i] <= 0 || g[i] <= 0 || mm[i]/1000 > 1e6 || g[i] > 1e6 {
+			return nil, fmt.Errorf("Ungültige Filamentwerte")
+		}
+		p := Material{ID: strconv.Itoa(i + 1), Grams: g[i], Meters: mm[i] / 1000, Type: "Unbekannt"}
+		if i < len(types) && len(types[i]) <= 60 && strings.TrimSpace(types[i]) != "" {
+			p.Type = strings.TrimSpace(types[i])
+		}
+		if i < len(colors) && len(colors[i]) == 7 && strings.HasPrefix(colors[i], "#") {
+			p.Color = colors[i]
+		}
+		parts = append(parts, p)
+	}
+	return parts, nil
+}

@@ -1,6 +1,18 @@
+# Lokale Daten und Zugangsinformationen
 *.db
+*.db-wal
+*.db-shm
 *.itztransfer
+*.pfx
+*.pem
 *.key
-sync-identity.json
-options.json
-/data/
+.env
+.env.*
+data/
+Slicer-Import/
+__pycache__/
+# Build outputs within public source
+/source/**/itzStats.exe
+/source/**/itzstats-amd64
+/source/**/itzstats-arm64
+/source/**/*.test

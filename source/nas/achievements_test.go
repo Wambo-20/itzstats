@@ -1,0 +1,107 @@
+package main
+
+import (
+	"testing"
+	"time"
+)
+
+func TestCollectionsAnnualLifetime(t *testing.T) {
+	loc := time.FixedZone("CET", 3600)
+	finish := func(y int, m time.Month, d int) int64 { return time.Date(y, m, d, 20, 0, 0, 0, loc).Unix() }
+	jobs := []Job{
+		{State: "FINISH", Last: finish(2026, 12, 30), Seconds: 3600, Parts: []Material{{Grams: 600, Meters: 600}}},
+		{State: "FINISH", Last: finish(2026, 12, 31), Seconds: 3600, Parts: []Material{{Grams: 500, Meters: 500}}},
+		{State: "FINISH", Last: finish(2027, 1, 1), Seconds: 21600, Parts: []Material{{Grams: 500, Meters: 500}}},
+		{State: "FAILED", Last: finish(2027, 1, 2), Seconds: 72000, Parts: []Material{{Grams: 2000, Meters: 2000}}},
+		{State: "FINISH", Last: finish(2027, 1, 3), Seconds: 43200, Partial: true, Parts: []Material{{Grams: 600, Meters: 600}}},
+	}
+	c := collections(jobs, time.Unix(finish(2027, 1, 4), 0).In(loc))
+	if len(c) != 2 || c[0].Year != 2027 || c[1].Year != 0 || c[0].Total != 48 || c[1].Total != 54 {
+		t.Fatal(c)
+	}
+	if c[1].Categories[0].Pins[0].Date != finish(2027, 1, 1) {
+		t.Fatal("cross-year streak")
+	}
+	if c[0].Categories[0].Pins[0].Date != 0 {
+		t.Fatal("year streak leaked")
+	}
+	if c[0].Categories[2].Pins[0].Date != finish(2027, 1, 3) {
+		t.Fatal("weight date")
+	}
+	if c[0].Categories[3].Pins[0].Date != finish(2027, 1, 1) {
+		t.Fatal("first print")
+	}
+	if c[0].Categories[5].Pins[0].Date != finish(2027, 1, 1) || c[0].Categories[5].Pins[1].Date != 0 {
+		t.Fatal("partial marathon")
+	}
+	for _, g := range goals {
+		if v, e := pinImage(g.key); e != nil || len(v) < 100 {
+			t.Fatal(g.key, e)
+		}
+	}
+	if v, e := pinImage("lifetime"); e != nil || len(v) < 100 {
+		t.Fatal(e)
+	}
+}
+func TestReminderWhenLikelyFinish(t *testing.T) {
+	t0 := time.Date(2027, 1, 2, 18, 0, 0, 0, time.UTC)
+	prev := Job{State: "FINISH", Last: t0.Add(-24 * time.Hour).Unix()}
+	cfg := ReminderPrefs{true, 18, 21, "frech"}
+	if reminderSlot([]Job{prev}, t0, cfg) != 1 {
+		t.Fatal("first")
+	}
+	a := Job{State: "RUNNING", Remaining: 30, RemainingAt: t0.Unix(), Last: t0.Unix()}
+	if reminderSlot([]Job{prev, a}, t0, cfg) != 0 {
+		t.Fatal("likely finish")
+	}
+	a.Remaining = 480
+	if reminderSlot([]Job{prev, a}, t0, cfg) != 1 {
+		t.Fatal("late print")
+	}
+	a.State = "FINISH"
+	if reminderSlot([]Job{prev, a}, t0, cfg) != 0 {
+		t.Fatal("done")
+	}
+	if reminderSlot([]Job{prev}, t0.Add(3*time.Hour), cfg) != 2 {
+		t.Fatal("second")
+	}
+}
+func TestCacheTimeMatch(t *testing.T) {
+	j := Job{Name: "Sample_Model_Plate 1", Plate: "plate_1.gcode", State: "RUNNING", Start: 100, Last: 18000, Seconds: 17900}
+	c := CacheEntry{Name: "Sample_Model_Plate 1.gcode - Kopie.3mf", Plates: map[string][]Material{"plate_1": {{Grams: 217.28, Meters: 71.7}}}, Prediction: map[string]int64{"plate_1": 86400}}
+	if a, _, p := cacheMatch(j, []CacheEntry{c}); len(a) != 0 || p != 86400 {
+		t.Fatal("active plan", a, p)
+	}
+	j.State = "FINISH"
+	j.Seconds = 86000
+	j.Last = 86100
+	if a, _, _ := cacheMatch(j, []CacheEntry{c}); len(a) != 1 || a[0].Grams != 217.28 {
+		t.Fatal("completion", a)
+	}
+	j.Seconds = 50000
+	if a, _, _ := cacheMatch(j, []CacheEntry{c}); len(a) != 0 {
+		t.Fatal("wrong time")
+	}
+	j.Seconds = 86000
+	if a, _, _ := cacheMatch(j, []CacheEntry{c, c}); len(a) != 0 {
+		t.Fatal("ambiguous")
+	}
+	j.Name = "Andere Datei"
+	if a, _, _ := cacheMatch(j, []CacheEntry{c}); len(a) != 0 {
+		t.Fatal("wrong name")
+	}
+}
+
+func TestFirstOfficialCollection(t *testing.T) {
+	now := time.Date(2026, 12, 31, 15, 0, 0, 0, time.UTC)
+	job := Job{State: "FINISH", Last: now.Unix()}
+	c := collections([]Job{job}, now)
+	if len(c) != 2 || c[0].Year != 2027 || c[0].Earned != 0 || c[1].Year != 0 || c[1].Earned != 1 {
+		t.Fatal(c)
+	}
+	next := now.AddDate(0, 0, 1)
+	c = collections([]Job{job, {State: "FINISH", Last: next.Unix()}}, next)
+	if c[0].Year != 2027 || c[0].Earned != 1 || c[0].Categories[3].Pins[0].Date != next.Unix() {
+		t.Fatal(c)
+	}
+}

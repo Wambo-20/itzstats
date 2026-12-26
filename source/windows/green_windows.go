@@ -1,0 +1,247 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"crypto/subtle"
+	"crypto/tls"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+type greenConfig struct{ IP, Code string }
+type greenLink struct {
+	cfg    greenConfig
+	client *http.Client
+	token  string
+}
+
+var greenMu sync.RWMutex
+var green *greenLink
+
+func newGreen(ip, code string) (*greenLink, error) {
+	ip = strings.TrimSpace(ip)
+	code = strings.TrimSpace(code)
+	if !local(ip) {
+		return nil, fmt.Errorf("Private IPv4-Adresse des Servers eingeben")
+	}
+	x := strings.Split(code, ".")
+	if len(x) != 3 || x[0] != "itz1" {
+		return nil, fmt.Errorf("Ungültiger Verbindungsschlüssel")
+	}
+	pin, e := hex.DecodeString(x[1])
+	if e != nil || len(pin) != 32 {
+		return nil, fmt.Errorf("Ungültiger Zertifikat-Fingerabdruck")
+	}
+	token, e := hex.DecodeString(x[2])
+	if e != nil || len(token) != 32 {
+		return nil, fmt.Errorf("Ungültiger Zugangsschlüssel")
+	}
+	// Pin must match the certificate received from authenticated HA settings before sending credentials.
+	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: true, VerifyConnection: func(cs tls.ConnectionState) error {
+		if len(cs.PeerCertificates) == 0 {
+			return fmt.Errorf("Kein Server-Zertifikat")
+		}
+		c := cs.PeerCertificates[0]
+		fp := sha256.Sum256(c.Raw)
+		if subtle.ConstantTimeCompare(pin, fp[:]) != 1 || time.Now().Before(c.NotBefore) || time.Now().After(c.NotAfter) {
+			return fmt.Errorf("Server-Zertifikat stimmt nicht überein")
+		}
+		return nil
+	}}
+	tr := &http.Transport{TLSClientConfig: tlsConfig, DialContext: (&net.Dialer{Timeout: 4 * time.Second}).DialContext, MaxIdleConnsPerHost: 2, IdleConnTimeout: 60 * time.Second}
+	c := &http.Client{Transport: tr, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return &greenLink{cfg: greenConfig{ip, code}, client: c, token: hex.EncodeToString(token)}, nil
+}
+func (g *greenLink) read(op string) (json.RawMessage, error) {
+	b, _ := json.Marshal(map[string]string{"Op": op})
+	req, e := http.NewRequest("POST", "https://"+net.JoinHostPort(g.cfg.IP, "8766")+"/v1/read", bytes.NewReader(b))
+	if e != nil {
+		return nil, e
+	}
+	req.Header.Set("Authorization", "Bearer "+g.token)
+	req.Header.Set("Content-Type", "application/json")
+	r, e := g.client.Do(req)
+	if e != nil {
+		return nil, fmt.Errorf("Server nicht erreichbar oder Zertifikat falsch. IP, Port und Schlüssel prüfen.")
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return nil, fmt.Errorf("Server verweigert Zugriff (%d). Verbindung prüfen.", r.StatusCode)
+	}
+	p, e := io.ReadAll(io.LimitReader(r.Body, (64<<20)+1))
+	if e != nil || len(p) > 64<<20 || !json.Valid(p) {
+		return nil, fmt.Errorf("Statistik nicht lesbar")
+	}
+	return p, nil
+}
+func currentGreen() *greenLink { greenMu.RLock(); defer greenMu.RUnlock(); return green }
+func loadGreen() {
+	b, e := os.ReadFile(filepath.Join(root, "green-link.dat"))
+	if e != nil {
+		return
+	}
+	clear, e := protect(string(b), false)
+	if e != nil {
+		return
+	}
+	var c greenConfig
+	if json.Unmarshal([]byte(clear), &c) != nil {
+		return
+	}
+	g, e := newGreen(c.IP, c.Code)
+	if e == nil {
+		greenMu.Lock()
+		green = g
+		greenMu.Unlock()
+	}
+}
+func connectGreen(ip, code string) error {
+	g, e := newGreen(ip, code)
+	if e != nil {
+		return e
+	}
+	if _, e = g.read("status"); e != nil {
+		return e
+	}
+	b, _ := json.Marshal(g.cfg)
+	enc, e := protect(string(b), true)
+	if e != nil {
+		return e
+	}
+	f, e := os.CreateTemp(root, "green-*.tmp")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	_, e = f.WriteString(enc)
+	if e == nil {
+		e = f.Sync()
+	}
+	ce := f.Close()
+	if e == nil {
+		e = ce
+	}
+	if e != nil {
+		return e
+	}
+	if e = os.Rename(f.Name(), filepath.Join(root, "green-link.dat")); e != nil {
+		return e
+	}
+	greenMu.Lock()
+	old := green
+	green = g
+	greenMu.Unlock()
+	if old != nil {
+		old.client.CloseIdleConnections()
+	}
+	return nil
+}
+func remoteRequest(op string, d Device) (any, error) {
+	switch op {
+	case "greenInfo":
+		g := currentGreen()
+		if g == nil {
+			return map[string]any{"IP": "", "Connected": false}, nil
+		}
+		return map[string]any{"IP": g.cfg.IP, "Connected": true}, nil
+	case "greenConnect":
+		return true, connectGreen(d.IP, d.Secret)
+	case "auto":
+		return startup(d.Name)
+	case "pinArt":
+		return pinImage(d.Name)
+	case "buddyTest":
+		buddy("Buddy · Testbenachrichtigung", buddyTestText(d.Name))
+		return true, nil
+	case "full":
+		ui.Dispatch(func() { display(false) })
+		return true, nil
+	case "quit":
+		ui.Dispatch(func() { ui.Terminate() })
+		return true, nil
+	case "status", "achievements", "notificationLog", "reminderPrefs":
+		g := currentGreen()
+		if g == nil {
+			return nil, fmt.Errorf("Bitte zuerst mit einem itzStats-Server verbinden.")
+		}
+		v, e := g.read(op)
+		if e != nil {
+			return nil, e
+		}
+		if op == "status" {
+			var m map[string]json.RawMessage
+			if e = json.Unmarshal(v, &m); e != nil {
+				return nil, e
+			}
+			a, _ := startup("")
+			m["auto"] = json.RawMessage(encode(a))
+			return m, nil
+		}
+		return v, nil
+	default:
+		return nil, fmt.Errorf("Nur Lesezugriff. Einstellungen und Drucker auf dem Server verwalten.")
+	}
+}
+func monitorGreenBuddy(stop <-chan struct{}) {
+	tick := time.NewTicker(20 * time.Second)
+	defer tick.Stop()
+	var previous *greenLink
+	seen := map[string]bool{}
+	initial := true
+	run := func() {
+		g := currentGreen()
+		if g == nil {
+			return
+		}
+		if g != previous {
+			previous = g
+			seen = map[string]bool{}
+			initial = true
+		}
+		raw, e := g.read("notificationLog")
+		if e != nil {
+			return
+		}
+		var items []Notification
+		if json.Unmarshal(raw, &items) != nil {
+			return
+		}
+		fresh := []Notification{}
+		next := map[string]bool{}
+		for _, n := range items {
+			k := string(encode(n))
+			next[k] = true
+			if !initial && !seen[k] {
+				fresh = append(fresh, n)
+			}
+		}
+		seen = next
+		initial = false
+		if len(fresh) > 0 {
+			n := fresh[0]
+			if len(fresh) > 1 {
+				n.Title += fmt.Sprintf(" (+%d Meldungen)", len(fresh)-1)
+			}
+			buddy(n.Title, n.Text)
+		}
+	}
+	run()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+			run()
+		}
+	}
+}

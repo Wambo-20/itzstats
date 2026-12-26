@@ -1,0 +1,34 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestCard224(t *testing.T) {
+	j := Job{Name: "Black_cat_tree_ornament", File: "plate_1.gcode"}
+	r := Report{Times: map[string]int64{}}
+	for i := 0; i < 223; i++ {
+		r.Names = append(r.Names, fmt.Sprintf("/cache/model-%d.3mf", i))
+	}
+	f := "/cache/Black cat-tree.ornament_Plate 1.gcode.3mf"
+	r.Names = append(r.Names, f)
+	orderReport(&r, j)
+	if r.Names[0] != f {
+		t.Fatal(r.Names[0])
+	}
+	if p, n := choose(r.Names, j); p != f || n != 1 {
+		t.Fatal(p, n)
+	}
+	for _, x := range []string{"plate_1.gcode", "Black_cat_tree_ornament_plate_2.3mf", "Black_cat_tree_ornament_backup.3mf", "20261225_010000_Black_cat_tree_ornament.3mf"} {
+		if _, n := choose([]string{x}, j); n != 0 {
+			t.Fatal(x)
+		}
+	}
+	if _, n := choose(append(r.Names, "/Black_cat_tree_ornament.3mf"), j); n != 2 {
+		t.Fatal("ambiguous")
+	}
+	if _, n := choose([]string{"Sample_Print_V4.gcode.3mf"}, Job{Name: "Sample_Print_V4_plate_4"}); n != 1 {
+		t.Fatal("plate 4")
+	}
+}

@@ -6,6 +6,12 @@ itzStats erfasst Druckzeit, Druckverlauf sowie den verfügbaren geschätzten Mat
 
 **Beta:** keine offizielle Bambu Lab oder Home Assistant App.
 
+## Open Source
+
+itzStats ist ein Communityprojekt unter der [GNU GPLv3](LICENSE). Der bereinigte [Quellcode mit Build-Anleitung](source/README.md) für Windows, Home Assistant und NAS ist öffentlich. [Mitmachen](CONTRIBUTING.md) · [Datenschutz](PRIVACY.md) · [Code signing policy (in Vorbereitung)](CODE_SIGNING.md) · [Sicherheit](SECURITY.md).
+
+Die bestehenden Downloads bleiben unverändert und unsigned. Neue Builds aus den öffentlichen Quellen können automatisiert geprüft werden. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
+
 ## Getestete Drucker
 
 Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modellen:

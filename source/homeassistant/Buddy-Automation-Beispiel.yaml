@@ -1,0 +1,18 @@
+# Optionale Vorlage im HA-Automationseditor unter "In YAML bearbeiten".
+# Ersetze beide Platzhalter, bevor du speicherst.
+alias: itzStats Buddy
+description: Lokale Druckserien- und Achievement-Meldungen
+triggers:
+  - trigger: webhook
+    webhook_id: "DEINE_ZUFAELLIGE_GEHEIME_WEBHOOK_ID"
+    allowed_methods:
+      - POST
+    local_only: true
+conditions: []
+actions:
+  - action: notify.mobile_app_DEIN_GERAET
+    data:
+      title: "{{ trigger.json.title | default('itzStats') }}"
+      message: "{{ trigger.json.message | default('Neue Meldung') }}"
+mode: queued
+max: 10
