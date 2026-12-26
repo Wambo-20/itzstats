@@ -336,7 +336,9 @@ func monitorServer(stop <-chan struct{}) {
 			initial = false
 			break
 		}
-		fresh := s.advance(jobs, time.Now(), p, initial)
+		now := time.Now()
+		fresh := s.advance(jobs, now, p, initial)
+		fresh = append(fresh, maintenanceReminders(&s, jobs, now)...)
 		if e := save("notificationState", "state", s); e != nil {
 			log.Print("Meldungen konnten nicht gespeichert werden")
 			return

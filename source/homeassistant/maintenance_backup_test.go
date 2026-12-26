@@ -21,6 +21,10 @@ func TestMaintenanceAndDailySnapshot(t *testing.T) {
  if _,err:=maintenanceRequest("maintenanceDone",Device{SN:"test-sn",Name:"general_inspection"});err!=nil{t.Fatal(err)}
  e:=maintenanceEntryFor("test-sn")
  if e.Marks["general_inspection"].Seconds!=3600 || e.Marks["general_inspection"].At<=0{t.Fatal("baseline missing")}
+ s:=NotificationState{}
+ now:=time.Unix(e.Marks["general_inspection"].At,0)
+ if got:=maintenanceReminders(&s,[]Job{{SN:"test-sn",Seconds:251*3600}},now);len(got)!=1{t.Fatalf("expected one reminder: %v",got)}
+ if got:=maintenanceReminders(&s,[]Job{{SN:"test-sn",Seconds:251*3600}},now);len(got)!=0{t.Fatal("duplicate reminder")}
  if _,err:=maintenanceRequest("maintenanceDone",Device{SN:"test-sn",Name:"not-a-task"});err==nil{t.Fatal("invalid task accepted")}
  if _,err:=maintenanceRequest("maintenanceSelect",Device{SN:"test-sn",Name:"prusa-xl"});err!=nil{t.Fatal(err)}
  if e:=maintenanceEntryFor("test-sn");e.Profile!="prusa-xl"||len(e.Marks)!=0{t.Fatal("profile change did not reset marks")}

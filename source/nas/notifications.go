@@ -13,6 +13,7 @@ type Notification struct {
 	At          int64
 }
 type NotificationState struct {
+	MaintenanceNotified map[string]int64
 	Seen     map[string]bool
 	Events   []Notification
 	Reminder ReminderMark

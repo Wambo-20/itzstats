@@ -20,7 +20,7 @@ type maintenanceEntry struct {
 }
 type maintenanceProfile struct {
  ID string
- Tasks []struct{ ID string }
+ Tasks []struct{ ID string; Label struct{ DE string }; Trigger maintenanceTrigger }
 }
 var maintenanceMu sync.Mutex
 
@@ -71,4 +71,58 @@ func maintenanceRequest(op string, d Device) (any,error) {
   }
  }
  return nil,fmt.Errorf("Wartungsaufgabe unbekannt")
+}
+
+type maintenanceTrigger struct{
+ Kind string
+ Min,Max int
+ Intervals []maintenanceTrigger
+}
+func maintenanceMonth(t time.Time,n int)time.Time{
+ first:=time.Date(t.Year(),t.Month(),1,t.Hour(),t.Minute(),t.Second(),0,t.Location()).AddDate(0,n,0)
+ last:=first.AddDate(0,1,-1).Day()
+ return first.AddDate(0,0,min(t.Day(),last)-1)
+}
+func maintenanceReached(tr maintenanceTrigger,m maintenanceMark,seconds int64,now time.Time)bool{
+ if m.At<=0||m.At>now.Unix(){return false}
+ base:=time.Unix(m.At,0).In(now.Location())
+ switch tr.Kind{
+ case "print_hours":return seconds>=m.Seconds && seconds-m.Seconds>=int64(tr.Min)*3600
+ case "calendar_days":return !now.Before(base.AddDate(0,0,tr.Min))
+ case "calendar_months":return !now.Before(maintenanceMonth(base,tr.Min))
+ case "any_of":
+  for _,i:=range tr.Intervals{if maintenanceReached(i,m,seconds,now){return true}}
+ }
+ return false
+}
+// Only confirmed baselines can trigger reminders. A maintenance window starts at
+// the manufacturer's earliest recommended interval, not an invented deadline.
+func maintenanceReminders(s *NotificationState,jobs []Job,now time.Time)[]Notification{
+ maintenanceMu.Lock()
+ defer maintenanceMu.Unlock()
+ totals:=map[string]int64{}
+ for _,j:=range jobs{if j.Seconds>0{totals[j.SN]+=j.Seconds}}
+ names:=map[string]string{}
+ for _,d:=range rows[Device]("devices"){names[d.SN]=d.Name}
+ notified:=map[string]int64{}
+ fresh:=[]Notification{}
+ profiles:=maintenanceProfiles()
+ for _,e:=range rows[maintenanceEntry]("maintenance"){
+  name,ok:=names[e.SN];if !ok{continue}
+  for _,p:=range profiles{if p.ID!=e.Profile{continue}
+   for _,task:=range p.Tasks{
+    mark,ok:=e.Marks[task.ID];if !ok{continue}
+    key:=e.SN+"/"+e.Profile+"/"+task.ID
+    if s.MaintenanceNotified[key]==mark.At{notified[key]=mark.At;continue}
+    if maintenanceReached(task.Trigger,mark,totals[e.SN],now){
+     notified[key]=mark.At
+     fresh=append(fresh,Notification{Title:"Wartung prüfen",Text:name+": "+task.Label.DE+". Bitte Wartungsübersicht und Modellanleitung beachten.",At:now.Unix()})
+    }
+   }
+  }
+ }
+ s.MaintenanceNotified=notified
+ s.Events=append(fresh,s.Events...)
+ if len(s.Events)>150{s.Events=s.Events[:150]}
+ return fresh
 }
