@@ -227,10 +227,30 @@ func startup(change string) (bool, error) {
 		e = key.SetStringValue("itzStats", `"`+exe+`" --tray`)
 	} else if change == "off" {
 		e = key.DeleteValue("itzStats")
+		if e == registry.ErrNotExist {
+			e = nil
+		}
+	}
+	if change != "" && e == nil {
+		e = os.WriteFile(filepath.Join(root, "autostart-initialized"), []byte("1"), 0600)
 	}
 	value, _, err := key.GetStringValue("itzStats")
 	exe, _ := os.Executable()
 	return err == nil && strings.EqualFold(value, `"`+exe+`" --tray`), e
+}
+func initializeStartup(newInstall bool) error {
+	path := filepath.Join(root, "autostart-initialized")
+	if _, e := os.Stat(path); e == nil {
+		return nil
+	} else if !os.IsNotExist(e) {
+		return e
+	}
+	if newInstall {
+		_, e := startup("on")
+		return e
+	}
+	// Existing installs may have deliberately disabled autostart; don't change that.
+	return os.WriteFile(path, []byte("1"), 0600)
 }
 func export() error {
 	f, e := os.Create(filepath.Join(root, time.Now().Format("Drucke-20060102-150405.csv")))
@@ -284,6 +304,8 @@ func request(op string, d Device) (any, error) {
 		return refreshRelease()
 	case "updateStatus":
 		return cachedRelease(), nil
+	case "updateInstall":
+		return true, installRelease(d.Name)
 	case "updateOpen":
 		r, _, _ := shell.NewProc("ShellExecuteW").Call(hwnd, uintptr(unsafe.Pointer(ptr("open"))), uintptr(unsafe.Pointer(ptr(releaseDownloads))), 0, 0, 1)
 		if r <= 32 {
@@ -446,6 +468,12 @@ func localRequest(op string, d Device) (any, error) {
 
 func main() {
 	runtime.LockOSThread()
+	if len(os.Args) > 1 && os.Args[1] == "--apply-update" {
+		if err := runUpdateHelper(os.Args[2:]); err != nil {
+			alert("Softwareupdate: " + err.Error())
+		}
+		return
+	}
 	lock, e := windows.CreateMutex(nil, false, ptr("Local\\itzStats01"))
 	if e != nil {
 		alert("itzStats läuft möglicherweise schon. Schau unten rechts in der Taskleiste nach.")
@@ -453,6 +481,10 @@ func main() {
 	}
 	defer windows.CloseHandle(lock)
 	root = filepath.Join(os.Getenv("LOCALAPPDATA"), "itzStats")
+	_, previousDB := os.Stat(filepath.Join(root, "statistik.db"))
+	_, previousMode := os.Stat(filepath.Join(root, "desktop-mode"))
+	_, previousLink := os.Stat(filepath.Join(root, "green-link.dat"))
+	newInstall := os.IsNotExist(previousDB) && os.IsNotExist(previousMode) && os.IsNotExist(previousLink)
 	os.MkdirAll(root, 0700)
 	loadGreen()
 	desktopMode, e = chooseMode(root)
@@ -478,6 +510,9 @@ func main() {
 	if ui == nil {
 		alert("Microsoft Edge WebView2 Runtime fehlt.")
 		return
+	}
+	if e := initializeStartup(newInstall); e != nil {
+		alert("Autostart konnte nicht eingerichtet werden: " + e.Error())
 	}
 	hwnd = uintptr(ui.Window())
 	taskbar = call("RegisterWindowMessageW", uintptr(unsafe.Pointer(ptr("TaskbarCreated"))))
@@ -550,7 +585,7 @@ func monitorRelease(stop <-chan struct{}) {
 		ui.Dispatch(func() { ui.Eval("if(typeof checkUpdate==='function')checkUpdate(false)") })
 		if x.Available && x.Latest != notified {
 			notified = x.Latest
-			buddy("itzStats · Update verfügbar", "Version "+x.Latest+" steht bereit. In den Einstellungen kannst du sie herunterladen.")
+			buddy("itzStats · Update verfügbar", "Version "+x.Latest+" steht bereit. In den Einstellungen kannst du sie installieren.")
 		}
 	}
 	select {

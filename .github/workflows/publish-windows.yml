@@ -1,0 +1,99 @@
+name: Publish Windows beta
+on:
+  push:
+    branches: [main]
+    paths: ['release/windows-version.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-windows
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+          cache-dependency-path: source/windows/go.sum
+      - name: Test and package unsigned x64 build
+        shell: pwsh
+        working-directory: source/windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content ../../release/windows-version.txt -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          if ((Get-Content release_check.go -Raw) -notmatch ('const desktopVersion = "' + [regex]::Escape($version) + '"')) { throw 'Version mismatch' }
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:CGO_ENABLED='0'
+          $env:GOOS='windows'
+          $env:GOARCH='amd64'
+          $dir = Join-Path $env:RUNNER_TEMP 'itzstats-package'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "$dir/itzStats.exe" .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $meta = (Get-Item "$dir/itzStats.exe").VersionInfo
+          if ($meta.ProductName -ne 'itzStats' -or $meta.ProductVersion -ne "$version.0") { throw 'Windows version resource mismatch' }
+          Copy-Item INSTALL-WINDOWS.txt "$dir/Anleitung.txt"
+          Copy-Item ../../LICENSE "$dir/LICENSE.txt"
+          Copy-Item ../THIRD-PARTY-LICENSES.txt "$dir/Lizenzen.txt"
+          $out = Join-Path $env:RUNNER_TEMP 'itzstats-release'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Compress-Archive -Path "$dir/*" -DestinationPath "$out/itzStats-$version-Windows-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-publish-package
+          path: ${{ runner.temp }}/itzstats-release/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-publish-package
+          path: downloads
+      - name: Publish archive and verified manifest atomically
+        shell: bash
+        run: |
+          set -eu
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          python3 - <<'PY'
+          import hashlib, json, pathlib, re
+          root = pathlib.Path('.')
+          version = (root/'release/windows-version.txt').read_text().strip()
+          assert re.fullmatch(r'\d+\.\d+\.\d+',version)
+          file = root/'downloads'/f'itzStats-{version}-Windows-x64.zip'
+          manifest = root/'updates/windows.json'
+          previous = json.loads(manifest.read_text())['version']
+          if tuple(map(int,version.split('.'))) <= tuple(map(int,previous.split('.'))):
+              raise SystemExit('Refusing to overwrite or downgrade an existing release.')
+          digest = hashlib.sha256(file.read_bytes()).hexdigest()
+          manifest.write_text(json.dumps({'version':version,'sha256':digest})+'\n')
+          sums = root/'downloads/SHA256.txt'
+          with sums.open('a') as f: f.write(f'\n{digest}  {file.name}\n')
+          readme = root/'README.md'
+          text = readme.read_text()
+          text,n = re.subn(r'\*\*\[itzStats [0-9.]+ Beta für Windows herunterladen\]\(downloads/itzStats-[0-9.]+-Windows-x64\.zip\?raw=true\)\*\*', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**',text,count=1)
+          assert n == 1
+          old = 'Der Download bleibt manuell.'
+          new = 'Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Die 0.5.1 muss einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert.'
+          text=text.replace(old,new)
+          text=text.replace('[Vorherige Version 0.4.1]',f'[Version {previous}](downloads/itzStats-{previous}-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1]')
+          readme.write_text(text)
+          PY
+          git add downloads/itzStats-*-Windows-x64.zip downloads/SHA256.txt updates/windows.json README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish Windows beta $(cat release/windows-version.txt)"
+          git push origin HEAD:main

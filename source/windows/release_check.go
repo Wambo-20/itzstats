@@ -12,14 +12,16 @@ import (
 	"time"
 )
 
-const desktopVersion = "0.5.0"
+const desktopVersion = "0.5.1"
 const releaseManifest = "https://raw.githubusercontent.com/Wambo-20/itzstats/main/updates/windows.json"
 const releaseDownloads = "https://github.com/Wambo-20/itzstats#downloads"
 
 type releaseInfo struct {
-	Current   string
-	Latest    string
-	Available bool
+	Current     string
+	Latest      string
+	Available   bool
+	SHA256      string
+	Installable bool
 }
 
 var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
@@ -58,12 +60,18 @@ func readRelease(r io.Reader) (releaseInfo, error) {
 	}
 	var m struct {
 		Version string `json:"version"`
+		SHA256  string `json:"sha256"`
 	}
 	if e = json.Unmarshal(data, &m); e != nil {
 		return info, fmt.Errorf("Updateinformation ungültig")
 	}
 	info.Latest = m.Version
 	info.Available, e = newerVersion(desktopVersion, m.Version)
+	if m.SHA256 != "" && !shaPattern.MatchString(m.SHA256) {
+		return info, fmt.Errorf("Ungültige Update-Prüfsumme")
+	}
+	info.SHA256 = strings.ToLower(m.SHA256)
+	info.Installable = info.Available && info.SHA256 != ""
 	return info, e
 }
 func checkRelease() (releaseInfo, error) {

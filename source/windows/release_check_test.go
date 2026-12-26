@@ -28,7 +28,7 @@ func TestReleaseManifest(t *testing.T) {
 			t.Fatal(i, e)
 		}
 	}
-	if i, e := readRelease(strings.NewReader(`{"version":"0.5.1","url":"https://evil.example"}`)); e != nil || !i.Available {
+	if i, e := readRelease(strings.NewReader(`{"version":"0.5.2","url":"https://evil.example"}`)); e != nil || !i.Available {
 		t.Fatal(i, e)
 	}
 	for _, v := range []string{`{"version":"bad"}`, `{}`, `{"version":"0.4.1"} {}`, strings.Repeat("x", 4097)} {

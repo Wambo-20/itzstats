@@ -1,7 +1,7 @@
 # itzStats source code
 
 Source snapshots of the current beta implementations:
-- `windows/`: 0.5.0 (Windows x64; Bambu, Prusa and Moonraker)
+- `windows/`: 0.5.1 (Windows x64; Bambu, Prusa and Moonraker)
 - `homeassistant/`: 0.5.1-ha-beta1 (Linux amd64/aarch64; Bambu, Prusa and Moonraker)
 - `nas/`: 0.4.0 (Linux amd64; Bambu)
 
@@ -47,9 +47,9 @@ $env:GOARCH="amd64"
 go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o ../../itzStats.exe .
 ```
 
-The checked-in icon resource is derived from `app.ico`; rebuild it if desired using an x86-64 Windows GNU resource compiler: `x86_64-w64-mingw32-windres -i icon.rc -O coff -o icon_windows_amd64.syso`. Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
+The checked-in icon and version resource is derived from `app.ico` and `desktopVersion`. Rebuild it after version changes with `python version_resource.py`. Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
 
-Local builds are unsigned; there is no code signing service or signing key in this repository. GitHub Actions provides a proposed public build/check workflow.
+Local builds are unsigned; there is no code signing service or signing key in this repository. GitHub Actions provides the public build/check workflow. An explicit change to `release/windows-version.txt` triggers the Windows beta package workflow, which tests the source, checks PE version metadata and publishes a versioned archive and its SHA256 manifest in a single commit.
 
 ## License
 

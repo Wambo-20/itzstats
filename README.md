@@ -10,7 +10,7 @@ itzStats erfasst Druckzeit, Druckverlauf sowie den verfügbaren geschätzten Mat
 
 itzStats ist ein Communityprojekt unter der [GNU GPLv3](LICENSE). Der bereinigte [Quellcode mit Build-Anleitung](source/README.md) für Windows, Home Assistant und NAS ist öffentlich. [Mitmachen](CONTRIBUTING.md) · [Datenschutz](PRIVACY.md) · [Code signing policy (in Vorbereitung)](CODE_SIGNING.md) · [Sicherheit](SECURITY.md).
 
-Die bestehenden Downloads bleiben unverändert und unsigned. Neue Builds aus den öffentlichen Quellen können automatisiert geprüft werden. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
+Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffentlichen Quellen werden automatisiert geprüft. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
 
 ## Getestete Drucker
 
@@ -104,6 +104,6 @@ Druckhistorie und Druckerzugänge bleiben lokal. Optionaler verschlüsselter Nur
 
 ## Lizenz
 
-Die installierbaren itzStats-Programme werden hier als Beta zur Nutzung bereitgestellt. Dieses Repository veröffentlicht vorerst nicht den eigenen Quellcode. Drittanbieter-Lizenzen und Quellen: [LICENSES.txt](itzstats/LICENSES.txt), [THIRD-PARTY.md](itzstats/THIRD-PARTY.md).
+itzStats und der öffentlich bereitgestellte eigene Quellcode stehen unter der [GNU GPLv3](LICENSE). Drittanbieter-Lizenzen und Quellen: [LICENSES.txt](itzstats/LICENSES.txt), [THIRD-PARTY.md](itzstats/THIRD-PARTY.md).
 
 Feedback und Fehler bitte als GitHub Issue melden.
