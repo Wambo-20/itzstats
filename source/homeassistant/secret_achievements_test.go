@@ -9,7 +9,7 @@ import (
 func TestSecretAwards(t *testing.T) {
  loc:=time.FixedZone("CET",3600)
  stamp:=func(y int,m time.Month,d,h int)int64{return time.Date(y,m,d,h,0,0,0,loc).Unix()}
- now:=time.Unix(stamp(2028,1,2,12)).In(loc)
+ now:=time.Unix(stamp(2028,1,2,12),0).In(loc)
  early:=stamp(2026,12,24,3)
  first:=Job{ID:"first",SN:"a",Name:"first",State:"FINISH",Start:early-3600,Last:early}
  jobs:=[]Job{first}

@@ -1,3 +1,11 @@
+## 0.6.0-ha-beta1
+
+- Dunkelmodus, einklappbare Navigation, Medaillenvitrine und verständliche Freischaltregeln.
+- Elf geheime Lebenswerk-Pins, 44 neue Story-Sprüche und antippbare Buddy-Meldungen.
+- Jahresrückblick und tägliche Datenbank-Sicherungen (sieben Stände).
+- Wartungserinnerungen und Wartungsübersicht; Hinweise je nach Druckermodell bzw. allgemeine Empfehlungen. Praxistest steht aus.
+- Bestehende Drucker, Zugangsschlüssel und Druckdaten bleiben im bisherigen Speicher. Windows im Servermodus ist weiterhin lesend angebunden.
+
 ## 0.5.1-ha-beta1
 
 - Moonraker / Klipper als weiterer Druckertyp (Beta).

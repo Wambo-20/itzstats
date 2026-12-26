@@ -12,6 +12,13 @@ itzStats ist ein Communityprojekt unter der [GNU GPLv3](LICENSE). Der bereinigte
 
 Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffentlichen Quellen werden automatisiert geprüft. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
 
+## Neu in 0.6.0
+
+- Light/Dark Mode, einklappbare Navigation, Medaillenvitrine und transparente Pins.
+- Elf geheime Lebenswerk-Medaillen mit 44 frechen Story-Sprüchen. Bedingungen werden erst nach dem Erreichen angezeigt.
+- Jahresrückblick, tägliche lokale Datenbanksicherungen (sieben Stände), verbesserte Buddy-Meldungen und Wartungsübersicht (Beta, Praxistests ausstehend).
+- Windows-Client im Servermodus liest dieselben Statistiken; Wartung wird auf dem Server verwaltet.
+
 ## Getestete Drucker
 
 Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modellen:
