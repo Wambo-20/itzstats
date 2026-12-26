@@ -1,0 +1,2528 @@
+{
+  "schema_version": 1,
+  "status": "research_draft_not_runtime",
+  "researched_on": "2026-12-26",
+  "notes": {
+    "de": "Wartungskatalog als Recherchegrundlage. Keine aktive Funktion und keine Aussage über Drucker-Verbindungskompatibilität. Intervalle nur bei überprüfter Modellzuordnung aktivieren. Vor Freigabe Handbuchstand prüfen; Herstellerhinweise und Druckermeldungen haben Vorrang. Bei unbekannter letzter Wartung oder unvollständiger Erfassung Status unbekannt, keine geschätzte Überfälligkeit. Zeitfenster als solche anzeigen, nicht als exakte Herstellerfrist. Ereignisse und Materialmengen nur bei tatsächlich verfügbaren Daten auswerten. Kein automatischer Eingriff am Drucker. Anleitungen direkt beim Hersteller verlinken.",
+    "en": "Research draft, not active logic or connectivity compatibility. Validate exact model/revision before activation. Preserve ranges and units; manufacturer instructions and printer alerts take precedence. Missing baseline or incomplete telemetry means unknown, not overdue. Evaluate events and material amounts only when available. No automatic hardware actions. Link to manufacturer procedures."
+  },
+  "sources": {
+    "bx": {
+      "type": "manufacturer_manual_mirror",
+      "url": "https://www.manualslib.com/manual/4059891/Bambu-Lab-X1-Series.html",
+      "guide": "https://wiki.bambulab.com/en/x1/maintenance/basic-maintenance"
+    },
+    "bb": {
+      "type": "secondary",
+      "url": "https://bambuhub.net/guides/routine-maintenance",
+      "note": "Links to Bambu Wiki; primary wiki not accessible to research tool. Confirm before enabling reminders."
+    },
+    "bh": {
+      "type": "manufacturer_manual",
+      "url": "https://csm.bblcdn.com/hub/4668d0ca43994ff3bff4b37f1a65c2e7.pdf#page=149"
+    },
+    "pxl": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/regular-printer-maintenance-xl_401237"
+    },
+    "pc": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/regular-printer-maintenance-core-one_829710"
+    },
+    "pcl": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/regular-printer-maintenance-core-one-l_970074"
+    },
+    "pmk": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/regular-printer-maintenance-mk4-s-mk3-9-s_419000"
+    },
+    "pmini": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/regular-maintenance-mini-mini_133222"
+    },
+    "pi3": {
+      "type": "manufacturer",
+      "url": "https://help.prusa3d.com/article/i3-printer-regular-maintenance_2072"
+    },
+    "su": {
+      "type": "manufacturer",
+      "url": "https://wiki.snapmaker.com/en/snapmaker_u1/troubleshooting/Core_Components_Maintenance_Guide.md"
+    },
+    "sv": {
+      "type": "manufacturer",
+      "url": "https://wiki.sovol3d.com/en/M1D/SOVOL-3D-Printer-Maintenance",
+      "note": "General manufacturer plan; confirm applicability of individual components to exact model."
+    },
+    "ak3": {
+      "type": "manufacturer_manual",
+      "url": "https://wiki.anycubic.com/kobra-3-combo/anycubic_kobra_3_user_manual-en-v1.2-20240529.pdf#page=28"
+    },
+    "ak3v2": {
+      "type": "manufacturer_manual",
+      "url": "https://wiki.anycubic.com/k3-v2/Anycubic%20Kobra%203%20V2%20combo%20User%20Manual-EN-V1.0.pdf#page=31"
+    },
+    "ak3max": {
+      "type": "manufacturer_manual",
+      "url": "https://wiki.anycubic.com/k3-max/%E8%AF%B4%E6%98%8E%E4%B9%A6/anycubic_kobra_3_max_combo_user_manual-de-v1.0.pdf#page=33"
+    },
+    "akx": {
+      "type": "manufacturer",
+      "url": "https://wiki.anycubic.com/en/fdm-3d-printer/anycubic-kobra-x/maintenance-recommendations"
+    },
+    "aks": {
+      "type": "manufacturer",
+      "url": "https://wiki.anycubic.com/pt-br/fdm-3d-printer/kobra-s1-combo/maintenance-recommendations"
+    },
+    "ck2": {
+      "type": "manufacturer_manual",
+      "url": "https://wiki.creality.com/products/fully-enclosed/k2/%E5%A4%9A%E8%AF%AD%E7%A7%8D%E8%AF%B4%E6%98%8E%E4%B9%A6/k2-sm-001_%E8%AF%B4%E6%98%8E%E4%B9%A6%28%E8%8B%B1%E6%96%87%29.pdf#page=28"
+    },
+    "ck2p": {
+      "type": "manufacturer_manual",
+      "url": "https://cdn.creality.com/ow/official/d5e60536-b346-4f71-b7a1-e6dc23e854f4.pdf#page=27"
+    },
+    "ck2plus": {
+      "type": "secondary",
+      "url": "https://3dwork.io/en/creality-k2-plus-review/"
+    },
+    "ck1max": {
+      "type": "manufacturer_manual_mirror",
+      "url": "https://www.123inkt.be/pdf/DKI00164_Manual_EN.pdf#page=25"
+    },
+    "ck1c": {
+      "type": "manufacturer_manual_mirror",
+      "url": "https://www.easymanua.ls/creality/k1c/manual?p=25",
+      "note": "Table extraction order ambiguous; confirm original layout before activating."
+    },
+    "ec": {
+      "type": "manufacturer_manual",
+      "url": "https://elegoo-downloads.oss-us-west-1.aliyuncs.com/tutorials/Centauri%20Carbon/Accompanying/Centauri%20Carbon%20User%20Manual-English-V1.4.pdf#page=3"
+    },
+    "ec_alt": {
+      "type": "secondary",
+      "url": "https://support.crea3d.com/docs/elegoo/elegoo-centauri-carbon-series/centauri-carbon-manutenzione-ordinaria/"
+    },
+    "ec2": {
+      "type": "manufacturer",
+      "url": "https://wiki.elegoo.com/en/centauri-carbon-2-combo/errorcode-109"
+    },
+    "q2": {
+      "type": "manufacturer",
+      "url": "https://wiki.qidi3d.com/en/Q2/Maintenance-Manual"
+    },
+    "f5": {
+      "type": "manufacturer_manual",
+      "url": "https://wiki.flashforge.com/resource/adventurer_series_manual/adventurer_5m_manual.pdf#page=32"
+    },
+    "f5p": {
+      "type": "manufacturer_manual",
+      "url": "https://en.fss.flashforge.com/10000/software/4892622695700e4b7c43122b26d55ca9.pdf#page=31"
+    },
+    "fad": {
+      "type": "manufacturer_regional",
+      "url": "https://flashforge.jp/faq/ad5x-grease-up/"
+    },
+    "fad_alt": {
+      "type": "manufacturer_manual_mirror",
+      "url": "https://device.report/m/b6dfa1d8e0b3ad6ca58e1f347c34b62fc8329353fb150593bea12fddfa102ac6",
+      "note": "Conflicts with Japanese FAQ; confirm machine revision."
+    }
+  },
+  "profiles": [
+    {
+      "id": "bambu-x1",
+      "brand": "Bambu Lab",
+      "models": [
+        "X1",
+        "X1 Carbon",
+        "X1E"
+      ],
+      "review": "manufacturer_mirror",
+      "tasks": [
+        {
+          "id": "x_inspect",
+          "label": {
+            "de": "X-Carbonführung prüfen",
+            "en": "Inspect X carbon rods"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bx",
+          "note": {
+            "de": "Carbonführung nicht ölen oder fetten.",
+            "en": "Never oil or grease carbon rods."
+          }
+        },
+        {
+          "id": "yz_inspect",
+          "label": {
+            "de": "Y/Z-Führungen kontrollieren",
+            "en": "Inspect Y/Z guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bx"
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bx"
+        },
+        {
+          "id": "yz_oil",
+          "label": {
+            "de": "Y/Z-Führungen warten",
+            "en": "Service Y/Z guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bx"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter kontrollieren",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bx"
+        },
+        {
+          "id": "wipe",
+          "label": {
+            "de": "Düsenwischer prüfen",
+            "en": "Inspect nozzle wiper"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "before_print"
+          },
+          "source": "bx"
+        },
+        {
+          "id": "camera",
+          "label": {
+            "de": "Kamera reinigen",
+            "en": "Clean camera"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "dirty_or_blurry"
+          },
+          "source": "bx"
+        },
+        {
+          "id": "extruder",
+          "label": {
+            "de": "Extruder prüfen",
+            "en": "Inspect extruder"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bx"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "usage_tier",
+            "tiers": [
+              {
+                "condition": "about_8_hours_per_day",
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 3,
+                  "max": 3
+                }
+              },
+              {
+                "condition": "production_use",
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 1,
+                  "max": 1
+                }
+              }
+            ]
+          },
+          "source": "bx",
+          "applies_if": "filter_equipped"
+        },
+        {
+          "id": "carbon_abs_asa",
+          "label": {
+            "de": "Carbonführung bei ABS/ASA reinigen",
+            "en": "Clean carbon rods with ABS/ASA usage"
+          },
+          "trigger": {
+            "kind": "material_usage",
+            "unit": "spools",
+            "min": 5,
+            "max": 5,
+            "materials": [
+              "ABS",
+              "ASA"
+            ]
+          },
+          "source": "bx",
+          "note": {
+            "de": "Carbonführung nicht ölen oder fetten.",
+            "en": "Never oil or grease carbon rods."
+          }
+        }
+      ],
+      "note": "X1 family: match exact hardware variant for filter, lidar and fans."
+    },
+    {
+      "id": "bambu-p1",
+      "brand": "Bambu Lab",
+      "models": [
+        "P1S",
+        "P1P"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "x_inspect",
+          "label": {
+            "de": "X-Carbonführung prüfen",
+            "en": "Inspect X carbon rods"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb",
+          "note": {
+            "de": "Carbonführung nicht ölen oder fetten.",
+            "en": "Never oil or grease carbon rods."
+          }
+        },
+        {
+          "id": "yz_inspect",
+          "label": {
+            "de": "Y/Z-Führungen kontrollieren",
+            "en": "Inspect Y/Z guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "yz_oil",
+          "label": {
+            "de": "Y/Z-Führungen warten",
+            "en": "Service Y/Z guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter kontrollieren",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bb"
+        },
+        {
+          "id": "wipe",
+          "label": {
+            "de": "Düsenwischer prüfen",
+            "en": "Inspect nozzle wiper"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "before_print"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "camera",
+          "label": {
+            "de": "Kamera reinigen",
+            "en": "Clean camera"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "dirty_or_blurry"
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/p1/maintenance/basic-maintenance"
+    },
+    {
+      "id": "bambu-a1",
+      "brand": "Bambu Lab",
+      "models": [
+        "A1"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "rails",
+          "label": {
+            "de": "X/Y-Führungen warten",
+            "en": "Service X/Y guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter prüfen",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bb"
+        },
+        {
+          "id": "extruder",
+          "label": {
+            "de": "Extruder reinigen",
+            "en": "Clean extruder"
+          },
+          "trigger": {
+            "kind": "material_usage",
+            "unit": "spools",
+            "tiers": [
+              {
+                "materials": [
+                  "PLA",
+                  "PETG"
+                ],
+                "min": 5,
+                "max": 5
+              },
+              {
+                "materials": [
+                  "CF"
+                ],
+                "min": 2,
+                "max": 2
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "hotend",
+          "label": {
+            "de": "Heizbaugruppe reinigen",
+            "en": "Clean heater assembly"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/a1/maintenance/basic-maintenance"
+    },
+    {
+      "id": "bambu-a1-mini",
+      "brand": "Bambu Lab",
+      "models": [
+        "A1 mini"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "rails",
+          "label": {
+            "de": "X/Y/Z-Führungen warten",
+            "en": "Service X/Y/Z guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter prüfen",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bb"
+        },
+        {
+          "id": "extruder",
+          "label": {
+            "de": "Extruder reinigen",
+            "en": "Clean extruder"
+          },
+          "trigger": {
+            "kind": "material_usage",
+            "unit": "spools",
+            "tiers": [
+              {
+                "materials": [
+                  "PLA",
+                  "PETG"
+                ],
+                "min": 5,
+                "max": 5
+              },
+              {
+                "materials": [
+                  "CF"
+                ],
+                "min": 2,
+                "max": 2
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "hotend",
+          "label": {
+            "de": "Heizbaugruppe reinigen",
+            "en": "Clean heater assembly"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/a1-mini/maintenance/period-maintenance"
+    },
+    {
+      "id": "bambu-a2l",
+      "brand": "Bambu Lab",
+      "models": [
+        "A2L"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "x_rail",
+          "label": {
+            "de": "X-Führung warten",
+            "en": "Service X guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "y_rail",
+          "label": {
+            "de": "Y-Führungen warten",
+            "en": "Service Y guides"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "bb",
+          "initial": true
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Druckkopflüfter reinigen",
+            "en": "Clean toolhead fans"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/a2l/maintenance/period-maintenance"
+    },
+    {
+      "id": "bambu-p2s",
+      "brand": "Bambu Lab",
+      "models": [
+        "P2S"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Führungen warten",
+            "en": "Service X/Y guides"
+          },
+          "trigger": {
+            "kind": "usage_tier",
+            "basis": "average_print_hours_per_calendar_day",
+            "tiers": [
+              {
+                "min": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "min": 1,
+                "max_exclusive": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              {
+                "max_exclusive": 1,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 3,
+                  "max": 3
+                }
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Achse warten",
+            "en": "Service Z axis"
+          },
+          "trigger": {
+            "kind": "usage_tier",
+            "basis": "average_print_hours_per_calendar_day",
+            "tiers": [
+              {
+                "min": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 3,
+                  "max": 3
+                }
+              },
+              {
+                "min": 1,
+                "max_exclusive": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 4,
+                  "max": 4
+                }
+              },
+              {
+                "max_exclusive": 1,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 5,
+                  "max": 5
+                }
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "camera",
+          "label": {
+            "de": "Kamera reinigen",
+            "en": "Clean camera"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 6,
+            "max": 6
+          },
+          "source": "bb"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "heavily_contaminated"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "idler",
+          "label": {
+            "de": "Umlenkrollen warten",
+            "en": "Service idler pulleys"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 6
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/p2s/maintenance/period-maintenance"
+    },
+    {
+      "id": "bambu-x2d",
+      "brand": "Bambu Lab",
+      "models": [
+        "X2D"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Führungen warten",
+            "en": "Service X/Y guides"
+          },
+          "trigger": {
+            "kind": "usage_tier",
+            "basis": "average_print_hours_per_calendar_day",
+            "tiers": [
+              {
+                "min": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 1,
+                  "max": 1
+                }
+              },
+              {
+                "min": 1,
+                "max_exclusive": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              {
+                "max_exclusive": 1,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 3,
+                  "max": 3
+                }
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Achse warten",
+            "en": "Service Z axis"
+          },
+          "trigger": {
+            "kind": "usage_tier",
+            "basis": "average_print_hours_per_calendar_day",
+            "tiers": [
+              {
+                "min": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 3,
+                  "max": 3
+                }
+              },
+              {
+                "min": 1,
+                "max_exclusive": 5,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 4,
+                  "max": 4
+                }
+              },
+              {
+                "max_exclusive": 1,
+                "interval": {
+                  "kind": "calendar_months",
+                  "min": 5,
+                  "max": 5
+                }
+              }
+            ]
+          },
+          "source": "bb"
+        },
+        {
+          "id": "camera",
+          "label": {
+            "de": "Kamera reinigen",
+            "en": "Clean camera"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 6,
+            "max": 6
+          },
+          "source": "bb"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "heavily_contaminated"
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/x2d/maintenance/periodic-maintenance"
+    },
+    {
+      "id": "bambu-h2d",
+      "brand": "Bambu Lab",
+      "models": [
+        "H2D"
+      ],
+      "review": "conflict_review",
+      "tasks": [
+        {
+          "id": "x_rail",
+          "label": {
+            "de": "X-Führung warten",
+            "en": "Service X guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bh"
+        },
+        {
+          "id": "nozzle_rail",
+          "label": {
+            "de": "Düsenhubführung warten",
+            "en": "Service nozzle lift guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bh"
+        },
+        {
+          "id": "yz",
+          "label": {
+            "de": "Y/Z-Führungen und Z-Spindeln warten",
+            "en": "Service Y/Z guides and Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bh",
+          "alternative": {
+            "source": "bb",
+            "trigger": {
+              "kind": "calendar_months",
+              "min": 1,
+              "max": 1
+            }
+          },
+          "note": {
+            "de": "Handbuch und neuere sekundäre Wiki-Zusammenfassung widersprechen sich; vor Aktivierung aktuelle Herstellerseite prüfen.",
+            "en": "Manual and newer secondary guide disagree; verify current manufacturer page before enabling."
+          }
+        },
+        {
+          "id": "clean",
+          "label": {
+            "de": "Kameras, Lüfter und Innenraum warten",
+            "en": "Service cameras, fans and chamber"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bh",
+          "condition_override": {
+            "condition": "sustained_high_temperature_or_engineering_filaments",
+            "interval": {
+              "kind": "calendar_months",
+              "min": 1,
+              "max": 1
+            }
+          }
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/h2/maintenance/period-maintenance"
+    },
+    {
+      "id": "bambu-h2s",
+      "brand": "Bambu Lab",
+      "models": [
+        "H2S"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "x_rail",
+          "label": {
+            "de": "X-Führung warten",
+            "en": "Service X guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "yz",
+          "label": {
+            "de": "Y/Z-Führungen und Z-Spindeln warten",
+            "en": "Service Y/Z guides and Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "clean",
+          "label": {
+            "de": "Kameras, Lüfter und Innenraum warten",
+            "en": "Service cameras, fans and chamber"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "extruder",
+          "label": {
+            "de": "Extruder kontrollieren",
+            "en": "Inspect extruder"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bb"
+        }
+      ]
+    },
+    {
+      "id": "bambu-h2c",
+      "brand": "Bambu Lab",
+      "models": [
+        "H2C"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "x_rail",
+          "label": {
+            "de": "X-Führung warten",
+            "en": "Service X guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        },
+        {
+          "id": "yz",
+          "label": {
+            "de": "Y/Z-Führungen und Z-Spindeln warten",
+            "en": "Service Y/Z guides and Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "clean",
+          "label": {
+            "de": "Kameras, Lüfter und Innenraum warten",
+            "en": "Service cameras, fans and chamber"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "bb"
+        },
+        {
+          "id": "extruder",
+          "label": {
+            "de": "Extruder kontrollieren",
+            "en": "Inspect extruder"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 7,
+            "max": 7
+          },
+          "source": "bb"
+        },
+        {
+          "id": "rack",
+          "label": {
+            "de": "Hotend-Magazin warten",
+            "en": "Service hotend rack"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "bb"
+        }
+      ]
+    },
+    {
+      "id": "bambu-h3c",
+      "brand": "Bambu Lab",
+      "models": [
+        "H3C"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "X/Y/Z-Achsen warten",
+            "en": "Service XYZ axes"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "printer_reports_due"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 1440,
+            "max": 1440
+          },
+          "source": "bb"
+        },
+        {
+          "id": "tool_lock",
+          "label": {
+            "de": "Werkzeugverriegelung warten",
+            "en": "Service tool lock"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "rack",
+          "label": {
+            "de": "Werkzeugmagazin warten",
+            "en": "Service tool rack"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "belts",
+          "label": {
+            "de": "Riemen prüfen",
+            "en": "Inspect belts"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "printer_reports_due"
+          },
+          "source": "bb"
+        }
+      ],
+      "guide": "https://wiki.bambulab.com/en/h3c/maintenance/periodic-maintenance"
+    },
+    {
+      "id": "bambu-p3c",
+      "brand": "Bambu Lab",
+      "models": [
+        "P3C"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "X/Y/Z-Achsen warten",
+            "en": "Service XYZ axes"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "printer_reports_due"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 1440,
+            "max": 1440
+          },
+          "source": "bb"
+        },
+        {
+          "id": "tool_lock",
+          "label": {
+            "de": "Werkzeugverriegelung warten",
+            "en": "Service tool lock"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "rack",
+          "label": {
+            "de": "Werkzeugmagazin warten",
+            "en": "Service tool rack"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "belts",
+          "label": {
+            "de": "Riemen prüfen",
+            "en": "Inspect belts"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "printer_reports_due"
+          },
+          "source": "bb"
+        },
+        {
+          "id": "z_belt",
+          "label": {
+            "de": "Z-Riemen prüfen",
+            "en": "Inspect Z belt"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 2,
+            "max": 2
+          },
+          "source": "bb",
+          "applies_if": "manual_z_tensioner_screw_tightened"
+        }
+      ],
+      "guide": null
+    },
+    {
+      "id": "prusa-xl",
+      "brand": "Prusa",
+      "models": [
+        "XL"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "inspection",
+          "label": {
+            "de": "Mechanik und Komponenten prüfen",
+            "en": "Inspect mechanics and components"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 300
+          },
+          "source": "pxl"
+        },
+        {
+          "id": "linear_rails",
+          "label": {
+            "de": "Linearschienen warten",
+            "en": "Service linear rails"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 6
+          },
+          "source": "pxl",
+          "note": {
+            "de": "Nur das dafür vorgesehene Schmierset verwenden.",
+            "en": "Use the dedicated linear rail lubrication kit."
+          }
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Z-Spindeln schmieren",
+            "en": "Lubricate Z lead screws"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 500,
+            "max": 500
+          },
+          "source": "pxl"
+        }
+      ]
+    },
+    {
+      "id": "prusa-core-one",
+      "brand": "Prusa",
+      "models": [
+        "CORE One",
+        "CORE One+"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "inspection",
+          "label": {
+            "de": "Achsen, Riemen und Extruder kontrollieren",
+            "en": "Inspect axes, belts and extruder"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pc"
+        },
+        {
+          "id": "linear_rail",
+          "label": {
+            "de": "X-Linearschiene schmieren",
+            "en": "Lubricate X linear rail"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 6
+          },
+          "source": "pc",
+          "note": {
+            "de": "Separates Linearschienen-Schmierset verwenden.",
+            "en": "Use the dedicated linear rail lubrication kit."
+          }
+        },
+        {
+          "id": "y_rods",
+          "label": {
+            "de": "Y-Führungen warten",
+            "en": "Service Y smooth rods"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pc"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter kontrollieren",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "every_few_hundred_hours_unspecified"
+          },
+          "source": "pc"
+        }
+      ]
+    },
+    {
+      "id": "prusa-core-one-l",
+      "brand": "Prusa",
+      "models": [
+        "CORE One L"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "inspection",
+          "label": {
+            "de": "Achsen, Riemen und Extruder kontrollieren",
+            "en": "Inspect axes, belts and extruder"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pcl"
+        },
+        {
+          "id": "linear_rail",
+          "label": {
+            "de": "X-Linearschiene schmieren",
+            "en": "Lubricate X linear rail"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 6
+          },
+          "source": "pcl",
+          "note": {
+            "de": "Separates Linearschienen-Schmierset verwenden.",
+            "en": "Use the dedicated linear rail lubrication kit."
+          }
+        },
+        {
+          "id": "y_rods",
+          "label": {
+            "de": "Y-Führungen warten",
+            "en": "Service Y smooth rods"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pcl"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter kontrollieren",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "every_few_hundred_hours_unspecified"
+          },
+          "source": "pcl"
+        },
+        {
+          "id": "electronics",
+          "label": {
+            "de": "Elektrische Steckverbinder prüfen",
+            "en": "Inspect electrical connectors"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 600,
+            "max": 800
+          },
+          "source": "pcl",
+          "service_level": "advanced",
+          "note": {
+            "de": "Nur ausgeschaltet und netzgetrennt nach Herstelleranleitung.",
+            "en": "Power off and unplug; follow manufacturer instructions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prusa-mk4",
+      "brand": "Prusa",
+      "models": [
+        "MK4",
+        "MK4S",
+        "MK3.9",
+        "MK3.9S"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "inspection",
+          "label": {
+            "de": "Achsen, Riemen und Extruder prüfen",
+            "en": "Inspect axes, belts and extruder"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pmk"
+        },
+        {
+          "id": "rods",
+          "label": {
+            "de": "Glatte Führungsstangen warten",
+            "en": "Service smooth rods"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pmk",
+          "note": {
+            "de": "Z-Gewindespindeln und Trapezmuttern nicht schmieren.",
+            "en": "Do not lubricate Z lead screws or trapezoid nuts."
+          }
+        },
+        {
+          "id": "electronics",
+          "label": {
+            "de": "Elektrische Steckverbinder prüfen",
+            "en": "Inspect electrical connectors"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 600,
+            "max": 800
+          },
+          "source": "pmk",
+          "service_level": "advanced",
+          "note": {
+            "de": "Nur ausgeschaltet und netzgetrennt nach Herstelleranleitung.",
+            "en": "Power off and unplug; follow manufacturer instructions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prusa-mini",
+      "brand": "Prusa",
+      "models": [
+        "MINI",
+        "MINI+"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "rods",
+          "label": {
+            "de": "Glatte Führungsstangen warten",
+            "en": "Service smooth rods"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "pmini",
+          "note": {
+            "de": "Z-Gewindespindel und Trapezmutter nicht schmieren.",
+            "en": "Do not lubricate the Z lead screw or trapezoid nut."
+          }
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter prüfen",
+            "en": "Inspect fans"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "every_few_hundred_hours_unspecified"
+          },
+          "source": "pmini"
+        }
+      ]
+    },
+    {
+      "id": "prusa-i3",
+      "brand": "Prusa",
+      "models": [
+        "MK3",
+        "MK3S",
+        "MK3S+",
+        "MK2.5",
+        "MK2.5S",
+        "MK2S"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "inspection",
+          "label": {
+            "de": "Regelmäßige Komponentenprüfung",
+            "en": "Regular component inspection"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "every_few_hundred_hours_unspecified"
+          },
+          "source": "pi3",
+          "note": {
+            "de": "Hersteller nennt keine exakte Stundenzahl.",
+            "en": "Manufacturer gives no exact number of hours."
+          }
+        }
+      ]
+    },
+    {
+      "id": "snapmaker-u1",
+      "brand": "Snapmaker",
+      "models": [
+        "U1"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "linear",
+          "label": {
+            "de": "Linearlager und Wellen warten",
+            "en": "Service linear shafts and bearings"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "su"
+        },
+        {
+          "id": "carbon",
+          "label": {
+            "de": "X-Carbonführung reinigen",
+            "en": "Clean X carbon rods"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "su",
+          "note": {
+            "de": "Carbonführung nicht ölen oder fetten.",
+            "en": "Never oil or grease carbon rods."
+          }
+        },
+        {
+          "id": "z_screw",
+          "label": {
+            "de": "Spindeln und Muttern warten",
+            "en": "Service lead screws and nuts"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "su"
+        },
+        {
+          "id": "tool_coupling",
+          "label": {
+            "de": "Stahlstifte und Kugeln warten",
+            "en": "Service steel pins and balls"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "su"
+        },
+        {
+          "id": "belts",
+          "label": {
+            "de": "Riemen prüfen",
+            "en": "Inspect belts"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "su"
+        },
+        {
+          "id": "contacts",
+          "label": {
+            "de": "Pogo-Kontakte reinigen",
+            "en": "Clean pogo contacts"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 4,
+            "max": 6
+          },
+          "source": "su"
+        }
+      ]
+    },
+    {
+      "id": "sovol-general",
+      "brand": "Sovol",
+      "models": [
+        "SV06",
+        "SV06 Plus",
+        "SV06 ACE",
+        "SV06 Plus ACE",
+        "SV07",
+        "SV07 Plus",
+        "SV08",
+        "SV08 Max",
+        "Zero",
+        "M1D"
+      ],
+      "review": "model_applicability_review",
+      "tasks": [
+        {
+          "id": "guides",
+          "label": {
+            "de": "Linearführungen warten",
+            "en": "Service applicable linear guides"
+          },
+          "trigger": {
+            "kind": "any_of",
+            "intervals": [
+              {
+                "kind": "print_hours",
+                "min": 500,
+                "max": 500
+              },
+              {
+                "kind": "calendar_months",
+                "min": 2,
+                "max": 3
+              }
+            ]
+          },
+          "source": "sv"
+        },
+        {
+          "id": "service",
+          "label": {
+            "de": "Mechanik, Düse und Riemen kontrollieren",
+            "en": "Inspect mechanics, nozzle and belts"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 500,
+            "max": 500
+          },
+          "source": "sv"
+        },
+        {
+          "id": "deep",
+          "label": {
+            "de": "Vertiefte Wartung und Kalibrierung",
+            "en": "Deep maintenance and calibration"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 2000,
+            "max": 2000
+          },
+          "source": "sv",
+          "service_level": "advanced"
+        }
+      ],
+      "note": "General manufacturer guide; check construction and applicable parts individually. Do not copy lubrication instructions blindly."
+    },
+    {
+      "id": "anycubic-kobra-3",
+      "brand": "Anycubic",
+      "models": [
+        "Kobra 3",
+        "Kobra 3 Combo"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Metallführungen warten",
+            "en": "Service X/Y metal guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "ak3"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "ak3"
+        }
+      ]
+    },
+    {
+      "id": "anycubic-kobra-3-v2",
+      "brand": "Anycubic",
+      "models": [
+        "Kobra 3 V2",
+        "Kobra 3 V2 Combo"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Metallführungen warten",
+            "en": "Service X/Y metal guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "ak3v2"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "ak3v2"
+        }
+      ]
+    },
+    {
+      "id": "anycubic-kobra-3-max",
+      "brand": "Anycubic",
+      "models": [
+        "Kobra 3 Max",
+        "Kobra 3 Max Combo"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Metallführungen warten",
+            "en": "Service X/Y metal guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "ak3max"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "ak3max"
+        }
+      ]
+    },
+    {
+      "id": "anycubic-kobra-x",
+      "brand": "Anycubic",
+      "models": [
+        "Kobra X"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "x",
+          "label": {
+            "de": "X-Führung prüfen",
+            "en": "Inspect X guide"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "akx"
+        },
+        {
+          "id": "y",
+          "label": {
+            "de": "Y-Führungen prüfen",
+            "en": "Inspect Y guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 1
+          },
+          "source": "akx"
+        },
+        {
+          "id": "y_lube",
+          "label": {
+            "de": "Y-Führungen warten",
+            "en": "Service Y guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 2,
+            "max": 3
+          },
+          "source": "akx"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindel warten",
+            "en": "Service Z lead screw"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "akx"
+        },
+        {
+          "id": "y_deep",
+          "label": {
+            "de": "Y-Führungen vertieft warten",
+            "en": "Deep service Y guides"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 6,
+            "max": 12
+          },
+          "source": "akx",
+          "service_level": "advanced",
+          "note": {
+            "de": "Hersteller nennt auch längere Intervalle, je nach Nutzung.",
+            "en": "Manufacturer also allows longer intervals depending on use."
+          }
+        },
+        {
+          "id": "wear",
+          "label": {
+            "de": "Verschleißteile prüfen",
+            "en": "Inspect wear parts"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "akx"
+        }
+      ]
+    },
+    {
+      "id": "anycubic-kobra-s1",
+      "brand": "Anycubic",
+      "models": [
+        "Kobra S1",
+        "Kobra S1 Combo"
+      ],
+      "review": "primary_partial",
+      "tasks": [
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "aks",
+          "earlier_if": "abnormal_noise"
+        }
+      ]
+    },
+    {
+      "id": "creality-k2",
+      "brand": "Creality",
+      "models": [
+        "K2",
+        "K2 Combo"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "XYZ-Führungen und Spindeln warten",
+            "en": "Service XYZ guides and lead screws"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2"
+        },
+        {
+          "id": "calibration",
+          "label": {
+            "de": "Kalibrierung durchführen",
+            "en": "Run calibration"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2"
+        }
+      ]
+    },
+    {
+      "id": "creality-k2-pro",
+      "brand": "Creality",
+      "models": [
+        "K2 Pro",
+        "K2 Pro Combo"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "XYZ-Führungen und Spindeln warten",
+            "en": "Service XYZ guides and lead screws"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2p"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2p"
+        },
+        {
+          "id": "calibration",
+          "label": {
+            "de": "Kalibrierung durchführen",
+            "en": "Run calibration"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2p"
+        }
+      ]
+    },
+    {
+      "id": "creality-k2-plus",
+      "brand": "Creality",
+      "models": [
+        "K2 Plus",
+        "K2 Plus Combo"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "XYZ-Führungen und Spindeln warten",
+            "en": "Service XYZ guides and lead screws"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2plus"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2plus"
+        },
+        {
+          "id": "calibration",
+          "label": {
+            "de": "Kalibrierung durchführen",
+            "en": "Run calibration"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck2plus"
+        }
+      ]
+    },
+    {
+      "id": "creality-k1-max",
+      "brand": "Creality",
+      "models": [
+        "K1 Max"
+      ],
+      "review": "manufacturer_mirror",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "XYZ-Führungen warten",
+            "en": "Service XYZ guides"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 500,
+            "max": 500
+          },
+          "source": "ck1max"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck1max"
+        },
+        {
+          "id": "calibration",
+          "label": {
+            "de": "Kalibrierung durchführen",
+            "en": "Run calibration"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "ck1max"
+        }
+      ]
+    },
+    {
+      "id": "creality-k1c",
+      "brand": "Creality",
+      "models": [
+        "K1C"
+      ],
+      "review": "needs_primary_confirmation",
+      "tasks": [
+        {
+          "id": "xyz",
+          "label": {
+            "de": "XYZ-Führungen warten",
+            "en": "Service XYZ guides"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 500,
+            "max": 500
+          },
+          "source": "ck1c"
+        }
+      ],
+      "note": "Original table layout needed to confirm other 300/500-hour tasks."
+    },
+    {
+      "id": "elegoo-centauri-carbon",
+      "brand": "Elegoo",
+      "models": [
+        "Centauri Carbon"
+      ],
+      "review": "primary_partial",
+      "tasks": [
+        {
+          "id": "guides",
+          "label": {
+            "de": "Führungen nach Bedarf warten",
+            "en": "Service guides when needed"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "as_needed"
+          },
+          "source": "ec"
+        },
+        {
+          "id": "fans",
+          "label": {
+            "de": "Lüfter regelmäßig prüfen",
+            "en": "Inspect fans regularly"
+          },
+          "trigger": {
+            "kind": "event",
+            "name": "periodic_no_fixed_interval"
+          },
+          "source": "ec"
+        },
+        {
+          "id": "candidate",
+          "label": {
+            "de": "Führungen und Spindeln prüfen",
+            "en": "Inspect guides and lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "ec_alt",
+          "review": "needs_primary_confirmation"
+        }
+      ]
+    },
+    {
+      "id": "elegoo-centauri-carbon-2",
+      "brand": "Elegoo",
+      "models": [
+        "Centauri Carbon 2",
+        "Centauri Carbon 2 Combo"
+      ],
+      "review": "primary_partial",
+      "tasks": [
+        {
+          "id": "filter",
+          "label": {
+            "de": "Luftfilter ersetzen",
+            "en": "Replace air filter"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 3,
+            "max": 3
+          },
+          "source": "ec2"
+        }
+      ]
+    },
+    {
+      "id": "qidi-q2",
+      "brand": "QIDI",
+      "models": [
+        "Q2"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "xy",
+          "label": {
+            "de": "X/Y-Führungen warten",
+            "en": "Service X/Y linear shafts"
+          },
+          "trigger": {
+            "kind": "calendar_days",
+            "min": 14,
+            "max": 28
+          },
+          "source": "q2"
+        },
+        {
+          "id": "z",
+          "label": {
+            "de": "Z-Spindeln warten",
+            "en": "Service Z lead screws"
+          },
+          "trigger": {
+            "kind": "calendar_months",
+            "min": 1,
+            "max": 3
+          },
+          "source": "q2"
+        }
+      ]
+    },
+    {
+      "id": "flashforge-5m",
+      "brand": "Flashforge",
+      "models": [
+        "Adventurer 5M"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "guides",
+          "label": {
+            "de": "Führungen ölen",
+            "en": "Lubricate guides"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "f5"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Filtermatte ersetzen",
+            "en": "Replace filter pad"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "f5",
+          "applies_if": "filter_equipped",
+          "earlier_if": "dark_discoloration"
+        }
+      ]
+    },
+    {
+      "id": "flashforge-5m-pro",
+      "brand": "Flashforge",
+      "models": [
+        "Adventurer 5M Pro"
+      ],
+      "review": "primary",
+      "tasks": [
+        {
+          "id": "guides",
+          "label": {
+            "de": "Führungen ölen",
+            "en": "Lubricate guides"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 200,
+            "max": 200
+          },
+          "source": "f5p"
+        },
+        {
+          "id": "filter",
+          "label": {
+            "de": "Filtermatte ersetzen",
+            "en": "Replace filter pad"
+          },
+          "trigger": {
+            "kind": "print_hours",
+            "min": 300,
+            "max": 300
+          },
+          "source": "f5p",
+          "applies_if": "filter_equipped",
+          "earlier_if": "dark_discoloration"
+        }
+      ]
+    },
+    {
+      "id": "flashforge-ad5x",
+      "brand": "Flashforge",
+      "models": [
+        "AD5X"
+      ],
+      "review": "conflict_review",
+      "tasks": [
+        {
+          "id": "guides",
+          "label": {
+            "de": "Führungen und Spindeln warten",
+            "en": "Service guides and lead screws"
+          },
+          "trigger": {
+            "kind": "any_of",
+            "intervals": [
+              {
+                "kind": "print_hours",
+                "min": 200,
+                "max": 200
+              },
+              {
+                "kind": "calendar_months",
+                "min": 1,
+                "max": 1
+              }
+            ]
+          },
+          "source": "fad",
+          "alternative": {
+            "source": "fad_alt",
+            "trigger": {
+              "kind": "print_hours",
+              "min": 1000,
+              "max": 1000
+            }
+          },
+          "note": {
+            "de": "Abweichende Handbuchversion; Modellrevision vor Aktivierung prüfen.",
+            "en": "Conflicting manual revision; verify model revision before enabling."
+          }
+        }
+      ]
+    }
+  ],
+  "pending_model_research": [
+    {
+      "brand": "Bambu Lab",
+      "models": [
+        "H2D Pro"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "Prusa",
+      "models": [
+        "CORE One INDX",
+        "MK3.5",
+        "MK3.5S"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "Creality",
+      "models": [
+        "K1",
+        "K1 SE",
+        "K2 SE",
+        "Ender-3 V3",
+        "Ender-3 V3 SE",
+        "Ender-3 V3 KE",
+        "Ender-3 V3 Plus",
+        "Hi"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "Anycubic",
+      "models": [
+        "Kobra 2",
+        "Kobra 2 Pro",
+        "Kobra 2 Max",
+        "Kobra S1 Max"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "Elegoo",
+      "models": [
+        "Neptune 4",
+        "Neptune 4 Pro",
+        "Neptune 4 Plus",
+        "Neptune 4 Max"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "QIDI",
+      "models": [
+        "Q1 Pro",
+        "Plus4",
+        "X-Max 3",
+        "X-Plus 3"
+      ],
+      "status": "no_verified_schedule_yet"
+    },
+    {
+      "brand": "Snapmaker",
+      "models": [
+        "J1",
+        "J1s",
+        "Artisan"
+      ],
+      "status": "no_verified_schedule_yet"
+    }
+  ],
+  "next_update_ui_notes": {
+    "medals": "Keep established pin shape, material finish, angle and visual style; new secret and monthly pins should match the existing collection.",
+    "buddy": "Mark notifications read when reviewed, remove them from unread badge/active pop-up. Provide dismiss/delete from inbox; preserve independently earned medals and history. Sync read state in hub mode, avoid re-creating dismissed notification IDs."
+  }
+}
