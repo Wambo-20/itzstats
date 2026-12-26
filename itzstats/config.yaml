@@ -1,5 +1,5 @@
 name: "itzStats"
-version: "0.6.1-ha-beta1"
+version: "0.6.2-ha-beta1"
 slug: "itzstats"
 description: "Lokale 3D-Druckstatistik mit Medaillen und Druckserien"
 arch:
