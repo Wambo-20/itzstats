@@ -5,6 +5,12 @@
 3. Am Drucker die Option zum Speichern gesendeter Druckdateien aktivieren, sofern verfügbar. Je nach Modell wird eine SD-Karte oder USB-Speicher benötigt. Verbrauchswerte aus 3MF sind Schätzungen; fehlende Daten werden nicht als Null gewertet.
 4. App bei Bedarf automatisch starten lassen. Die Statistik bleibt auf Home Assistant.
 
+## PrusaLink (Beta)
+
+Prusa XL und CORE ONE können mit derselben App manuell verbunden werden. Die Unterstützung ist experimentell und noch nicht an realen Druckern bestätigt. Im Druckermenü unter Netzwerk / PrusaLink die lokale IP-Adresse und den API-Schlüssel nachsehen. In itzStats: Drucker → Manuell hinzufügen → Prusa (Beta). Name, IP und API-Schlüssel eingeben, Verbindung testen. Nur GET-Anfragen an die lokale PrusaLink-API; kein Cloudkonto erforderlich. HTTP im lokalen Netz ist unverschlüsselt, kein Portforwarding.
+
+Für den ersten Test in PrusaSlicer den binären G-Code deaktivieren und eine normale .gcode-Datei über PrusaLink zum Drucker senden. PrusaLink muss die zum aktuellen Auftrag gehörende Datei zum Download bereitstellen. Dateien bis 64 MiB mit passenden Filamentwerten werden unterstützt. BGCODE wird noch nicht ausgewertet. Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit wird nur während der Beobachtung erfasst. Nachträgliche Dateizuordnung und Transfer von Prusa-Verbindungsdaten sind noch nicht unterstützt. Windows im Servermodus verwendet die Statistik der Home-Assistant-App; die lokale Windows- und NAS-Erfassung ist weiterhin Bambu-spezifisch.
+
 ## Umzug aus der lokalen itzStats-App
 
 Die Repository-App ist eine getrennte Installation. Ein identischer Name bedeutet nicht, dass die alte Datenbank automatisch übernommen wird.

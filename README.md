@@ -18,6 +18,10 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 
 Weitere Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren.
 
+## PrusaLink (Home Assistant Beta)
+
+Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assistant-App. Lokale IP und PrusaLink-API-Schlüssel eingeben, keine Cloud-Anmeldung. Reale Hardwaretests stehen noch aus; beim ersten Test normalen Text-G-Code verwenden. BGCODE wird noch nicht ausgewertet. Windows im Servermodus übernimmt dieselben Statistikdaten. Die lokale Windows- und NAS-Erfassung ist weiterhin Bambu-spezifisch.
+
 ## Downloads
 
 ### Windows (64 Bit)
