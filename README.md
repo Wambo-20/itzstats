@@ -40,11 +40,11 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 ### Windows (64 Bit)
 
-**[itzStats 0.5.3 Beta für Windows herunterladen](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true)**
+**[itzStats 0.5.4 Beta für Windows herunterladen](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true)**
 
 Neu: automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Die 0.5.1 muss einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
 
-[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
+[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
 ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann entweder der PC selbst oder eine laufende itzStats-App auf Home Assistant bzw. NAS sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
