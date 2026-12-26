@@ -26,7 +26,7 @@ Weitere Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten kö
 
 ## PrusaLink (Home Assistant / Windows Beta)
 
-Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assistant-App. Lokale IP und PrusaLink-API-Schlüssel eingeben, keine Cloud-Anmeldung. Reale Hardwaretests stehen noch aus; beim ersten Test normalen Text-G-Code verwenden. BGCODE wird noch nicht ausgewertet. Windows im Servermodus übernimmt dieselben Statistikdaten. Ab Windows 0.5.0 auch in der lokalen Windows-Erfassung. Die NAS-Erfassung ist weiterhin Bambu-spezifisch.
+Ab 0.5.0-ha-beta1: Prusa XL und CORE ONE experimentell in derselben Home-Assistant-App. Lokale IP und PrusaLink-API-Schlüssel eingeben, keine Cloud-Anmeldung. Ab 0.5.4 werden normaler Text-G-Code und binärer G-Code (.bgcode) ausgewertet. itzStats liest die Prusa-Metadaten für Grammmengen, Filamentlänge, Materialtyp und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten. Reale Hardwaretests mit XL und CORE ONE stehen noch aus. Windows im Servermodus übernimmt dieselben Statistikdaten. Ab Windows 0.5.0 auch in der lokalen Windows-Erfassung. Die NAS-Erfassung ist weiterhin Bambu-spezifisch.
 
 ## Moonraker (Home Assistant / Windows Beta)
 

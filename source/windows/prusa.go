@@ -351,15 +351,21 @@ func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
 	if e != nil || u.IsAbs() || u.Host != "" || u.RawQuery != "" || u.Fragment != "" {
 		return nil, "PrusaLink · ungültiger Dateilink"
 	}
-	if !strings.HasPrefix(u.Path, "/usb/") && !strings.HasPrefix(u.Path, "/api/files/") {
+	if !strings.HasPrefix(u.Path, "/usb/") && !strings.HasPrefix(u.Path, "/api/files/") && !strings.HasPrefix(u.Path, "/api/v1/files/") {
 		return nil, "PrusaLink · Dateipfad nicht unterstützt"
 	}
-	f := strings.ToLower(u.Path)
-	if strings.HasSuffix(f, ".bgcode") || strings.HasSuffix(strings.ToLower(j.File.Name), ".bgcode") {
-		return nil, "PrusaLink · BGCODE noch nicht unterstützt; bitte Text-G-Code verwenden"
+	// PrusaLink can expose FAT 8.3 short names (e.g. MODEL~1.BGC) and a separate long display name.
+	binaryCode, textCode := false, false
+	for _, name := range []string{u.Path, j.File.Name, j.File.DisplayName} {
+		switch path.Ext(strings.TrimSuffix(strings.ToLower(name), "/raw")) {
+		case ".bgcode", ".bgc":
+			binaryCode = true
+		case ".gcode", ".gco", ".g":
+			textCode = true
+		}
 	}
-	if !strings.HasSuffix(f, ".gcode") && !strings.HasSuffix(f, ".gcode/raw") {
-		return nil, "PrusaLink · kein Text-G-Code"
+	if !binaryCode && !textCode {
+		return nil, "PrusaLink · kein unterstützter G-Code"
 	}
 	r, e := c.get(ref)
 	if e != nil {
@@ -370,11 +376,20 @@ func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
 		return nil, fmt.Sprintf("PrusaLink · Datei HTTP %d", r.StatusCode)
 	}
 	const capBytes = 64 << 20
+	lr := &io.LimitedReader{R: r.Body, N: capBytes + 1}
+	buffer := bufio.NewReader(lr)
+	magic, _ := buffer.Peek(4)
+	if binaryCode || string(magic) == "GCDE" {
+		parts, err := parsePrusaBGCode(buffer)
+		if err != nil || len(parts) == 0 || lr.N == 0 {
+			return nil, "PrusaLink · BGCODE: keine sicheren Verbrauchsdaten"
+		}
+		return parts, "PrusaLink · BGCODE Plandaten"
+	}
 	if r.ContentLength > capBytes {
 		return nil, "PrusaLink · Datei größer als 64 MiB"
 	}
-	lr := &io.LimitedReader{R: r.Body, N: capBytes + 1}
-	parts, e := parsePrusaGcode(lr)
+	parts, e := parsePrusaGcode(buffer)
 	if e != nil || lr.N == 0 || len(parts) == 0 {
 		return nil, "PrusaLink · keine sicheren Verbrauchsdaten"
 	}
@@ -425,6 +440,9 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	if e := scanner.Err(); e != nil {
 		return nil, e
 	}
+	return prusaMaterials(mm, g, types, colors)
+}
+func prusaMaterials(mm, g []float64, types, colors []string) ([]Material, error) {
 	if len(mm) == 0 || len(mm) != len(g) {
 		return nil, fmt.Errorf("Keine zusammenpassenden Filamentwerte")
 	}
@@ -437,11 +455,19 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 			return nil, fmt.Errorf("Ungültige Filamentwerte")
 		}
 		p := Material{ID: strconv.Itoa(i + 1), Grams: g[i], Meters: mm[i] / 1000, Type: "Unbekannt"}
-		if i < len(types) && len(types[i]) <= 60 && strings.TrimSpace(types[i]) != "" {
-			p.Type = strings.TrimSpace(types[i])
+		if i < len(types) {
+			v := strings.Trim(strings.TrimSpace(types[i]), "\"")
+			if len(v) <= 60 && strings.TrimSpace(v) != "" {
+				p.Type = v
+			}
 		}
-		if i < len(colors) && len(colors[i]) == 7 && strings.HasPrefix(colors[i], "#") {
-			p.Color = colors[i]
+		if i < len(colors) {
+			v := strings.Trim(strings.TrimSpace(colors[i]), "\"")
+			if len(v) == 7 && strings.HasPrefix(v, "#") {
+				if _, err := strconv.ParseUint(v[1:], 16, 24); err == nil {
+					p.Color = v
+				}
+			}
 		}
 		parts = append(parts, p)
 	}
