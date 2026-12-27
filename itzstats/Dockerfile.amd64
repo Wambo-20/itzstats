@@ -1,5 +1,5 @@
 FROM scratch
-LABEL io.hass.type="addon" io.hass.arch="amd64" io.hass.version="0.6.5-ha-beta1"
+LABEL io.hass.type="addon" io.hass.arch="amd64" io.hass.version="0.6.6-ha-beta1"
 ENV ITZSTATS_DATA=/data ITZSTATS_LISTEN=0.0.0.0:8099 TZ=Europe/Berlin
 COPY --chmod=0755 itzstats-amd64 /itzstats
 ENTRYPOINT ["/itzstats"]
