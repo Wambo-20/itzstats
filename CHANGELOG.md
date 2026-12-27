@@ -1,5 +1,13 @@
 # itzStats Versionshistorie
 
+## 0.6.12
+
+- Gemeinsamer Windows-Client für lokale Erfassung, Home Assistant, NAS und Raspberry Pi Hub.
+- Separat erteilbarer und widerrufbarer Verwaltungszugriff auf HA/NAS über TLS mit Zertifikat-Pinning. Leseschlüssel bleiben ohne Schreibrechte.
+- Verwaltung von Druckern, Wartung, Testdruck-Kennzeichnung, Dateiprüfung und Erinnerungen direkt in Windows. Hub 0.1.0 bleibt kompatibel.
+- HA/NAS müssen für Schreibzugriff ebenfalls auf 0.6.12 aktualisiert werden. Keine Datenmigration beim Quellenwechsel.
+
+
 Aktuelle Veröffentlichungen: [Downloads und Installation](README.md#downloads). Die Plattformen Windows, Home Assistant und NAS verwenden seit 0.5.2 einen gemeinsamen Beta-Releaseprozess, mit einzelnen plattformabhängigen Funktionen.
 
 ## 0.6.10 · 27.12.2026

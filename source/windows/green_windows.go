@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-type greenConfig struct{ IP, Code string }
+type greenConfig struct{ IP, Code, Kind, AdminPassword string }
 type greenLink struct {
 	cfg    greenConfig
 	client *http.Client
@@ -35,7 +35,7 @@ func newGreen(ip, code string) (*greenLink, error) {
 		return nil, fmt.Errorf("Private IPv4-Adresse des Servers eingeben")
 	}
 	x := strings.Split(code, ".")
-	if len(x) != 3 || x[0] != "itz1" {
+	if len(x) != 3 || (x[0] != "itz1" && x[0]!="itz2") {
 		return nil, fmt.Errorf("Ungültiger Verbindungsschlüssel")
 	}
 	pin, e := hex.DecodeString(x[1])
@@ -60,7 +60,7 @@ func newGreen(ip, code string) (*greenLink, error) {
 	}}
 	tr := &http.Transport{TLSClientConfig: tlsConfig, DialContext: (&net.Dialer{Timeout: 4 * time.Second}).DialContext, MaxIdleConnsPerHost: 2, IdleConnTimeout: 60 * time.Second}
 	c := &http.Client{Transport: tr, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	return &greenLink{cfg: greenConfig{ip, code}, client: c, token: hex.EncodeToString(token)}, nil
+	return &greenLink{cfg: greenConfig{IP:ip, Code:code}, client: c, token: hex.EncodeToString(token)}, nil
 }
 func (g *greenLink) read(op string) (json.RawMessage, error) {
 	b, _ := json.Marshal(map[string]string{"Op": op})
@@ -100,19 +100,24 @@ func loadGreen() {
 	}
 	g, e := newGreen(c.IP, c.Code)
 	if e == nil {
+        g.cfg.Kind, g.cfg.AdminPassword = c.Kind, c.AdminPassword
 		greenMu.Lock()
 		green = g
 		greenMu.Unlock()
 	}
 }
-func connectGreen(ip, code string) error {
+func connectGreen(ip, code string) error { return connectServer(ip,code,"","") }
+func connectServer(ip, code, kind, password string) error {
 	g, e := newGreen(ip, code)
 	if e != nil {
 		return e
 	}
-	if _, e = g.read("status"); e != nil {
-		return e
-	}
+	raw,e := g.read("status"); if e != nil {return e}
+    var info struct { Platform string }; if e=json.Unmarshal(raw,&info); e!=nil { return e }
+    switch info.Platform {case "Hub": g.cfg.Kind="hub";case "Home Assistant":g.cfg.Kind="ha";case "NAS":g.cfg.Kind="nas"}
+    if kind!="" && g.cfg.Kind!=kind{return fmt.Errorf("Ausgewählte Datenquelle stimmt nicht mit dem verbundenen Server überein")}
+    if g.adminKey() {raw,e:=g.read("syncAccess");if e!=nil||string(bytes.TrimSpace(raw))!="true"{return fmt.Errorf("Verwaltungsschlüssel nicht freigegeben oder Server muss aktualisiert werden")}}
+    if password!="" {if g.cfg.Kind!="hub" {return fmt.Errorf("Schreibzugriff nur für Hub")}; g.cfg.AdminPassword=password; if _,e=g.hubSession();e!=nil{return e}}
 	b, _ := json.Marshal(g.cfg)
 	enc, e := protect(string(b), true)
 	if e != nil {
@@ -189,6 +194,10 @@ func remoteRequest(op string, d Device) (any, error) {
 		}
 		return v, nil
 	default:
+        if g:=currentGreen();g!=nil && hubWriteAllowed(op) {
+            if g.adminKey() {return g.serverWrite(op,d)}
+            if g.cfg.Kind=="hub" && g.cfg.AdminPassword!="" {return g.hubWrite(op,d)}
+        }
 		return nil, fmt.Errorf("Nur Lesezugriff. Einstellungen und Drucker auf dem Server verwalten.")
 	}
 }
@@ -238,4 +247,23 @@ func monitorGreenBuddy(stop <-chan struct{}) {
 			run()
 		}
 	}
+}
+
+func (g *greenLink) adminKey() bool { return strings.HasPrefix(g.cfg.Code,"itz2.") }
+func (g *greenLink) writable() bool { return g.adminKey() || (g.cfg.Kind=="hub" && g.cfg.AdminPassword!="") }
+func (g *greenLink) serverWrite(op string,d Device)(any,error){
+ if !g.adminKey()||!hubWriteAllowed(op){return nil,fmt.Errorf("Verwaltung nicht freigegeben")}
+ b,e:=json.Marshal(struct{Op string;Data Device}{op,d});if e!=nil{return nil,e}
+ req,e:=http.NewRequest("POST","https://"+net.JoinHostPort(g.cfg.IP,"8766")+"/v1/write",bytes.NewReader(b));if e!=nil{return nil,e}
+ req.Header.Set("Authorization","Bearer "+g.token);req.Header.Set("Content-Type","application/json")
+ client:=*g.client;client.Timeout=90*time.Second
+ res,e:=client.Do(req);if e!=nil{return nil,fmt.Errorf("Server nicht erreichbar. Ergebnis prüfen, bevor du den Vorgang wiederholst.")}
+ defer res.Body.Close()
+ if res.StatusCode!=200{return nil,fmt.Errorf("Server verweigert Verwaltung (%d). Schlüssel und Server-Version prüfen.",res.StatusCode)}
+ const capBytes=16<<20
+ p,e:=io.ReadAll(io.LimitReader(res.Body,capBytes+1));if e!=nil||len(p)>capBytes{return nil,fmt.Errorf("Server-Antwort nicht lesbar")}
+ var reply struct{Value json.RawMessage;Error string}
+ if e=json.Unmarshal(p,&reply);e!=nil{return nil,fmt.Errorf("Server-Antwort nicht lesbar")}
+ if reply.Error!="" {return nil,fmt.Errorf("%s",reply.Error)}
+ return reply.Value,nil
 }

@@ -103,3 +103,35 @@ func TestSyncTLSHandshake(t *testing.T) {
 		t.Fatal("TLS not pinned or read failed", r.StatusCode)
 	}
 }
+
+// Previously issued read tokens remain valid but can never perform writes.
+func TestSyncManagementPermission(t *testing.T) {
+ dir:=t.TempDir()
+ s,e:=loadSync(dir);if e!=nil{t.Fatal(e)}
+ db,e=bolt.Open(filepath.Join(dir,"db"),0600,nil);if e!=nil{t.Fatal(e)};defer db.Close()
+ reader:=strings.Split(s.pairCode(),".")[2]
+ h:=s.handler()
+ call:=func(path,token,body,addr string,secure bool) (int,string){
+  r:=httptest.NewRequest("POST",path,strings.NewReader(body));r.RemoteAddr=addr;if secure{r.TLS=&tls.ConnectionState{}}
+  r.Header.Set("Authorization","Bearer "+token)
+  w:=httptest.NewRecorder();h.ServeHTTP(w,r);return w.Code,w.Body.String()
+ }
+ write:=`{"Op":"reminderSave","Data":{"Name":"on","IP":"10","Pin":"20","Secret":"frech"}}`
+ if c,_:=call("/v1/write",reader,write,"192.168.1.2:1",true);c!=403{t.Fatalf("read-only write %d",c)}
+ code,e:=s.setAdmin(dir,true);if e!=nil{t.Fatal(e)};admin:=strings.Split(code,".")[2]
+ if admin==reader||!s.adminEnabled()||!strings.HasPrefix(code,"itz2."){t.Fatal("invalid separation")}
+ if c,b:=call("/v1/read",admin,`{"Op":"syncAccess"}`,"192.168.1.2:1",true);c!=200||strings.TrimSpace(b)!="true"{t.Fatal(c,b)}
+ if c,b:=call("/v1/read",reader,`{"Op":"syncAccess"}`,"192.168.1.2:1",true);c!=200||strings.TrimSpace(b)!="false"{t.Fatal(c,b)}
+ if c,_:=call("/v1/write",admin,write,"8.8.8.8:1",true);c!=403{t.Fatal(c)}
+ if c,_:=call("/v1/write",admin,write,"192.168.1.2:1",false);c!=403{t.Fatal(c)}
+ if c,_:=call("/v1/write",admin,`{"Op":"syncAdminCreate"}`,"192.168.1.2:1",true);c!=403{t.Fatal(c)}
+ if c,b:=call("/v1/write",admin,write,"192.168.1.2:1",true);c!=200||!strings.Contains(b,`"value":true`){t.Fatal(c,b)}
+ if s2,e:=loadSync(dir);e!=nil||!s2.adminEnabled(){t.Fatal("management not persisted",e)}
+ code2,e:=s.setAdmin(dir,true);if e!=nil||code2==code{t.Fatal("rotation failed",e)}
+ if c,_:=call("/v1/write",admin,write,"192.168.1.2:1",true);c!=401{t.Fatal(c)}
+ admin2:=strings.Split(code2,".")[2]
+ if _,e=s.setAdmin(dir,false);e!=nil{t.Fatal(e)}
+ if s.adminEnabled(){t.Fatal("admin still enabled")}
+ if c,_:=call("/v1/write",admin2,write,"192.168.1.2:1",true);c!=401{t.Fatal(c)}
+ if c,_:=call("/v1/read",reader,`{"Op":"status"}`,"192.168.1.2:1",true);c!=200{t.Fatal("reader revoked",c)}
+}

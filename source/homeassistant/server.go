@@ -161,7 +161,13 @@ func request(op string, d Device) (any, error) {
 			return nil, fmt.Errorf("Windows-Verbindung nicht verfügbar")
 		}
 		return syncService.pairCode(), nil
-	case "syncRotate":
+	case "syncAdminState":
+        if syncService==nil{return nil,fmt.Errorf("Windows-Verbindung nicht verfügbar")}
+        return syncService.adminEnabled(),nil
+    case "syncAdminCreate","syncAdminRevoke":
+        if syncService==nil{return nil,fmt.Errorf("Windows-Verbindung nicht verfügbar")}
+        return syncService.setAdmin(root,op=="syncAdminCreate")
+    case "syncRotate":
 		if syncService == nil {
 			return nil, fmt.Errorf("Windows-Verbindung nicht verfügbar")
 		}

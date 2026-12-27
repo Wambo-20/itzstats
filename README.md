@@ -4,7 +4,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi-Hubs anzeigen.
 
-**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.12** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
 
@@ -18,9 +18,9 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 **Kurzinstallation (Windows):** ZIP entpacken, Raspberry Pi Imager 2.x installieren, `itzStats-Hub-Installieren.cmd` starten. Hub-Image auswählen, WLAN (2,4 GHz) und Benutzerkonto konfigurieren und die microSD-Karte schreiben. Achtung: Die Karte wird vollständig gelöscht. Anschließend `Hub-Passwort.html` öffnen und die erzeugte Passwortdatei direkt auf die bootfs-Partition kopieren. Pi starten, die private IPv4-Adresse im Router nachsehen und `https://<IP>:8765` öffnen. Benutzername: itzstats. Zertifikat vor dem Vertrauen gemäß Anleitung prüfen. Keine Internet-Portfreigaben einrichten. Drucker über die Oberfläche hinzufügen.
 
-Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Die aktuelle reguläre Windows-Version kann den Hub über Home Assistant / NAS lesend anbinden. Vorhandene Druckstatistiken werden noch nicht automatisch übernommen.
+Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Der Hub kann direkt in der Windows-App als Datenquelle eingerichtet werden. Vorhandene Druckstatistiken werden nicht automatisch übernommen.
 
-**Windows Hub-Vorabversion 0.6.11:** [Direkter ZIP-Download](https://github.com/Wambo-20/itzstats/releases/download/windows-v0.6.11-hub-beta/itzStats-0.6.11-Windows-x64.zip) · [Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/windows-v0.6.11-hub-beta). Unter Einstellungen → Datenquelle → itzStats Hub wählen. Die private IPv4-Adresse und den Verbindungsschlüssel aus dem Hub (Einstellungen → Windows verbinden) eingeben. Optional das Hub-Passwort hinzufügen, um Drucker, Wartung, Testdruck-Kennzeichnungen, Dateiprüfung und Erinnerungen direkt in Windows zu verwalten. Ohne Passwort bleibt die Verbindung lesend. Der Hub 0.1.0 muss dafür nicht neu installiert werden. Die Vorabversion ist unsigniert, separat vom regulären Update und noch nicht im Zusammenspiel mit einem echten Pi getestet.
+**Eine Windows-App für alle Datenquellen:** Unter Einstellungen → Datenquelle zwischen diesem PC, Home Assistant, NAS / Docker und itzStats Hub wählen. Auf HA/NAS (ab 0.6.12) unter Einstellungen → Windows verbinden den Leseschlüssel oder separat einen Verwaltungsschlüssel erstellen. Port 8766 muss im privaten Netz erreichbar sein. Beim bestehenden Hub 0.1.0 weiterhin den Verbindungsschlüssel und optional das Hub-Passwort eingeben. Druckerverwaltung, Wartung, Testdruck-Kennzeichnung, Dateiprüfung und Erinnerungen sind mit Verwaltungsfreigabe direkt in Windows möglich. Ein Verwaltungszugang kann auf HA/NAS separat widerrufen oder erneuert werden. Keine automatische Datenmigration zwischen Quellen. Der Pi muss nicht neu geflasht werden.
 
 ## Open Source
 
@@ -38,7 +38,14 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Testdrucke:** Fehler oder bewusst abgebrochene Aufträge für die persönliche Erfolgsquote kennzeichnen. Ursprünglicher Druckstatus und Druckzeit bleiben erhalten.
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
-- **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und optionaler verschlüsselter Lesezugriff für den Windows-Client. Kein Cloudkonto.
+- **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto.
+
+## Neu in 0.6.12
+
+- Eine gemeinsame Windows-App für lokale Erfassung, Home Assistant, NAS / Docker und Raspberry Pi Hub, mit einer einheitlichen Datenquellenauswahl.
+- HA und NAS unterstützen getrennte, widerrufbare Verwaltungsschlüssel über den vorhandenen TLS-gesicherten Anschluss. Bestehende Leseschlüssel bleiben lesend.
+- Verwaltungszugriff auf den Hub 0.1.0 bleibt kompatibel. Windows und bei HA/NAS auch den Server aktualisieren.
+- Kein automatischer Import oder Zusammenführen vorhandener Druckdaten.
 
 ## Neu in 0.6.10
 
@@ -113,7 +120,7 @@ Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund 
 
 [Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
-ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann entweder der PC selbst oder eine laufende itzStats-App auf Home Assistant bzw. NAS sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
+ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker oder der Raspberry Pi Hub sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
 Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
 
