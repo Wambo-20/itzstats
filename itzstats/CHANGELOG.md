@@ -1,3 +1,10 @@
+## 0.6.9-ha-beta1
+
+- Materialstatistik unterscheidet Slicerprofile, Hersteller (wenn vorhanden), Materialtypen und Farben. Vorhandene Aufträge ohne Profil bleiben unverändert als unbekannt sichtbar.
+- Die laufende Serverversion wird angezeigt und an den verbundenen Windows-Client gemeldet.
+- Buddy-Anzeigedauer individuell einstellen: 10, 20, 60 Sekunden, dauerhaft oder deaktiviert. Automatisch ausgeblendete Meldungen bleiben ungelesen.
+- Automatisierte Tests erfolgreich; Praxistests neuer Metadatenwege stehen aus.
+
 ## 0.6.8-ha-beta1
 
 - PrusaLink: kurze USB-Dateinamen, lange Anzeigenamen und direkte USB-Downloadpfade werden berücksichtigt; Verzeichnisauflistungen mit und ohne abschließenden Schrägstrich.

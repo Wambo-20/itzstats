@@ -4,7 +4,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation anzeigen.
 
-**Aktuelle Beta: 0.6.8** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.9** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
 
@@ -16,27 +16,29 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 ## Was kann itzStats?
 
-- **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
+- **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
 - **Medaillen & Druckserien:** Jahreskollektionen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 21 geheime Lebenswerk-Pins. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** persönliche Druckstatistiken für das ausgewählte Jahr.
-- **Buddy:** Meldungen zu Meilensteinen und Wartung, anklickbare Benachrichtigungen, abschaltbare Desktop-Hinweise unter Windows und Meldungen im Web-Client.
+- **Buddy:** Meldungen zu Meilensteinen und Wartung, anklickbare Benachrichtigungen, abschaltbare Desktop-Hinweise unter Windows und Meldungen im Web-Client mit wählbarer Anzeigedauer.
 - **Wartung:** eigene Wartungsübersicht für alle eingerichteten Drucker oder einen einzelnen Drucker, Fortschritt, letzte Wartung, Wartungsverlauf und Erinnerungen. Modellabhängige Empfehlungen, allgemeine FDM-Prüfempfehlungen als Rückfalloption.
 - **Testdrucke:** Fehler oder bewusst abgebrochene Aufträge für die persönliche Erfolgsquote kennzeichnen. Ursprünglicher Druckstatus und Druckzeit bleiben erhalten.
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und optionaler verschlüsselter Lesezugriff für den Windows-Client. Kein Cloudkonto.
 
-## Neu in 0.6.8
+## Neu in 0.6.9
 
-- Verbesserter PrusaLink-Dateizugriff: kurze FAT-Dateinamen, lange Anzeigenamen und echte USB-Downloadpfade werden berücksichtigt. Auch der nachträgliche Abruf einer eindeutig zugeordneten Datei ist möglich.
-- Lockerere Zeitprüfung bei zusätzlicher Vorbereitungszeit: bei längerer erfasster Dauer bis zu 25 % oder mindestens 15 Minuten Toleranz; bei kürzerer Dauer 15 % oder bis zu 5 Minuten, begrenzt auf höchstens die Hälfte der Slicerzeit.
-- Vorbereitungszeit wird getrennt erfasst, wenn der Drucker sie ausdrücklich als Vorbereitung meldet. Bei deutlich abweichender Dauer und bestätigter Dateiidentität bleibt der Auftrag für künftige Rankings ungeeignet.
-- Die Änderungen sind für Windows, Home Assistant und NAS verfügbar. Die automatisierten Builds, Tests und der NAS-Container-Smoke-Test waren erfolgreich. Praxistests der neuen Prusa-Dateiwege laufen noch.
+- Materialstatistik nach Slicerprofil: Hersteller (falls angegeben), Profilname, Materialtyp und Farbe. Beispielsweise bleiben PLA Basic und PLA Matte auch bei gleichem Farbcode getrennt. Filamentprofile stammen aus den verfügbaren 3MF-, G-Code- und BGCODE-Metadaten, nicht aus einer Messung der tatsächlich eingelegten Spule.
+- Ältere Aufträge ohne Profilangabe behalten ihre Verbrauchswerte und werden als „Profil unbekannt“ ausgewiesen.
+- Die Einstellungen zeigen die tatsächlich laufende Version der Windows-App und im Servermodus zusätzlich die gemeldete Version des Home-Assistant- bzw. NAS-Servers. Bei älteren Servern ohne Versionsangabe bleibt die Version unbekannt.
+- Buddy-Meldungen: dauerhaft bis zum Wegklicken (Standard) oder automatisch nach 10, 20 bzw. 60 Sekunden ausblenden. Hinweise können auch deaktiviert werden. Automatisch ausgeblendete Meldungen bleiben ungelesen im Verlauf.
 
 ## Weitere Änderungen seit 0.6.0
 
 | Version | Änderungen |
 | --- | --- |
+| 0.6.8 | PrusaLink: kurze FAT-Dateinamen und echte USB-Downloadpfade; asymmetrischer Zeitvergleich und getrennt erfasste Vorbereitungszeit. |
+
 | 0.6.7 | Wiederholungsdrucke vom Druckerspeicher: kurze doppelte 100-%-Statuseinträge werden bei eindeutigem Nachweis nicht gewertet. PrusaLink und BGCODE auch für NAS; USB-Dateisuche und nachträgliche Dateiprüfung. |
 | 0.6.6 | Testdrucke und bewusste Abbrüche separat kennzeichnen; persönliche Quote bleibt aussagekräftig. Buddy-Sprüche und schließbare Kommentare (20 Sekunden). |
 | 0.6.5 | Graphitfarbener Buddy, abgerundete Glasoptik und überarbeitete Benachrichtigungen. |
@@ -65,7 +67,7 @@ Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauch
 
 Prusa XL und CORE ONE lassen sich experimentell in derselben itzStats-App einrichten: **Drucker → Manuell hinzufügen → Prusa (Beta)**. Benötigt werden die lokale IPv4-Adresse und der PrusaLink-API-Schlüssel, kein Cloudkonto.
 
-Unterstützt werden normaler Text-G-Code und binärer G-Code (.bgcode). itzStats liest Metadaten für Grammmengen, Filamentlänge, Materialtyp und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten.
+Unterstützt werden normaler Text-G-Code und binärer G-Code (.bgcode). itzStats liest Metadaten für Grammmengen, Filamentlänge, Materialtyp, Filamentprofil, Hersteller (falls vorhanden) und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten.
 
 Seit 0.6.7 ist PrusaLink auch im NAS-Container verfügbar. 0.6.8 berücksichtigt die kurzen USB-Dateinamen und direkten Downloadpfade der PrusaLink-API sowie die langen Anzeigenamen. Im Druckverlauf kann ein abgeschlossener Auftrag ohne Verbrauchsdaten erneut geprüft werden, sofern die ursprüngliche Datei noch vorhanden und eindeutig zuzuordnen ist.
 
@@ -150,11 +152,6 @@ Verwende keine neu geslicte oder veränderte Datei als Ersatz für den ursprüng
 Die kompakte Windows-Übersicht zeigt den geschätzten Verbrauch des aktuellen Tages. Gezählt werden abgeschlossene Drucke mit verfügbaren Materialdaten; laufende und abgebrochene Drucke zählen nicht zum Verbrauch. Unter **Statistik öffnen → Gesamt** findest du die bisher erfassten Werte. Die Filter ordnen Drucke derzeit nach ihrem Startdatum ein.
 
 Die angezeigten Materialwerte stammen aus den Druckplandaten und sind keine direkte Messung am Extruder.
-
-## In Vorbereitung (noch nicht enthalten)
-
-- Genauere Materialstatistik nach dem Filamentprofil aus G-Code / 3MF, auch bei identischem Farbcode (z. B. Basic und Matte).
-- Dynamische Anzeige der tatsächlich installierten Client- und Serverversion im Einstellungsfenster.
 
 ## Datenschutz
 

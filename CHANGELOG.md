@@ -2,6 +2,13 @@
 
 Aktuelle Veröffentlichungen: [Downloads und Installation](README.md#downloads). Die Plattformen Windows, Home Assistant und NAS verwenden seit 0.5.2 einen gemeinsamen Beta-Releaseprozess, mit einzelnen plattformabhängigen Funktionen.
 
+## 0.6.9 · 27.12.2026
+
+- Materialgruppen unterscheiden Hersteller, Slicerprofil, Materialtyp und Farbe. Metadaten aus Bambu-3MF/G-Code und Prusa-G-Code/BGCODE werden übernommen, soweit eindeutig zuordenbar. Ältere Daten ohne Profil bleiben erhalten und als unbekannt gekennzeichnet; keine erfundene Hersteller- oder Spulenzuordnung.
+- Einstellungen zeigen die tatsächliche Client- und gegebenenfalls gemeldete Serverversion; Server ohne Versionsangabe bleiben unbekannt.
+- Buddy-Anzeigedauer: 10, 20 oder 60 Sekunden, alternativ dauerhaft bis zur Interaktion (Standard) oder deaktiviert. Automatisches Ausblenden verändert den ungelesenen Meldungsstatus nicht. Kurze persönliche Kommentare bleiben separat.
+- Automatisierte Go-Tests und Builds für Windows, Home Assistant und NAS sowie der Browsertest waren erfolgreich. Praxistests mit realen Druckern und Windows-Desktop-Buddy stehen aus.
+
 ## 0.6.8 · 27.12.2026
 
 - PrusaLink: direkte USB-Dateipfade, einschließlich kurzer FAT-Dateinamen, sowie Verzeichnisauflistungen mit und ohne abschließenden Schrägstrich werden unterstützt. Die Zuordnung nutzt eindeutige Namen und Dateipfade; keine geratenen Dateinamen.
