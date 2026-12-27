@@ -30,6 +30,7 @@ type Material struct {
 }
 type Job struct {
  PersonalLabel string `json:",omitempty"`
+ PreparationSeconds int64 `json:",omitempty"`
  NozzlePlan string `json:",omitempty"`
  NozzleConflict bool `json:",omitempty"`
 	ID, SN, Name, State, Task, File, Plate, Nozzle, Note string
@@ -107,6 +108,8 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
 		j.Partial = true
 	} else if now > j.Last && j.State == "RUNNING" {
 		j.Seconds += now - j.Last
+	} else if now > j.Last && j.State == "PREPARE" {
+		j.PreparationSeconds += now - j.Last
 	}
 	if p.Name != "" {
 		j.Name = p.Name

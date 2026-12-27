@@ -32,3 +32,27 @@ func TestPrusaUSB404Fallback(t *testing.T){
  if a,n=prusaReadMaterial(c,j);len(a)!=0||!strings.Contains(n,"mehrere"){t.Fatalf("ambiguous %v %s",a,n)}
  if _,_,e:=prusaUSBLookup(c,"/usb/../secret.bgcode","");e==nil{t.Fatal("traversal accepted")}
 }
+
+func TestPrusaUSBShortNameDirectAndTrailingSlash(t *testing.T){
+ const name="REGULA~5.BGC"
+ const full="regular+skeleton_0.1mm_PLA_XL5IS_12h0m.bgcode"
+ b:=bgTestFile(1,true,bgPrintTest+"estimated printing time (normal mode)=12h\n",bgSlicerTest+"nozzle_diameter=0.4,0.6,0.4\n")
+ listed:=0
+ s:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  if r.Header.Get("X-Api-Key")!="test-key"{t.Error("wrong key")}
+  switch r.URL.Path {
+  case "/api/v1/files/usb/":
+   listed++
+   fmt.Fprintf(w,`{"children":[{"name":%q,"display_name":%q,"type":"PRINT_FILE","m_timestamp":100,"refs":{"download":"/usb/REGULA~5.BGC"}}]}`,name,full)
+  case "/usb/"+name:w.Write(b)
+  default:http.NotFound(w,r)
+  }
+ }))
+ defer s.Close()
+ c:=newPrusaClient(strings.TrimPrefix(s.URL,"http://"),"test-key")
+ var j prusaJob
+ j.File.Path="/usb/"+name;j.File.DisplayName=full;j.File.Refs.Download="/usb/missing.bgcode"
+ if a,n:=prusaReadMaterial(c,j);len(a)==0||planFromNote(n)!=43200||listed!=0{t.Fatalf("direct %v %s %d",a,n,listed)}
+ j.File.Path="/usb/"+full
+ if a,n:=prusaReadMaterial(c,j);len(a)==0||planFromNote(n)!=43200||listed!=1{t.Fatalf("listing %v %s %d",a,n,listed)}
+}

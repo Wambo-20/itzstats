@@ -29,7 +29,7 @@ func newPrusaClient(ip, key string) *prusaClient {
 func (c *prusaClient) get(p string) (*http.Response, error) {return c.getAccept(p,"")}
 func (c *prusaClient) getAccept(p,accept string) (*http.Response, error) {
 	u, e := url.ParseRequestURI(p)
-	if e != nil || u.IsAbs() || u.Host != "" || !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(u.Path, "\\\r\n\x00") || path.Clean(u.Path) != u.Path {
+	if e != nil || u.IsAbs() || u.Host != "" || !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(u.Path, "\\\r\n\x00") || (path.Clean(u.Path) != u.Path && !(accept == "application/json" && prusaUSBDirectory(u.Path))) {
 		return nil, fmt.Errorf("Ungültiger PrusaLink-Pfad")
 	}
 	r, e := http.NewRequest(http.MethodGet, c.base+p, nil)
@@ -330,7 +330,7 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
 	c.client.Timeout = 12 * time.Second
 	// Re-check the job identity after downloading; never attach material from a different print.
 	var verify prusaJob
-	if c.json("/api/v1/job", &verify) != nil || verify.ID == nil || strconv.FormatInt(*verify.ID, 10) != task || verify.File.Path != detail.File.Path || verify.File.Refs.Download != detail.File.Refs.Download {
+	if c.json("/api/v1/job", &verify) != nil || verify.ID == nil || strconv.FormatInt(*verify.ID, 10) != task || verify.File.Path != detail.File.Path || verify.File.Name != detail.File.Name || verify.File.DisplayName != detail.File.DisplayName || verify.File.Refs.Download != detail.File.Refs.Download {
 		parts = nil
 		note = "PrusaLink · Dateizuordnung nicht bestätigt"
 	}

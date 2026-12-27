@@ -13,6 +13,7 @@ import (
 type prusaUSBEntry struct {
  Name string `json:"name"`
  DisplayName string `json:"display_name"`
+ Path string `json:"path"`
  Type string `json:"type"`
  MTime int64 `json:"m_timestamp"`
  Refs struct{ Download string `json:"download"` } `json:"refs"`
@@ -25,6 +26,29 @@ func prusaUSBPath(s string) string {
  if !strings.HasPrefix(s,"/") {s="/usb/"+s}
  if path.Clean(s)!=s || !strings.HasPrefix(s,"/usb/") {return ""}
  return s
+}
+// Directory listings on Buddy firmware may require a trailing slash.
+func prusaUSBDirectory(p string) bool {
+ if !strings.HasSuffix(p,"/"){return false}
+ clean:=strings.TrimSuffix(p,"/")
+ if path.Clean(clean)!=clean{return false}
+ for _,prefix:=range []string{"/api/v1/files/usb","/api/files/usb"} {
+  if clean==prefix||strings.HasPrefix(clean,prefix+"/"){return true}
+ }
+ return false
+}
+// Normalize only known relative local USB paths. Preserve exact case and FAT aliases.
+func prusaJobUSBPath(s string) string {
+ if s==""{return ""}
+ if strings.HasPrefix(s,"/api/v1/files/usb/"){s=strings.TrimPrefix(s,"/api/v1/files");s=strings.TrimSuffix(s,"/raw")}
+ if strings.HasPrefix(s,"/api/files/usb/"){s=strings.TrimPrefix(s,"/api/files");s=strings.TrimSuffix(s,"/raw")}
+ if strings.HasPrefix(s,"usb/"){s="/"+s}
+ if strings.HasPrefix(s,"/usb/") {
+  if u,e:=url.ParseRequestURI(s);e==nil&&u.RawQuery==""&&u.Fragment=="" {s=u.Path}
+ }
+ p:=prusaUSBPath(s)
+ if !prusaPrintName(p){return ""}
+ return p
 }
 func prusaPrintName(n string) bool {
  switch strings.ToLower(path.Ext(n)){case ".gcode",".gco",".g",".bgcode",".bgc":return true};return false
@@ -39,7 +63,7 @@ func prusaDownloadValid(ref string) bool {
 // exact long display name, not a fuzzy filename. A bare name permits a bounded
 // walk of USB folders; an ambiguous result is never assigned.
 func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,error){
- f:=prusaUSBPath(file)
+ f:=prusaJobUSBPath(file)
  if f==""||!prusaPrintName(f){return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · kein eindeutiger USB-Dateipfad")}
  base:=path.Base(f)
  folder:=path.Dir(f)
@@ -50,12 +74,19 @@ func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,e
   if len(seen)>=24 {return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · USB-Suche zu umfangreich")}
   dir:=queue[0];queue=queue[1:];if seen[dir]{continue};seen[dir]=true
   var listing prusaUSBEntry
-  // Modern endpoint first; older Buddy firmware exposes the legacy file listing.
-  if err:=c.json(prusaURL("/api/v1/files"+dir),&listing);err!=nil{
-   if err=c.json(prusaURL("/api/files"+dir),&listing);err!=nil {
-    return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · USB-Dateiliste nicht erreichbar: %v",err)
+  // Try both directory URL forms, then the legacy endpoint. Never retry
+  // authorization failures or redirects across endpoint variants.
+  var err error
+  for _,prefix:=range []string{"/api/v1/files","/api/files"} {
+   for _,suffix:=range []string{"","/"} {
+    listing=prusaUSBEntry{}
+    err=c.json(prusaURL(prefix+dir+suffix),&listing)
+    if err==nil{break}
+    if strings.Contains(err.Error(),"HTTP 401")||strings.Contains(err.Error(),"HTTP 403")||strings.Contains(err.Error(),"HTTP 30"){return prusaUSBEntry{},"",err}
    }
+   if err==nil{break}
   }
+  if err!=nil{return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · USB-Dateiliste nicht erreichbar: %v",err)}
   items:=listing.Children
   if len(items)==0&&len(listing.Files)>0 {for _,entry:=range listing.Files {if strings.EqualFold(entry.Name,path.Base(dir))&&strings.EqualFold(entry.Type,"folder"){items=append(items,entry.Children...)}else{items=append(items,entry)}}}
   for _,e:=range items {
@@ -63,6 +94,8 @@ func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,e
    candidate:=dir+"/"+e.Name
    if strings.EqualFold(e.Type,"FOLDER"){if bare{queue=append(queue,candidate)};continue}
    if !prusaPrintName(e.Name)&&!prusaPrintName(e.DisplayName){continue}
+   // The listing's actual path is authoritative only within this directory.
+   if real:=prusaJobUSBPath(e.Path);e.Path!=""&&real!=""&&path.Dir(real)==dir{candidate=real}
    if !prusaNameEqual(e.Name,base)&&!prusaNameEqual(e.DisplayName,base)&&!prusaNameEqual(e.DisplayName,display){continue}
    if foundPath!=""&&foundPath!=candidate{return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · mehrere passende USB-Dateien")}
    found=e;foundPath=candidate
@@ -74,7 +107,7 @@ func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,e
 func prusaReadUSB(c *prusaClient,e prusaUSBEntry,p string)([]Material,string){
  var j prusaJob
  j.File.Name=e.Name;j.File.DisplayName=e.DisplayName;j.File.Path=p
- refs:=[]string{e.Refs.Download,prusaURL("/api/files"+p+"/raw"),prusaURL(p),prusaURL("/api/v1/files"+p+"/raw")}
+ refs:=[]string{e.Refs.Download,prusaURL(p),prusaURL("/api/files"+p+"/raw"),prusaURL("/api/v1/files"+p+"/raw")}
  seen:=map[string]bool{};last:="PrusaLink · kein USB-Download"
  for _,ref:=range refs {
   if !prusaDownloadValid(ref)||seen[ref]{continue};seen[ref]=true
@@ -89,7 +122,22 @@ func prusaReadUSB(c *prusaClient,e prusaUSBEntry,p string)([]Material,string){
 func prusaReadMaterial(c *prusaClient,j prusaJob)([]Material,string){
  a,n:=prusaReadMaterialRaw(c,j)
  if len(a)>0{return a,n}
- if !strings.Contains(n,"HTTP 404")&&!strings.Contains(n,"kein Dateilink"){return nil,n}
+ if !strings.Contains(n,"HTTP 404")&&!strings.Contains(n,"kein Dateilink")&&!strings.Contains(n,"keine sicheren Verbrauchsdaten"){return nil,n}
+ // The verified current job may already tell us its actual short USB path.
+ // No directory listing is needed if the direct raw download succeeds.
+ // Only use paths supplied by the job, not guessed FAT aliases.
+ for _,file:=range []string{j.File.Path,j.File.Name} {
+  p:=prusaJobUSBPath(file)
+  if p==""{continue}
+  if !strings.Contains(file,"/") {
+   // A bare filename alone does not establish a folder. Let the bounded
+   // directory search disambiguate it instead of guessing the USB root.
+   if known:=prusaJobUSBPath(j.File.Path);known!=""&&strings.Contains(j.File.Path,"/"){p=path.Dir(known)+"/"+path.Base(p)}else{continue}
+  }
+  direct:=j;direct.File.Refs.Download=prusaURL(p)
+  if direct.File.Refs.Download==j.File.Refs.Download{continue}
+  if a,why:=prusaReadMaterialRaw(c,direct);len(a)>0{return a,withPlan(strings.Split(why," · Slicerzeit")[0]+" · USB",prusaPlan(a))}else if strings.Contains(why,"HTTP 401")||strings.Contains(why,"HTTP 403")||strings.Contains(why,"HTTP 30"){return nil,why}
+ }
  file:=j.File.Path;if file==""{file=j.File.Name};if file==""{file=j.File.DisplayName}
  e,p,err:=prusaUSBLookup(c,file,j.File.DisplayName)
  if err!=nil{return nil,n+" · "+err.Error()}

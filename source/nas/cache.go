@@ -133,7 +133,14 @@ func sameCacheName(c CacheEntry, j Job) bool {
 	}
 	return false
 }
-func tolerance(pred int64) int64 { return max(180, min(1800, pred/10)) }
+// Extra runtime (preparation, calibration) is more common than a much shorter
+// print. Cap the short-print allowance at half the planned runtime.
+func tolerance(pred int64) int64 { return max(900, pred/4) }
+func timeMatches(observed,pred int64) bool {
+ if observed<=0||pred<=0{return false}
+ if observed>=pred{return observed-pred<=tolerance(pred)}
+ return pred-observed<=min(pred/2,max(300,pred*15/100))
+}
 func difference(a, b int64) int64 {
 	if a > b {
 		return a - b
@@ -144,12 +151,11 @@ func plausibleTime(j Job, pred int64) bool {
 	if pred <= 0 || j.Seconds <= 0 || j.Last <= j.Start {
 		return false
 	}
-	allowed := tolerance(pred)
-	if difference(j.Seconds, pred) > allowed {
+	if !timeMatches(j.Seconds, pred) {
 		return false
 	}
 	// A partially observed print is useful only if the wall-clock observation also agrees.
-	if j.Partial && difference(j.Last-j.Start, pred) > allowed {
+	if j.Partial && !timeMatches(j.Last-j.Start, pred) {
 		return false
 	}
 	return true
@@ -420,12 +426,13 @@ func planFromNote(note string)int64{
  p,_:=strconv.ParseInt(m[1],10,64);return p
 }
 // Never attach a name-only file without a matching plan; partial recordings
-// also need a matching observed wall-clock interval. Hash identity alone is
-// sufficient only when a file has no prediction, and then it remains unverified.
+// also need a matching observed wall-clock interval. An exact content hash
+// identifies the file even when the time differs; assessPrint separately
+// marks the job as unverified for rankings.
 func filePlanCheck(j Job,pred int64,hash bool)string{
  if active(j.State){return "Druckende abwarten"}
  if j.State!="FINISH"{return "Druck nicht erfolgreich abgeschlossen"}
  if pred<=0{if hash{return ""};return "Datei abgelehnt: Slicerzeit fehlt"}
- if !plausibleTime(j,pred){return fmt.Sprintf("Datei abgelehnt: Plan %d min, erfasst %d min; Druckzeit passt nicht",pred/60,j.Seconds/60)}
+ if !hash&&!plausibleTime(j,pred){return fmt.Sprintf("Datei abgelehnt: Plan %d min, erfasst %d min; Druckzeit passt nicht",pred/60,j.Seconds/60)}
  return ""
 }
