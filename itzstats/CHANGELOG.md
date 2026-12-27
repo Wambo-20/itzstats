@@ -1,3 +1,10 @@
+## 0.6.4-ha-beta1
+
+- 21 geheime Lebenswerk-Pins, 11 neue Motive und 44 neue Story-Sprüche. Untot entfällt; vorhandene Pin-IDs bleiben erhalten.
+- Düsenerkennung: mehrere gemeldete Durchmesser, Dateimetadaten und sichtbare Abweichungen; ohne Angaben bleibt die Düse unbekannt.
+- Windows: dauerhafter, abschaltbarer Desktop-Buddy mit gesammelten Meldungen.
+- Hardwaretests für die neuen Düsenerkennungswege stehen aus.
+
 ## 0.6.0-ha-beta1
 
 - Dunkelmodus, einklappbare Navigation, Medaillenvitrine und verständliche Freischaltregeln.

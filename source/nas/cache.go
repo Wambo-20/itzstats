@@ -349,7 +349,7 @@ func cacheLoop(root string, stop <-chan struct{}) {
 		scanCache(dirs, seen)
 		entries := rows[CacheEntry]("slicerCache")
 		for _, previous := range rows[Job]("jobs") {
-			if len(previous.Parts) > 0 || (!active(previous.State) && previous.State != "FINISH") || now()-previous.Last > 14*86400 {
+			if (len(previous.Parts) > 0 && previous.NozzlePlan!="") || (!active(previous.State) && previous.State != "FINISH") || now()-previous.Last > 14*86400 {
 				continue
 			}
 			mu.Lock()
@@ -357,13 +357,19 @@ func cacheLoop(root string, stop <-chan struct{}) {
 			if w := fleet[j.SN]; w != nil && w.job.ID == j.ID {
 				j = w.job
 			}
-			if j.ID != "" && len(j.Parts) == 0 && (active(j.State) || j.State == "FINISH") {
+			if j.ID!="" && len(j.Parts)>0 && j.NozzlePlan=="" && j.State=="FINISH" {
+    if a,_,_:=cacheMatch(j,entries);len(a)>0 {
+     j.setFileNozzle(a)
+     if j.NozzlePlan!=""&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
+    }
+   } else if j.ID != "" && len(j.Parts) == 0 && (active(j.State) || j.State == "FINISH") {
 				a, n, p := cacheMatch(j, entries)
 				changed := j.CacheNote != n || j.CachePlan != p
 				j.CacheNote = n
 				j.CachePlan = p
 				if j.State == "FINISH" && len(a) > 0 {
 					j.Parts = a
+ j.setFileNozzle(a)
 					j.Note = n
 					changed = true
 				}

@@ -17,6 +17,7 @@ import (
 
 type Device struct{ Name, IP, SN, Secret, Pin, FilePin string }
 type Material struct {
+ NozzlePlan string `json:",omitempty" xml:"-"`
 	Type   string  `xml:"type,attr"`
 	Color  string  `xml:"color,attr"`
 	Grams  float64 `xml:"used_g,attr"`
@@ -24,6 +25,8 @@ type Material struct {
 	ID     string  `xml:"id,attr"`
 }
 type Job struct {
+ NozzlePlan string `json:",omitempty"`
+ NozzleConflict bool `json:",omitempty"`
 	ID, SN, Name, State, Task, File, Plate, Nozzle, Note string
 	Start, Last, Seconds                                 int64
 	Progress                                             int
@@ -117,9 +120,10 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
 	if validMD5(p.MD5) {
 		j.MD5 = strings.ToLower(p.MD5)
 	}
-	if p.Nozzle != "" {
-		j.Nozzle = p.Nozzle
-	}
+	if n:=nozzleSizes(p.Nozzle);n!="" && active(p.State) {
+ j.Nozzle=mergeNozzles(j.Nozzle,n)
+ j.NozzleConflict=j.NozzlePlan!=""&&j.Nozzle!=j.NozzlePlan
+ }
 	if p.Remaining != nil && *p.Remaining >= 0 && *p.Remaining < 20160 {
 		j.Remaining = *p.Remaining
 		j.RemainingAt = now

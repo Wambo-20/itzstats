@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-//go:embed pins/*.jpg pins/secret.webp
+//go:embed pins/*.jpg pins/secret*.webp
 var pinArt embed.FS
 
 type Pin struct {
@@ -41,8 +41,8 @@ var goals = []goalSet{
 }
 
 func pinImage(key string) (string, error) {
-	if key == "secret" {
-		b, e := pinArt.ReadFile("pins/secret.webp")
+	if key == "secret" || key == "secretnew" {
+		b, e := pinArt.ReadFile("pins/"+key+".webp")
 		if e != nil { return "", e }
 		return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
 	}

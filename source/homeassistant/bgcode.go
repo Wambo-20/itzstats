@@ -205,7 +205,7 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 				}
 				return ""
 			}
-			return prusaMaterials(mm, g, strings.Split(get("filament_type"), ";"), strings.Split(get("filament_colour"), ";"))
+			parts,e:=prusaMaterials(mm, g, strings.Split(get("filament_type"), ";"), strings.Split(get("filament_colour"), ";"));return tagNozzle(parts,get("nozzle_diameter")),e
 		}
 		paramSize := 2
 		if typ == 5 {

@@ -23,7 +23,7 @@ func TestAllJokes(t *testing.T) {
 			}
 		}
 	}
-	if n != 65 {
+	if n != 75 {
 		t.Fatal(n)
 	}
 }

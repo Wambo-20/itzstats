@@ -227,13 +227,7 @@ func monitorGreenBuddy(stop <-chan struct{}) {
 		}
 		seen = next
 		initial = false
-		if len(fresh) > 0 {
-			n := fresh[0]
-			if len(fresh) > 1 {
-				n.Title += fmt.Sprintf(" (+%d Meldungen)", len(fresh)-1)
-			}
-			buddy(n.Title, n.Text)
-		}
+		for i:=len(fresh)-1;i>=0;i-- {buddy(fresh[i].Title,fresh[i].Text)}
 	}
 	run()
 	for {

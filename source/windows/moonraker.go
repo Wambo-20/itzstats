@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
+ "encoding/json"
 	"fmt"
 	"math"
 	"strconv"
@@ -20,6 +21,7 @@ type moonStatus struct {
 	}
 }
 type moonMetadata struct {
+ Nozzle json.RawMessage `json:"nozzle_diameter"`
 	FilamentTotal float64  `json:"filament_total"`
 	Weight        float64  `json:"filament_weight_total"`
 	Type          string   `json:"filament_type"`
@@ -182,7 +184,8 @@ func moonJob(d Device, h moonHistory, st moonStatus, current int64) (Job, bool) 
 			j.Last = j.Start + j.Seconds
 		}
 	}
-	if j.State == "FINISH" {
+	j.NozzlePlan=nozzleJSON(h.Metadata.Nozzle)
+ if j.State == "FINISH" {
 		// History's length is reported by the printer. Slicer weight is a separate estimate.
 		// Never invent a weight or attribute a multicolor total to an individual tool.
 		g, m := h.Metadata.Weight, h.Used

@@ -150,7 +150,7 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 					continue
 				}
 				s.Seen[key] = true
-				if initial || (g.Key == "secret" && pin.Date < t.Add(-24*time.Hour).Unix()) {
+				if initial || (g.Key == "secret" && pin.Goal < 12 && pin.Date < t.Add(-24*time.Hour).Unix()) {
 					continue
 				}
 				group := fmt.Sprintf("%s/%g", g.Key, pin.Goal)

@@ -14,6 +14,7 @@ import (
 type uiSettings struct {
  Theme string
  Expanded bool
+ DesktopBuddyOff bool
  Read []string
  Dismissed []string
 }

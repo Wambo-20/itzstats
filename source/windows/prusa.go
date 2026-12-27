@@ -61,7 +61,7 @@ func (c *prusaClient) json(p string, v any) error {
 
 type prusaInfo struct {
 	Serial string  `json:"serial"`
-	Nozzle float64 `json:"nozzle_diameter"`
+	Nozzle json.RawMessage `json:"nozzle_diameter"`
 }
 type prusaJob struct {
 	ID            *int64   `json:"id"`
@@ -181,6 +181,8 @@ func (w *Watch) prusaLoop(key string) {
 	c := newPrusaClient(w.d.IP, key)
 	defer c.client.CloseIdleConnections()
 	verified := false
+ var nozzle string
+ var nozzleTask string
 	lastSeen := int64(0)
 	nextFile := int64(0)
 	for {
@@ -212,7 +214,11 @@ func (w *Watch) prusaLoop(key string) {
 			continue
 		}
 		p, valid := prusaPacket(st)
-		t := now()
+  if active(p.State)&&p.Task!="" {
+   if p.Task!=nozzleTask {nozzleTask=p.Task;nozzle="";var info prusaInfo;if c.json("/api/v1/info",&info)==nil&&strings.TrimSpace(info.Serial)==w.d.HardwareSerial{nozzle=nozzleJSON(info.Nozzle)}}
+   p.Nozzle=nozzle
+  }else{nozzleTask="";nozzle=""}
+  t := now()
 		mu.Lock()
 		if fleet[w.d.SN] != w {
 			mu.Unlock()
@@ -338,6 +344,7 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
 		return
 	}
 	w.job.Parts = parts
+ w.job.setFileNozzle(parts)
 	w.job.Note = note
 	w.s.Files = note
 	_ = save("jobs", id, w.job)
@@ -415,6 +422,7 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	scanner.Buffer(make([]byte, 4096), 256<<10)
 	var mm, g []float64
 	var types, colors []string
+ var nozzle string
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if !strings.HasPrefix(line, ";") {
@@ -431,7 +439,9 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 			mm = prusaNums(v)
 		case "filament used [g]":
 			g = prusaNums(v)
-		case "filament_type":
+		case "nozzle_diameter":
+ nozzle=nozzleSizes(v)
+ case "filament_type":
 			types = strings.Split(v, ";")
 		case "filament_colour":
 			colors = strings.Split(v, ";")
@@ -440,7 +450,7 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	if e := scanner.Err(); e != nil {
 		return nil, e
 	}
-	return prusaMaterials(mm, g, types, colors)
+	parts,e:=prusaMaterials(mm,g,types,colors);return tagNozzle(parts,nozzle),e
 }
 func prusaMaterials(mm, g []float64, types, colors []string) ([]Material, error) {
 	if len(mm) == 0 || len(mm) != len(g) {

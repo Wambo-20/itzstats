@@ -227,6 +227,7 @@ func (w *Watch) record(b []byte, code string) {
 		}
 		for _, k := range []string{"subtask_id", "nozzle_diameter", "param", "md5"} {
 			if v, ok := env.Print[k]; ok {
+ if k=="nozzle_diameter" {env.Print[k]=nozzleJSON(encode(v));continue}
 				if _, bad := v.(map[string]any); bad {
 					delete(env.Print, k)
 				} else {
@@ -356,6 +357,7 @@ func (w *Watch) record(b []byte, code string) {
 				}
 				event(w.d.Name + " · " + note)
 				old.Parts = parts
+ old.setFileNozzle(parts)
  if pred:=planFromNote(note);pred>0{old.CachePlan=pred}
 				old.Note = note
 				save("jobs", old.ID, old)

@@ -103,8 +103,9 @@ func exportCSV(f io.Writer) error {
 	io.WriteString(f, "\ufeff")
 	c := csv.NewWriter(f)
 	c.Comma = ';'
-	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien"})
+	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien", "Düse laut Slicer", "Düsenabweichung"})
 	for _, j := range rows[Job]("jobs") {
+  j.Nozzle=nozzleSizes(j.Nozzle);j.setFileNozzle(j.Parts)
 		var g, m float64
 		var list []string
 		for _, p := range j.Parts {
@@ -118,7 +119,7 @@ func exportCSV(f io.Writer) error {
 			}
 			return strings.ReplaceAll(fmt.Sprintf("%.3f", v), ".", ",")
 		}
-		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", ")}
+		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", "), j.NozzlePlan, fmt.Sprint(j.NozzleConflict)}
 		for i, s := range line {
 			if strings.ContainsAny(first(s), "=+-@") {
 				line[i] = "'" + s

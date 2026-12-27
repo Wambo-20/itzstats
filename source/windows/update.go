@@ -62,6 +62,7 @@ func amend(id string, parts []Material, note string, manual bool) error {
 		return fmt.Errorf("Verbrauch wurde bereits erfasst")
 	}
 	j.Parts = parts
+ j.setFileNozzle(parts)
 	j.Note = note
  if pred:=planFromNote(note);pred>0{j.CachePlan=pred}
 	if e := save("jobs", j.ID, j); e != nil {
@@ -119,7 +120,8 @@ func header(data []byte) []Material {
 	}
 	return nil
 }
-func usage(data []byte, j Job) ([]Material, string) {
+func usage(data []byte, j Job) (result []Material, note string) {
+ defer func(){result=tagNozzle(result,fileNozzles(data,j))}()
 	plate := plateName(j)
 	parts, e := parse3mf(data, plate)
 	if e == nil {

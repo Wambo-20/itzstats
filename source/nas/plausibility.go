@@ -50,6 +50,9 @@ func checkedJobs(jobs []Job,t time.Time) []Job {
  order:=make([]int,0,len(out))
  for i:=range out {
   j:=&out[i]
+  j.Nozzle=nozzleSizes(j.Nozzle)
+  j.NozzlePlan=nozzleSizes(j.NozzlePlan)
+  j.setFileNozzle(j.Parts)
   j.Plausibility,j.PlausibilityReason,j.RankCandidate=assessPrint(*j,t)
   if j.State=="FINISH"||j.State=="FAILED" {order=append(order,i)}
  }
