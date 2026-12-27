@@ -385,6 +385,7 @@ func localRequest(op string, d Device) (any, error) {
 		return maintenanceRequest(op, d)
 	case "retry":
 		j := readJob(d.Name)
+        if len(j.Parts)>0 && profileMissing(j) {return true,retryFilamentProfile(j)}
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
@@ -592,6 +593,7 @@ func main() {
 	if desktopMode == "local" {
 		go monitorDailySnapshots(root, cacheStop)
 		go cacheLoop(root, cacheStop)
+		go profileBackfillLoop(cacheStop)
 		for _, d := range rows[Device]("devices") {
 			if code, e := protect(d.Secret, false); e == nil {
 				start(d, code)

@@ -169,24 +169,27 @@ func prusaPlan(parts []Material) int64 {for _,p:=range parts{if p.PrusaPlan>0{re
 
 // Explicit historical retry: exact USB match, unchanged file timestamp, and
 // independent slicer-time comparison. No use of the current unrelated job.
-func retryPrusaJob(j Job) error {
- if j.State!="FINISH"||j.ID==""||j.Start<=0||len(j.Parts)>0{return fmt.Errorf("Auftrag nicht verfügbar")}
+func prusaHistoricalParts(j Job) ([]Material,string,error) {
+ if j.State!="FINISH"||j.ID==""||j.Start<=0{return nil,"",fmt.Errorf("Auftrag nicht verfügbar")}
  mu.Lock();w:=fleet[j.SN];var d Device;if w!=nil{d=w.d};mu.Unlock()
- if w==nil||d.Brand!="prusa"{return fmt.Errorf("Prusa-Drucker nicht eingerichtet")}
- key,err:=protect(d.Secret,false);if err!=nil{return err}
+ if w==nil||d.Brand!="prusa"{return nil,"",fmt.Errorf("Prusa-Drucker nicht eingerichtet")}
+ key,err:=protect(d.Secret,false);if err!=nil{return nil,"",err}
  c:=newPrusaClient(d.IP,key);defer c.client.CloseIdleConnections()
  c.client.Timeout=15*time.Second
  var info prusaInfo
- if c.json("/api/v1/info",&info)!=nil||strings.TrimSpace(info.Serial)!=d.HardwareSerial{return fmt.Errorf("PrusaLink · Druckeridentität nicht bestätigt")}
+ if c.json("/api/v1/info",&info)!=nil||strings.TrimSpace(info.Serial)!=d.HardwareSerial{return nil,"",fmt.Errorf("PrusaLink · Druckeridentität nicht bestätigt")}
  file:=j.File;if file==""{file=j.Name}
- e,p,err:=prusaUSBLookup(c,file,j.Name);if err!=nil{return err}
- if e.MTime<=0||e.MTime>j.Start+120{return fmt.Errorf("PrusaLink · Dateizeit nicht passend zum ursprünglichen Auftrag")}
+ e,p,err:=prusaUSBLookup(c,file,j.Name);if err!=nil{return nil,"",err}
+ if e.MTime<=0||e.MTime>j.Start+120{return nil,"",fmt.Errorf("PrusaLink · Dateizeit nicht passend zum ursprünglichen Auftrag")}
  parts,n:=prusaReadUSB(c,e,p)
- if len(parts)==0{return fmt.Errorf("%s",n)}
+ if len(parts)==0{return nil,"",fmt.Errorf("%s",n)}
  pred:=planFromNote(n)
- if why:=filePlanCheck(j,pred,false);why!=""{return fmt.Errorf("%s",why)}
- // Verify the exact entry again after reading (the USB file could have changed).
+ if why:=filePlanCheck(j,pred,false);why!=""{return nil,"",fmt.Errorf("%s",why)}
  e2,p2,err:=prusaUSBLookup(c,file,j.Name)
- if err!=nil||p2!=p||e.MTime!=e2.MTime{return fmt.Errorf("PrusaLink · USB-Datei während Prüfung geändert")}
- return amend(j.ID,parts,n,false)
+ if err!=nil||p2!=p||e.MTime!=e2.MTime{return nil,"",fmt.Errorf("PrusaLink · USB-Datei während Prüfung geändert")}
+ return parts,n,nil
+}
+func retryPrusaJob(j Job)error{
+ if len(j.Parts)>0{return fmt.Errorf("Verbrauch wurde bereits erfasst")}
+ parts,n,err:=prusaHistoricalParts(j);if err!=nil{return err};return amend(j.ID,parts,n,false)
 }

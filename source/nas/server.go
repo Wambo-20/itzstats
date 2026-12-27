@@ -163,6 +163,7 @@ func request(op string, d Device) (any, error) {
 		return syncService.pairCode(), nil
 	case "retry":
 		j := readJob(d.Name)
+        if len(j.Parts)>0 && profileMissing(j) {return true,retryFilamentProfile(j)}
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
@@ -481,6 +482,7 @@ func main() {
 	defer close(stop)
 	go monitorDailySnapshots(root, stop)
 	go cacheLoop(root, stop)
+		go profileBackfillLoop(stop)
 	go monitorServer(stop)
 	if os.Getenv("ITZSTATS_SYNC") == "true" {
 		syncService, e = loadSync(root)
