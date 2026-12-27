@@ -1,9 +1,9 @@
-# itzStats Android Hub 0.2.0 Beta 2
+# itzStats Android Hub 0.2.1 Beta 3
 
 Eigenständiger Tracker ab Android 8. Bambu und Prusa, lokal gespeicherte Statistik, Vordergrunddienst, optionaler Autostart. Neue Windows-Datenquelle „itzStats Android Hub“.
 
-1. Alten Beta-1-Tracker stoppen (die Daten bleiben erhalten). Beta 2 ist parallel installiert, da der bisherige CI-Debugschlüssel nicht wiederverwendbar ist.
-2. Beta 2 starten und Drucker einrichten.
+1. Alle früheren Beta-Tracker stoppen (die Daten bleiben erhalten). Beta 3 ist parallel installiert, da der bisherige CI-Debugschlüssel nicht wiederverwendbar ist.
+2. Beta 3 starten und Drucker einrichten.
 3. Windows 0.6.14 installieren. Einstellungen → Datenquelle ändern → itzStats Android Hub.
 4. QR-Code in Windows anzeigen, in Android „PC koppeln“ tippen, scannen und Berechtigung wählen. Am PC bestätigen und itzStats neu starten.
 5. Wenn Windows nach Firewallzugriff fragt: nur private Netzwerke zulassen. Bei blockierter Kopplung bleibt die manuelle Verbindung mit Schaltfläche „Schlüssel kopieren“ verfügbar.
