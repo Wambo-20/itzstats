@@ -187,6 +187,8 @@ func (w *Watch) prusaLoop(key string) {
  var nozzleTask string
 	lastSeen := int64(0)
 	nextFile := int64(0)
+	var finishedRetryID string
+	var nextFinishedRetry int64
 	for {
 		select {
 		case <-w.stop:
@@ -266,12 +268,23 @@ func (w *Watch) prusaLoop(key string) {
 			}
 		}
 		current := *j
-		shouldFetch := valid && current.Task != "" && p.Task == current.Task && (active(current.State) || (wasActive && !gap && current.State == "FINISH")) && (current.File == "" || len(current.Parts) == 0) && t >= nextFile
+		shouldFetch := valid && current.Task != "" && p.Task == current.Task && active(current.State) && (current.File == "" || len(current.Parts) == 0) && t >= nextFile
 		if shouldFetch {
 			nextFile = t + 45
 		}
+		// After successful completion, retry independently of the active-job
+		// timer and terminal status job ID (which may be absent).
+		if finishedRetryID != current.ID {
+			finishedRetryID, nextFinishedRetry = current.ID, 0
+		}
+		recoverFinished := prusaFinishedRetryDue(current, w.fetching, t, nextFinishedRetry)
+		if recoverFinished {
+			w.fetching = current.ID
+			nextFinishedRetry = t + 45
+		}
 		lastSeen = t
 		mu.Unlock()
+		if recoverFinished { go w.prusaFinishedMaterial(key, current) }
 		if shouldFetch {
 			var detail prusaJob
 			if c.json("/api/v1/job", &detail) == nil && detail.ID != nil && strconv.FormatInt(*detail.ID, 10) == current.Task {
@@ -279,7 +292,7 @@ func (w *Watch) prusaLoop(key string) {
 				if name == "" {
 					name = detail.File.Name
 				}
-				file := prusaFileLocation(detail.File.Path, detail.File.Name, detail.File.DisplayName)
+				file := prusaJobLocation(detail)
 				mu.Lock()
 				if fleet[w.d.SN] == w && w.job.ID == current.ID && w.job.Task == current.Task && (w.job.File == "" || file == w.job.File || (len(w.job.Parts) == 0 && file != "" && (w.job.File == detail.File.Path || w.job.File == detail.File.Name))) {
 					if name != "" {
@@ -327,7 +340,7 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
 	c.client.Timeout = 12 * time.Second
 	// Re-check the job identity after downloading; never attach material from a different print.
 	var verify prusaJob
-	if c.json("/api/v1/job", &verify) != nil || verify.ID == nil || strconv.FormatInt(*verify.ID, 10) != task || verify.File.Path != detail.File.Path || verify.File.Name != detail.File.Name || verify.File.DisplayName != detail.File.DisplayName || verify.File.Refs.Download != detail.File.Refs.Download {
+	if len(parts)>0 && (c.json("/api/v1/job", &verify) != nil || !prusaSameJobFile(detail,verify,task)) {
 		parts = nil
 		note = "PrusaLink · Dateizuordnung nicht bestätigt"
 	}
@@ -348,6 +361,35 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
  if pred:=planFromNote(note);pred>0 {w.job.CachePlan=pred}
 	w.s.Files = note
 	_ = save("jobs", id, w.job)
+}
+// Only recently completed, observed jobs without consumption are retried.
+func prusaFinishedRetryDue(j Job, fetching string, now, next int64) bool {
+	return j.ID!="" && j.Task!="" && j.State=="FINISH" && len(j.Parts)==0 &&
+		j.Last>0 && now>=j.Last && now-j.Last<=15*60 && now>=next && fetching!=j.ID
+}
+func (w *Watch) prusaFinishedMaterial(key string,j Job) {
+	c:=newPrusaClient(w.d.IP,key)
+	defer c.client.CloseIdleConnections()
+	c.client.Timeout=45*time.Second
+	var info prusaInfo
+	var parts []Material
+	note:="PrusaLink · Druckeridentität nicht bestätigt"
+	if c.json("/api/v1/info",&info)==nil&&strings.TrimSpace(info.Serial)==w.d.HardwareSerial {
+		parts,note=prusaReadFinished(c,j)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if fleet[w.d.SN]!=w{return}
+	if w.fetching==j.ID{w.fetching=""}
+	saved:=readJob(j.ID)
+	if saved.ID!=j.ID||saved.SN!=j.SN||saved.Task!=j.Task||saved.State!="FINISH"||saved.File!=j.File||len(saved.Parts)!=0{return}
+	saved.Note=note
+	if len(parts)>0 {
+		saved.Parts=parts
+		saved.setFileNozzle(parts)
+		if pred:=planFromNote(note);pred>0{saved.CachePlan=pred}
+	}
+	if save("jobs",saved.ID,saved)==nil&&w.job.ID==saved.ID {w.job=saved;w.s.Files=note}
 }
 func prusaReadMaterialRaw(c *prusaClient, j prusaJob) ([]Material, string) {
 	ref := j.File.Refs.Download

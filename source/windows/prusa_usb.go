@@ -70,6 +70,33 @@ func prusaFileLocation(file, name, display string) string {
  if bare==""||strings.ContainsAny(dir,"\\\r\n\x00")||strings.Contains(dir,"//")||path.Clean(dir)!=dir||(dir!="/usb"&&!strings.HasPrefix(dir,"/usb/")){return ""}
  return prusaJobUSBPath(dir+"/"+bare)
 }
+func prusaJobLocation(j prusaJob) string {
+ f:=prusaFileLocation(j.File.Path,j.File.Name,j.File.DisplayName)
+ if prusaDownloadValid(j.File.Refs.Download) {
+  ref:=prusaJobUSBPath(j.File.Refs.Download)
+  if ref!=""&&(f==""||(!strings.Contains(f,"/")&&(prusaNameEqual(f,path.Base(ref))||prusaNameEqual(j.File.Name,path.Base(ref))))) {return ref}
+ }
+ return f
+}
+func prusaSameJobFile(a,b prusaJob,task string) bool {
+ if a.ID==nil||b.ID==nil||fmt.Sprint(*a.ID)!=task||fmt.Sprint(*b.ID)!=task{return false}
+ x,y:=prusaJobLocation(a),prusaJobLocation(b)
+ if x==""||y==""||!strings.EqualFold(x,y){return false}
+ if a.File.Name!=""&&b.File.Name!=""&&!prusaNameEqual(a.File.Name,b.File.Name){return false}
+ if a.File.DisplayName!=""&&b.File.DisplayName!=""&&!prusaNameEqual(a.File.DisplayName,b.File.DisplayName){return false}
+ if a.File.Refs.Download!=""&&b.File.Refs.Download!=""&&a.File.Refs.Download!=b.File.Refs.Download {
+  r1,r2:=prusaJobUSBPath(a.File.Refs.Download),prusaJobUSBPath(b.File.Refs.Download)
+  if r1==""||r2==""||!strings.EqualFold(r1,r2){return false}
+ }
+ return true
+}
+func prusaRecordedFileMatches(j Job,d prusaJob) bool {
+ f:=prusaJobLocation(d)
+ if j.File=="" {return f!=""}
+ if strings.EqualFold(j.File,f){return true}
+ if strings.Contains(j.File,"/"){return false}
+ return prusaNameEqual(j.File,d.File.Name)||prusaNameEqual(j.File,d.File.DisplayName)||prusaNameEqual(j.File,path.Base(f))
+}
 func prusaPrintName(n string) bool {
  switch strings.ToLower(path.Ext(n)){case ".gcode",".gco",".g",".bgcode",".bgc":return true};return false
 }
@@ -143,11 +170,11 @@ func prusaReadUSB(c *prusaClient,e prusaUSBEntry,p string)([]Material,string){
 func prusaReadMaterial(c *prusaClient,j prusaJob)([]Material,string){
  a,n:=prusaReadMaterialRaw(c,j)
  if len(a)>0{return a,n}
- if !strings.Contains(n,"HTTP 404")&&!strings.Contains(n,"kein Dateilink")&&!strings.Contains(n,"keine sicheren Verbrauchsdaten"){return nil,n}
+ if !strings.Contains(n,"HTTP 404")&&!strings.Contains(n,"kein Dateilink")&&!strings.Contains(n,"keine sicheren Verbrauchsdaten")&&!strings.Contains(n,"ungültiger Dateilink")&&!strings.Contains(n,"Dateipfad nicht unterstützt")&&!strings.Contains(n,"kein unterstützter G-Code"){return nil,n}
  // The verified current job may already tell us its actual short USB path.
  // No directory listing is needed if the direct raw download succeeds.
  // Only use paths supplied by the job, not guessed FAT aliases.
- file:=prusaFileLocation(j.File.Path,j.File.Name,j.File.DisplayName)
+ file:=prusaJobLocation(j)
  if file!=""&&strings.Contains(file,"/") {
   direct:=j;direct.File.Path=file;direct.File.Refs.Download=prusaURL(file)
   if direct.File.Refs.Download!=j.File.Refs.Download {
@@ -178,6 +205,9 @@ func prusaHistoricalParts(j Job) ([]Material,string,error) {
  c.client.Timeout=15*time.Second
  var info prusaInfo
  if c.json("/api/v1/info",&info)!=nil||strings.TrimSpace(info.Serial)!=d.HardwareSerial{return nil,"",fmt.Errorf("PrusaLink · Druckeridentität nicht bestätigt")}
+ return prusaReadHistorical(c,j)
+}
+func prusaReadHistorical(c *prusaClient,j Job)([]Material,string,error) {
  file:=j.File;if file==""{file=j.Name}
  e,p,err:=prusaUSBLookup(c,file,j.Name);if err!=nil{return nil,"",err}
  if e.MTime<=0||e.MTime>j.Start+120{return nil,"",fmt.Errorf("PrusaLink · Dateizeit nicht passend zum ursprünglichen Auftrag")}
@@ -188,6 +218,24 @@ func prusaHistoricalParts(j Job) ([]Material,string,error) {
  e2,p2,err:=prusaUSBLookup(c,file,j.Name)
  if err!=nil||p2!=p||e.MTime!=e2.MTime{return nil,"",fmt.Errorf("PrusaLink · USB-Datei während Prüfung geändert")}
  return parts,n,nil
+}
+// The terminal job may remain in /api/v1/job, or disappear once the user
+// dismisses it. In the latter case use the historical verification path.
+func prusaReadFinished(c *prusaClient,j Job)([]Material,string){
+ var detail,verify prusaJob
+ note:="PrusaLink · abgeschlossener Auftrag nicht mehr in der Job-API"
+ if c.json("/api/v1/job",&detail)==nil&&detail.ID!=nil&&fmt.Sprint(*detail.ID)==j.Task&&prusaRecordedFileMatches(j,detail) {
+  parts,n:=prusaReadMaterial(c,detail);note=n
+  if len(parts)>0 {
+   if c.json("/api/v1/job",&verify)==nil&&prusaSameJobFile(detail,verify,j.Task) {
+    return parts,withPlan(strings.Split(n," · Slicerzeit")[0]+" · nach Druckende",prusaPlan(parts))
+   }
+   note="PrusaLink · Dateizuordnung nach Druckende nicht bestätigt"
+  }
+ }
+ if parts,n,err:=prusaReadHistorical(c,j);err==nil {
+  return parts,withPlan(strings.Split(n," · Slicerzeit")[0]+" · nach Druckende",prusaPlan(parts))
+ }else{return nil,note+" · "+err.Error()}
 }
 func retryPrusaJob(j Job)error{
  if len(j.Parts)>0{return fmt.Errorf("Verbrauch wurde bereits erfasst")}

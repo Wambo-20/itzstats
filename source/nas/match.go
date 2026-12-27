@@ -31,10 +31,26 @@ func jobPlate(j Job) int {
 	}
 	return 0
 }
+// The MQTT file path describes the stored print file, while subtask_name
+// can be a concatenation of object names. A generic plate_N.gcode is not
+// a file identity. Never match it to another project's plate.
+func reportedFileRank(file string,j Job) int {
+ if !safeFile(file)||!safeFile(j.File){return 0}
+ key,v:=tokens(j.File),tokens(file)
+ base:=tailPlate.ReplaceAllString(key,"")
+ if len(base)<4||base=="druckauftrag"{return 0}
+ n,expected:=sheet(v),jobPlate(j)
+ if n>0&&expected>0&&n!=expected{return 0}
+ if canonical(file)==canonical(j.File){return 120}
+ if v==key{return 115}
+ if tailPlate.ReplaceAllString(v,"")==base&&(n==0||expected==n){return 110}
+ return 0
+}
 func rank(file string, j Job) int {
 	if !safeFile(file) {
 		return 0
 	}
+	if score:=reportedFileRank(file,j);score>0{return score}
 	key, v := tokens(j.Name), tokens(file)
 	if v == "" || key == "" || key == "druckauftrag" {
 		return 0
@@ -78,10 +94,14 @@ func rank(file string, j Job) int {
 func choose(names []string, j Job) (string, int) {
 	best := ""
 	count := 0
-	for _, f := range names {
-		if rank(f, j) >= 88 {
-			best = f
-			count++
+	// A real reported filename is stronger than the display title. All
+	// equally identifying copies remain ambiguous unless uniquely resolved.
+	for _, f:=range names {
+		if reportedFileRank(f,j)>0{best=f;count++}
+	}
+	if count==0 {
+		for _, f := range names {
+			if rank(f, j) >= 88 {best=f;count++}
 		}
 	}
 	if count != 1 {

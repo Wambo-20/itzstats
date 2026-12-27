@@ -190,7 +190,12 @@ func extract(d Device, code string, j Job) ([]Material, string, string) {
 		return nil, n, ""
 	}
 	if len(inv.Names) > 0 {
-		return nil, fmt.Sprintf("%d Druckdateien sichtbar, kein passender Dateiname", len(inv.Names)), ""
+		reported:=path.Base(strings.Split(j.File,"?")[0])
+		if j.File=="" {reported="nicht gemeldet"}
+		if r:=[]rune(reported);len(r)>100{reported=string(r[:100])+"…"}
+		reported=strings.Map(func(r rune)rune{if r<32||r==127{return -1};return r},reported)
+		checksum:="fehlt";if validMD5(j.MD5){checksum="vorhanden"}
+		return nil, fmt.Sprintf("%d Druckdateien sichtbar, kein passender Dateiname · Druckerdatei: %s · Prüfsumme: %s",len(inv.Names),reported,checksum), ""
 	}
 	if len(inv.Lines) > 1 {
 		for _, l := range inv.Lines {
