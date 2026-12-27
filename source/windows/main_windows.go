@@ -349,6 +349,29 @@ func request(op string, d Device) (any, error) {
             writable=desktopMode=="server" && g.writable()
 		}
 		return map[string]any{"Mode": desktopMode, "IP": ip, "Kind":kind, "Writable":writable, "auto": a, "Version": desktopVersion}, nil
+	case "managementSave":
+		sourceMu.Lock()
+		defer sourceMu.Unlock()
+		g := currentGreen()
+		if desktopMode != "server" || g == nil {
+			return nil, fmt.Errorf("Bitte zuerst mit einem itzStats-Server verbinden.")
+		}
+		if g.cfg.Kind == "hub" {
+			if d.Secret == "" {
+				return nil, fmt.Errorf("Hub-Passwort eingeben")
+			}
+			return true, connectServer(g.cfg.IP, g.cfg.Code, "hub", d.Secret)
+		}
+		key := strings.TrimSpace(d.Secret)
+		if !strings.HasPrefix(key, "itz2.") {
+			return nil, fmt.Errorf("Bitte einen Verwaltungsschlüssel statt eines Leseschlüssels eingeben.")
+		}
+		// Keep the identity of the already-paired server pinned while changing its access token.
+		oldParts, newParts := strings.Split(g.cfg.Code, "."), strings.Split(key, ".")
+		if len(oldParts) != 3 || len(newParts) != 3 || !strings.EqualFold(oldParts[1], newParts[1]) {
+			return nil, fmt.Errorf("Der Verwaltungsschlüssel gehört nicht zur bestehenden Verbindung. Bei einem neuen Zertifikat bitte die Datenquelle erneut verbinden.")
+		}
+		return true, connectServer(g.cfg.IP, key, g.cfg.Kind, "")
 	case "sourceSave":
 		sourceMu.Lock()
 		defer sourceMu.Unlock()
