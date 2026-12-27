@@ -2,11 +2,23 @@
 
 Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
-itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation anzeigen.
+itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi-Hubs anzeigen.
 
-**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
+
+## Raspberry Pi Hub
+
+**Neu: itzStats Hub 0.1.0 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
+
+- **[Fertiges SD-Karten-Image (ZIP, ca. 700 MB)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip)** für Raspberry Pi Zero W und vorgesehen für Zero 2 W.
+- [Ausführliche Anleitung, Quellcode und Hinweise zur Sicherheit](https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub)
+- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.1.0-beta.1)
+
+**Kurzinstallation (Windows):** ZIP entpacken, Raspberry Pi Imager 2.x installieren, `itzStats-Hub-Installieren.cmd` starten. Hub-Image auswählen, WLAN (2,4 GHz) und Benutzerkonto konfigurieren und die microSD-Karte schreiben. Achtung: Die Karte wird vollständig gelöscht. Anschließend `Hub-Passwort.html` öffnen und die erzeugte Passwortdatei direkt auf die bootfs-Partition kopieren. Pi starten, die private IPv4-Adresse im Router nachsehen und `https://<IP>:8765` öffnen. Benutzername: itzstats. Zertifikat vor dem Vertrauen gemäß Anleitung prüfen. Keine Internet-Portfreigaben einrichten. Drucker über die Oberfläche hinzufügen.
+
+Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Die aktuelle reguläre Windows-Version kann den Hub über Home Assistant / NAS lesend anbinden. Vorhandene Druckstatistiken werden noch nicht automatisch übernommen.
 
 ## Open Source
 
