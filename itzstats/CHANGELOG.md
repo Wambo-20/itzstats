@@ -1,9 +1,47 @@
+## 0.6.8-ha-beta1
+
+- PrusaLink: kurze USB-Dateinamen, lange Anzeigenamen und direkte USB-Downloadpfade werden berücksichtigt; Verzeichnisauflistungen mit und ohne abschließenden Schrägstrich.
+- Aktualisierte asymmetrische Toleranz beim Vergleich von gemessener Dauer und Slicerzeit; Dateiidentität und Plausibilität werden getrennt bewertet.
+- Separat gemeldete Vorbereitungszeit erscheint im Druckverlauf. Keine erfundenen Zeitwerte.
+- Automatisierte Tests erfolgreich; neue Prusa-USB-Dateiwege benötigen noch weitere Praxistests.
+
+## 0.6.7-ha-beta1
+
+- Nachweisbare doppelte 100-%-Statuseinträge bei Bambu-Wiederholungsdrucken vom Gerätespeicher werden nicht gewertet.
+- PrusaLink: USB-Dateisuche sowie nachträgliche Verbrauchsprüfung bei eindeutiger Zuordnung der ursprünglichen Datei.
+- NAS unterstützt nun ebenfalls PrusaLink und BGCODE.
+
+## 0.6.6-ha-beta1
+
+- Fehler bzw. Abbrüche für die persönliche Quote als Testdruck oder bewusst abgebrochen kennzeichnen; Kennzeichnung jederzeit änderbar.
+- Druckstatus und gemessene Zeit bleiben unverändert.
+- Buddy-Kommentare mit frechen Sprüchen, 20 Sekunden sichtbar und schließbar.
+
+## 0.6.5-ha-beta1
+
+- Graphitfarbener Buddy, abgerundete Glasoptik und schließbare Hinweise in der App.
+
 ## 0.6.4-ha-beta1
 
 - 21 geheime Lebenswerk-Pins, 11 neue Motive und 44 neue Story-Sprüche. Untot entfällt; vorhandene Pin-IDs bleiben erhalten.
 - Düsenerkennung: mehrere gemeldete Durchmesser, Dateimetadaten und sichtbare Abweichungen; ohne Angaben bleibt die Düse unbekannt.
 - Windows: dauerhafter, abschaltbarer Desktop-Buddy mit gesammelten Meldungen.
 - Hardwaretests für die neuen Düsenerkennungswege stehen aus.
+
+## 0.6.3-ha-beta1
+
+- Aus der Drucker-Einzelwartung führt der Zurück-Pfeil in die Übersicht aller Drucker.
+
+## 0.6.2-ha-beta1
+
+- Eigene Wartungsseite mit Druckerübersicht und Einzelansicht, Aufgaben, Fortschritt, Status und Wartungsverlauf.
+- Automatische Modellzuordnung und getrennte allgemeine FDM-Prüfaufgaben.
+
+## 0.6.1-ha-beta1
+
+- Plausibilitätsprüfung und Filter für auffällige Drucke; eindeutige Doppelaufzeichnungen aus der Wertung nehmen.
+- Verbrauchsdateien anhand von Prüfsumme bzw. eindeutigen Dateiangaben, Druckplatte und Zeitvergleich zuordnen.
+- Anpassung der Weboberfläche an die Bildschirmgröße.
 
 ## 0.6.0-ha-beta1
 
@@ -12,6 +50,18 @@
 - Jahresrückblick und tägliche Datenbank-Sicherungen (sieben Stände).
 - Wartungserinnerungen und Wartungsübersicht; Hinweise je nach Druckermodell bzw. allgemeine Empfehlungen. Praxistest steht aus.
 - Bestehende Drucker, Zugangsschlüssel und Druckdaten bleiben im bisherigen Speicher. Windows im Servermodus ist weiterhin lesend angebunden.
+
+## 0.5.4-ha-beta1
+
+- Binären Prusa-G-Code (BGCODE) auswerten, inklusive unterstützter komprimierter Metadaten.
+
+## 0.5.3-ha-beta1
+
+- Marathon-Medaillen nachträglich aus beobachteten Druckdaten berücksichtigen; Medaillen-Navigation und Buddy verbessert.
+
+## 0.5.2-ha-beta1
+
+- Personalisierte Story-Exporte mit Benutzernamen und mehreren Sprüchen.
 
 ## 0.5.1-ha-beta1
 

@@ -1,0 +1,95 @@
+# itzStats Versionshistorie
+
+Aktuelle Veröffentlichungen: [Downloads und Installation](README.md#downloads). Die Plattformen Windows, Home Assistant und NAS verwenden seit 0.5.2 einen gemeinsamen Beta-Releaseprozess, mit einzelnen plattformabhängigen Funktionen.
+
+## 0.6.8 · 27.12.2026
+
+- PrusaLink: direkte USB-Dateipfade, einschließlich kurzer FAT-Dateinamen, sowie Verzeichnisauflistungen mit und ohne abschließenden Schrägstrich werden unterstützt. Die Zuordnung nutzt eindeutige Namen und Dateipfade; keine geratenen Dateinamen.
+- Nachträgliche Prusa-Dateiprüfung bleibt auf eindeutig identifizierbare, zum ursprünglichen Auftrag passende Dateien beschränkt.
+- Zeitvergleich: längere erfasste Dauer mit 25 % oder mindestens 15 Minuten Toleranz, kürzere Dauer mit 15 % oder mindestens 5 Minuten (maximal die Hälfte der Slicerzeit).
+- Eindeutige Übereinstimmung des Datei-Hashes erhält die Dateiidentität auch bei Zeitabweichungen. Auffällige Aufträge werden nicht als plausible Kandidaten für spätere Rankings eingestuft.
+- Separat gemeldete Vorbereitungszeit wird aufgezeichnet und im Druckverlauf angezeigt. Keine Rekonstruktion aus fehlenden Zustandsmeldungen.
+- Automatisierte Tests, Windows- und Server-Builds sowie NAS-Smoke-Test erfolgreich; weitere praktische Prusa-Hardwaretests stehen aus.
+
+## 0.6.7
+
+- Bambu: wiederholte Drucke vom Druckerspeicher besser erkennen. Nachweisbare zusätzliche, nahezu zeitlose 100-%-Statuseinträge neben dem eigentlichen Abschluss werden als Doppelaufzeichnung ausgeschlossen, ohne echte Wiederholungsdrucke zu löschen.
+- PrusaLink-Dateisuche auf USB, einschließlich BGCODE-Kurzdateinamen.
+- PrusaLink und BGCODE-Erfassung auch im NAS-Container.
+- Abgeschlossene Prusa-Aufträge ohne Verbrauchsdaten können erneut geprüft werden. Ursprüngliche Datei, Identität, Zeitstempel und Slicerzeit müssen zur Zuordnung passen.
+- Druckverlauf zeigt ausgeschlossene Datensätze getrennt als nicht gewertet.
+
+## 0.6.6
+
+- Fehler und bewusst abgebrochene Aufträge können als Testdruck bzw. bewusster Abbruch gekennzeichnet werden, auch später und jederzeit rückgängig.
+- Persönliche Erfolgsquote und Detailstatistik unterscheiden Testdrucke und bewusste Abbrüche; der originale vom Drucker gemeldete Status und die erfasste Zeit bleiben erhalten.
+- Freche Buddy-Kommentare zur Kennzeichnung; schließbare Kommentare bleiben bis zu 20 Sekunden sichtbar.
+- Verbesserte Anzeige des Buddy und seiner Benachrichtigungen im Fenster bzw. auf dem Windows-Desktop.
+
+## 0.6.5
+
+- Neuer graphitfarbener Buddy.
+- Abgerundete Benachrichtigungen in dezenter Glasoptik für den hellen und dunklen Modus.
+- Schließbare Benachrichtigungen und Buddy-Porträt in der App.
+
+## 0.6.4
+
+- 21 geheime Lebenswerk-Pins, 11 neue Motive und 44 neue Story-Sprüche. Ein redundanter Pin wurde entfernt; vorhandene IDs bleiben erhalten. Die App zeigt die Freischaltbedingungen erst nach dem Erreichen an.
+- Düsenerkennung über Druckermeldungen und Dateimetadaten erweitert; mehrere gemeldete Durchmesser bei Toolchanger-Druckern, Abweichungen zwischen Slicer und Drucker sichtbar, fehlende Angaben bleiben unbekannt.
+- Windows-Desktop-Buddy mit dauerhaften Meldungen, die bis zum Anklicken oder Schließen angezeigt werden; Hinweise lassen sich deaktivieren. Der Meldungsverlauf bleibt erhalten.
+- Neue geheime Pins können vorhandene geeignete Druckdaten berücksichtigen; fehlende historische Messwerte werden nicht erfunden.
+
+## 0.6.3
+
+- Wartungsnavigation: Zurück von der Einzelwartung führt zuerst zur Übersicht aller Drucker, erst danach zur Statistik.
+
+## 0.6.2
+
+- Wartung ist eine eigene responsive Ansicht, kein Dialog über der Statistik.
+- Übersicht aller eingerichteten Drucker, Status, fällige Aufgaben und nächste Wartung; Einzelansicht mit Fortschrittsanzeige, Hinweisen, letzter Wartung und Wartungsverlauf.
+- Automatische Modellzuordnung, soweit möglich; allgemeine Sicht- und Funktionsprüfungen für andere FDM-Drucker. Herstellerhinweise haben Vorrang.
+
+## 0.6.1
+
+- Plausibilitätsprüfung für abgeschlossene Drucke; auffällige Werte, ungültige Daten und eindeutig doppelte Aufträge werden erkannt.
+- Verbrauchsdateien müssen durch Prüfsumme oder passende Dateiangaben, Druckplatte und Slicerzeit zugeordnet werden. Fehlende Verbrauchsdaten bleiben unbekannt.
+- Filter für auffällige Drucke und responsive Anpassung der Übersicht.
+- Keine öffentliche Rangliste: Die Plausibilitätsprüfung ist eine Grundlage für mögliche spätere Rankings, kein manipulationssicherer Nachweis.
+
+## 0.6.0
+
+- Heller und dunkler Modus, einklappbare Seitennavigation, responsive Darstellung.
+- Medaillenvitrine, Erläuterungen zu Freischaltregeln, freigestellte Pins und elf geheime Lebenswerk-Pins.
+- Jahresrückblick und tägliche lokale Datenbanksicherung mit sieben Ständen.
+- Wartungsempfehlungen, Wartungsverlauf und Erinnerungen nach bestätigtem Wartungsstand.
+- Meldungen lesen, anklicken und verwalten; Windows im Servermodus verwendet die Daten des verbundenen Servers.
+
+## 0.5.4
+
+- Prusa BGCODE: Filament-Metadaten aus binärem G-Code mit unkomprimierten, Deflate- und Heatshrink-Blöcken auslesen.
+
+## 0.5.3
+
+- Nachträgliche Berücksichtigung beobachteter Marathon-Drucke.
+- Medaillen-Navigation, Buddy-Meldungen und Story-Bilder verbessert.
+
+## 0.5.2
+
+- Personalisierte Story-Exporte (1080 × 1920 PNG), Benutzername und vier mögliche Sprüche pro regulärem Meilenstein.
+- Gemeinsamer Veröffentlichungsprozess für Windows, Home Assistant und NAS.
+
+## 0.5.1
+
+- Updates direkt in der Windows-App herunterladen und nach SHA256-Prüfung installieren; Windows-Autostart standardmäßig bei Neuinstallationen.
+- Automatische Updateprüfung beim Start und alle zwölf Stunden; manuelle Prüfung unter Einstellungen.
+- Moonraker / Klipper als weiterer experimenteller Erfassungsweg für Home Assistant und Windows.
+
+## 0.5.0
+
+- PrusaLink als weiterer experimenteller Erfassungsweg für Prusa XL und CORE ONE; Text-G-Code, lokale API ohne Cloudkonto.
+- Öffentlich zugänglicher Quellcode für Windows, Home Assistant und NAS unter GPLv3.
+
+## 0.4.0
+
+- Repository-Installation für Home Assistant OS (amd64, aarch64), lokale Windows-App und optionaler verschlüsselter Server-Lesezugang.
+- Verschlüsselter Datentransfer für bestehende lokale Installationen. Keine automatische Zusammenführung vorhandener Datenbanken.

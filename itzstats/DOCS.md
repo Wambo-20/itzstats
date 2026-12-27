@@ -7,9 +7,13 @@
 
 ## PrusaLink (Beta)
 
-Prusa XL und CORE ONE können mit derselben App manuell verbunden werden. Die Unterstützung ist experimentell und noch nicht an realen Druckern bestätigt. Im Druckermenü unter Netzwerk / PrusaLink die lokale IP-Adresse und den API-Schlüssel nachsehen. In itzStats: Drucker → Manuell hinzufügen → Prusa (Beta). Name, IP und API-Schlüssel eingeben, Verbindung testen. Nur GET-Anfragen an die lokale PrusaLink-API; kein Cloudkonto erforderlich. HTTP im lokalen Netz ist unverschlüsselt, kein Portforwarding.
+Prusa XL und CORE ONE können mit derselben App manuell verbunden werden. Der Prusa XL wurde bereits bei der Erfassung von Druckstatus und Druckzeit praktisch getestet; insbesondere der Dateidownload und die Erfassung des Materials werden weiterhin getestet.
 
-Für den ersten Test in PrusaSlicer den binären G-Code deaktivieren und eine normale .gcode-Datei über PrusaLink zum Drucker senden. PrusaLink muss die zum aktuellen Auftrag gehörende Datei zum Download bereitstellen. Dateien bis 64 MiB mit passenden Filamentwerten werden unterstützt. BGCODE wird noch nicht ausgewertet. Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit wird nur während der Beobachtung erfasst. Nachträgliche Dateizuordnung und der ältere Windows-Transfer-Helfer für Prusa sind noch nicht unterstützt. Windows im Servermodus verwendet die Statistik der Home-Assistant-App; Windows lokal unterstützt Prusa ab 0.5.0; NAS vorerst Bambu-spezifisch.
+Im Druckermenü unter Netzwerk / PrusaLink die lokale IP-Adresse und den API-Schlüssel nachsehen. In itzStats: Drucker → Manuell hinzufügen → Prusa (Beta). Name, IP und API-Schlüssel eingeben, Verbindung testen. Nur GET-Anfragen an die lokale PrusaLink-API; kein Cloudkonto erforderlich. HTTP im lokalen Netz ist unverschlüsselt, kein Portforwarding.
+
+Normaler Text-G-Code und BGCODE mit unterstützten Metadaten werden ausgewertet. PrusaLink muss die zum aktuellen Auftrag gehörende Datei zum Download bereitstellen. Dateien bis 64 MiB mit passenden Filamentwerten werden unterstützt. itzStats berücksichtigt die USB-Dateiliste, kurze Dateinamen (FAT), lange Anzeigenamen und direkte Downloadpfade. Abgeschlossene Drucke ohne Verbrauchsdaten können unter Druckverlauf → Datei erneut prüfen nachträglich ergänzt werden, wenn die ursprüngliche Datei noch vorhanden und anhand von Name, Dateizeit und Slicerzeit eindeutig zugeordnet werden kann.
+
+Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit wird nur während der Beobachtung erfasst. Der ältere Windows-Transfer-Helfer ist für Bambu-Drucker gedacht. Windows im Servermodus verwendet die Statistik der Home-Assistant-App; lokales Windows sowie NAS unterstützen Prusa ebenfalls in der aktuellen Beta.
 
 ## Moonraker / Klipper (Beta)
 
@@ -32,7 +36,15 @@ Beim Fehler neue App stoppen und alte App wieder starten (ggf. Port 8766 zurück
 
 ## Windows
 
-itzStats 0.4.0: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und itz1-Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Windows bleibt im Server-Modus lesend.
+In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und itz1-Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Windows bleibt im Server-Modus lesend.
+
+## Wartung, Medaillen und Testdrucke
+
+Über die Seitennavigation gelangst du zu Wartung, Medaillen, Vitrine, Jahresrückblick und Meldungen. In der Wartung kannst du alle eingerichteten Drucker ansehen oder einen einzelnen auswählen und erledigte Aufgaben bestätigen. Bei unbekannter Wartungshistorie wird kein Wartungsstand erfunden. Für unbekannte Modelle gelten allgemeine FDM-Prüfempfehlungen.
+
+Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen erfolgen in der Serveroberfläche.
+
+Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Hinweise zum Umzug und zur Datensicherung beachten.
 
 ## Updates
 
@@ -40,4 +52,4 @@ Bei einer neuen Version in diesem Repository erscheint ein Update in Home Assist
 
 ## Bekannte Grenzen
 
-Der Collector muss zur Erfassung laufen. Keine automatische Rekonstruktion verpasster Drucke. Unterstützte Verbrauchsdaten hängen von Druckermodell, Firmware und Dateispeicher ab. Die Beta wurde lokal automatisiert getestet, tatsächliche Installation des GitHub-Pakets auf Home Assistant OS steht aus. 
+Der Collector muss zur Erfassung laufen. Keine automatische Rekonstruktion verpasster Drucke. Unterstützte Verbrauchsdaten hängen von Druckermodell, Firmware und Dateispeicher ab. Die Beta wird automatisiert getestet und wurde bereits auf Home Assistant OS im Praxistest eingesetzt. Modell- und firmwareabhängige Funktionen, insbesondere Prusa-USB-Dateizugriff und Moonraker, benötigen weitere Hardwaretests. 
