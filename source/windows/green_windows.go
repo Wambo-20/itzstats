@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-type greenConfig struct{ IP, Code string }
+type greenConfig struct{ IP, Code, Kind, AdminPassword string }
 type greenLink struct {
 	cfg    greenConfig
 	client *http.Client
@@ -60,7 +60,7 @@ func newGreen(ip, code string) (*greenLink, error) {
 	}}
 	tr := &http.Transport{TLSClientConfig: tlsConfig, DialContext: (&net.Dialer{Timeout: 4 * time.Second}).DialContext, MaxIdleConnsPerHost: 2, IdleConnTimeout: 60 * time.Second}
 	c := &http.Client{Transport: tr, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	return &greenLink{cfg: greenConfig{ip, code}, client: c, token: hex.EncodeToString(token)}, nil
+	return &greenLink{cfg: greenConfig{IP:ip, Code:code}, client: c, token: hex.EncodeToString(token)}, nil
 }
 func (g *greenLink) read(op string) (json.RawMessage, error) {
 	b, _ := json.Marshal(map[string]string{"Op": op})
@@ -100,19 +100,23 @@ func loadGreen() {
 	}
 	g, e := newGreen(c.IP, c.Code)
 	if e == nil {
+        g.cfg.Kind, g.cfg.AdminPassword = c.Kind, c.AdminPassword
 		greenMu.Lock()
 		green = g
 		greenMu.Unlock()
 	}
 }
-func connectGreen(ip, code string) error {
+func connectGreen(ip, code string) error { return connectServer(ip,code,"","") }
+func connectServer(ip, code, kind, password string) error {
 	g, e := newGreen(ip, code)
 	if e != nil {
 		return e
 	}
-	if _, e = g.read("status"); e != nil {
-		return e
-	}
+	raw,e := g.read("status"); if e != nil {return e}
+    var info struct { Platform string }; if e=json.Unmarshal(raw,&info); e!=nil { return e }
+    if kind=="hub" && info.Platform!="Hub" {return fmt.Errorf("Diese Adresse gehört nicht zu einem itzStats Hub")}
+    if info.Platform=="Hub" {g.cfg.Kind="hub"}
+    if password!="" {if g.cfg.Kind!="hub" {return fmt.Errorf("Schreibzugriff nur für Hub")}; g.cfg.AdminPassword=password; if _,e=g.hubSession();e!=nil{return e}}
 	b, _ := json.Marshal(g.cfg)
 	enc, e := protect(string(b), true)
 	if e != nil {
@@ -189,6 +193,7 @@ func remoteRequest(op string, d Device) (any, error) {
 		}
 		return v, nil
 	default:
+        if g:=currentGreen();g!=nil && g.cfg.Kind=="hub" && g.cfg.AdminPassword!="" && hubWriteAllowed(op) { return g.hubWrite(op,d) }
 		return nil, fmt.Errorf("Nur Lesezugriff. Einstellungen und Drucker auf dem Server verwalten.")
 	}
 }

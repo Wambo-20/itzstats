@@ -1,0 +1,45 @@
+name: Build Windows Hub preview
+on:
+  push:
+    branches: ['beta/windows-hub-0.6.11']
+    paths: ['.github/workflows/windows-hub-preview.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+          cache-dependency-path: source/windows/go.sum
+      - name: Test and build Windows preview
+        shell: pwsh
+        working-directory: source/windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python version_resource.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:CGO_ENABLED='0'
+          $env:GOOS='windows'
+          $env:GOARCH='amd64'
+          $dir=Join-Path $env:RUNNER_TEMP 'itzstats-preview'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "$dir/itzStats.exe" .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item "$dir/itzStats.exe").VersionInfo.ProductVersion -ne '0.6.11.0') { throw 'Version mismatch' }
+          Copy-Item INSTALL-WINDOWS.txt "$dir/Anleitung.txt"
+          Copy-Item ../../LICENSE "$dir/LICENSE.txt"
+          Copy-Item ../THIRD-PARTY-LICENSES.txt "$dir/Lizenzen.txt"
+          $zip=Join-Path $env:RUNNER_TEMP 'itzStats-0.6.11-Windows-x64.zip'
+          Compress-Archive -Path "$dir/*" -DestinationPath $zip
+          $env:GH_TOKEN="${{ github.token }}"
+          gh release create windows-v0.6.11-hub-beta $zip --target "${{ github.sha }}" --title "itzStats 0.6.11 – Windows Hub Beta" --notes "Eigene Datenquelle itzStats Hub: IP und Verbindungsschlüssel eingeben, für Verwaltung optional das Hub-Passwort. Drucker, Wartung, Testdruck-Kennzeichnung und Erinnerungen direkt auf dem Hub verwalten. Keine Neuinstallation des Hub 0.1.0 nötig. Vorabversion, unsigniert; Home Assistant/NAS bleiben lesend, bisherige Daten werden nicht migriert. Erst nach Praxistest reguläres Update." --prerelease --latest=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-hub-preview
+          path: ${{ runner.temp }}/itzStats-0.6.11-Windows-x64.zip

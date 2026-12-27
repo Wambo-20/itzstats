@@ -342,11 +342,13 @@ func request(op string, d Device) (any, error) {
 		return true, nil
 	case "sourceInfo":
 		a, _ := startup("")
-		ip := ""
+		ip,kind := "",""
+        writable:=false
 		if g := currentGreen(); g != nil {
-			ip = g.cfg.IP
+			ip,kind = g.cfg.IP,g.cfg.Kind
+            writable=kind=="hub" && g.cfg.AdminPassword!=""
 		}
-		return map[string]any{"Mode": desktopMode, "IP": ip, "auto": a, "Version": desktopVersion}, nil
+		return map[string]any{"Mode": desktopMode, "IP": ip, "Kind":kind, "Writable":writable, "auto": a, "Version": desktopVersion}, nil
 	case "sourceSave":
 		sourceMu.Lock()
 		defer sourceMu.Unlock()
@@ -355,7 +357,7 @@ func request(op string, d Device) (any, error) {
 		}
 		if d.Name == "server" {
 			if strings.TrimSpace(d.IP) != "" || d.Secret != "" {
-				if e := connectGreen(d.IP, d.Secret); e != nil {
+				if e := connectServer(d.IP, d.Secret, d.Brand, d.Pin); e != nil {
 					return nil, e
 				}
 			} else if currentGreen() == nil {
@@ -371,7 +373,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState":
+		case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
