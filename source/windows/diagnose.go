@@ -171,10 +171,26 @@ func extract(d Device, code string, j Job) ([]Material, string, string) {
 		}
 		if !strings.Contains(note,"Datei abgelehnt")||strings.Contains(n,"Datei abgelehnt"){note=n}
 	}
-	if note != "" {
+	// A rejected direct candidate must not prevent a search for the real file
+	// when the printer supplied a content checksum.
+	if note != "" && !validMD5(j.MD5) {
 		return nil, note, ""
 	}
 	inv := inventory(c, j)
+	if validMD5(j.MD5) {
+		// At most four downloads, prioritised by name similarity and file date.
+		// readMedia checks the actual bytes against the printer checksum.
+		for _, candidate := range inv.Names[:min(4,len(inv.Names))] {
+			a, n, err := readMedia(c, candidate, j)
+			if err != nil { continue }
+			if len(a)>0 { return a,n,"ok" }
+			if n!="" && !strings.Contains(n,"Prüfsumme stimmt nicht") {
+				note=n
+			}
+		}
+		if note!="" && !strings.Contains(note,"Prüfsumme stimmt nicht"){return nil,note,""}
+		return nil,fmt.Sprintf("%d Druckdateien sichtbar · keine passende Prüfsumme in der begrenzten Suche",len(inv.Names)),""
+	}
 	p, count := choose(inv.Names, j)
 	if count > 1 {
 		return nil, "Mehrere passende Dateien. Bitte Zuordnung prüfen.", ""
@@ -190,7 +206,7 @@ func extract(d Device, code string, j Job) ([]Material, string, string) {
 		return nil, n, ""
 	}
 	if len(inv.Names) > 0 {
-		return nil, fmt.Sprintf("%d Druckdateien sichtbar, kein passender Dateiname", len(inv.Names)), ""
+		return nil, fmt.Sprintf("%d Druckdateien sichtbar, kein passender Dateiname · Druckerdatei: %s", len(inv.Names), path.Base(j.File)), ""
 	}
 	if len(inv.Lines) > 1 {
 		for _, l := range inv.Lines {

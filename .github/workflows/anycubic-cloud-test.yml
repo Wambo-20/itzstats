@@ -1,0 +1,14 @@
+name: Anycubic cloud probe tests
+on:
+  push:
+    branches: [beta/file-matching-anycubic]
+    paths: ['experiments/anycubic-cloud/**', '.github/workflows/anycubic-cloud-test.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+        working-directory: experiments/anycubic-cloud

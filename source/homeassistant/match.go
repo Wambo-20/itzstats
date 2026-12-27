@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-var separators = regexp.MustCompile("[ _.-]+")
+var separators = regexp.MustCompile("[ _.+-]+")
 var tailPlate = regexp.MustCompile("(?:^|_)plate_?([0-9]+)$")
 var clockPrefix = regexp.MustCompile("^(?:[12][0-9]{7}_?[0-9]{6}|[0-9]{10,13})_")
 
@@ -31,11 +31,28 @@ func jobPlate(j Job) int {
 	}
 	return 0
 }
+// The human-readable subtask name can be a concatenation of object names.
+ // Prefer the actual file reported by the printer, when it identifies a model
+ // rather than merely the internal plate G-code.
+func reportedModelFile(j Job) string {
+ f := strings.TrimSpace(j.File)
+ if strings.Contains(f, "://") && !strings.HasPrefix(f,"file:///") { return "" }
+ if !safeFile(f) { return "" }
+ k := tokens(f)
+ if k == "" || k == "druckauftrag" || tailPlate.ReplaceAllString(k,"") == "" { return "" }
+ return f
+}
 func rank(file string, j Job) int {
+ if f:=reportedModelFile(j); f!="" {
+  if r:=rankName(file,j,f); r>=88 { return r+10 }
+ }
+ return rankName(file,j,j.Name)
+}
+func rankName(file string, j Job, name string) int {
 	if !safeFile(file) {
 		return 0
 	}
-	key, v := tokens(j.Name), tokens(file)
+	key, v := tokens(name), tokens(file)
 	if v == "" || key == "" || key == "druckauftrag" {
 		return 0
 	}
@@ -50,7 +67,7 @@ func rank(file string, j Job) int {
 	if base == "" {
 		return 0
 	}
-	if canonical(file) == canonical(j.Name) {
+	if canonical(file) == canonical(name) {
 		return 100
 	}
 	if v == key && len(base) >= 4 {

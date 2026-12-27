@@ -32,3 +32,15 @@ func TestCard224(t *testing.T) {
 		t.Fatal("plate 4")
 	}
 }
+
+func TestReportedFileAndObjectList(t *testing.T) {
+ j:=Job{Name:"Körper12 + Körper12 + Aufsatz_FFS (1) + Halter Außen",File:"/cache/Projekt_2026.gcode.3mf",Plate:"plate_1.gcode"}
+ files:=[]string{"/model/different.3mf","/model/Projekt 2026.gcode.3mf","/cache/anything.3mf"}
+ if p,n:=choose(files,j); p!=files[1]||n!=1 {t.Fatal(p,n)}
+ if _,n:=choose([]string{"/cache/plate_1.gcode"},Job{Name:"Something",File:"plate_1.gcode"}); n!=0 {t.Fatal("internal plate is not a model identity")}
+ j=Job{Name:"Körper12 + Aufsatz_FFS (1) + Halter Außen",Plate:"plate_1.gcode"}
+ f:="/cache/Körper12_Aufsatz_FFS_(1)_Halter_Außen.gcode.3mf"
+ if p,n:=choose([]string{f},j); p!=f||n!=1 {t.Fatal(p,n)}
+ if _,n:=choose([]string{f,"/model/Körper12_Aufsatz_FFS_(1)_Halter_Außen.3mf"},j); n!=2 {t.Fatal("multiple equivalent names must remain ambiguous")}
+ if _,n:=choose([]string{"/cache/Körper12_Aufsatz_FFS_(1).3mf"},j); n!=0 {t.Fatal("partial object list must not match")}
+}
