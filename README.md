@@ -4,7 +4,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation anzeigen.
 
-**Aktuelle Beta: 0.6.9** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
 
@@ -26,19 +26,19 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und optionaler verschlüsselter Lesezugriff für den Windows-Client. Kein Cloudkonto.
 
-## Neu in 0.6.9
+## Neu in 0.6.10
 
-- Materialstatistik nach Slicerprofil: Hersteller (falls angegeben), Profilname, Materialtyp und Farbe. Beispielsweise bleiben PLA Basic und PLA Matte auch bei gleichem Farbcode getrennt. Filamentprofile stammen aus den verfügbaren 3MF-, G-Code- und BGCODE-Metadaten, nicht aus einer Messung der tatsächlich eingelegten Spule.
-- Ältere Aufträge ohne Profilangabe behalten ihre Verbrauchswerte und werden als „Profil unbekannt“ ausgewiesen.
-- Die Einstellungen zeigen die tatsächlich laufende Version der Windows-App und im Servermodus zusätzlich die gemeldete Version des Home-Assistant- bzw. NAS-Servers. Bei älteren Servern ohne Versionsangabe bleibt die Version unbekannt.
-- Buddy-Meldungen: dauerhaft bis zum Wegklicken (Standard) oder automatisch nach 10, 20 bzw. 60 Sekunden ausblenden. Hinweise können auch deaktiviert werden. Automatisch ausgeblendete Meldungen bleiben ungelesen im Verlauf.
+- PrusaLink berücksichtigt USB-Verzeichnisse und separate kurze FAT-Dateinamen aus der Auftragsantwort. Auch ältere Aufträge, in denen nur das USB-Verzeichnis gespeichert war, können erneut geprüft werden.
+- Fehlende Filamentprofile werden automatisch aus eindeutig zugeordneten Originaldateien im lokalen Cache oder Druckerspeicher ergänzt. Die bisherigen Gramm- und Meterwerte, Druckzeiten und Aufträge bleiben unverändert. Bei nicht eindeutiger Zuordnung bleibt das Profil unbekannt.
+- Im Druckverlauf kann die Filamentdatei zusätzlich manuell erneut geprüft werden. Der Hintergrundabgleich erfolgt schrittweise, Dateiabrufe möglichst bei nicht beschäftigt gemeldeten Druckern. Fehlende Prusa-Verbrauchsdaten können bei nachweislich passender Datei ebenfalls nachgetragen werden.
+- Die Änderungen gelten für Windows, Home Assistant und NAS. Bei Windows im Servermodus ist das Serverupdate nötig.
 
 ## Weitere Änderungen seit 0.6.0
 
 | Version | Änderungen |
 | --- | --- |
+| 0.6.9 | Filamentprofile und Hersteller aus Slicer-Metadaten, separate Client-/Serverversionen, einstellbare Buddy-Anzeigedauer. |
 | 0.6.8 | PrusaLink: kurze FAT-Dateinamen und echte USB-Downloadpfade; asymmetrischer Zeitvergleich und getrennt erfasste Vorbereitungszeit. |
-
 | 0.6.7 | Wiederholungsdrucke vom Druckerspeicher: kurze doppelte 100-%-Statuseinträge werden bei eindeutigem Nachweis nicht gewertet. PrusaLink und BGCODE auch für NAS; USB-Dateisuche und nachträgliche Dateiprüfung. |
 | 0.6.6 | Testdrucke und bewusste Abbrüche separat kennzeichnen; persönliche Quote bleibt aussagekräftig. Buddy-Sprüche und schließbare Kommentare (20 Sekunden). |
 | 0.6.5 | Graphitfarbener Buddy, abgerundete Glasoptik und überarbeitete Benachrichtigungen. |

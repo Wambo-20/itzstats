@@ -1,3 +1,10 @@
+## 0.6.10-ha-beta1
+
+- PrusaLink: USB-Verzeichnis und kurzen Dateinamen korrekt zusammenführen. Auch ältere Aufträge mit reinem Verzeichnispfad können geprüft werden.
+- Automatische Ergänzung fehlender Filamentprofile aus eindeutig zugeordneten Dateien. Vorhandene Verbrauchswerte bleiben unverändert; nicht zuordenbare Profile bleiben unbekannt.
+- Manuelle Profilprüfung im Druckverlauf; automatische Nachprüfung fehlender Prusa-Verbräuche bei sicherer Zuordnung.
+- Automatisierte Tests erfolgreich; Praxistests stehen aus.
+
 ## 0.6.9-ha-beta1
 
 - Materialstatistik unterscheidet Slicerprofile, Hersteller (wenn vorhanden), Materialtypen und Farben. Vorhandene Aufträge ohne Profil bleiben unverändert als unbekannt sichtbar.

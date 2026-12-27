@@ -2,6 +2,14 @@
 
 Aktuelle Veröffentlichungen: [Downloads und Installation](README.md#downloads). Die Plattformen Windows, Home Assistant und NAS verwenden seit 0.5.2 einen gemeinsamen Beta-Releaseprozess, mit einzelnen plattformabhängigen Funktionen.
 
+## 0.6.10 · 27.12.2026
+
+- PrusaLink: Pfad aus USB-Verzeichnis und von der API gemeldetem kurzem FAT-Dateinamen zusammensetzen. Historische Datensätze mit reinem Verzeichnispfad können über den eindeutigen Anzeigenamen erneut geprüft werden.
+- Automatischer, begrenzter Hintergrundabgleich fehlender Filamentprofile anhand passender Originaldateien; bestehende Verbräuche, Farben, Druckzeiten und Auftrags-IDs bleiben unverändert. Eine eindeutige Zuordnung der Materialpositionen ist erforderlich. Unbekannte Profile bleiben bei fehlender oder nicht eindeutig passender Datei unbekannt.
+- Manuelle erneute Profilprüfung im Druckverlauf. Fehlende Prusa-Verbräuche werden bei sicherer Datei- und Zeitzuordnung auch automatisch ergänzt. Dateiabrufe im Hintergrund nur bei online und nicht beschäftigt gemeldeten Druckern.
+- Moonraker liefert derzeit keine entsprechenden Profilmetadaten. Keine nachträgliche Zuordnung von manuell erfassten oder ausgeschlossenen Aufträgen.
+- Automatisierte Builds und Tests erfolgreich; reale PrusaLink-Dateiabrufe und die Profilnachprüfung müssen noch im Betrieb bestätigt werden.
+
 ## 0.6.9 · 27.12.2026
 
 - Materialgruppen unterscheiden Hersteller, Slicerprofil, Materialtyp und Farbe. Metadaten aus Bambu-3MF/G-Code und Prusa-G-Code/BGCODE werden übernommen, soweit eindeutig zuordenbar. Ältere Daten ohne Profil bleiben erhalten und als unbekannt gekennzeichnet; keine erfundene Hersteller- oder Spulenzuordnung.
