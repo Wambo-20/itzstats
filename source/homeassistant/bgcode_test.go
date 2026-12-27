@@ -103,6 +103,61 @@ func TestPrusaBGCodeFormats(t *testing.T) {
 		}
 	}
 }
+// A second slicer block uses encoding 1 (JSON), unlike the preceding INI block.
+func bgTestJSONBlock(comp uint16, data string) []byte {
+	b := bgTestBlock(2, comp, []byte(data), true)
+	offset := 8
+	if comp != 0 {
+		offset += 4
+	}
+	binary.LittleEndian.PutUint16(b[offset:], 1)
+	binary.LittleEndian.PutUint32(b[len(b)-4:], crc32.ChecksumIEEE(b[:len(b)-4]))
+	return b
+}
+
+func TestPrusaBGCodeAdditionalJSON(t *testing.T) {
+	base := bgTestFile(1, true, "filament used [mm]=3845.16\nfilament used [g]=11.47\nestimated printing time (normal mode)=42m 23s\n", "filament_type=PLA\nnozzle_diameter=0.4\n")
+	tail := bgTestBlock(1, 0, []byte("G28\n"), true)
+	prefix := base[:len(base)-len(tail)]
+	with := func(blocks ...[]byte) []byte {
+		pieces := append([][]byte{prefix}, blocks...)
+		pieces = append(pieces, tail)
+		return bytes.Join(pieces, nil)
+	}
+	for comp := uint16(0); comp <= 3; comp++ {
+		extra := bgTestJSONBlock(comp, `{"general":{},"stats":{"filament_used_g":999}}`)
+		r := bytes.NewReader(with(extra))
+		parts, err := parsePrusaBGCode(r)
+		if err != nil || len(parts) != 1 || parts[0].Type != "PLA" || parts[0].Grams != 11.47 || parts[0].Meters < 3.845159 || parts[0].Meters > 3.845161 {
+			t.Fatalf("compression %d: %+v %v", comp, parts, err)
+		}
+		if r.Len() == 0 {
+			t.Fatal("read toolpath")
+		}
+	}
+	extra := bgTestJSONBlock(0, `{"stats":{}}`)
+	badCRC := append([]byte(nil), extra...)
+	badCRC[len(badCRC)-1] ^= 1
+	for _, b := range [][]byte{
+		with(badCRC),
+		with(bgTestJSONBlock(0, `{"broken":`)),
+		with(bgTestJSONBlock(0, `[]`)),
+		with(extra, extra),
+		with(extra, bgTestBlock(2, 0, []byte(bgSlicerTest), true)),
+		with(bgTestBlock(2, 0, []byte(bgSlicerTest), true)),
+	} {
+		if parts, err := parsePrusaBGCode(bytes.NewReader(b)); err == nil || len(parts) > 0 {
+			t.Fatalf("invalid JSON layout accepted: %+v %v", parts, err)
+		}
+	}
+	// The JSON extension cannot replace the original INI block.
+	ini := bgTestBlock(2, 1, []byte("filament_type=PLA\nnozzle_diameter=0.4\n"), true)
+	withoutINI := bytes.Join([][]byte{prefix[:len(prefix)-len(ini)], extra, tail}, nil)
+	if parts, err := parsePrusaBGCode(bytes.NewReader(withoutINI)); err == nil || len(parts) > 0 {
+		t.Fatalf("JSON without INI accepted: %+v %v", parts, err)
+	}
+}
+
 func TestPrusaBGCodeInvalid(t *testing.T) {
 	valid := bgTestFile(0, true, bgPrintTest, bgSlicerTest)
 	badCRC := append([]byte(nil), valid...)

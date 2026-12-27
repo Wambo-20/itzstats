@@ -2,7 +2,7 @@
   #define ExePath "itzStats.exe"
 #endif
 #ifndef BuildVersion
-  #define BuildVersion "0.6.14"
+  #define BuildVersion "0.6.15"
 #endif
 [Setup]
 AppId={{11E64044-84B8-4D05-A59D-C2534986A2F0}

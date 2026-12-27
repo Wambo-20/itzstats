@@ -1,5 +1,14 @@
 # itzStats Versionshistorie
 
+## 0.6.15
+
+- PrusaLink: BGCODE-Dateien mit zusätzlichem JSON-Slicer-Metadatenblock werden unterstützt. Die geprüften INI-Verbrauchswerte bleiben maßgeblich; beschädigte oder widersprüchliche Blöcke werden weiterhin abgelehnt.
+- Windows-Installer, Home Assistant, NAS und Android Hub erhalten denselben Parser. Der Dateizugriff auf echten Druckern muss weiterhin im Praxistest bestätigt werden.
+
+## 0.6.14
+
+- Windows-Installer und Android Hub mit QR-Kopplung; Desktop Buddy in den Benachrichtigungseinstellungen.
+
 ## 0.6.13
 
 - Windows: Verwaltungszugriff klar beschriftet und direkt erreichbar. Wartung bleibt in der Hauptnavigation, Desktop Buddy ist unter Benachrichtigungen zu finden.

@@ -1,6 +1,6 @@
 ### Android Hub (Beta)
 
-**[itzStats Android Hub 0.2.1 Beta 3 herunterladen (APK)](downloads/itzStats-Hub-0.2.1-beta3.apk?raw=true)**
+**[itzStats Android Hub 0.2.2 Beta 4 herunterladen (APK)](downloads/itzStats-Hub-0.2.2-beta4.apk?raw=true)**
 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 

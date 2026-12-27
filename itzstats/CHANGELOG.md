@@ -1,3 +1,8 @@
+## 0.6.15-ha-beta1
+
+- PrusaLink: Unterstützung zusätzlicher JSON-Slicer-Metadaten in BGCODE. Vorhandene INI-Verbrauchswerte bleiben maßgeblich.
+- Dateizugriff auf echten Druckern noch im Praxistest zu bestätigen.
+
 ## 0.6.10-ha-beta1
 
 - PrusaLink: USB-Verzeichnis und kurzen Dateinamen korrekt zusammenführen. Auch ältere Aufträge mit reinem Verzeichnispfad können geprüft werden.

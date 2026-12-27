@@ -1,12 +1,13 @@
 package main
 
-// Metadata-only reader for Prusa's documented GCDE version 1 container.
+// Metadata-only reader for Prusa GCDE version 1, including the newer optional JSON slicer block.
 // https://github.com/prusa3d/libbgcode/blob/main/doc/specifications.md
 // Never executes or expands the actual toolpath. The caller limits the network prefix.
 import (
 	"bytes"
 	"compress/zlib"
 	"encoding/binary"
+	"encoding/json"
 	"fmt"
 	"hash/crc32"
 	"io"
@@ -155,6 +156,7 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 	}
 	blocks := map[uint16]map[string]string{}
 	seen := map[uint16]bool{}
+	seenJSON := false
 	order := map[uint16]int{0: 0, 3: 1, 5: 2, 4: 3, 2: 4, 1: 5}
 	last := -1
 	// Read only the metadata prefix, never allocate by the size of the full print.
@@ -165,7 +167,8 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 		}
 		typ, comp := binary.LittleEndian.Uint16(header), binary.LittleEndian.Uint16(header[2:])
 		rank, ok := order[typ]
-		if !ok || rank < last || comp > 3 || (seen[typ] && typ != 5) {
+		duplicate := seen[typ]
+		if !ok || rank < last || comp > 3 || (duplicate && typ != 5 && typ != 2) {
 			return nil, fmt.Errorf("Ungültiger BGCODE-Block")
 		}
 		last = rank
@@ -215,7 +218,11 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 		if e != nil {
 			return nil, e
 		}
-		if typ != 5 && binary.LittleEndian.Uint16(params) != 0 {
+		encoding := binary.LittleEndian.Uint16(params)
+		// Newer PrusaSlicer versions append one JSON slicer block after the INI block.
+		// Only the INI metadata supplies material amounts; never substitute JSON totals.
+		isJSON := typ == 2 && encoding == 1 && duplicate && !seenJSON
+		if typ != 5 && !isJSON && (encoding != 0 || (typ == 2 && duplicate)) {
 			return nil, fmt.Errorf("Unbekannte BGCODE-Metadatenkodierung")
 		}
 		if rawSize > bgMetadataLimit || storedSize > bgMetadataLimit {
@@ -244,6 +251,14 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 		decoded, e := bgDecode(data, comp, int(rawSize))
 		if e != nil {
 			return nil, e
+		}
+		if isJSON {
+			trimmed := bytes.TrimSpace(decoded)
+			if len(trimmed) == 0 || trimmed[0] != '{' || !utf8.Valid(trimmed) || !json.Valid(trimmed) {
+				return nil, fmt.Errorf("Ungültige BGCODE-JSON-Metadaten")
+			}
+			seenJSON = true
+			continue
 		}
 		values, e := bgFields(decoded)
 		if e != nil {
