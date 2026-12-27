@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
       - name: Android toolchain
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
       - name: Test existing tracker
@@ -41,7 +42,7 @@ jobs:
             read -r abi arch compiler <<< "$entry"
             out="../android/app/src/main/jniLibs/$abi"
             mkdir -p "$out"
-            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildmode=pie -trimpath -ldflags="-s -w" -o "$out/libitzstats.so" .
+            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w" -o "$out/libitzstats.so" .
             "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
           done
       - name: Assemble debug APK
