@@ -20,6 +20,8 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Die aktuelle reguläre Windows-Version kann den Hub über Home Assistant / NAS lesend anbinden. Vorhandene Druckstatistiken werden noch nicht automatisch übernommen.
 
+**Windows Hub-Vorabversion 0.6.11:** [Direkter ZIP-Download](https://github.com/Wambo-20/itzstats/releases/download/windows-v0.6.11-hub-beta/itzStats-0.6.11-Windows-x64.zip) · [Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/windows-v0.6.11-hub-beta). Unter Einstellungen → Datenquelle → itzStats Hub wählen. Die private IPv4-Adresse und den Verbindungsschlüssel aus dem Hub (Einstellungen → Windows verbinden) eingeben. Optional das Hub-Passwort hinzufügen, um Drucker, Wartung, Testdruck-Kennzeichnungen, Dateiprüfung und Erinnerungen direkt in Windows zu verwalten. Ohne Passwort bleibt die Verbindung lesend. Der Hub 0.1.0 muss dafür nicht neu installiert werden. Die Vorabversion ist unsigniert, separat vom regulären Update und noch nicht im Zusammenspiel mit einem echten Pi getestet.
+
 ## Open Source
 
 itzStats ist ein Communityprojekt unter der [GNU GPLv3](LICENSE). Der bereinigte [Quellcode mit Build-Anleitung](source/README.md) für Windows, Home Assistant und NAS ist öffentlich. [Mitmachen](CONTRIBUTING.md) · [Datenschutz](PRIVACY.md) · [Code signing policy (in Vorbereitung)](CODE_SIGNING.md) · [Sicherheit](SECURITY.md).
