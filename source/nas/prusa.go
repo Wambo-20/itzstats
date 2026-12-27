@@ -279,12 +279,9 @@ func (w *Watch) prusaLoop(key string) {
 				if name == "" {
 					name = detail.File.Name
 				}
-				file := detail.File.Path
-				if file == "" {
-					file = detail.File.Name
-				}
+				file := prusaFileLocation(detail.File.Path, detail.File.Name, detail.File.DisplayName)
 				mu.Lock()
-				if fleet[w.d.SN] == w && w.job.ID == current.ID && w.job.Task == current.Task && (w.job.File == "" || file == w.job.File) {
+				if fleet[w.d.SN] == w && w.job.ID == current.ID && w.job.Task == current.Task && (w.job.File == "" || file == w.job.File || (len(w.job.Parts) == 0 && file != "" && (w.job.File == detail.File.Path || w.job.File == detail.File.Name))) {
 					if name != "" {
 						w.job.Name = name
 					}

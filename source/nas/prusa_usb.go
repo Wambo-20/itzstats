@@ -50,6 +50,26 @@ func prusaJobUSBPath(s string) string {
  if !prusaPrintName(p){return ""}
  return p
 }
+// PrusaLink JobFilePrint reports path as a directory and name as the short FAT
+// filename on some firmware versions. Other versions report a full file path.
+// A bare name is deliberately returned as bare: the USB walk must disambiguate it.
+func prusaFileLocation(file, name, display string) string {
+ var bare string
+ for _,v:=range []string{name,display} {
+  if v!=""&&!strings.ContainsAny(v,"/\\\r\n\x00")&&prusaPrintName(v) {bare=v;break}
+ }
+ if file=="" {return bare}
+ if prusaJobUSBPath(file)!="" {
+  if strings.Contains(file,"/") {return prusaJobUSBPath(file)}
+  return file
+ }
+ dir:=file
+ if dir=="usb"||strings.HasPrefix(dir,"usb/"){dir="/"+dir}
+ if u,e:=url.ParseRequestURI(dir);e==nil&&!u.IsAbs()&&u.Host==""&&u.RawQuery==""&&u.Fragment=="" {dir=u.Path}else{return ""}
+ dir=strings.TrimSuffix(dir,"/")
+ if bare==""||strings.ContainsAny(dir,"\\\r\n\x00")||strings.Contains(dir,"//")||path.Clean(dir)!=dir||(dir!="/usb"&&!strings.HasPrefix(dir,"/usb/")){return ""}
+ return prusaJobUSBPath(dir+"/"+bare)
+}
 func prusaPrintName(n string) bool {
  switch strings.ToLower(path.Ext(n)){case ".gcode",".gco",".g",".bgcode",".bgc":return true};return false
 }
@@ -63,6 +83,7 @@ func prusaDownloadValid(ref string) bool {
 // exact long display name, not a fuzzy filename. A bare name permits a bounded
 // walk of USB folders; an ambiguous result is never assigned.
 func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,error){
+ file=prusaFileLocation(file,"",display)
  f:=prusaJobUSBPath(file)
  if f==""||!prusaPrintName(f){return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · kein eindeutiger USB-Dateipfad")}
  base:=path.Base(f)
@@ -126,19 +147,13 @@ func prusaReadMaterial(c *prusaClient,j prusaJob)([]Material,string){
  // The verified current job may already tell us its actual short USB path.
  // No directory listing is needed if the direct raw download succeeds.
  // Only use paths supplied by the job, not guessed FAT aliases.
- for _,file:=range []string{j.File.Path,j.File.Name} {
-  p:=prusaJobUSBPath(file)
-  if p==""{continue}
-  if !strings.Contains(file,"/") {
-   // A bare filename alone does not establish a folder. Let the bounded
-   // directory search disambiguate it instead of guessing the USB root.
-   if known:=prusaJobUSBPath(j.File.Path);known!=""&&strings.Contains(j.File.Path,"/"){p=path.Dir(known)+"/"+path.Base(p)}else{continue}
+ file:=prusaFileLocation(j.File.Path,j.File.Name,j.File.DisplayName)
+ if file!=""&&strings.Contains(file,"/") {
+  direct:=j;direct.File.Path=file;direct.File.Refs.Download=prusaURL(file)
+  if direct.File.Refs.Download!=j.File.Refs.Download {
+   if a,why:=prusaReadMaterialRaw(c,direct);len(a)>0{return a,withPlan(strings.Split(why," · Slicerzeit")[0]+" · USB",prusaPlan(a))}else if strings.Contains(why,"HTTP 401")||strings.Contains(why,"HTTP 403")||strings.Contains(why,"HTTP 30"){return nil,why}
   }
-  direct:=j;direct.File.Refs.Download=prusaURL(p)
-  if direct.File.Refs.Download==j.File.Refs.Download{continue}
-  if a,why:=prusaReadMaterialRaw(c,direct);len(a)>0{return a,withPlan(strings.Split(why," · Slicerzeit")[0]+" · USB",prusaPlan(a))}else if strings.Contains(why,"HTTP 401")||strings.Contains(why,"HTTP 403")||strings.Contains(why,"HTTP 30"){return nil,why}
  }
- file:=j.File.Path;if file==""{file=j.File.Name};if file==""{file=j.File.DisplayName}
  e,p,err:=prusaUSBLookup(c,file,j.File.DisplayName)
  if err!=nil{return nil,n+" · "+err.Error()}
  return prusaReadUSB(c,e,p)

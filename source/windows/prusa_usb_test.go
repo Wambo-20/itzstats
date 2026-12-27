@@ -56,3 +56,27 @@ func TestPrusaUSBShortNameDirectAndTrailingSlash(t *testing.T){
  j.File.Path="/usb/"+full
  if a,n:=prusaReadMaterial(c,j);len(a)==0||planFromNote(n)!=43200||listed!=1{t.Fatalf("listing %v %s %d",a,n,listed)}
 }
+
+func TestPrusaUSBJobDirectoryAndSeparateShortName(t *testing.T){
+ const short="REG~4DCA.BGC"
+ const display="regular+skeleton_0.1mm_PLA_XL5IS_15h23m.bgcode"
+ b:=bgTestFile(1,true,bgPrintTest+"estimated printing time (normal mode)=15h 22m\n",bgSlicerTest)
+ s:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  switch r.URL.Path {
+  case "/api/v1/files/usb/":fmt.Fprintf(w,`{"children":[{"name":%q,"display_name":%q,"type":"PRINT_FILE","m_timestamp":100,"refs":{"download":"/usb/REG~4DCA.BGC"}}]}`,short,display)
+  case "/usb/"+short:w.Write(b)
+  default:http.NotFound(w,r)
+  }
+ }))
+ defer s.Close()
+ c:=newPrusaClient(strings.TrimPrefix(s.URL,"http://"),"test-key")
+ var j prusaJob;j.File.Path="/usb/";j.File.Name=short;j.File.DisplayName=display;j.File.Refs.Download="/usb/wrong.bgcode"
+ if a,n:=prusaReadMaterial(c,j);len(a)!=2||planFromNote(n)!=55320{t.Fatalf("separate directory and short name %v %s",a,n)}
+ // Pre-fix jobs recorded only /usb/ rather than the filename.
+ e,p,err:=prusaUSBLookup(c,"/usb/",display)
+ if err!=nil||p!="/usb/"+short||e.DisplayName!=display{t.Fatalf("legacy directory %v %q %v",e,p,err)}
+ if a,n:=prusaReadUSB(c,e,p);len(a)!=2{t.Fatalf("legacy material %v %s",a,n)}
+ for _,tt:=range []struct{file,name,display,want string}{
+  {"/usb",short,display,"/usb/"+short}, {"usb/folder/",short,display,"/usb/folder/"+short}, {"/usb/", "",display,"/usb/"+display}, {"",short,display,short}, {"/usb/../secret",short,display,""}, {"https://elsewhere/usb/",short,display,""}, {"/usb/", "../"+short,"",""},
+ } {if got:=prusaFileLocation(tt.file,tt.name,tt.display);got!=tt.want{t.Errorf("location %q %q: got %q want %q",tt.file,tt.name,got,tt.want)}}
+}
