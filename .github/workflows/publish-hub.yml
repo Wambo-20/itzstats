@@ -1,0 +1,53 @@
+name: Publish itzStats Hub 0.1.0 Beta 1
+on:
+  push:
+    branches: ['beta/hub-0.1.0']
+    paths: ['.github/workflows/publish-hub.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Wambo-20/itzstats
+    steps:
+      - name: Fetch and verify successful build archives
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/actions/runs/52148207292 --jq '.conclusion' | grep -Fx success
+          gh api repos/$GH_REPO/actions/artifacts/17991567151/zip > itzStats-Hub-Pi-Image.zip
+          gh api repos/$GH_REPO/actions/artifacts/17992085160/zip > itzStats-Hub-Native.zip
+          echo 'c1779bbede1c20682f4ed2f5f913e486cf921b49a9ea2001135cc2b069bd7920  itzStats-Hub-Pi-Image.zip' | sha256sum -c -
+          echo '027a7dbae3e5ca345bba93ff7a4c4ceefec282f7578958d4f8057ac2d0c3ef4d  itzStats-Hub-Native.zip' | sha256sum -c -
+          unzip -tq itzStats-Hub-Pi-Image.zip
+          unzip -tq itzStats-Hub-Native.zip
+          sha256sum itzStats-Hub-Pi-Image.zip itzStats-Hub-Native.zip > SHA256.txt
+      - name: Publish separate prerelease
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          ## itzStats Hub: Dein eigener Statistikserver
+          Kein Home Assistant und kein dauerhaft eingeschalteter PC nötig. Der Raspberry Pi erfasst deine 3D-Drucke lokal im WLAN. Zugriff über Windows oder die Weboberfläche am Handy und PC.
+          
+          **Erste öffentliche Beta.** Der Raspberry Pi Zero W 1.1 wurde erfolgreich gestartet; Netzwerksuche, Druckerverbindung und Webzugriff am iPhone funktionieren. Dauerbetrieb, parallele Drucke und vollständige Materialerfassung sind noch nicht abschließend getestet. Zero 2 W ist vorgesehen, aber noch nicht auf echter Hardware geprüft.
+          
+          ### Installation
+          1. `itzStats-Hub-Pi-Image.zip` herunterladen und vollständig entpacken.
+          2. Raspberry Pi Imager 2.x installieren, dann `itzStats-Hub-Installieren.cmd` öffnen. Das Hub-Betriebssystem auswählen, WLAN (2,4 GHz), Hostname und Benutzerkonto einrichten. Nicht als rohes eigenes Image auswählen, sonst fehlt die Anpassung.
+          3. Richtige microSD-Karte wählen und schreiben lassen. Die Karte wird vollständig gelöscht.
+          4. `Hub-Passwort.html` öffnen, eigenes Passwort speichern und die erzeugte `itzstats-password.txt` direkt auf die bootfs-Partition kopieren.
+          5. Karte in den Pi stecken und einschalten. Nach ein paar Minuten im Router die private IPv4-Adresse ermitteln und im Browser `https://<IP>:8765` öffnen. Benutzername: itzstats.
+          6. Zertifikat-Fingerabdruck gemäß beigefügter Anleitung prüfen. Keine Ports ins Internet weiterleiten.
+          7. Drucker hinzufügen und unter Einstellungen > Windows verbinden den Verbindungsschlüssel abrufen.
+          
+          IPv4 verwenden, wenn itzstats.local mit „Nur im privaten Netzwerk verfügbar“ antwortet. Windows kann bereits lesend verbunden werden (Datenquelle Home Assistant / NAS). Änderungen erfolgen in dieser Beta über die Hub-Weboberfläche. Eine Datenmigration ist noch nicht enthalten.
+          
+          Das Native-Paket ist für bestehendes Raspberry Pi OS und **kein** Flash-Image. Anleitung und Quellcode: https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub
+          
+          Nicht als stabile Windows- oder Home-Assistant-Version gedacht.
+          EOF
+          gh release create hub-v0.1.0-beta.1 itzStats-Hub-Pi-Image.zip itzStats-Hub-Native.zip SHA256.txt --target 7be24a098fd8807f3a6388f0b897ecf11bf96016 --title "itzStats Hub 0.1.0 Beta 1" --notes-file notes.md --prerelease --latest=false
+          gh release view hub-v0.1.0-beta.1 --json url,assets,isPrerelease
