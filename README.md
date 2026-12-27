@@ -4,7 +4,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation anzeigen.
 
-**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.10** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
 
@@ -50,6 +50,10 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 [Ausführliche Versionshistorie](CHANGELOG.md)
 
+## Drucker verbinden
+
+Neu hier? **[Schritt-für-Schritt-Anleitung: Drucker verbinden](docs/DRUCKER-VERBINDEN.md)**. Mit Fundort des Bambu-Zugangscodes, IP-Adresse, Seriennummer, manueller Einrichtung, PrusaLink, Moonraker und Hilfe bei fehlenden Verbrauchsdaten.
+
 ## Getestete Drucker
 
 Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modellen:
@@ -76,6 +80,10 @@ Die Druckzeit und der Status wurden bereits im Praxistest mit einem Prusa XL erf
 ## Moonraker (Home Assistant / Windows, Beta)
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. Moonraker wird derzeit nicht im NAS-Collector unterstützt. HTTP nur im privaten Netz, kein Portforwarding.
+
+## Anycubic (noch nicht unterstützt)
+
+Der Kobra S1 besitzt einen herstellerspezifischen lokalen LAN-Modus. Er lässt sich aktuell nicht als Bambu, Prusa oder Moonraker in itzStats eintragen. Wir prüfen einen eigenen lokalen Anycubic-Connector. Tester mit Kobra S1 sind willkommen; bitte Modell und Firmwareversion über die [Issues](https://github.com/Wambo-20/itzstats/issues) mitteilen. Keine Zugangsdaten veröffentlichen. [Details in der Verbindungsanleitung](docs/DRUCKER-VERBINDEN.md#5-anycubic-kobra-s1-und-andere-anycubic-drucker).
 
 ## Medaillen teilen (ab 0.5.2)
 
