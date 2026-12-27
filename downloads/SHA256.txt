@@ -37,3 +37,8 @@ dc7debc454c2fd651f6293b2e64f5930ffc1eb5c4f745b45935b64ea8405b7cc  itzStats-0.6.1
 bc9f669623779985c7c2c3ec9a0ce209b752ab3d7da29d0768de60d19b062e4d  itzStats-0.6.12-Windows-x64.zip
 
 a2cd20eb6bf09b39fc1d81e908ea9244367ad669098ec2a21d12961e0eeaf897  itzStats-0.6.13-Windows-x64.zip
+7b40529e481f06beab50ead1a7f42722b31c952abcbd066ea4ab4fcf65956862  itzStats-Hub-0.2.1-beta3.apk
+
+ed0818607eb38f8b9ffbef351e4067a8ca8c4b3c9e2f1e076e564940372865a9  itzStats-0.6.14-Windows-x64.zip
+
+c081eea8aa77b4871ad4ec8779ce4053b790aee8c008fb7fb0a1dc6a21d05c72  itzStats-0.6.14-Setup-x64.exe

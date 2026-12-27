@@ -114,17 +114,29 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 ### Windows (64 Bit)
 
-**[itzStats 0.6.13 Beta für Windows herunterladen](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true)**
+**[itzStats 0.6.14 Beta für Windows herunterladen](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true)**
+
+**[Windows-Installer 0.6.14 herunterladen](downloads/itzStats-0.6.14-Setup-x64.exe?raw=true)**
 
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
 
-[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
+[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
-ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker oder der Raspberry Pi Hub sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
+Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig entpacken und `itzStats.exe` starten. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker, der Raspberry Pi Hub oder der Android Hub sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
 Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
 
 [SHA256-Prüfsumme](downloads/SHA256.txt)
+
+### Android Hub (Beta)
+
+**[itzStats Android Hub 0.2.1 Beta 3 herunterladen (APK)](downloads/itzStats-Hub-0.2.1-beta3.apk?raw=true)**
+
+Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
+
+Unter Windows „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
+
+Diese Android-Beta ist mit einem Testschlüssel signiert. Automatische APK-Updates werden noch nicht angeboten; bei einem späteren Wechsel des Signaturschlüssels ist eine Datenmigration nötig. Frühere interne Android-Betas können parallel installiert bleiben; deren Tracker vorher stoppen, damit nicht doppelt erfasst wird. Bestehende Daten bleiben in der vorherigen App. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
 ### NAS (Docker, Linux amd64)
 
