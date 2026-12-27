@@ -27,6 +27,7 @@ var page string
 
 //go:embed spool.jpg
 var art []byte
+
 var root string
 var ui web.WebView
 var hwnd, oldproc, taskbar uintptr
@@ -595,7 +596,7 @@ func main() {
 	} else if desktopMode == "server" {
 		go monitorGreenBuddy(cacheStop)
 	}
-	ui.SetHtml(strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "SESSIONKEY", secret).Replace(page))
+	ui.SetHtml(strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "BUDDYDATA", base64.StdEncoding.EncodeToString(buddyArt), "SESSIONKEY", secret).Replace(page))
 	go monitorRelease(cacheStop)
 	ui.Run()
 }

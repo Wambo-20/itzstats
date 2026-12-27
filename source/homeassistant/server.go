@@ -34,6 +34,9 @@ var page string
 
 //go:embed spool.jpg
 var art []byte
+
+//go:embed buddy.png
+var buddyArt []byte
 var root string
 var pairMu sync.Mutex
 var storageKey []byte
@@ -380,7 +383,7 @@ type rpcReply struct {
 }
 
 func handler(token string) http.Handler {
-	content := strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "SESSIONKEY", token).Replace(page)
+	content := strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "BUDDYDATA", base64.StdEncoding.EncodeToString(buddyArt), "SESSIONKEY", token).Replace(page)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, e := net.SplitHostPort(r.RemoteAddr)
 		ip := net.ParseIP(host)
