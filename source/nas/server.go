@@ -41,6 +41,9 @@ var pairMu sync.Mutex
 var storageKey []byte
 
 func pair(d Device) (string, error) {
+ if d.Brand=="prusa" {return pairPrusa(d)}
+ if d.Brand!="" && d.Brand!="bambu" {return "",fmt.Errorf("Unbekannter Hersteller")}
+ d.Brand=""
 	code := d.Secret
 	d.Secret = ""
 	d.Pin = ""
@@ -163,6 +166,7 @@ func request(op string, d Device) (any, error) {
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
+		if strings.HasPrefix(j.SN, "PRUSA") {return true,retryPrusaJob(j)}
 		if a, n := cached(j); len(a) > 0 {
 			return true, amend(j.ID, a, n, false)
 		}

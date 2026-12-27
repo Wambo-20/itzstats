@@ -20,7 +20,7 @@ import (
 type Status struct {
 	Printing                         bool
 	Progress                         int
-	Name, IP, SN, Link, Files, Issue string
+	Name, IP, SN, Link, Files, Issue, Brand string
 	Online                           bool
 }
 type Watch struct {
@@ -272,7 +272,11 @@ func (w *Watch) record(b []byte, code string) {
 	if p.Task == "0" && j.Task != "" && j.Task != "0" {
 		p.Task = ""
 	}
-	if active(j.State) && active(p.State) && ((p.Task != "" && p.Task != "0" && j.Task != "" && j.Task != "0" && p.Task != j.Task) || (p.Progress != nil && *p.Progress+5 < j.Progress)) {
+	// A stale high-progress packet after completion can be emitted during a local reprint.
+ if staleBambuCompletion(*j,p,now()) {return}
+ // A changing task at the same terminal progress is not evidence of a new print.
+ if sameBambuTail(*j,p) {p.Task=j.Task}
+ if active(j.State) && active(p.State) && ((p.Task != "" && p.Task != "0" && j.Task != "" && j.Task != "0" && p.Task != j.Task) || (p.Progress != nil && *p.Progress+5 < j.Progress)) {
 		j.State = "UNKNOWN"
 		j.Partial = true
 		save("jobs", j.ID, j)
@@ -378,6 +382,7 @@ func (w *Watch) record(b []byte, code string) {
 	}(w.d, *j)
 }
 func start(d Device, code string) {
+ if d.Brand=="prusa" {startPrusa(d,code);return}
 	mu.Lock()
 	defer mu.Unlock()
 	if old := fleet[d.SN]; old != nil {

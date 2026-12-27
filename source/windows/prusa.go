@@ -26,7 +26,8 @@ func newPrusaClient(ip, key string) *prusaClient {
 	tr := &http.Transport{DialContext: (&net.Dialer{Timeout: 4 * time.Second}).DialContext, MaxIdleConnsPerHost: 2, IdleConnTimeout: 30 * time.Second}
 	return &prusaClient{"http://" + ip, key, &http.Client{Transport: tr, Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
-func (c *prusaClient) get(p string) (*http.Response, error) {
+func (c *prusaClient) get(p string) (*http.Response, error) {return c.getAccept(p,"")}
+func (c *prusaClient) getAccept(p,accept string) (*http.Response, error) {
 	u, e := url.ParseRequestURI(p)
 	if e != nil || u.IsAbs() || u.Host != "" || !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(u.Path, "\\\r\n\x00") || path.Clean(u.Path) != u.Path {
 		return nil, fmt.Errorf("Ungültiger PrusaLink-Pfad")
@@ -35,13 +36,14 @@ func (c *prusaClient) get(p string) (*http.Response, error) {
 	if e != nil {
 		return nil, e
 	}
-	if c.key != "" {
+	if accept!="" {r.Header.Set("Accept",accept)}
+ if c.key != "" {
 		r.Header.Set("X-Api-Key", c.key)
 	}
 	return c.client.Do(r)
 }
 func (c *prusaClient) json(p string, v any) error {
-	r, e := c.get(p)
+	r, e := c.getAccept(p,"application/json")
 	if e != nil {
 		return fmt.Errorf("PrusaLink nicht erreichbar")
 	}
@@ -346,10 +348,11 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
 	w.job.Parts = parts
  w.job.setFileNozzle(parts)
 	w.job.Note = note
+ if pred:=planFromNote(note);pred>0 {w.job.CachePlan=pred}
 	w.s.Files = note
 	_ = save("jobs", id, w.job)
 }
-func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
+func prusaReadMaterialRaw(c *prusaClient, j prusaJob) ([]Material, string) {
 	ref := j.File.Refs.Download
 	if ref == "" {
 		return nil, "PrusaLink · kein Dateilink"
@@ -391,7 +394,7 @@ func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
 		if err != nil || len(parts) == 0 || lr.N == 0 {
 			return nil, "PrusaLink · BGCODE: keine sicheren Verbrauchsdaten"
 		}
-		return parts, "PrusaLink · BGCODE Plandaten"
+		return parts, withPlan("PrusaLink · BGCODE Plandaten",prusaPlan(parts))
 	}
 	if r.ContentLength > capBytes {
 		return nil, "PrusaLink · Datei größer als 64 MiB"
@@ -400,7 +403,7 @@ func prusaReadMaterial(c *prusaClient, j prusaJob) ([]Material, string) {
 	if e != nil || lr.N == 0 || len(parts) == 0 {
 		return nil, "PrusaLink · keine sicheren Verbrauchsdaten"
 	}
-	return parts, "PrusaLink · G-Code Plandaten"
+	return parts, withPlan("PrusaLink · G-Code Plandaten",prusaPlan(parts))
 }
 func prusaNums(v string) []float64 {
 	fields := strings.Split(v, ",")
@@ -423,6 +426,7 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	var mm, g []float64
 	var types, colors []string
  var nozzle string
+ var plan string
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if !strings.HasPrefix(line, ";") {
@@ -439,7 +443,9 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 			mm = prusaNums(v)
 		case "filament used [g]":
 			g = prusaNums(v)
-		case "nozzle_diameter":
+		case "estimated printing time (normal mode)", "estimated printing time":
+ plan=v
+ case "nozzle_diameter":
  nozzle=nozzleSizes(v)
  case "filament_type":
 			types = strings.Split(v, ";")
@@ -450,7 +456,7 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	if e := scanner.Err(); e != nil {
 		return nil, e
 	}
-	parts,e:=prusaMaterials(mm,g,types,colors);return tagNozzle(parts,nozzle),e
+	parts,e:=prusaMaterials(mm,g,types,colors);return prusaTagPlan(tagNozzle(parts,nozzle),plan),e
 }
 func prusaMaterials(mm, g []float64, types, colors []string) ([]Material, error) {
 	if len(mm) == 0 || len(mm) != len(g) {

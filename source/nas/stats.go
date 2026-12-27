@@ -15,8 +15,9 @@ import (
 	"time"
 )
 
-type Device struct{ Name, IP, SN, Secret, Pin, FilePin string }
+type Device struct{ Name, IP, SN, Secret, Pin, FilePin, Brand, HardwareSerial string }
 type Material struct {
+ PrusaPlan int64 `json:"-" xml:"-"`
  NozzlePlan string `json:",omitempty" xml:"-"`
 	Type   string  `xml:"type,attr"`
 	Color  string  `xml:"color,attr"`

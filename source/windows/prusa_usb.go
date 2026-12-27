@@ -1,0 +1,129 @@
+package main
+
+import (
+ "fmt"
+ "net/url"
+ "path"
+ "strings"
+ "time"
+)
+
+// All paths originate on the configured printer. Never follow redirects, outside URLs,
+// path traversal or ambiguous long/short filenames.
+type prusaUSBEntry struct {
+ Name string `json:"name"`
+ DisplayName string `json:"display_name"`
+ Type string `json:"type"`
+ MTime int64 `json:"m_timestamp"`
+ Refs struct{ Download string `json:"download"` } `json:"refs"`
+ Children []prusaUSBEntry `json:"children"`
+ Files []prusaUSBEntry `json:"files"`
+}
+func prusaURL(p string) string {return (&url.URL{Path:p}).EscapedPath()}
+func prusaUSBPath(s string) string {
+ if s=="" || strings.ContainsAny(s,"\\\r\n\x00") || strings.Contains(s,"//") {return ""}
+ if !strings.HasPrefix(s,"/") {s="/usb/"+s}
+ if path.Clean(s)!=s || !strings.HasPrefix(s,"/usb/") {return ""}
+ return s
+}
+func prusaPrintName(n string) bool {
+ switch strings.ToLower(path.Ext(n)){case ".gcode",".gco",".g",".bgcode",".bgc":return true};return false
+}
+func prusaNameEqual(a,b string) bool {return a!=""&&b!=""&&strings.EqualFold(a,b)}
+func prusaDownloadValid(ref string) bool {
+ u,e:=url.ParseRequestURI(ref)
+ return e==nil&&!u.IsAbs()&&u.Host==""&&u.RawQuery==""&&u.Fragment==""&&!strings.ContainsAny(u.Path,"\\\r\n\x00")&&path.Clean(u.Path)==u.Path&&(strings.HasPrefix(u.Path,"/usb/")||strings.HasPrefix(u.Path,"/api/files/usb/")||strings.HasPrefix(u.Path,"/api/v1/files/usb/"))
+}
+
+// Query the directory holding the recorded file. Match exact FAT short name or
+// exact long display name, not a fuzzy filename. A bare name permits a bounded
+// walk of USB folders; an ambiguous result is never assigned.
+func prusaUSBLookup(c *prusaClient, file, display string)(prusaUSBEntry,string,error){
+ f:=prusaUSBPath(file)
+ if f==""||!prusaPrintName(f){return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · kein eindeutiger USB-Dateipfad")}
+ base:=path.Base(f)
+ folder:=path.Dir(f)
+ bare:=!strings.Contains(strings.TrimPrefix(file,"/"),"/")
+ queue:=[]string{folder};seen:=map[string]bool{}
+ var found prusaUSBEntry;var foundPath string
+ for len(queue)>0 {
+  if len(seen)>=24 {return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · USB-Suche zu umfangreich")}
+  dir:=queue[0];queue=queue[1:];if seen[dir]{continue};seen[dir]=true
+  var listing prusaUSBEntry
+  // Modern endpoint first; older Buddy firmware exposes the legacy file listing.
+  if err:=c.json(prusaURL("/api/v1/files"+dir),&listing);err!=nil{
+   if err=c.json(prusaURL("/api/files"+dir),&listing);err!=nil {
+    return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · USB-Dateiliste nicht erreichbar: %v",err)
+   }
+  }
+  items:=listing.Children
+  if len(items)==0&&len(listing.Files)>0 {for _,entry:=range listing.Files {if strings.EqualFold(entry.Name,path.Base(dir))&&strings.EqualFold(entry.Type,"folder"){items=append(items,entry.Children...)}else{items=append(items,entry)}}}
+  for _,e:=range items {
+   if e.Name==""||e.Name=="."||e.Name==".."||strings.ContainsAny(e.Name,"/\\\r\n\x00"){continue}
+   candidate:=dir+"/"+e.Name
+   if strings.EqualFold(e.Type,"FOLDER"){if bare{queue=append(queue,candidate)};continue}
+   if !prusaPrintName(e.Name)&&!prusaPrintName(e.DisplayName){continue}
+   if !prusaNameEqual(e.Name,base)&&!prusaNameEqual(e.DisplayName,base)&&!prusaNameEqual(e.DisplayName,display){continue}
+   if foundPath!=""&&foundPath!=candidate{return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · mehrere passende USB-Dateien")}
+   found=e;foundPath=candidate
+  }
+ }
+ if foundPath=="" {return prusaUSBEntry{},"",fmt.Errorf("PrusaLink · Datei nicht eindeutig auf dem USB gefunden")}
+ return found,foundPath,nil
+}
+func prusaReadUSB(c *prusaClient,e prusaUSBEntry,p string)([]Material,string){
+ var j prusaJob
+ j.File.Name=e.Name;j.File.DisplayName=e.DisplayName;j.File.Path=p
+ refs:=[]string{e.Refs.Download,prusaURL("/api/files"+p+"/raw"),prusaURL(p),prusaURL("/api/v1/files"+p+"/raw")}
+ seen:=map[string]bool{};last:="PrusaLink · kein USB-Download"
+ for _,ref:=range refs {
+  if !prusaDownloadValid(ref)||seen[ref]{continue};seen[ref]=true
+  j.File.Refs.Download=ref
+  a,n:=prusaReadMaterialRaw(c,j);last=n
+  if len(a)>0{return a,withPlan(strings.Split(n," · Slicerzeit")[0]+" · USB",prusaPlan(a))}
+  // An authentication or redirect problem should not be bypassed.
+  if strings.Contains(n,"HTTP 401")||strings.Contains(n,"HTTP 403")||strings.Contains(n,"HTTP 30"){return nil,n}
+ }
+ return nil,last
+}
+func prusaReadMaterial(c *prusaClient,j prusaJob)([]Material,string){
+ a,n:=prusaReadMaterialRaw(c,j)
+ if len(a)>0{return a,n}
+ if !strings.Contains(n,"HTTP 404")&&!strings.Contains(n,"kein Dateilink"){return nil,n}
+ file:=j.File.Path;if file==""{file=j.File.Name};if file==""{file=j.File.DisplayName}
+ e,p,err:=prusaUSBLookup(c,file,j.File.DisplayName)
+ if err!=nil{return nil,n+" · "+err.Error()}
+ return prusaReadUSB(c,e,p)
+}
+func prusaTagPlan(parts []Material,values ...string) []Material {
+ for _,v:=range values {
+  pred:=headerPlan([]byte("; estimated printing time (normal mode) = "+v+"\n"))
+  if pred>0&&len(parts)>0 {parts[0].PrusaPlan=pred;break}
+ }
+ return parts
+}
+func prusaPlan(parts []Material) int64 {for _,p:=range parts{if p.PrusaPlan>0{return p.PrusaPlan}};return 0}
+
+// Explicit historical retry: exact USB match, unchanged file timestamp, and
+// independent slicer-time comparison. No use of the current unrelated job.
+func retryPrusaJob(j Job) error {
+ if j.State!="FINISH"||j.ID==""||j.Start<=0||len(j.Parts)>0{return fmt.Errorf("Auftrag nicht verfügbar")}
+ mu.Lock();w:=fleet[j.SN];var d Device;if w!=nil{d=w.d};mu.Unlock()
+ if w==nil||d.Brand!="prusa"{return fmt.Errorf("Prusa-Drucker nicht eingerichtet")}
+ key,err:=protect(d.Secret,false);if err!=nil{return err}
+ c:=newPrusaClient(d.IP,key);defer c.client.CloseIdleConnections()
+ c.client.Timeout=15*time.Second
+ var info prusaInfo
+ if c.json("/api/v1/info",&info)!=nil||strings.TrimSpace(info.Serial)!=d.HardwareSerial{return fmt.Errorf("PrusaLink · Druckeridentität nicht bestätigt")}
+ file:=j.File;if file==""{file=j.Name}
+ e,p,err:=prusaUSBLookup(c,file,j.Name);if err!=nil{return err}
+ if e.MTime<=0||e.MTime>j.Start+120{return fmt.Errorf("PrusaLink · Dateizeit nicht passend zum ursprünglichen Auftrag")}
+ parts,n:=prusaReadUSB(c,e,p)
+ if len(parts)==0{return fmt.Errorf("%s",n)}
+ pred:=planFromNote(n)
+ if why:=filePlanCheck(j,pred,false);why!=""{return fmt.Errorf("%s",why)}
+ // Verify the exact entry again after reading (the USB file could have changed).
+ e2,p2,err:=prusaUSBLookup(c,file,j.Name)
+ if err!=nil||p2!=p||e.MTime!=e2.MTime{return fmt.Errorf("PrusaLink · USB-Datei während Prüfung geändert")}
+ return amend(j.ID,parts,n,false)
+}

@@ -20,6 +20,7 @@ type Device struct {
 	HistorySince                                                    int64
 }
 type Material struct {
+ PrusaPlan int64 `json:"-" xml:"-"`
  NozzlePlan string `json:",omitempty" xml:"-"`
 	Type   string  `xml:"type,attr"`
 	Color  string  `xml:"color,attr"`

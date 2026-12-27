@@ -174,7 +174,8 @@ func request(op string, d Device) (any, error) {
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
-		if strings.HasPrefix(j.SN, "MOON") || strings.HasPrefix(j.SN, "PRUSA") {
+		if strings.HasPrefix(j.SN, "PRUSA") {return true,retryPrusaJob(j)}
+		if strings.HasPrefix(j.SN, "MOON") {
 			return nil, fmt.Errorf("Materialdaten für diesen Drucker werden über seine API erfasst.")
 		}
 		if a, n := cached(j); len(a) > 0 {

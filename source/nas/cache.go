@@ -349,6 +349,7 @@ func cacheLoop(root string, stop <-chan struct{}) {
 		scanCache(dirs, seen)
 		entries := rows[CacheEntry]("slicerCache")
 		for _, previous := range rows[Job]("jobs") {
+   if strings.HasPrefix(previous.SN,"PRUSA")||strings.HasPrefix(previous.SN,"MOON"){continue}
 			if (len(previous.Parts) > 0 && previous.NozzlePlan!="") || (!active(previous.State) && previous.State != "FINISH") || now()-previous.Last > 14*86400 {
 				continue
 			}
