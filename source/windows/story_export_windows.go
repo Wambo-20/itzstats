@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/base64"
+ "encoding/json"
 	"fmt"
 	"image/png"
 	"os"
@@ -45,4 +46,15 @@ func saveStoryPNG(data string) (string, error) {
 		return "", e
 	}
 	return f.Name(), nil
+}
+
+func saveDiagnosticJSON(data string) (string,error) {
+ if len(data)==0||len(data)>64<<10||!json.Valid([]byte(data)){return "",fmt.Errorf("Ungültige Druckdiagnose")}
+ var header struct{ Schema string `json:"schema"` }
+ if json.Unmarshal([]byte(data),&header)!=nil||header.Schema!="itzstats-job-diagnostic-v1"{return "",fmt.Errorf("Ungültiges Diagnoseformat")}
+ dir,e:=windows.KnownFolderPath(windows.FOLDERID_Downloads,0);if e!=nil{return "",e}
+ f,e:=os.CreateTemp(dir,"itzStats-Diagnose-*.json");if e!=nil{return "",e}
+ _,e=f.WriteString(data+"\n");ce:=f.Close();if e==nil{e=ce}
+ if e!=nil{os.Remove(f.Name());return "",e}
+ return f.Name(),nil
 }

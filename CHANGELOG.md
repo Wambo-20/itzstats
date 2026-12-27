@@ -1,5 +1,12 @@
 # itzStats Versionshistorie
 
+## 0.6.13
+
+- Windows: Verwaltungszugriff klar beschriftet und direkt erreichbar. Wartung bleibt in der Hauptnavigation, Desktop Buddy ist unter Benachrichtigungen zu finden.
+- Bambu: Bei der Dateizuordnung hat der gemeldete Dateipfad Vorrang vor der Auftragsbezeichnung. Mehrdeutige Dateien werden weiterhin nicht automatisch übernommen.
+- PrusaLink: Fehlende Materialdaten nach erfolgreichem Druckende bis zu 15 Minuten erneut prüfen, auch wenn die Job-ID im Abschlussstatus fehlt. Historische Zuordnung weiterhin mit Datei- und Zeitprüfung.
+- Diagnoseexport pro abgeschlossenem Druck als JSON mit technischen Auftragsdaten und letzter manueller und automatischer Dateiprüfung. Zugangsdaten, IP-Adressen und Seriennummern werden nicht als Felder exportiert; Dateinamen vor dem Teilen prüfen.
+
 ## 0.6.12
 
 - Gemeinsamer Windows-Client für lokale Erfassung, Home Assistant, NAS und Raspberry Pi Hub.

@@ -40,6 +40,8 @@ type Job struct {
 	Progress                                             int
 	Partial                                              bool
 	MD5                                                  string
+	LastFileCheckNote string `json:",omitempty"`
+	LastFileCheckAt int64 `json:",omitempty"`
 	CacheNote                                            string
 	CachePlan                                            int64
 	Remaining                                            int

@@ -454,10 +454,60 @@ function pinDetails(gi,i,from=null,fromLabel='Medaillen'){
  if(g.Key==='secret'){modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><b>'+esc(pinDate(p))+'</b><small>Lebenswerk</small>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message));return}
  modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><p class="tiny pinRule">'+esc(awardRules[g.Key]||'')+'</p><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit)+'</p>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message))
 }
+// BEGIN job-diagnostic
+// Whitelist the job fields; do not serialize the device, account or database.
+function diagnosticText(value,device={},limit=1800){
+ let s=String(value??'');
+ for(const v of [device.SN,device.IP,device.HardwareSerial,device.Secret,device.Pin,device.FilePin])if(typeof v==='string'&&v.length>=4)s=s.split(v).join('[entfernt]');
+ s=s.replace(/(?:https?|ftp|ftps|file):\/\/[^\s]+/gi,'[Adresse entfernt]')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'[IP entfernt]')
+    .replace(/\b(?:[a-z0-9]{2}:){5}[a-z0-9]{2}\b/gi,'[MAC entfernt]')
+    .replace(/\b(?:Bearer\s+|(?:password|passwort|api[_ -]?key|token|secret|zugangscode|authorization)\s*[:=]\s*)[^\s,;]+/gi,'[Zugangsdaten entfernt]')
+    .replace(/[\x00-\x1f\x7f]/g,' ');
+ return Array.from(s).slice(0,limit).join('');
+}
+function diagnosticFile(value,device){
+ let s=String(value??'').split(/[?#]/,1)[0].replace(/\\/g,'/');
+ // Preserve known storage prefixes; never expose a local user directory.
+ s=s.replace(/^file:\/\/\//i,'/');
+ const known=s.match(/(?:^|\/)((?:cache|usb|sdcard|metadata|model|models)\/[^:]+)$/i);
+ if(known)s=known[1];else s=s.split('/').filter(Boolean).pop()||'';
+ try{s=decodeURIComponent(s)}catch(_){}
+ return diagnosticText(s,device,512);
+}
+function buildJobDiagnostic(j,d,platform,version,clientVersion,lastAttempt){
+ d=d||{};
+ const clean=(v,n)=>diagnosticText(v,d,n);
+ const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const stamp=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<253402300800?new Date(v*1000).toISOString():null;
+ const brand=String(d.Brand||'').toLowerCase();
+ const storedAt=stamp(j.LastFileCheckAt);if(storedAt&&lastAttempt?.at&&storedAt>lastAttempt.at)lastAttempt=null;
+ const brandName=['bambu','prusa','moonraker','anycubic'].includes(brand)?brand:(String(j.SN||'').startsWith('PRUSA')?'prusa':String(j.SN||'').startsWith('MOON')?'moonraker':d.SN&&!brand?'bambu':'unbekannt');
+ return {schema:'itzstats-job-diagnostic-v1',exportedAt:new Date().toISOString(),
+  source:{platform:clean(platform,80),version:clean(version,80),clientVersion:clean(clientVersion,80)},
+  printer:{brand:brandName,online:typeof d.Online==='boolean'?d.Online:null,connection:clean(d.Link,500),fileStatus:clean(d.Files,500)},
+  job:{name:clean(j.Name,512),file:diagnosticFile(j.File,d),task:/^\d{1,32}$/.test(String(j.Task||''))?clean(j.Task,32):j.Task?'vorhanden (nicht exportiert)':'',plate:clean(j.Plate,80),checksumPresent:/^[a-f0-9]{32}$/i.test(j.MD5||'')&&!/^0+$/.test(j.MD5||''),state:clean(j.State,30),
+   start:stamp(j.Start),last:stamp(j.Last),printingSeconds:num(j.Seconds),preparationSeconds:num(j.PreparationSeconds),progress:num(j.Progress),partial:!!j.Partial,slicerPlanSeconds:num(j.CachePlan),nozzle:clean(j.Nozzle,80),nozzlePlan:clean(j.NozzlePlan,80),plausibility:clean(j.Plausibility,80),plausibilityReason:clean(j.PlausibilityReason,1000)},
+  materials:(j.Parts||[]).slice(0,32).map(p=>({slot:clean(p.ID,40),type:clean(p.Type,80),grams:num(p.Grams),meters:num(p.Meters)})),
+  fileChecks:{automatic:clean(j.Note),cache:clean(j.CacheNote),lastManualAt:lastAttempt?.at||stamp(j.LastFileCheckAt),lastManual:clean(lastAttempt?.message||j.LastFileCheckNote)}
+ };
+}
+// END job-diagnostic
+const diagnosticAttempts=new Map();
+function rememberDiagnosticAttempt(id,message){
+ diagnosticAttempts.delete(id);diagnosticAttempts.set(id,{at:new Date().toISOString(),message:String(message||'')});
+ if(diagnosticAttempts.size>100)diagnosticAttempts.delete(diagnosticAttempts.keys().next().value);
+}
+async function exportJobDiagnostic(id,fallback=null){
+ const j=state.jobs.find(row=>row.ID===id)||fallback;
+ if(!j){notify('Druckauftrag nicht mehr verfügbar.');return}
+ const d=state.devices.find(row=>row.SN===j.SN)||{};
+ try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Diagnose-Download gestartet.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}
+}
 async function fix(i){
- const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p>')
- const el=$('result')
- try{await rpc('retry',{Name:j.ID});await refresh();if(el.isConnected)historyView()}catch(e){if(el.isConnected)el.textContent=e.message}
+ const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p><p class="tiny">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class="wide" id="diagnosticRetry">Diagnose exportieren</button>')
+ const el=$('result'),button=$('diagnosticRetry');button.disabled=true;button.onclick=()=>exportJobDiagnostic(j.ID,j)
+ try{await rpc('retry',{Name:j.ID});rememberDiagnosticAttempt(j.ID,'Dateiprüfung abgeschlossen');await refresh();if(el.isConnected)historyView()}catch(e){rememberDiagnosticAttempt(j.ID,e.message);if(el.isConnected)el.textContent=e.message}finally{if(button.isConnected)button.disabled=false}
 }
 function breakdown(){
  const jobs=shown.filter(j=>j.State==='FINISH'&&j.Plausibility!=='excluded'),n=jobs.length
@@ -656,7 +706,7 @@ function showPersonalComment(text){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
 
 function missingProfile(j){return j.State==='FINISH'&&j.Plausibility!=='excluded'&&!String(j.SN||'').startsWith('MOON')&&!String(j.Note||'').startsWith('Manuell')&&(j.Parts||[]).some(p=>!p.Profile&&(p.Grams>0||p.Meters>0))}
-function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min Druckzeit erfasst '+(j.PreparationSeconds>0?'· '+fmt(j.PreparationSeconds/60)+' min Vorbereitung ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
+function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min Druckzeit erfasst '+(j.PreparationSeconds>0?'· '+fmt(j.PreparationSeconds/60)+' min Vorbereitung ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+(j.State==='FINISH'?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
 
 function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
 function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}

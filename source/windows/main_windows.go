@@ -328,6 +328,8 @@ func request(op string, d Device) (any, error) {
 		return storyQuotes(), nil
 	case "storyExport":
 		return saveStoryPNG(d.Secret)
+	case "diagnosticExport":
+		return saveDiagnosticJSON(d.Secret)
 	case "updateCheck":
 		return refreshRelease()
 	case "updateStatus":
@@ -379,7 +381,7 @@ func request(op string, d Device) (any, error) {
 	}
 	return nil, fmt.Errorf("Aktion für diese Datenquelle nicht verfügbar")
 }
-func localRequest(op string, d Device) (any, error) {
+func localRequest(op string, d Device) (_ any, requestErr error) {
 	switch op {
  case "personalMark":
  return setPersonalPrintMark(d.Name,d.Secret)
@@ -387,6 +389,7 @@ func localRequest(op string, d Device) (any, error) {
 		return maintenanceRequest(op, d)
 	case "retry":
 		j := readJob(d.Name)
+		if j.ID!=""&&j.State=="FINISH"{defer func(){recordFileCheck(j.ID,requestErr)}()}
         if len(j.Parts)>0 && profileMissing(j) {return true,retryFilamentProfile(j)}
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")

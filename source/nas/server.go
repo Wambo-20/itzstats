@@ -132,7 +132,7 @@ func first(s string) string {
 	}
 	return s[:1]
 }
-func request(op string, d Device) (any, error) {
+func request(op string, d Device) (_ any, requestErr error) {
 	switch op {
  case "personalMark":
  return setPersonalPrintMark(d.Name,d.Secret)
@@ -169,6 +169,7 @@ func request(op string, d Device) (any, error) {
 		return syncService.pairCode(), nil
 	case "retry":
 		j := readJob(d.Name)
+		if j.ID!=""&&j.State=="FINISH"{defer func(){recordFileCheck(j.ID,requestErr)}()}
         if len(j.Parts)>0 && profileMissing(j) {return true,retryFilamentProfile(j)}
 		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
