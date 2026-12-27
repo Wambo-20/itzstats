@@ -1,12 +1,12 @@
-# itzStats Hub für Android
+# itzStats Android Hub 0.2.0 Beta 2
 
-Experimentelle Android-Hub-Beta, basierend auf dem NAS-Tracker. Android 8 oder neuer (ARM64, ARMv7, x86_64). Der Tracker läuft als eigener Prozess in einem Vordergrunddienst mit sichtbarer Benachrichtigung, lokalen Daten und optionalem Autostart nach dem Entsperren nach einem Neustart.
+Eigenständiger Tracker ab Android 8. Bambu und Prusa, lokal gespeicherte Statistik, Vordergrunddienst, optionaler Autostart. Neue Windows-Datenquelle „itzStats Android Hub“.
 
-1. APK installieren, App öffnen und Starten wählen.
-2. Drucker im eingebetteten Dashboard hinzufügen. Handy und Drucker müssen im selben WLAN sein.
-3. Für Windows im Dashboard den gesicherten Lesezugang einrichten und auf dem PC die NAS/Docker-Datenquelle mit der angezeigten WLAN-IP wählen.
-4. Tracker bei ausgeschaltetem Display testen. Gegebenenfalls die Akkuoptimierung für die App in den Android-Einstellungen deaktivieren.
+1. Alten Beta-1-Tracker stoppen (die Daten bleiben erhalten). Beta 2 ist parallel installiert, da der bisherige CI-Debugschlüssel nicht wiederverwendbar ist.
+2. Beta 2 starten und Drucker einrichten.
+3. Windows 0.6.14 installieren. Einstellungen → Datenquelle ändern → itzStats Android Hub.
+4. QR-Code in Windows anzeigen, in Android „PC koppeln“ tippen, scannen und Berechtigung wählen. Am PC bestätigen und itzStats neu starten.
+5. Wenn Windows nach Firewallzugriff fragt: nur private Netzwerke zulassen. Bei blockierter Kopplung bleibt die manuelle Verbindung mit Schaltfläche „Schlüssel kopieren“ verfügbar.
+6. Dauerbetrieb mit ausgeschaltetem Display, Neustart und Synchronisation auf echten Geräten testen.
 
-Weboberfläche: nur localhost:8765. Der optionale Windows-Lesezugang nutzt den bestehenden authentifizierten TLS-Dienst auf Port 8766. Keine Portweiterleitung ins Internet.
-
-Erste Beta: Bambu und Prusa aus dem NAS-Kern; keine Anycubic-Integration. CSV-Downloads in der eingebetteten WebView, tatsächlicher Dauerbetrieb, OEM-Akkuverhalten und Druckerverbindungen müssen noch auf echten Geräten geprüft werden. Der CI-Testbuild wird mit einem Debug-Schlüssel signiert; vor einem regulären Updatekanal ist ein dauerhafter Signaturschlüssel erforderlich.
+Der QR-Code enthält nur einen kurzlebigen Einmalcode, PC-Adressen und Zertifikat-Fingerabdruck. Der eigentliche Schlüssel wird verschlüsselt an den PC übertragen. Die Daten bleiben lokal. Keine Portweiterleitung.

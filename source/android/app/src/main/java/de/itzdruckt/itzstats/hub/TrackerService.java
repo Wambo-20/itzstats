@@ -78,6 +78,7 @@ public class TrackerService extends Service {
                 builder.environment().put("ITZSTATS_PASSWORD", HubPrefs.password(this));
                 builder.environment().put("ITZSTATS_LISTEN", "127.0.0.1:8765");
                 builder.environment().put("ITZSTATS_SYNC", "true");
+                builder.environment().put("ITZSTATS_ANDROID", "true");
                 builder.environment().put("TZ", java.util.TimeZone.getDefault().getID());
                 synchronized (this) {
                     if (!running) break;

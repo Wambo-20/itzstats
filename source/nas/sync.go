@@ -203,3 +203,18 @@ func serveSync(s *syncState) {
 		log.Print("Windows-Verbindung konnte nicht gestartet werden: ", strings.Split(e.Error(), "\n")[0])
 	}
 }
+
+// Android's authenticated loopback UI may reuse a management key without rotating it.
+func(s *syncState) androidPairKey(dir string, admin bool)(string,error){
+ if !admin{return s.pairCode(),nil}
+ s.mu.Lock();defer s.mu.Unlock()
+ id:=s.id
+ if len(id.AdminToken)!=32{
+  id.AdminToken=make([]byte,32)
+  if _,e:=rand.Read(id.AdminToken);e!=nil{return "",e}
+  if e:=writeIdentity(dir,id);e!=nil{return "",e}
+  s.id=id
+ }
+ pin:=sha256.Sum256(id.Cert)
+ return "itz2."+hex.EncodeToString(pin[:])+"."+hex.EncodeToString(id.AdminToken),nil
+}

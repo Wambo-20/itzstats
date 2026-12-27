@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutorService;
 public class MainActivity extends Activity {
     private static final String HOME = "http://127.0.0.1:8765/";
     private TextView status, address, hint;
-    private Button toggle;
+    private Button toggle, pairButton, copyButton;
     private WebView web;
     private boolean loaded, resumed;
     private long generation;
@@ -62,6 +62,12 @@ public class MainActivity extends Activity {
         auto.setTextColor(Color.WHITE); auto.setChecked(HubPrefs.get(this).getBoolean("autostart",false));
         auto.setOnCheckedChangeListener((b,v)->HubPrefs.get(this).edit().putBoolean("autostart",v).apply());
         bar.addView(auto);
+        LinearLayout actions = new LinearLayout(this);
+        pairButton = new Button(this); pairButton.setAllCaps(false); pairButton.setText("PC koppeln");
+        copyButton = new Button(this); copyButton.setAllCaps(false); copyButton.setText("Schlüssel kopieren");
+        actions.addView(pairButton,new LinearLayout.LayoutParams(0,-2,1));actions.addView(copyButton,new LinearLayout.LayoutParams(0,-2,1));bar.addView(actions);
+        pairButton.setOnClickListener(v -> new com.google.zxing.integration.android.IntentIntegrator(this).setDesiredBarcodeFormats(com.google.zxing.integration.android.IntentIntegrator.QR_CODE).setPrompt("itzStats QR-Code am PC scannen").setBeepEnabled(false).setBarcodeImageEnabled(false).initiateScan());
+        copyButton.setOnClickListener(v -> chooseAccess(null));
         hint = label("Starte den Tracker und füge deine Drucker im Dashboard hinzu. Das Display darf ausgeschaltet sein.",14);
         hint.setPadding(0,dp(8),0,dp(8)); bar.addView(hint);
         web = new WebView(this); web.setBackgroundColor(0xff0d141e);
@@ -130,6 +136,7 @@ public class MainActivity extends Activity {
     private void refresh() {
         boolean enabled = HubPrefs.enabled(this);
         toggle.setText(enabled ? "Stoppen" : "Starten");
+        pairButton.setEnabled(enabled);copyButton.setEnabled(enabled);
         String ip = wifiAddress();
         address.setText(ip == null ? "Kein lokales WLAN erkannt" : "Windows-Verbindung: " + ip + ":8766");
         if (!enabled) {
@@ -164,8 +171,22 @@ public class MainActivity extends Activity {
             });
         });
     }
+    private void chooseAccess(AndroidPair offer){
+        new android.app.AlertDialog.Builder(this).setTitle(offer==null?"Schlüssel kopieren":"PC verbinden")
+            .setMessage(offer==null?"Welchen Zugriff möchtest du freigeben?":"Der PC darf auf diesen Tracker zugreifen. Wähle die Berechtigung.")
+            .setNeutralButton("Abbrechen",null).setNegativeButton("Nur lesen",(d,w)->completePair(offer,false))
+            .setPositiveButton("Verwalten",(d,w)->completePair(offer,true)).show();
+    }
+    private void completePair(AndroidPair offer,boolean admin){
+        probe.execute(()->{try{
+            if(offer!=null){offer.send(this,admin);ui.post(()->Toast.makeText(this,"PC erkannt. Verbindung am PC bestätigen.",Toast.LENGTH_LONG).show());}
+            else {String code=AndroidPair.localCode(this,admin);ui.post(()->{android.content.ClipboardManager cm=getSystemService(android.content.ClipboardManager.class);android.content.ClipData clip=android.content.ClipData.newPlainText("itzStats Schlüssel",code);if(Build.VERSION.SDK_INT>=33){PersistableBundle meta=new PersistableBundle();meta.putBoolean("android.content.extra.IS_SENSITIVE",true);clip.getDescription().setExtras(meta);}cm.setPrimaryClip(clip);Toast.makeText(this,"Schlüssel vollständig kopiert",Toast.LENGTH_SHORT).show();});}
+        }catch(Exception e){ui.post(()->Toast.makeText(this,offer==null?"Schlüssel nicht verfügbar":"Kopplung fehlgeschlagen: PC, QR-Code und Firewall prüfen",Toast.LENGTH_LONG).show());}});
+    }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
+        com.google.zxing.integration.android.IntentResult scan=com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(request,result,data);
+        if(scan!=null){if(scan.getContents()!=null)try{chooseAccess(AndroidPair.parse(scan.getContents()));}catch(Exception e){Toast.makeText(this,"Kein gültiger itzStats-Kopplungscode",Toast.LENGTH_LONG).show();}return;}
         if (request==42 && picker!=null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data)); picker=null;
         }

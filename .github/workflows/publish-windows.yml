@@ -36,6 +36,8 @@ jobs:
           $env:GOARCH='amd64'
           $dir = Join-Path $env:RUNNER_TEMP 'itzstats-package'
           New-Item -ItemType Directory -Force $dir | Out-Null
+          python version_resource.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "$dir/itzStats.exe" .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $meta = (Get-Item "$dir/itzStats.exe").VersionInfo
@@ -46,6 +48,10 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'itzstats-release'
           New-Item -ItemType Directory -Force $out | Out-Null
           Compress-Archive -Path "$dir/*" -DestinationPath "$out/itzStats-$version-Windows-x64.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          & $iscc "/DExePath=$dir/itzStats.exe" "/DBuildVersion=$version" "/O$out" installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-publish-package
@@ -149,17 +155,21 @@ jobs:
           manifest.write_text(json.dumps({'version':version,'sha256':digest})+'\n')
           sums = root/'downloads/SHA256.txt'
           with sums.open('a') as f: f.write(f'\n{digest}  {file.name}\n')
+          installer = root/'downloads'/f'itzStats-{version}-Setup-x64.exe'
+          with sums.open('a') as f: f.write(f'\n{hashlib.sha256(installer.read_bytes()).hexdigest()}  {installer.name}\n')
           readme = root/'README.md'
           text = readme.read_text()
           text,n = re.subn(r'\*\*\[itzStats [0-9.]+ Beta für Windows herunterladen\]\(downloads/itzStats-[0-9.]+-Windows-x64\.zip\?raw=true\)\*\*', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**',text,count=1)
           assert n == 1
+          text = re.sub(r'\n\*\*\[Windows-Installer[^\n]*\n', '\n', text)
+          text = text.replace(f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**\n\n**[Windows-Installer {version} herunterladen](downloads/{installer.name}?raw=true)**')
           old = 'Der Download bleibt manuell.'
           new = 'Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Die 0.5.1 muss einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert.'
           text=text.replace(old,new)
           text=text.replace('[Vorherige Version 0.4.1]',f'[Version {previous}](downloads/itzStats-{previous}-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1]')
           readme.write_text(text)
           PY
-          git add downloads/itzStats-*-Windows-x64.zip downloads/SHA256.txt updates/windows.json README.md itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
+          git add downloads/itzStats-*-Windows-x64.zip downloads/itzStats-*-Setup-x64.exe downloads/SHA256.txt updates/windows.json README.md itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish itzStats beta $(cat release/windows-version.txt)"

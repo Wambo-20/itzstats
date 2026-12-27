@@ -236,7 +236,7 @@ func request(op string, d Device) (_ any, requestErr error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"NAS", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"NAS", "androidHub":os.Getenv("ITZSTATS_ANDROID")=="true", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":
 		return discover(), nil
 	case "pair":
@@ -382,7 +382,12 @@ func handler(password, token string) http.Handler {
 			return
 		}
 		switch {
-		case r.URL.Path == "/" && r.Method == "GET":
+		case r.URL.Path == "/android/pair-key" && r.Method=="POST":
+            if os.Getenv("ITZSTATS_ANDROID")!="true"||!ip.IsLoopback()||r.Header.Get("X-ItzStats-Android")!="1"||syncService==nil {http.Error(w,"Nicht verfügbar",403);return}
+            code,err:=syncService.androidPairKey(root,r.Header.Get("X-ItzStats-Access")=="admin")
+            if err!=nil{http.Error(w,"Kopplung fehlgeschlagen",500);return}
+            w.Header().Set("Content-Type","text/plain; charset=utf-8");io.WriteString(w,code)
+        case r.URL.Path == "/" && r.Method == "GET":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			io.WriteString(w, content)
 		case r.URL.Path == "/api" && r.Method == "POST":

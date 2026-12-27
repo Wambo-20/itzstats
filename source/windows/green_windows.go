@@ -113,8 +113,9 @@ func connectServer(ip, code, kind, password string) error {
 		return e
 	}
 	raw,e := g.read("status"); if e != nil {return e}
-    var info struct { Platform string }; if e=json.Unmarshal(raw,&info); e!=nil { return e }
+    var info struct { Platform string; AndroidHub bool }; if e=json.Unmarshal(raw,&info); e!=nil { return e }
     switch info.Platform {case "Hub": g.cfg.Kind="hub";case "Home Assistant":g.cfg.Kind="ha";case "NAS":g.cfg.Kind="nas"}
+    if info.AndroidHub && info.Platform=="NAS" {g.cfg.Kind="android"}
     if kind!="" && g.cfg.Kind!=kind{return fmt.Errorf("Ausgewählte Datenquelle stimmt nicht mit dem verbundenen Server überein")}
     if g.adminKey() {raw,e:=g.read("syncAccess");if e!=nil||string(bytes.TrimSpace(raw))!="true"{return fmt.Errorf("Verwaltungsschlüssel nicht freigegeben oder Server muss aktualisiert werden")}}
     if password!="" {if g.cfg.Kind!="hub" {return fmt.Errorf("Schreibzugriff nur für Hub")}; g.cfg.AdminPassword=password; if _,e=g.hubSession();e!=nil{return e}}

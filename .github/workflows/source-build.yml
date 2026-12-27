@@ -66,6 +66,8 @@ jobs:
           $env:CGO_ENABLED='0'
           $env:GOOS='windows'
           $env:GOARCH='amd64'
+          python version_resource.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "${{ runner.temp }}/itzStats.exe" .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
@@ -73,3 +75,21 @@ jobs:
           name: itzstats-windows-unsigned
           path: ${{ runner.temp }}/itzStats.exe
 
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          if (!(Test-Path $iscc)) { throw "Inno Setup fehlt" }
+          $out = Join-Path $env:RUNNER_TEMP 'itzstats-installer'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $exe = Join-Path $env:RUNNER_TEMP 'itzStats.exe'
+          & $iscc "/DExePath=$exe" "/O$out" "installer.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path (Join-Path $out 'itzStats-0.6.14-Setup-x64.exe'))) { throw "Installer fehlt" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itzStats-Windows-Setup
+          path: ${{ runner.temp }}/itzstats-installer/
+          if-no-files-found: error

@@ -342,7 +342,15 @@ func request(op string, d Device) (any, error) {
 			return nil, fmt.Errorf("GitHub konnte nicht geöffnet werden")
 		}
 		return true, nil
-	case "sourceInfo":
+	case "androidPairStart":
+        return startAndroidPair()
+    case "androidPairStatus":
+        return androidPairStatus()
+    case "androidPairCancel":
+        cancelAndroidPair(); return true,nil
+    case "androidPairFinish":
+        return finishAndroidPair()
+    case "sourceInfo":
 		a, _ := startup("")
 		ip,kind := "",""
         writable:=false
