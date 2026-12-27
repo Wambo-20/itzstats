@@ -1,5 +1,5 @@
 FROM scratch
-LABEL org.opencontainers.image.title="itzStats NAS" org.opencontainers.image.source="https://github.com/Wambo-20/itzstats" org.opencontainers.image.version="0.6.8-beta1"
+LABEL org.opencontainers.image.title="itzStats NAS" org.opencontainers.image.source="https://github.com/Wambo-20/itzstats" org.opencontainers.image.version="0.6.9-beta1"
 ENV ITZSTATS_DATA=/data ITZSTATS_LISTEN=0.0.0.0:8765 TZ=Europe/Berlin
 COPY --chmod=0755 itzstats-amd64 /itzstats
 COPY LICENSES.txt /LICENSES.txt
