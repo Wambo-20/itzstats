@@ -6,7 +6,7 @@ import android.os.*;
 import android.net.wifi.WifiManager;
 import android.util.Log;
 import java.io.*;
-import java.util.concurrent.TimeUnit;
+import java.lang.Process;
 
 public class TrackerService extends Service {
     static final String STOP = "de.itzdruckt.itzstats.hub.STOP";

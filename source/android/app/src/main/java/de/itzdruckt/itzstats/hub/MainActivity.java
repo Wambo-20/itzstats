@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
             boolean ready = false;
             HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection)new URL(HOME).openConnection(Proxy.NO_PROXY);
+                connection = (HttpURLConnection)new URL(HOME).openConnection(java.net.Proxy.NO_PROXY);
                 connection.setConnectTimeout(700); connection.setReadTimeout(700);
                 connection.setInstanceFollowRedirects(false);
                 ready = connection.getResponseCode() == 401;
