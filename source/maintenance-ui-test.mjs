@@ -30,7 +30,7 @@ for(const [platform,mode,theme,width,height] of [
  document.documentElement.dataset.theme=${JSON.stringify(theme)};
  const maintRPC=rpc,maintState=state;
  const testNow=Math.floor(Date.now()/1000);
- state={devices:maintState.devices,cur:0,best:0,seriesStatus:'lost',jobs:[
+ state={devices:maintState.devices.map(d=>({...d})),cur:0,best:0,seriesStatus:'lost',jobs:[
   {ID:'ok',SN:'one',Name:'Gut',State:'FINISH',Start:testNow-80,Last:testNow-70,Seconds:10,Parts:[]},
   {ID:'abort',SN:'one',Name:'Test',State:'FAILED',Start:testNow-60,Last:testNow-50,Seconds:10,Progress:10,Parts:[]}
  ]};
