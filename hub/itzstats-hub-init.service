@@ -1,0 +1,12 @@
+[Unit]
+Description=itzStats Hub initial password
+After=local-fs.target
+RequiresMountsFor=/boot/firmware
+Before=itzstats-hub.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/itzstats/hub-init
+RemainAfterExit=yes
+UMask=0077
+NoNewPrivileges=yes

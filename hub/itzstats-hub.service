@@ -1,0 +1,38 @@
+[Unit]
+Description=itzStats Hub 24/7 printer statistics
+Wants=network-online.target
+Requires=itzstats-hub-init.service
+After=network-online.target itzstats-hub-init.service time-sync.target
+ConditionPathExists=/etc/itzstats/hub-password
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=itzstats
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/itzstats
+LoadCredential=hub-password:/etc/itzstats/hub-password
+Environment=ITZSTATS_HUB=true
+Environment=ITZSTATS_SYNC=true
+Environment=ITZSTATS_DATA=/var/lib/itzstats
+Environment=ITZSTATS_LISTEN=0.0.0.0:8765
+Environment=GOMEMLIMIT=240MiB
+Environment=GOGC=70
+ExecStart=/usr/local/lib/itzstats/hub-start
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,89 @@
+name: Build itzStats Hub Beta
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'beta/hub-*'
+    paths:
+      - 'hub/**'
+      - 'source/nas/**'
+      - '.github/workflows/hub-beta.yml'
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+          cache-dependency-path: source/nas/go.sum
+      - name: Test server and first boot
+        run: |
+          set -euo pipefail
+          for script in hub/*.sh; do bash -n "$script"; done
+          bash hub/test-setup.sh
+          cd source/nas
+          go test ./...
+      - name: Build native ARMv6 and ARM64
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native"
+          cd source/nas
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=6 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.1.0-hub-beta1" -o "$RUNNER_TEMP/native/itzstats-armv6" .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.1.0-hub-beta1" -o "$RUNNER_TEMP/native/itzstats-arm64" .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.1.0-hub-beta1" -o "$RUNNER_TEMP/hub-amd64" .
+          go version -m "$RUNNER_TEMP/native/itzstats-armv6"
+          file "$RUNNER_TEMP/native/"itzstats-*
+      - name: Smoke-test native HTTPS and ARMv6 emulator
+        run: |
+          set -euo pipefail
+          bash hub/smoke.sh "$RUNNER_TEMP/hub-amd64"
+          if ! command -v qemu-arm; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends qemu-user
+          fi
+          bash hub/smoke.sh "$RUNNER_TEMP/native/itzstats-armv6" qemu-arm -cpu arm1176
+          bash hub/smoke.sh "$RUNNER_TEMP/native/itzstats-arm64" qemu-aarch64
+      - name: Package native install files
+        run: |
+          set -euo pipefail
+          cp hub/{README.md,hub-init.sh,hub-start.sh,install.sh,itzstats-hub.service,itzstats-hub-init.service} "$RUNNER_TEMP/native/"
+          cp LICENSE "$RUNNER_TEMP/native/LICENSE.txt"
+          cp source/THIRD-PARTY-LICENSES.txt "$RUNNER_TEMP/native/Lizenzen.txt"
+          (cd "$RUNNER_TEMP/native" && sha256sum itzstats-* hub-*.sh install.sh README.md LICENSE.txt Lizenzen.txt > SHA256.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itzStats-Hub-Native
+          path: ${{ runner.temp }}/native/
+          if-no-files-found: error
+          retention-days: 30
+  image:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: itzStats-Hub-Native
+          path: ${{ runner.temp }}/native
+      - name: Verify native package and build SD image
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/native" && sha256sum -c SHA256.txt)
+          bash hub/build-image.sh "$RUNNER_TEMP/native/itzstats-armv6" "$RUNNER_TEMP/hub-image"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itzStats-Hub-Pi-Image
+          path: ${{ runner.temp }}/hub-image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

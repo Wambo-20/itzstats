@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>itzStats Hub einrichten</title>
+<style>
+:root{color-scheme:light dark;--blue:#1674e8;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{max-width:620px;margin:0 auto;padding:clamp(24px,6vw,64px) 20px;background:#f4f6fb;color:#172131}main{background:white;border:1px solid #e0e5ee;border-radius:22px;padding:clamp(22px,6vw,36px);box-shadow:0 12px 40px #19314d0b}h1{font-size:clamp(26px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:12px 0 16px}.logo{display:flex;align-items:center;gap:12px;font-weight:700}.mark{display:grid;place-items:center;background:linear-gradient(145deg,#57baff,#1469d4);color:white;border-radius:12px;width:42px;height:42px;font-size:20px}.sub{color:#667285}label{display:block;font-weight:600;margin:22px 0 8px}input{width:100%;border:1px solid #aeb9ca;border-radius:10px;font:inherit;padding:12px;background:transparent;color:inherit}button{cursor:pointer;border:none;background:var(--blue);color:white;padding:13px 15px;border-radius:12px;font:600 16px system-ui;min-height:44px;margin:10px 0}button.secondary{color:#1261bf;background:#e8f1ff}button:disabled{opacity:.5;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:10px}ol{padding-left:22px}.note{font-size:14px;color:#526174}#msg{min-height:24px;color:#176cc0;font-size:14px}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#121824;color:#eef3fb}main{background:#1d2635;border-color:#374659}.sub,.note{color:#a7b3c5}button.secondary{background:#2b3d58;color:#a6ceff}#msg{color:#8fc5ff}}
+</style></head><body><main>
+<div class="logo"><span class="mark" aria-hidden="true">▤</span> itzStats Hub</div>
+<h1>Hub-Passwort festlegen</h1>
+<p class="sub">Für die Anmeldung an deiner lokalen Statistik. Dieses Passwort bleibt auf deinem Computer und deiner SD-Karte.</p>
+<label for="pass">Hub-Passwort</label>
+<input id="pass" type="text" autocomplete="off" spellcheck="false" maxlength="128" aria-describedby="hint">
+<p class="note" id="hint">14 bis 128 ASCII-Zeichen, ohne Leerzeichen. Nicht das WLAN-Passwort verwenden.</p>
+<div class="actions"><button id="generate" class="secondary">Neu generieren</button><button id="save">Passwortdatei speichern</button></div>
+<p id="msg" role="status" aria-live="polite"></p>
+<ol><li>Bewahre dein Passwort sicher auf, zum Beispiel im Passwortmanager.</li><li>Kopiere <strong>itzstats-password.txt</strong> nach dem Flashen ins Hauptverzeichnis der SD-Partition <strong>bootfs</strong>.</li><li>Stecke die SD-Karte in den Pi und schalte ihn ein.</li><li>Öffne nach der Einrichtung <strong>https://itzstats.local:8765</strong> und melde dich mit <strong>itzstats</strong> und deinem Hub-Passwort an.</li></ol>
+<p class="note">Der Hub übernimmt das Passwort in einen geschützten Ordner und entfernt die Datei von der bootfs-Partition. Lösche die unverschlüsselte Kopie im Downloads-Ordner danach ebenfalls. Beim ersten Start ist das lokale TLS-Zertifikat noch nicht vertrauenswürdig; beachte die Anleitung zur Prüfung.</p>
+</main><script>
+"use strict";
+const pass=document.getElementById("pass"),save=document.getElementById("save"),msg=document.getElementById("msg");
+function valid(s){return /^[!-~]{14,128}$/.test(s)&&s!=="BitteAendern1234"}
+function refresh(){save.disabled=!valid(pass.value);msg.textContent=""}
+function generate(){const a=crypto.getRandomValues(new Uint8Array(16));pass.value=Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");refresh()}
+document.getElementById("generate").onclick=generate;pass.addEventListener("input",refresh);
+save.onclick=()=>{if(!valid(pass.value))return;const u=URL.createObjectURL(new Blob([pass.value+"\n"],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="itzstats-password.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);msg.textContent="Datei erstellt. Speichere sie auf bootfs."};
+generate();
+</script></body></html>

@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
+ "crypto/tls"
 	_ "embed"
 	"encoding/base64"
 	"encoding/csv"
@@ -39,6 +40,25 @@ var buddyArt []byte
 var root string
 var pairMu sync.Mutex
 var storageKey []byte
+
+func hubMode() bool { return os.Getenv("ITZSTATS_HUB") == "true" }
+func serverPlatform() string {
+ if hubMode() { return "Hub" }
+ return "NAS"
+}
+func serverPage() string {
+ if !hubMode() { return page }
+ // Keep the NAS and Hub UI identical except for product-specific instructions.
+ return strings.NewReplacer(
+  "Im Docker-Projekt ITZSTATS_SYNC auf true setzen. Verwende die private IP des NAS im Windows-Client.", "Der Hub stellt die Windows-Verbindung automatisch bereit. Verwende seine private IP im Windows-Client.",
+  "Das NAS bleibt", "Der Hub bleibt",
+  "deinem NAS", "deinem Hub",
+  "dem NAS", "dem Hub",
+  "des NAS", "des Hub",
+  "NAS und Drucker", "Hub und Drucker",
+  "NAS-Beta", "Hub-Beta",
+ ).Replace(page)
+}
 
 func pair(d Device) (string, error) {
  if d.Brand=="prusa" {return pairPrusa(d)}
@@ -229,7 +249,7 @@ func request(op string, d Device) (any, error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"NAS", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":serverPlatform(), "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":
 		return discover(), nil
 	case "pair":
@@ -353,7 +373,7 @@ type rpcReply struct {
 
 func handler(password, token string) http.Handler {
 	hash := sha256.Sum256([]byte(password))
-	content := strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "BUDDYDATA", base64.StdEncoding.EncodeToString(buddyArt), "SESSIONKEY", token).Replace(page)
+	content := strings.NewReplacer("ARTDATA", base64.StdEncoding.EncodeToString(art), "BUDDYDATA", base64.StdEncoding.EncodeToString(buddyArt), "SESSIONKEY", token).Replace(serverPage())
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, e := net.SplitHostPort(r.RemoteAddr)
 		ip := net.ParseIP(host)
@@ -370,7 +390,7 @@ func handler(password, token string) http.Handler {
 		user, pass, ok := r.BasicAuth()
 		h := sha256.Sum256([]byte(pass))
 		if !ok || user != "itzstats" || subtle.ConstantTimeCompare(h[:], hash[:]) != 1 {
-			w.Header().Set("WWW-Authenticate", `Basic realm="itzStats NAS", charset="UTF-8"`)
+			w.Header().Set("WWW-Authenticate", `Basic realm="itzStats `+serverPlatform()+`", charset="UTF-8"`)
 			http.Error(w, "Anmeldung erforderlich", http.StatusUnauthorized)
 			return
 		}
@@ -484,9 +504,10 @@ func main() {
 	go cacheLoop(root, stop)
 		go profileBackfillLoop(stop)
 	go monitorServer(stop)
-	if os.Getenv("ITZSTATS_SYNC") == "true" {
+	if os.Getenv("ITZSTATS_SYNC") == "true" || hubMode() {
 		syncService, e = loadSync(root)
 		if e != nil {
+   if hubMode() { log.Fatal("Hub-Zertifikat konnte nicht geladen werden: ", e) }
 			log.Print("Lesezugang nicht verfügbar: ", e)
 		} else {
 			go serveSync(syncService)
@@ -501,6 +522,15 @@ func main() {
 		addr = "0.0.0.0:8765"
 	}
 	server := &http.Server{Addr: addr, Handler: handler(password, hex.EncodeToString(b[:])), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
-	log.Print("itzStats NAS bereit: ", addr)
-	log.Fatal(server.ListenAndServe())
+	if hubMode() {
+  // The Hub has no reverse proxy. Reuse its per-installation pinned TLS
+  // identity so that browser passwords are not sent over cleartext HTTP.
+  // Browsers need to trust the local certificate; the Windows client pins it.
+  server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{syncService.cert}}
+  log.Printf("itzStats Hub Zertifikat SHA256: %X", sha256.Sum256(syncService.cert.Certificate[0]))
+  log.Print("itzStats Hub (HTTPS) bereit: ", addr)
+  log.Fatal(server.ListenAndServeTLS("", ""))
+ }
+ log.Print("itzStats NAS bereit: ", addr)
+ log.Fatal(server.ListenAndServe())
 }
