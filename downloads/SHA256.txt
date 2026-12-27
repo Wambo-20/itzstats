@@ -21,3 +21,5 @@ e4afe05d85b70c0c53d668f1ece8f4c2f241f49da3194abe73d670dae7bf7eb6  itzStats-0.6.2
 996ea35e6038884ddfa11c2d6cb872f71a7b0c5ae1207d2a38a4ed38c9826caf  itzStats-0.6.3-Windows-x64.zip
 
 03bc01cea8683c65e452ef47c1fadd980af4db1f5eeba5bccbda8dcd4017e150  itzStats-0.6.4-Windows-x64.zip
+
+b4bd8cc362eb166e96588579b604390b122f2a727622a70791c14d5c0404f63b  itzStats-0.6.5-Windows-x64.zip
