@@ -98,6 +98,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -108,6 +109,39 @@ jobs:
         with:
           name: server-publish-packages
           path: ${{ runner.temp }}/servers
+      - name: Read Android release artifact
+        id: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          meta=json.loads(pathlib.Path('release/android-release.json').read_text())
+          assert re.fullmatch(r'itzStats-Hub-[0-9.]+-beta[0-9]+',meta['artifact'])
+          assert isinstance(meta['run_id'],int) and meta['run_id']>0
+          apk=meta['artifact']+'.apk'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write(f"run={meta['run_id']}\nartifact={meta['artifact']}\napk={apk}\nneeded={str(not pathlib.Path('downloads',apk).exists()).lower()}\n")
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.android.outputs.needed == 'true'
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.android.outputs.run }}
+          name: ${{ steps.android.outputs.artifact }}
+          path: ${{ runner.temp }}/android-release
+      - name: Verify and prepare Android APK
+        if: steps.android.outputs.needed == 'true'
+        shell: bash
+        env:
+          APK: ${{ steps.android.outputs.apk }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/android-release"
+          sha256sum -c SHA256SUMS.txt
+          test -f "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/downloads/$APK"
+          sha256sum "$APK" >> "$GITHUB_WORKSPACE/downloads/SHA256.txt"
       - name: Prepare server artifacts and smoke-test NAS
         shell: bash
         run: |
@@ -167,9 +201,12 @@ jobs:
           new = 'Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Die 0.5.1 muss einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert.'
           text=text.replace(old,new)
           text=text.replace('[Vorherige Version 0.4.1]',f'[Version {previous}](downloads/itzStats-{previous}-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1]')
+          text = text.replace('ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker oder der Raspberry Pi Hub sein.', 'Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig entpacken und `itzStats.exe` starten. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker, der Raspberry Pi Hub oder der Android Hub sein.')
+          if '### Android Hub (Beta)' not in text:
+              text = text.replace('### NAS (Docker, Linux amd64)', (root/'release/android-download.md').read_text() + '### NAS (Docker, Linux amd64)', 1)
           readme.write_text(text)
           PY
-          git add downloads/itzStats-*-Windows-x64.zip downloads/itzStats-*-Setup-x64.exe downloads/SHA256.txt updates/windows.json README.md itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
+          git add downloads/itzStats-*-Windows-x64.zip downloads/itzStats-*-Setup-x64.exe downloads/itzStats-Hub-*.apk downloads/SHA256.txt updates/windows.json README.md itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish itzStats beta $(cat release/windows-version.txt)"
