@@ -1,0 +1,67 @@
+name: Android Hub Beta
+on:
+  push:
+    branches: [android-hub-beta]
+    paths:
+      - 'source/android/**'
+      - '.github/workflows/android-hub-beta.yml'
+      - 'source/nas/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: source/nas/go.mod
+          cache-dependency-path: source/nas/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Android toolchain
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Test existing tracker
+        working-directory: source/nas
+        run: go test ./...
+      - name: Build native trackers
+        working-directory: source/nas
+        shell: bash
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for entry in "arm64-v8a arm64 aarch64-linux-android26-clang" "armeabi-v7a arm armv7a-linux-androideabi26-clang" "x86_64 amd64 x86_64-linux-android26-clang"; do
+            read -r abi arch compiler <<< "$entry"
+            out="../android/app/src/main/jniLibs/$abi"
+            mkdir -p "$out"
+            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildmode=pie -trimpath -ldflags="-s -w" -o "$out/libitzstats.so" .
+            "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
+          done
+      - name: Assemble debug APK
+        working-directory: source/android
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK signature and native binaries
+        shell: bash
+        run: |
+          apk=source/android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$apk" | grep -F "lib/$abi/libitzstats.so"
+          done
+          mkdir -p android-artifact
+          cp "$apk" android-artifact/itzStats-Hub-0.1.0-beta1.apk
+          cd android-artifact
+          sha256sum *.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itzStats-Hub-0.1.0-beta1
+          path: android-artifact/
+          retention-days: 30
+          if-no-files-found: error
