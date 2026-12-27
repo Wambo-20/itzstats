@@ -67,17 +67,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          version="$(cat release/windows-version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p "$RUNNER_TEMP/servers/ha" "$RUNNER_TEMP/servers/nas"
           (
             cd source/homeassistant
             go test ./...
-            CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/servers/ha/itzstats-amd64" .
-            CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/servers/ha/itzstats-arm64" .
+            CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$version-ha-beta1" -o "$RUNNER_TEMP/servers/ha/itzstats-amd64" .
+            CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$version-ha-beta1" -o "$RUNNER_TEMP/servers/ha/itzstats-arm64" .
           )
           (
             cd source/nas
             go test ./...
-            CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/servers/nas/itzstats-amd64" .
+            CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$version-beta1" -o "$RUNNER_TEMP/servers/nas/itzstats-amd64" .
           )
       - uses: actions/upload-artifact@v4
         with:

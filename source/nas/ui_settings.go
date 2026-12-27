@@ -15,12 +15,15 @@ type uiSettings struct {
  Theme string
  Expanded bool
  DesktopBuddyOff bool
+ BuddySeconds int `json:",omitempty"`
  Read []string
  Dismissed []string
 }
 var uiSettingsMu sync.Mutex
 var uiEventKey = regexp.MustCompile("^[0-9]+:[0-9a-f]{16}$")
+func validBuddySeconds(seconds int)bool{return seconds==0||seconds==10||seconds==20||seconds==60}
 func validUISettings(v uiSettings) bool {
+ if !validBuddySeconds(v.BuddySeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
  for _,keys:=range [][]string{v.Read,v.Dismissed}{
   if len(keys)>180{return false}

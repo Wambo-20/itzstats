@@ -131,7 +131,7 @@ func bgFields(b []byte) (map[string]string, error) {
 		}
 		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
 		switch k {
-		case "filament used [mm]", "filament used [g]", "filament_type", "filament_colour", "nozzle_diameter", "estimated printing time (normal mode)", "estimated printing time":
+		case "filament used [mm]", "filament used [g]", "filament_type", "filament_colour", "filament_color", "filament_settings_id", "filament_vendor", "nozzle_diameter", "estimated printing time (normal mode)", "estimated printing time":
 			if old, exists := values[k]; exists && old != v {
 				return nil, fmt.Errorf("Widersprüchliche BGCODE-Metadaten")
 			}
@@ -205,7 +205,7 @@ func parsePrusaBGCode(r io.Reader) ([]Material, error) {
 				}
 				return ""
 			}
-			parts,e:=prusaMaterials(mm, g, strings.Split(get("filament_type"), ";"), strings.Split(get("filament_colour"), ";"));return prusaTagPlan(tagNozzle(parts,get("nozzle_diameter")),get("estimated printing time (normal mode)"),get("estimated printing time")),e
+			parts,e:=prusaMaterials(mm, g, profileList(get("filament_type")), profileList(get("filament_colour")));return prusaTagPlan(tagFilament(tagNozzle(parts,get("nozzle_diameter")),metadataFromValues(get)),get("estimated printing time (normal mode)"),get("estimated printing time")),e
 		}
 		paramSize := 2
 		if typ == 5 {

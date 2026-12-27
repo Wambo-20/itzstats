@@ -12,10 +12,12 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// Layered tool window: no rectangular window frame, no activation, no timeout.
+// Layered tool window: no rectangular window frame or activation.
 type buddyMessage struct {
 	Title, Text string
 	Until       time.Time
+ Seconds     int
+ Comment     bool
 }
 
 var buddyDrawWidth int
@@ -112,9 +114,11 @@ func renderDesktopBuddy(h uintptr, x, y, width, height int, scale float64, opaci
 	buddyDrawText(dc, msg.Title, sr(106, 25, titleRight, 48), int(17*scale), 650, 0x20|0x8000)
 	buddyDrawText(dc, msg.Text, sr(106, 52, right, 112), int(14*scale), 400, 0x10|0x8000)
 	footer := "Meldung ansehen"
-	if !msg.Until.IsZero() {
-		footer = "20 Sekunden · Anklicken zum Schließen"
-	}
+	if msg.Comment {
+  footer = "20 Sekunden · Anklicken zum Schließen"
+ } else if msg.Seconds>0 {
+  footer=fmt.Sprintf("Meldung ansehen · %d s",msg.Seconds)
+ }
 	if len(buddyQueue) > 1 {
 		footer += fmt.Sprintf("  ·  %d weitere", len(buddyQueue)-1)
 	}
@@ -165,7 +169,7 @@ func buddyWindowProc(h, m, w, l uintptr) uintptr {
 			buddyQueue = buddyQueue[1:]
 			closeHit := buddyCloseHit(buddyDrawWidth, buddyDrawScale, int(int16(l&0xffff)), int(int16((l>>16)&0xffff)))
 			refreshDesktopBuddy()
-			if closeHit || !msg.Until.IsZero() {
+			if closeHit || msg.Comment {
 				return 0
 			}
 			display(false)
@@ -177,15 +181,18 @@ func buddyWindowProc(h, m, w, l uintptr) uintptr {
 	}
 	return call("DefWindowProcW", h, m, w, l)
 }
+func pruneBuddyQueue(queue []buddyMessage,now time.Time) []buddyMessage {
+ kept:=queue[:0]
+ for _,m:=range queue {
+  if m.Until.IsZero()||now.Before(m.Until){kept=append(kept,m)}
+ }
+ return kept
+}
+func startBuddyCountdown(m *buddyMessage,now time.Time) {
+ if !m.Comment&&m.Seconds>0&&m.Until.IsZero(){m.Until=now.Add(time.Duration(m.Seconds)*time.Second)}
+}
 func refreshDesktopBuddy() {
-	now := time.Now()
-	kept := buddyQueue[:0]
-	for _, m := range buddyQueue {
-		if m.Until.IsZero() || now.Before(m.Until) {
-			kept = append(kept, m)
-		}
-	}
-	buddyQueue = kept
+ buddyQueue=pruneBuddyQueue(buddyQueue,time.Now())
 	if buddyWindow != 0 {
 		call("KillTimer", buddyWindow, 1)
 	}
@@ -226,6 +233,7 @@ func refreshDesktopBuddy() {
 	x, y := int(rect.Right)-width-8, int(rect.Bottom)-height-8
 	if renderDesktopBuddy(buddyWindow, x, y, width, height, scale, 255) {
 		buddyDrawWidth, buddyDrawScale = width, scale
+  startBuddyCountdown(&buddyQueue[0],time.Now())
 		if until := buddyQueue[0].Until; !until.IsZero() {
 			ms := time.Until(until).Milliseconds()
 			call("SetTimer", buddyWindow, 1, uintptr(max(ms, 15)), 0)
@@ -234,6 +242,11 @@ func refreshDesktopBuddy() {
 	}
 }
 func clearDesktopBuddy() { buddyQueue = nil; refreshDesktopBuddy() }
+func applyDesktopBuddySettings(v uiSettings) {
+ if v.DesktopBuddyOff{clearDesktopBuddy();return}
+ for i:=range buddyQueue {if !buddyQueue[i].Comment{buddyQueue[i].Seconds=v.BuddySeconds;buddyQueue[i].Until=time.Time{}}}
+ refreshDesktopBuddy()
+}
 func enqueueDesktopBuddy(title, msg string) {
 	settings, e := readUISettings(root)
 	if e != nil || settings.DesktopBuddyOff {
@@ -247,7 +260,7 @@ func enqueueDesktopBuddy(title, msg string) {
 	if len(buddyQueue) >= 180 {
 		buddyQueue = buddyQueue[1:]
 	}
-	buddyQueue = append(buddyQueue, buddyMessage{Title: title, Text: msg})
+	buddyQueue = append(buddyQueue, buddyMessage{Title: title, Text: msg, Seconds:settings.BuddySeconds})
 	refreshDesktopBuddy()
 }
 
@@ -263,6 +276,6 @@ func routePersonalBuddyComment(text string) {
 		return
 	}
 	// Keep important notifications ahead of temporary comments.
-	buddyQueue = append(buddyQueue, buddyMessage{Title: "Buddy", Text: text, Until: time.Now().Add(20 * time.Second)})
+	buddyQueue = append(buddyQueue, buddyMessage{Title: "Buddy", Text: text, Comment:true, Until: time.Now().Add(20 * time.Second)})
 	refreshDesktopBuddy()
 }

@@ -425,6 +425,7 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
 	scanner.Buffer(make([]byte, 4096), 256<<10)
 	var mm, g []float64
 	var types, colors []string
+ var profiles,vendors string
  var nozzle string
  var plan string
 	for scanner.Scan() {
@@ -447,16 +448,20 @@ func parsePrusaGcode(r io.Reader) ([]Material, error) {
  plan=v
  case "nozzle_diameter":
  nozzle=nozzleSizes(v)
+ case "filament_settings_id":
+ profiles=v
+ case "filament_vendor":
+ vendors=v
  case "filament_type":
-			types = strings.Split(v, ";")
-		case "filament_colour":
-			colors = strings.Split(v, ";")
+			types = profileList(v)
+		case "filament_colour", "filament_color":
+			colors = profileList(v)
 		}
 	}
 	if e := scanner.Err(); e != nil {
 		return nil, e
 	}
-	parts,e:=prusaMaterials(mm,g,types,colors);return prusaTagPlan(tagNozzle(parts,nozzle),plan),e
+	parts,e:=prusaMaterials(mm,g,types,colors);return prusaTagPlan(tagFilament(tagNozzle(parts,nozzle),filamentMetadata{Profiles:profileList(profiles),Vendors:profileList(vendors)}),plan),e
 }
 func prusaMaterials(mm, g []float64, types, colors []string) ([]Material, error) {
 	if len(mm) == 0 || len(mm) != len(g) {

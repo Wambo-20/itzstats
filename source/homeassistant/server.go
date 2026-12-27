@@ -114,7 +114,7 @@ func exportCSV(f io.Writer) error {
 		for _, p := range j.Parts {
 			g += p.Grams
 			m += p.Meters
-			list = append(list, p.Type+" "+p.Color)
+			list = append(list, materialDescription(p))
 		}
 		num := func(v float64) string {
 			if v == 0 {
@@ -249,7 +249,7 @@ func request(op string, d Device) (any, error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"Home Assistant", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":
 		return discover(), nil
 	case "scanSubnet":

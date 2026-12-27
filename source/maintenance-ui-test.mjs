@@ -29,6 +29,14 @@ for(const [platform,mode,theme,width,height] of [
  rpc=async(op,d={})=>{if(op==='maintenanceState')return payload;if(op==='maintenanceDone'){saved++;payload.Entries[0].Marks[d.Name]={At:Math.floor(Date.now()/1000),Seconds:3600*260};return true}throw Error(op)};
  document.documentElement.dataset.theme=${JSON.stringify(theme)};
  const maintRPC=rpc,maintState=state;
+ const profileGroups=materialGroups([{State:'FINISH',Parts:[{Type:'PLA',Vendor:'Bambu Lab',Profile:'PLA Basic',Color:'#FFFFFF',Grams:3,Meters:1},{Type:'PLA',Vendor:'Bambu Lab',Profile:'PLA Matte',Color:'#ffffff',Grams:6,Meters:2},{Type:'PLA',Vendor:'Bambu Lab',Profile:'PLA Basic',Color:'#ffffff',Grams:9,Meters:3},{Type:'PLA',Color:'#FFFFFF',Grams:5,Meters:2}]}]);
+ assert(profileGroups.length===3&&profileGroups[0].g===12&&profileGroups[0].label.includes('Basic'),'same color different profiles and legacy separate');
+ assert(validBuddySeconds(10)===10&&validBuddySeconds(20)===20&&validBuddySeconds(60)===60&&validBuddySeconds(0)===0&&validBuddySeconds(999)===0,'valid duration options');
+ uiPrefs.BuddySeconds=20;
+ ${platform==='windows'?'desktopBuddySettings();':'browserBuddySettings();'}
+ assert($('buddyDuration').value==='20','stored duration selected');
+ $('modal').close();uiPrefs.BuddySeconds=0;
+
  const testNow=Math.floor(Date.now()/1000);
  state={devices:maintState.devices.map(d=>({...d})),cur:0,best:0,seriesStatus:'lost',jobs:[
   {ID:'ok',SN:'one',Name:'Gut',State:'FINISH',Start:testNow-80,Last:testNow-70,Seconds:10,Parts:[]},

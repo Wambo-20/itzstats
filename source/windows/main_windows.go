@@ -275,7 +275,7 @@ func export() error {
 		for _, p := range j.Parts {
 			g += p.Grams
 			m += p.Meters
-			list = append(list, p.Type+" "+p.Color)
+			list = append(list, materialDescription(p))
 		}
 		num := func(v float64) string {
 			if v == 0 {
@@ -310,8 +310,9 @@ func request(op string, d Device) (any, error) {
 	case "uiSettings":
 		return readUISettings(root)
 	case "uiSettingsSave":
+  previous,_:=readUISettings(root)
   v,e:=writeUISettings(root,d.Secret)
-  if e==nil&&v.DesktopBuddyOff {ui.Dispatch(clearDesktopBuddy)}
+  if e==nil&&(v.DesktopBuddyOff!=previous.DesktopBuddyOff||v.BuddySeconds!=previous.BuddySeconds) {ui.Dispatch(func(){applyDesktopBuddySettings(v)})}
   return v,e
  case "buddyComment":
   for _,q:=range personalPrintQuotes {if d.Name==q {ui.Dispatch(func(){routePersonalBuddyComment(q)});return true,nil}}
@@ -345,7 +346,7 @@ func request(op string, d Device) (any, error) {
 		if g := currentGreen(); g != nil {
 			ip = g.cfg.IP
 		}
-		return map[string]any{"Mode": desktopMode, "IP": ip, "auto": a}, nil
+		return map[string]any{"Mode": desktopMode, "IP": ip, "auto": a, "Version": desktopVersion}, nil
 	case "sourceSave":
 		sourceMu.Lock()
 		defer sourceMu.Unlock()
@@ -455,7 +456,7 @@ func localRequest(op string, d Device) (any, error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "version":desktopVersion, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":
 		return discover(), nil
 	case "pair":

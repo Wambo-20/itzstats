@@ -116,12 +116,13 @@ func header(data []byte) []Material {
 	}
 	if seenG&&seenM&&g==0&&m==0 {return zeroMaterial()}
  if (g > 0 || m > 0) && g < 1e6 && m < 1e6 {
-		return []Material{{Grams: g, Meters: m, Type: "G-Code"}}
+		if parts:=headerFilamentParts(data,g,m);len(parts)>0{return tagFilament(parts,readFilamentMetadata(bytes.NewReader(data)))}
+  return tagFilament([]Material{{Grams: g, Meters: m, Type: "G-Code"}},readFilamentMetadata(bytes.NewReader(data)))
 	}
 	return nil
 }
 func usage(data []byte, j Job) (result []Material, note string) {
- defer func(){result=tagNozzle(result,fileNozzles(data,j))}()
+ defer func(){result=fileFilamentProfiles(tagNozzle(result,fileNozzles(data,j)),data,j)}()
 	plate := plateName(j)
 	parts, e := parse3mf(data, plate)
 	if e == nil {
@@ -157,7 +158,7 @@ func usage(data []byte, j Job) (result []Material, note string) {
 			defer f.Close()
 			b, _ := io.ReadAll(io.LimitReader(f, 128<<10))
 			if p := header(b); len(p) > 0 {
-				if len(parts) == 1 {
+				if len(parts) == 1 && len(p)==1 {
 					if parts[0].Meters == 0 {
 						parts[0].Meters = p[0].Meters
 					}

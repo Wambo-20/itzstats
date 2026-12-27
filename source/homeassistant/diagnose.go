@@ -1,6 +1,7 @@
 package main
 
 import (
+ "bytes"
  "crypto/md5"
 	"errors"
 	"fmt"
@@ -138,7 +139,7 @@ func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
  if validMD5(j.MD5)&&!hash{return nil,"Datei abgelehnt: Prüfsumme stimmt nicht überein",nil}
  var parts []Material;var note string;var pred int64
  if strings.HasSuffix(strings.ToLower(p),".gcode"){
-  head:=data[:min(len(data),128<<10)];parts=tagNozzle(header(head),headerNozzles(data));pred=headerPlan(head);note="G-Code"
+  head:=data[:min(len(data),128<<10)];parts=tagFilament(tagNozzle(header(head),headerNozzles(data)),readFilamentMetadata(bytes.NewReader(data)));pred=headerPlan(head);note="G-Code"
  }else{
   c,_:=cacheEntry(data,p,0);pred=cachePrediction(c,j);parts,note=usage(data,j)
  }

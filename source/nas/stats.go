@@ -17,6 +17,8 @@ import (
 
 type Device struct{ Name, IP, SN, Secret, Pin, FilePin, Brand, HardwareSerial string }
 type Material struct {
+ Profile string `json:",omitempty" xml:"-"`
+ Vendor string `json:",omitempty" xml:"-"`
  PrusaPlan int64 `json:"-" xml:"-"`
  NozzlePlan string `json:",omitempty" xml:"-"`
 	Type   string  `xml:"type,attr"`
@@ -166,6 +168,8 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 						Value string `xml:"value,attr"`
 					} `xml:"metadata"`
 					Parts []struct {
+ Profile string `xml:"filament_settings_id,attr"`
+ Vendor string `xml:"filament_vendor,attr"`
  Type string `xml:"type,attr"`
  Color string `xml:"color,attr"`
  Grams *float64 `xml:"used_g,attr"`
@@ -190,7 +194,7 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 				var valid []Material
 				knownZero:=len(p.Parts)>0
 				for _, raw := range p.Parts {
- m:=Material{Type:raw.Type,Color:raw.Color,ID:raw.ID};if raw.Grams!=nil {m.Grams=*raw.Grams};if raw.Meters!=nil {m.Meters=*raw.Meters};if raw.Grams==nil||raw.Meters==nil||m.Grams!=0||m.Meters!=0 {knownZero=false}
+ m:=Material{Type:raw.Type,Color:raw.Color,ID:raw.ID,Profile:safeFilamentText(raw.Profile),Vendor:safeFilamentText(raw.Vendor)};if raw.Grams!=nil {m.Grams=*raw.Grams};if raw.Meters!=nil {m.Meters=*raw.Meters};if raw.Grams==nil||raw.Meters==nil||m.Grams!=0||m.Meters!=0 {knownZero=false}
 					if (m.Grams > 0 || m.Meters > 0) && m.Grams >= 0 && m.Grams < 1e6 && m.Meters >= 0 && m.Meters < 1e6 {
 						valid = append(valid, m)
 					}
