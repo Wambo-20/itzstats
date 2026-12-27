@@ -92,3 +92,40 @@ func buddyGlass(width, height int, scale float64, dark bool) *image.RGBA {
 	}
 	return im
 }
+
+// A small, independent circular close control on the glass surface.
+func buddyCloseHit(width int, scale float64, x, y int) bool {
+	if scale <= 0 {
+		return false
+	}
+	cx := float64(width)/scale - 29
+	return math.Hypot(float64(x)/scale-cx, float64(y)/scale-29) <= 15
+}
+func paintBuddyClose(im *image.RGBA, scale float64, dark bool) {
+	cx := float64(im.Bounds().Dx())/scale - 29
+	cy := 29.0
+	for y := max(0, int((cy-15)*scale)); y < min(im.Bounds().Dy(), int((cy+15)*scale)); y++ {
+		for x := max(0, int((cx-15)*scale)); x < min(im.Bounds().Dx(), int((cx+15)*scale)); x++ {
+			dx, dy := (float64(x)+.5)/scale-cx, (float64(y)+.5)/scale-cy
+			cov := buddyClamp(.5 + (12-math.Hypot(dx, dy))*scale)
+			if cov <= 0 {
+				continue
+			}
+			fill := color.NRGBA{65, 99, 142, uint8(33 * cov)}
+			if dark {
+				fill = color.NRGBA{200, 220, 251, uint8(34 * cov)}
+			}
+			r := image.Rect(x, y, x+1, y+1)
+			draw.Draw(im, r, &image.Uniform{fill}, image.Point{}, draw.Over)
+			if math.Abs(dx) <= 5.3 && math.Abs(dy) <= 5.3 {
+				dist := math.Min(math.Abs(dx-dy), math.Abs(dx+dy)) / math.Sqrt2
+				a := uint8(230 * buddyClamp(.5+(0.85-dist)*scale))
+				ink := color.NRGBA{46, 76, 114, a}
+				if dark {
+					ink = color.NRGBA{202, 224, 255, a}
+				}
+				draw.Draw(im, r, &image.Uniform{ink}, image.Point{}, draw.Over)
+			}
+		}
+	}
+}

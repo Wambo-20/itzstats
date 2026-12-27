@@ -267,8 +267,8 @@ func export() error {
 	f.WriteString("\ufeff")
 	c := csv.NewWriter(f)
 	c.Comma = ';'
-	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien", "Düse laut Slicer", "Düsenabweichung"})
-	for _, j := range rows[Job]("jobs") {
+	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien", "Düse laut Slicer", "Düsenabweichung", "Persönliche Kennzeichnung"})
+	for _, j := range withPersonalMarks(rows[Job]("jobs")) {
   j.Nozzle=nozzleSizes(j.Nozzle);j.setFileNozzle(j.Parts)
 		var g, m float64
 		var list []string
@@ -283,7 +283,7 @@ func export() error {
 			}
 			return strings.ReplaceAll(fmt.Sprintf("%.3f", v), ".", ",")
 		}
-		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", "), j.NozzlePlan, fmt.Sprint(j.NozzleConflict)}
+		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", "), j.NozzlePlan, fmt.Sprint(j.NozzleConflict), j.PersonalLabel}
 		for i, s := range line {
 			if strings.ContainsAny(first(s), "=+-@") {
 				line[i] = "'" + s
@@ -313,6 +313,9 @@ func request(op string, d Device) (any, error) {
   v,e:=writeUISettings(root,d.Secret)
   if e==nil&&v.DesktopBuddyOff {ui.Dispatch(clearDesktopBuddy)}
   return v,e
+ case "buddyComment":
+  for _,q:=range personalPrintQuotes {if d.Name==q {ui.Dispatch(func(){routePersonalBuddyComment(q)});return true,nil}}
+  return nil,fmt.Errorf("Ungültiger Kommentar")
  case "buddyClear":
   ui.Dispatch(clearDesktopBuddy)
   return true,nil
@@ -375,6 +378,8 @@ func request(op string, d Device) (any, error) {
 }
 func localRequest(op string, d Device) (any, error) {
 	switch op {
+ case "personalMark":
+ return setPersonalPrintMark(d.Name,d.Secret)
 	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
 		return maintenanceRequest(op, d)
 	case "retry":
@@ -447,7 +452,7 @@ func localRequest(op string, d Device) (any, error) {
 		a, _ := startup("")
 		jobs := rows[Job]("jobs")
 		now := time.Now()
- jobs=checkedJobs(jobs,now)
+ jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
 		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
 	case "scan":

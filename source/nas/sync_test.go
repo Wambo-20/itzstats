@@ -50,7 +50,7 @@ func TestSyncIdentityAndReadOnly(t *testing.T) {
 		return w.Code
 	}
 	token := hex.EncodeToString(s.id.Token)
-	if call("status", token, "192.168.1.2:1", true) != 200 || call("pair", token, "192.168.1.2:1", true) != 403 || call("syncCode", token, "192.168.1.2:1", true) != 403 || call("status", "bad", "192.168.1.2:1", true) != 401 || call("status", token, "192.168.1.2:1", false) != 403 || call("status", token, "8.8.8.8:1", true) != 403 {
+	if call("status", token, "192.168.1.2:1", true) != 200 || call("pair", token, "192.168.1.2:1", true) != 403 || call("personalMark", token, "192.168.1.2:1", true) != 403 || call("syncCode", token, "192.168.1.2:1", true) != 403 || call("status", "bad", "192.168.1.2:1", true) != 401 || call("status", token, "192.168.1.2:1", false) != 403 || call("status", token, "8.8.8.8:1", true) != 403 {
 		t.Fatal("bad access rules")
 	}
 	if e = s.rotate(dir); e != nil {

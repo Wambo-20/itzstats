@@ -25,6 +25,7 @@ type Material struct {
 	ID     string  `xml:"id,attr"`
 }
 type Job struct {
+ PersonalLabel string `json:",omitempty"`
  NozzlePlan string `json:",omitempty"`
  NozzleConflict bool `json:",omitempty"`
 	ID, SN, Name, State, Task, File, Plate, Nozzle, Note string

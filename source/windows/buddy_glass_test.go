@@ -26,3 +26,12 @@ func TestGraphiteBuddyGlass(t *testing.T) {
 		}
 	}
 }
+
+func TestBuddyCloseHit(t *testing.T) {
+	for _, s := range []float64{1, 1.5, 2} {
+		w := int(420 * s)
+		if !buddyCloseHit(w, s, int(391*s), int(29*s)) || buddyCloseHit(w, s, int(200*s), int(55*s)) {
+			t.Fatal("incorrect DPI close hit")
+		}
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -12,7 +13,13 @@ import (
 )
 
 // Layered tool window: no rectangular window frame, no activation, no timeout.
-type buddyMessage struct{ Title, Text string }
+type buddyMessage struct {
+	Title, Text string
+	Until       time.Time
+}
+
+var buddyDrawWidth int
+var buddyDrawScale float64
 
 var buddyQueue []buddyMessage
 var buddyWindow uintptr
@@ -99,10 +106,15 @@ func renderDesktopBuddy(h uintptr, x, y, width, height int, scale float64, opaci
 		return buddyRect{int32(l * scale), int32(t * scale), int32(r * scale), int32(b * scale)}
 	}
 	right := float64(width)/scale - 24
+	titleRight := right - 28
+	paintBuddyClose(im, scale, dark)
 	msg := buddyQueue[0]
-	buddyDrawText(dc, msg.Title, sr(106, 25, right, 48), int(17*scale), 650, 0x20|0x8000)
+	buddyDrawText(dc, msg.Title, sr(106, 25, titleRight, 48), int(17*scale), 650, 0x20|0x8000)
 	buddyDrawText(dc, msg.Text, sr(106, 52, right, 112), int(14*scale), 400, 0x10|0x8000)
 	footer := "Meldung ansehen"
+	if !msg.Until.IsZero() {
+		footer = "20 Sekunden · Anklicken zum Schließen"
+	}
 	if len(buddyQueue) > 1 {
 		footer += fmt.Sprintf("  ·  %d weitere", len(buddyQueue)-1)
 	}
@@ -142,11 +154,20 @@ func buddyWindowProc(h, m, w, l uintptr) uintptr {
 	switch m {
 	case 0x21:
 		return 3 // MA_NOACTIVATE
+	case 0x0113: // WM_TIMER
+		if w == 1 {
+			refreshDesktopBuddy()
+			return 0
+		}
 	case 0x0202:
 		if len(buddyQueue) > 0 {
 			msg := buddyQueue[0]
 			buddyQueue = buddyQueue[1:]
+			closeHit := buddyCloseHit(buddyDrawWidth, buddyDrawScale, int(int16(l&0xffff)), int(int16((l>>16)&0xffff)))
 			refreshDesktopBuddy()
+			if closeHit || !msg.Until.IsZero() {
+				return 0
+			}
 			display(false)
 			ui.Dispatch(func() { ui.Eval(fmt.Sprintf("openDesktopBuddy(%s)", encode(msg.Title))) })
 		}
@@ -157,6 +178,17 @@ func buddyWindowProc(h, m, w, l uintptr) uintptr {
 	return call("DefWindowProcW", h, m, w, l)
 }
 func refreshDesktopBuddy() {
+	now := time.Now()
+	kept := buddyQueue[:0]
+	for _, m := range buddyQueue {
+		if m.Until.IsZero() || now.Before(m.Until) {
+			kept = append(kept, m)
+		}
+	}
+	buddyQueue = kept
+	if buddyWindow != 0 {
+		call("KillTimer", buddyWindow, 1)
+	}
 	if len(buddyQueue) == 0 {
 		if buddyWindow != 0 {
 			call("ShowWindow", buddyWindow, 0)
@@ -193,6 +225,11 @@ func refreshDesktopBuddy() {
 	}
 	x, y := int(rect.Right)-width-8, int(rect.Bottom)-height-8
 	if renderDesktopBuddy(buddyWindow, x, y, width, height, scale, 255) {
+		buddyDrawWidth, buddyDrawScale = width, scale
+		if until := buddyQueue[0].Until; !until.IsZero() {
+			ms := time.Until(until).Milliseconds()
+			call("SetTimer", buddyWindow, 1, uintptr(max(ms, 15)), 0)
+		}
 		call("SetWindowPos", buddyWindow, ^uintptr(0), 0, 0, 0, 0, 0x0010|0x0040|0x0001|0x0002)
 	}
 }
@@ -210,6 +247,22 @@ func enqueueDesktopBuddy(title, msg string) {
 	if len(buddyQueue) >= 180 {
 		buddyQueue = buddyQueue[1:]
 	}
-	buddyQueue = append(buddyQueue, buddyMessage{title, msg})
+	buddyQueue = append(buddyQueue, buddyMessage{Title: title, Text: msg})
+	refreshDesktopBuddy()
+}
+
+// The comment is cosmetic, unlike important notifications: it never changes
+// notification history and is automatically dismissed after 20 seconds.
+func routePersonalBuddyComment(text string) {
+	if call("IsWindowVisible", hwnd) != 0 && call("IsIconic", hwnd) == 0 && call("GetForegroundWindow") == hwnd {
+		ui.Eval(fmt.Sprintf("showPersonalComment(%s)", encode(text)))
+		return
+	}
+	settings, e := readUISettings(root)
+	if e != nil || settings.DesktopBuddyOff {
+		return
+	}
+	// Keep important notifications ahead of temporary comments.
+	buddyQueue = append(buddyQueue, buddyMessage{Title: "Buddy", Text: text, Until: time.Now().Add(20 * time.Second)})
 	refreshDesktopBuddy()
 }

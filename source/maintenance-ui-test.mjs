@@ -28,6 +28,31 @@ for(const [platform,mode,theme,width,height] of [
  ${platform==='windows'?'sourceMode="local";':''}
  rpc=async(op,d={})=>{if(op==='maintenanceState')return payload;if(op==='maintenanceDone'){saved++;payload.Entries[0].Marks[d.Name]={At:Math.floor(Date.now()/1000),Seconds:3600*260};return true}throw Error(op)};
  document.documentElement.dataset.theme=${JSON.stringify(theme)};
+ const maintRPC=rpc,maintState=state;
+ const testNow=Math.floor(Date.now()/1000);
+ state={devices:maintState.devices,cur:0,best:0,seriesStatus:'lost',jobs:[
+  {ID:'ok',SN:'one',Name:'Gut',State:'FINISH',Start:testNow-80,Last:testNow-70,Seconds:10,Parts:[]},
+  {ID:'abort',SN:'one',Name:'Test',State:'FAILED',Start:testNow-60,Last:testNow-50,Seconds:10,Progress:10,Parts:[]}
+ ]};
+ let markCalls=0,commentCalls=0,serverJob=state.jobs[1];
+ rpc=async(op,d={})=>{
+  if(op==='personalMark'){assert(d.Name==='abort','correct job');serverJob.PersonalLabel=d.Secret;markCalls++;return d.Secret?'Na gut, ich glaub dir. Diesmal.':''}
+  if(op==='status')return state;
+  if(op==='buddyComment'){commentCalls++;showPersonalComment(d.Name);return true;}
+  return maintRPC(op,d);
+ };
+ paint();assert($('success').textContent==='50 %','raw success ratio');
+ historyView();markPersonalPrint(1);
+ assert($('title').textContent==='Sei ehrlich …','confirmation');
+ $('markTest').click();for(let i=0;i<8;i++)await Promise.resolve();
+ assert(markCalls===1&&$('success').textContent==='100 %'&&$('successNote').textContent==='1 nicht gewertet','personal ratio');
+ assert(serverJob.State==='FAILED'&&serverJob.Seconds===10,'raw data remains');
+ assert(!$('buddyComment').hidden,'comment visible');$('buddyComment').querySelector('button').click();assert($('buddyComment').hidden,'comment x');
+ assert(getComputedStyle($('buddyLauncher')).backgroundColor==='rgba(0, 0, 0, 0)','no permanent background');
+ historyView();markPersonalPrint(1);$('markReset').click();for(let i=0;i<8;i++)await Promise.resolve();
+ assert(markCalls===2&&$('success').textContent==='50 %','undo restores quota');
+ ${platform==='windows'?"sourceMode='server';assert(personalAction(state.jobs[1],1).includes('Server'),'read-only client');sourceMode='local';":''}
+ state=maintState;rpc=maintRPC;
  await maintenanceView();
  assert(!$('modal').open,'maintenance must not open modal');
  assert($('dashboardScreen').hidden&&!$('maintenanceScreen').hidden,'screen swap');
