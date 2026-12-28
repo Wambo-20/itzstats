@@ -15,6 +15,7 @@ jobs:
   package:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - {arch: arm64, electron: arm64, label: AppleSilicon}
@@ -47,9 +48,9 @@ jobs:
           version=v45.8.2
           file="electron-$version-darwin-${{ matrix.electron }}.zip"
           base="https://github.com/electron/electron/releases/download/$version"
-          curl -fsSL --retry 3 "$base/SHASUMS256.txt" -o electron-sums.txt
           curl -fsSL --retry 3 "$base/$file" -o "$file"
-          grep " $file$" electron-sums.txt | sha256sum -c -
+          case "${{ matrix.electron }}" in arm64) digest=4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e;; x64) digest=5f24b6b10fdc4c40ca1ff4927cc4f7f29a3743f63230a4970d10c282f5b8ab2f;; esac
+          printf '%s  %s\n' "$digest" "$file" | sha256sum -c -
           mkdir electron
           unzip -q "$file" -d electron
           mv electron/Electron.app electron/itzStats.app
