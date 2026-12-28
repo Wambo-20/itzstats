@@ -1,5 +1,7 @@
 # itzStats
 
+<img src="source/branding/itzStats.png" alt="itzStats Logo" width="100">
+
 Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.

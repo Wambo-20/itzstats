@@ -193,6 +193,9 @@ jobs:
           with sums.open('a') as f: f.write(f'\n{hashlib.sha256(installer.read_bytes()).hexdigest()}  {installer.name}\n')
           readme = root/'README.md'
           text = readme.read_text()
+          text = re.sub(r'\*\*Aktuelle Beta: [0-9.]+\*\*',f'**Aktuelle Beta: {version}**',text,count=1)
+          if '## Neu in 0.6.18' not in text:
+              text = text.replace('## Neu in 0.6.17','## Neu in 0.6.18\n\n- Neues einheitliches itzStats-Monogramm und überarbeitete Medaillenansicht.\n- Plattformgerechte Updateprüfung; Home Assistant und NAS weisen auf den jeweiligen Installationsweg hin.\n- macOS, Linux, Android und Raspberry Pi werden separat gebaut und nach erfolgreicher Prüfung veröffentlicht.\n\n## Neu in 0.6.17',1)
           text,n = re.subn(r'\*\*\[itzStats [0-9.]+ Beta für Windows herunterladen\]\(downloads/itzStats-[0-9.]+-Windows-x64\.zip\?raw=true\)\*\*', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**',text,count=1)
           assert n == 1
           text = re.sub(r'\n\*\*\[Windows-Installer[^\n]*\n', '\n', text)

@@ -144,7 +144,9 @@ func request(op string, d Device) (_ any, requestErr error) {
 	switch op {
  case "personalMark":
  return setPersonalPrintMark(d.Name,d.Secret)
-	case "uiSettings":
+	case "platformUpdate":
+ return platformUpdate("ha",serverVersion)
+ case "uiSettings":
 		return readUISettings(root)
 	case "uiSettingsSave":
 		return writeUISettings(root, d.Secret)

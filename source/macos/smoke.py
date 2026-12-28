@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as home:
         assert c.call('sourceSave',{'Name':'local'})
     with Core() as c:
         assert c.call('sourceInfo')['Mode']=='local'
-        assert c.call('status')['version']=='0.6.17'
+        assert c.call('status')['version']=='0.6.18'
         assert c.call('achievements')
     config=Path(home)/'Library'/'Application Support' if sys.platform=='darwin' else Path(home)
     assert (config/'itzStats'/'statistik.db').exists()

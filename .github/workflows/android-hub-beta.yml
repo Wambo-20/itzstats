@@ -1,11 +1,9 @@
 name: Android Hub Beta
 on:
   push:
-    branches: [android-hub-beta, 'beta/0.6.16-medaillen']
+    branches: [main]
     paths:
-      - 'source/android/**'
-      - '.github/workflows/android-hub-beta.yml'
-      - 'source/nas/**'
+      - 'release/android-version.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +43,7 @@ jobs:
             read -r abi arch compiler <<< "$entry"
             out="../android/app/src/main/jniLibs/$abi"
             mkdir -p "$out"
-            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w" -o "$out/libitzstats.so" .
+            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w -X main.serverVersion=0.6.18" -o "$out/libitzstats.so" .
             "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
           done
       - name: Assemble debug APK
@@ -60,12 +58,45 @@ jobs:
             unzip -l "$apk" | grep -F "lib/$abi/libitzstats.so"
           done
           mkdir -p android-artifact
-          cp "$apk" android-artifact/itzStats-Hub-0.2.3-beta5.apk
+          cp "$apk" android-artifact/itzStats-Hub-0.2.4-beta6.apk
           cd android-artifact
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: itzStats-Hub-0.2.3-beta5
+          name: itzStats-Hub-0.2.4-beta6
           path: android-artifact/
           retention-days: 30
           if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: itzStats-Hub-0.2.4-beta6
+          path: /tmp/android-release
+      - name: Publish verified Android beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd /tmp/android-release
+          sha256sum -c SHA256SUMS.txt
+          gh release create android-hub-v0.2.4-beta6 itzStats-Hub-0.2.4-beta6.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "itzStats Android Hub 0.2.4 Beta 6" --notes "Neue Beta mit internem Updatecheck. Separate Testsignatur und Paket-ID: Statistiken zuvor übertragen, alte App nicht löschen. Android bestätigt die Installation. Vollständiger Gerätetest steht aus."
+          cd "$GITHUB_WORKSPACE"
+          git pull --ff-only origin main
+          python3 - <<'PY2'
+          import hashlib,json,pathlib
+          p=pathlib.Path('/tmp/android-release/itzStats-Hub-0.2.4-beta6.apk')
+          manifest={'version':'0.2.4-beta6','artifact':p.name,'tag':'android-hub-v0.2.4-beta6','sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+          pathlib.Path('updates/android.json').write_text(json.dumps(manifest)+'\n')
+          PY2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add updates/android.json
+          git commit -m "Publish Android Hub update manifest"
+          git push origin HEAD:main

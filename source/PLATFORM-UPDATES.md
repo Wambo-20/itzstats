@@ -13,10 +13,10 @@ erhalten. Keine globalen Sicherheitsfunktionen deaktivieren.
 | Windows | Vorhandenen In-App-Installer, frische Manifestabfrage und SHA256-Verifikation erhalten; Installer- und portable Variante prüfen. |
 | macOS Intel/Apple Silicon | Gemeinsamer Desktop-Kern: GitHub-Releaseprüfung alle zwölf Stunden, manuelle Prüfung, Versionsbanner und architekturgerechter, SHA256-geprüfter Download. Die Beta ohne Developer-ID/Notarisierung wird zunächst bewusst über Finder aktualisiert; direktes Ersetzen der laufenden App und Neustart separat testen. |
 | Linux amd64/arm64 | Dieselbe Updateprüfung; das passende DEB wird geprüft in Downloads abgelegt. Installation über vorhandene Paketverwaltung ohne privilegierten Hintergrundprozess. |
-| Home Assistant | Versionsanzeige und Hinweis auf den App-Shop; nur Supervisor darf die App aktualisieren. Kein eigener Installer im Container. |
-| NAS/Docker | Veröffentlichte Container-Version prüfen; Update im Container-Manager oder per Pull/Recreate mit unverändertem Datenvolume. Keine Docker-Socket-Freigabe an die App. |
-| Android Hub | Versionsprüfung und SHA256-Prüfung für die veröffentlichte APK, danach Android-Systeminstaller. Dafür vorab stabile Signatur und Paket-ID sicherstellen. Beta 5 und frühere Testsignaturen können nicht zwingend direkt aktualisiert werden: Transfer/Import mit beibehaltenen Originaldaten testen und dokumentieren; keine Neuinstallation als stilles Update. |
-| Raspberry Pi Hub | Eigenes versioniertes Hub-Updatepaket und begrenzter Update-Dienst; SHA256, Sicherung, atomarer Austausch, Dienstneustart und Rollback. Keine neue SD-Karte für reguläre Updates. Separater Hub-Zweig und reale Zero-W-Hardware testen. |
+| Home Assistant | Versionsstatus in Einstellungen mit Prüfung der veröffentlichten HA-Version; Hinweis auf den App-Shop. Nur Supervisor darf die App aktualisieren. Kein eigener Installer im Container. |
+| NAS/Docker | Prüfung der veröffentlichten Container-Version und Bestätigung des GHCR-Image-Manifests; Update im Container-Manager oder per Pull/Recreate mit unverändertem Datenvolume. Keine Docker-Socket-Freigabe an die App. |
+| Android Hub | Versionsprüfung und SHA256-geprüfter APK-Download, danach Android-Systeminstaller. Vergleich der APK-Signatur bei gleicher Paket-ID; die Beta 6 hat für den Übergang eine eigene Paket-ID. Für künftige In-Place-Updates ist ein dauerhaft kontrollierter Signaturschlüssel erforderlich. Beta 5 und frühere Testsignaturen können nicht zwingend direkt aktualisiert werden: Transfer/Import mit beibehaltenen Originaldaten testen und dokumentieren; keine Neuinstallation als stilles Update. |
+| Raspberry Pi Hub | Eigenes versioniertes Hub-Updatepaket mit SHA256, root-eigenem Sicherungsverzeichnis, atomarem Austausch, Dienstneustart und Rollback bei erkanntem Startfehler. Verfügbarkeitsprüfung in der Oberfläche. Update-Skript ist manuell zu bestätigen. Keine neue SD-Karte für reguläre Updates. Separater Hub-Zweig und reale Zero-W-Hardware testen. |
 
 ## Freigabekriterien
 
@@ -30,6 +30,4 @@ erhalten. Keine globalen Sicherheitsfunktionen deaktivieren.
   und Test veröffentlichen. Keine Vergabe neuer Versionsnummern als Platzhalter
   für fehlende Builds.
 
-Desktop-Implementierung in diesem Zweig: geprüftes Herunterladen und
-Versionsprüfung. Automatisches Ersetzen, Android/NAS/Pi-Integration und
-vollständige plattformspezifische Veröffentlichung sind noch nicht abgeschlossen.
+Vollständige Paketbuilds und praktische Tests auf den jeweiligen Zielgeräten bleiben vor der Freigabe erforderlich. Die plattformgerechten Installationswege sind absichtlich nicht als unbeaufsichtigte Updates ausgeführt.
