@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.6.17
+
+- Korrektur der Veröffentlichung: Home Assistant erhält die neue Versionsnummer zusammen mit den aktualisierten Programmdateien. Ein erneutes Update behebt vorzeitig installierte 0.6.16-Pakete.
+- Windows-Updateprüfung fragt den Versionsstand ohne zwischengespeicherte Antwort ab; unveränderte SHA256-Prüfung beim Installieren.
+- Neue Funktionen aus 0.6.16 bleiben unverändert erhalten.
+
 ## 0.6.16 
 
 - 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins plus Jahresmeister. Bestehende Pin-IDs bleiben erhalten.

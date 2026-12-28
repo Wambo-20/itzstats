@@ -1,3 +1,8 @@
+## 0.6.17-ha-beta1
+
+- Korrigierte Veröffentlichung der Programmdateien und Versionsnummer in einem gemeinsamen Schritt. Behebt vorzeitig installierte 0.6.16-Pakete.
+- Alle Funktionen aus 0.6.16 bleiben erhalten.
+
 ## 0.6.16-ha-beta1
 
 - 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins plus Jahresmeister. Bestehende Pin-IDs bleiben erhalten.

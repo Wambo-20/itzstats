@@ -85,9 +85,10 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'itzstats-installer'
           New-Item -ItemType Directory -Force $out | Out-Null
           $exe = Join-Path $env:RUNNER_TEMP 'itzStats.exe'
-          & $iscc "/DExePath=$exe" "/O$out" "installer.iss"
+          $version = (Get-Content ../../release/windows-version.txt -Raw).Trim()
+          & $iscc "/DExePath=$exe" "/DBuildVersion=$version" "/O$out" "installer.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (!(Test-Path (Join-Path $out 'itzStats-0.6.16-Setup-x64.exe'))) { throw "Installer fehlt" }
+          if (!(Test-Path (Join-Path $out "itzStats-$version-Setup-x64.exe"))) { throw "Installer fehlt" }
       - uses: actions/upload-artifact@v4
         with:
           name: itzStats-Windows-Setup

@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const desktopVersion = "0.6.16"
+const desktopVersion = "0.6.17"
 const releaseManifest = "https://raw.githubusercontent.com/Wambo-20/itzstats/main/updates/windows.json"
 const releaseDownloads = "https://github.com/Wambo-20/itzstats#downloads"
 
@@ -76,7 +76,7 @@ func readRelease(r io.Reader) (releaseInfo, error) {
 }
 func checkRelease() (releaseInfo, error) {
 	c := &http.Client{Timeout: 7 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	req, e := http.NewRequest("GET", releaseManifest, nil)
+	req, e := http.NewRequest("GET", releaseManifest+"?check="+strconv.FormatInt(time.Now().UnixNano(), 10), nil)
 	if e != nil {
 		return releaseInfo{}, e
 	}
