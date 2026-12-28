@@ -61,70 +61,7 @@ func usableColor(p Material) string {
  s:=strings.ToLower(strings.TrimPrefix(strings.TrimSpace(p.Color),"#"));if len(s)==8{s=s[:6]}
  if len(s)!=6{return ""};if _,e:=hex.DecodeString(s);e!=nil{return ""};return s
 }
-var genericModel=regexp.MustCompile(`^plate[0-9]*package main
-
-import (
- "encoding/hex"
- "fmt"
- "math"
- "path"
- "regexp"
- "sort"
- "strings"
- "time"
-)
-
-var monthlyDefinitions = []struct{Name, Rule string; Target float64; Unit string}{
- {"Kaltstart","15 erfolgreiche Drucke abschließen.",15,"Drucke"},
- {"Dauerläufer","60 Stunden erfasste erfolgreiche Druckzeit sammeln.",60,"h"},
- {"Meter machen","250 m Filament bei erfolgreichen Drucken verbrauchen.",250,"m"},
- {"Frühlingsfleiß","An zehn unterschiedlichen Kalendertagen erfolgreich drucken.",10,"Tage"},
- {"Buntes Treiben","Drei unterschiedliche Filamentfarben bei erfolgreichen Drucken nutzen.",3,"Farben"},
- {"Entdeckungsreise","Zehn unterschiedliche Modelle erfolgreich drucken.",10,"Modelle"},
- {"Ausdauer","Zwei erfolgreiche Drucke mit jeweils mindestens drei Stunden Druckzeit abschließen.",2,"Drucke"},
- {"Sommerwerkstatt","An drei verschiedenen Wochenenden mindestens einen Druck erfolgreich abschließen.",3,"Wochenenden"},
- {"Saubere Sache","Zehn erfolgreiche Drucke in Folge ohne Fehldruck dazwischen abschließen.",10,"Drucke"},
- {"Kleine Meisterwerke","Fünf unterschiedliche Modelle mit jeweils weniger als 30 g Filament erfolgreich drucken.",5,"Modelle"},
- {"Großauftrag","Einen Druck mit mindestens 150 g Filament erfolgreich abschließen.",150,"g"},
- {"Wichtelwerkstatt","In drei verschiedenen Kalenderwochen jeweils mindestens drei erfolgreiche Drucke abschließen.",3,"Wochen"},
- {"Jahresmeister 2027","Alle zwölf Monatsherausforderungen 2027 erfüllen.",12,"Monate"},
-}
-var monthlyQuotes = [][]string{
- {"Draußen friert alles, bei dir läuft das Hotend schon auf Betriebstemperatur."},
- {"60 Stunden Druckzeit im kürzesten Monat. Dein Drucker hat offenbar den Kalender im Griff."},
- {"250 Meter Filament haben ihr endgültiges Ziel erreicht. Hoffentlich nicht die Schublade."},
- {"Dein Drucker ist aus dem Winterschlaf erwacht. Schön, dass du mitmachst."},
- {"Ein bisschen Farbe schadet nie. Frag lieber nicht nach dem Platz im Filamentregal."},
- {"Zehn Modelle später hast du immer noch eine ellenlange Downloadliste, stimmt's?"},
- {"Zwei lange Drucke im Sommer. Respekt an deine Geduld und die Lüfter."},
- {"Drei Wochenenden mit kreativen Projekten. So sieht Urlaub für ein Hotend aus."},
- {"Zehn Drucke ohne Fehlschlag. Genieß den Moment und klopf lieber mal auf Holz."},
- {"Kleine Teile, große Freude. Und ausnahmsweise passt alles in eine Schublade."},
- {"Dieses Projekt hat ordentlich Gewicht. Kann sich sehen lassen!"},
- {"Deine Werkstatt hat Weihnachten gerettet. Der Weihnachtsmann kann einpacken."},
- {"Zwölf Monate, zwölf Herausforderungen und jede Menge Leidenschaft für den 3D-Druck. Diese Medaille hast du dir wirklich verdient. Danke, dass du 2027 mit ItzStats gedruckt hast!"},
-}
-func reliableMaterial(j Job) bool {
- return j.Plausibility!="excluded" && j.Plausibility!="review" && !strings.Contains(j.Note,"Datei abgelehnt") && !strings.Contains(j.CacheNote,"Datei abgelehnt")
-}
-func knownGrams(j Job) float64 {
- if !reliableMaterial(j)||len(j.Parts)==0{return 0}
- var n float64
- for _,p:=range j.Parts {if p.Grams<=0||math.IsNaN(p.Grams)||math.IsInf(p.Grams,0){return 0};n+=p.Grams}
- if n>=1e6{return 0};return n
-}
-func observedTime(j Job) bool {return reliableMaterial(j)&&!j.Partial&&j.Seconds>0&&j.Start>0&&j.Last>=j.Start&&j.Seconds<=j.Last-j.Start+120}
-func usableType(p Material) string {
- s:=strings.ToLower(strings.TrimSpace(p.Type))
- if (p.Grams<=0&&p.Meters<=0)||s==""||s=="g-code"||s=="unknown"||strings.Contains(s,"unbekannt")||strings.Contains(s,"gemischt"){return ""}
- return s
-}
-func usableColor(p Material) string {
- if p.Grams<=0&&p.Meters<=0{return ""}
- s:=strings.ToLower(strings.TrimPrefix(strings.TrimSpace(p.Color),"#"));if len(s)==8{s=s[:6]}
- if len(s)!=6{return ""};if _,e:=hex.DecodeString(s);e!=nil{return ""};return s
-}
-)
+var genericModel=regexp.MustCompile(`^plate[0-9]*$`)
 var modelSuffix=regexp.MustCompile(`(?i)(?:[ _-]+(?:[0-9]+(?:[.,][0-9]+)?mm|[0-9]+(?:h|m)|pla|petg|abs|asa|tpu|plate[ _-]*[0-9]+|[0-9]+n))+$`)
 func challengeModel(j Job) string {
  if m:=jobMakerWorld(j);m!=nil&&m.DesignModelId!=""{return "mw:"+m.DesignModelId}
