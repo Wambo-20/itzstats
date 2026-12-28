@@ -30,15 +30,15 @@ var secretDefinitions = []struct{ Name, Rule string }{
 	{"Regenbogen", "Zehn verschiedene Filamentfarben an einem Tag erfolgreich verdrucken."},
 	{"Schwarzmaler", "Zehn erfolgreiche Drucke hintereinander ausschließlich mit schwarzem Filament."},
 	{"Einmal alles", "Mit fünf verschiedenen Materialtypen erfolgreich gedruckt haben."},
-	{"Vitamin Itz", "Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen. Ausschließlich `DesignerUserId == 682904995` prüfen; unabhängig von Titel, Modell-ID oder Profil-ID."},
+	{"Vitamin Itz", "Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen."},
 	{"Stammkunde", "Fünf unterschiedliche Modelle desselben Designers erfolgreich drucken."},
 	{"Schwergewicht", "Bei einem erfolgreichen Druck mindestens 500 g Filament verbrauchen."},
 	{"Dreigängemenü", "An einem Tag drei verschiedene Materialtypen erfolgreich verdrucken."},
 	{"Läuft bei dir", "25 erfolgreiche reguläre Drucke hintereinander abschließen. Fehldrucke und Testdrucke unterbrechen die Serie."},
 	{"Glückspilz", "An einem Freitag, dem 13., einen Druck erfolgreich abschließen."},
 	{"Happy Birthday", "Am 20. August einen Druck erfolgreich abschließen (Geburtstag von Itz)."},
-	{"Bankrott", "Insgesamt mindestens 1 kg geschätzten Filamentverlust durch Fehldrucke erfassen. Pro Fehldruck: Slicer-Sollverbrauch in Gramm × letzter bekannter Druckfortschritt / 100. Nur Fehldrucke mit bekannten plausiblen Werten zählen; keine doppelte Erfassung."},
-	{"Die Antwort auf alles", "Einen Druck erfolgreich abschließen, dessen im G-Code hinterlegte geschätzte Gesamtdruckzeit 42 Minuten beträgt (42:00 bis 42:59). Nicht anhand der tatsächlichen Laufzeit prüfen."},
+	{"Bankrott", "Insgesamt mindestens 1 kg geschätzten Filamentverlust durch Fehldrucke erfassen."},
+	{"Die Antwort auf alles", "Einen Druck erfolgreich abschließen, dessen vom Slicer geschätzte Druckzeit 42 Minuten beträgt (42:00 bis 42:59)."},
 }
 var secretQuotes = [][]string{
 	{"Andere zählen Schafe. Du zählst Schichten.", "Nachts um drei noch drucken. Ganz normales Verhalten.", "Schlaf ist was für Leute ohne 3D-Drucker.", "Dein Drucker hat offenbar andere Öffnungszeiten als du."},

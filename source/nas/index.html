@@ -236,23 +236,12 @@ html[data-theme="dark"] #buddyComment{color:#f3f6fa;background:linear-gradient(1
 #successNote:empty{display:none}
 @media(prefers-reduced-motion:reduce){#buddyComment{animation:none}}
 
-/* Frosted glass collection navigation, separate from the pin art. */
-.glassCollectionTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;margin:0 0 15px;border:1px solid rgba(183,210,249,.18);border-radius:28px;background:linear-gradient(145deg,rgba(170,194,228,.13),rgba(67,92,126,.055));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 26px rgba(0,0,0,.14);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
-.glassCollectionTabs .glassCollectionTab{min-width:0;min-height:44px;padding:9px 5px;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;font-size:clamp(10px,2.1vw,14px);font-weight:650;line-height:1.15;box-shadow:none;white-space:normal;overflow-wrap:anywhere;transition:background .18s,border-color .18s,box-shadow .18s}
-.glassCollectionTabs .glassCollectionTab.selected{border:0;background:linear-gradient(155deg,rgba(190,218,255,.33),rgba(67,130,207,.21));border-color:rgba(191,220,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.22)}
-.glassCollectionTabs .glassCollectionTab:not(.selected):hover{background:rgba(189,213,247,.1);border-color:rgba(194,219,251,.16)}
-.glassCollectionTabs {
-  border:0;
-  border-radius:28px;
-  overflow: hidden;
-}
-.glassCollectionTabs .glassCollectionTab {
-  border:0;
-  border-radius:999px;
-  appearance: none;
-  -webkit-appearance: none;
-  background-clip: padding-box;
-}
+/* Rounded collection navigation. A translucent fill provides a glass-like look
+   without a backdrop-filter layer or outside shadow that WebKit can clip to a rectangle. */
+.glassCollectionTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;margin:0 0 15px;border:0;border-radius:999px;background:linear-gradient(145deg,rgba(170,194,228,.18),rgba(67,92,126,.055));background-clip:padding-box;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+.glassCollectionTabs .glassCollectionTab{min-width:0;min-height:44px;padding:9px 5px;border:0;border-radius:999px;appearance:none;-webkit-appearance:none;background:transparent;background-clip:padding-box;color:inherit;font-size:clamp(10px,2.1vw,14px);font-weight:650;line-height:1.15;box-shadow:none;white-space:normal;overflow-wrap:anywhere;transition:background .18s}
+.glassCollectionTabs .glassCollectionTab.selected{background:linear-gradient(155deg,rgba(190,218,255,.40),rgba(67,130,207,.24));box-shadow:none}
+.glassCollectionTabs .glassCollectionTab:not(.selected):hover{background:rgba(189,213,247,.16)}
 .glassCollectionTab:focus:not(:focus-visible) {
   outline: none;
 }
@@ -350,7 +339,16 @@ const awardRules={
  time:'Die erfasste Laufzeit aller erfolgreich abgeschlossenen Drucke wird addiert. Pausen und nicht erfasste Zeit werden nicht hinzugerechnet.',
  marathon:'Ein einzelner Druck muss erfolgreich abgeschlossen sein und mindestens die angegebene erfasste Laufzeit erreichen. Mehrere Drucke werden nicht addiert.'
 };
-function pinRule(g,p){if(g.Key==='monthly')return p.Rule;if(g.Key==='secret')return p.Date?(p.Rule||'Geheime Medaille freigeschaltet.'):'Wie du diesen Pin freischaltest, bleibt ein Geheimnis.';const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
+function secretDisplayRule(p){
+ const publicRules={
+  23:['Vitamin Itz','Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen.'],
+  30:['Bankrott','Insgesamt mindestens 1 kg geschätzten Filamentverlust durch Fehldrucke erfassen.'],
+  31:['Die Antwort auf alles','Einen Druck erfolgreich abschließen, dessen vom Slicer geschätzte Druckzeit 42 Minuten beträgt (42:00 bis 42:59).']
+ };
+ const known=publicRules[p.Goal];
+ return known&&known[0]===p.Name?known[1]:(p.Rule||'Geheime Medaille freigeschaltet.');
+}
+function pinRule(g,p){if(g.Key==='monthly')return p.Rule;if(g.Key==='secret')return p.Date?secretDisplayRule(p):'Wie du diesen Pin freischaltest, bleibt ein Geheimnis.';const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
 let showcaseScroll=0,showcaseItems=[];
 async function showcase(){
  modal('Medaillenvitrine','<p class="tiny">Deine Auszeichnungen werden geladen …</p>');$('modal').classList.add('collection');
