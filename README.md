@@ -12,11 +12,52 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 **[Apple Silicon (M-Serie)](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/itzStats-0.6.17-macOS-AppleSilicon.zip)** · **[Intel-Mac](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/itzStats-0.6.17-macOS-Intel.zip)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/SHA256-macOS.txt)
 
-Erste eigenständige macOS-Testversion (Electron-Fenster). ZIP entpacken und itzStats.app in den Programme-Ordner ziehen. Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
+Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
 
 Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.17. Der Buddy steht in der App zur Verfügung; die separate Desktop-Buddy-Einblendung, automatische Updates und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
 
-**Test-Beta:** Die ZIP-Dateien der Beta 1 wurden nach einem Fehler in der App-Signatur ersetzt. Der Ersatzbuild wird nach dem Paketieren ohne zusätzliche App-Signatur veröffentlicht und ist nicht notarisiert. Die Backend-Tests und die Cross-Kompilierung liefen auf Linux. Ob das neu gepackte Programm unter macOS startet, muss noch auf einem Mac geprüft werden.
+### Installation auf dem Mac
+
+1. Lade das passende ZIP oben herunter. Unter ** → Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
+2. Entpacke das ZIP per Doppelklick. Zieh **itzStats.app** im Finder aus „Downloads“ in **Programme**. Wenn du bereits eine ältere Kopie in „Programme“ hast, beende sie zuerst und wähle beim Kopieren **Ersetzen**.
+3. Starte itzStats aus **Programme**. Falls macOS eine Sicherheitsmeldung zeigt, schließe sie und prüfe unter **Systemeinstellungen → Datenschutz & Sicherheit**, ob **Dennoch öffnen** für itzStats angeboten wird.
+
+### Wenn macOS „itzStats ist beschädigt“ meldet
+
+Die Beta ist nicht von Apple notarisiert. Beim bisherigen ZIP war außerdem die Signatur des Electron-Pakets fehlerhaft. Verwende den folgenden Weg nur für das ZIP aus dem [offiziellen itzStats-Release](https://github.com/Wambo-20/itzstats/releases/tag/macos-v0.6.17-beta.1). Vergleiche vorher die SHA256-Prüfsumme des ZIPs mit der Datei `SHA256-macOS.txt` im Release. Tippe dazu `shasum -a 256` mit einem Leerzeichen dahinter ins Terminal, zieh das ZIP ins Fenster und drücke Enter.
+
+Wenn die Prüfsumme stimmt und die App in **Programme** liegt, kopiere den ganzen Block ins Terminal. Er signiert die App und ihre Komponenten lokal neu, prüft die Signatur und entfernt erst danach die Download-Quarantäne für diese Kopie. Er benötigt kein `sudo`.
+
+```bash
+(
+  set -e
+  app="/Applications/itzStats.app"
+  if [ ! -d "$app" ]; then
+    echo "Bitte itzStats.app zuerst in den Ordner Programme ziehen."
+    exit 1
+  fi
+
+  for helper in "Electron Helper.app" "Electron Helper (Plugin).app" \
+    "Electron Helper (Renderer).app" "Electron Helper (GPU).app"; do
+    codesign --force --sign - --preserve-metadata=entitlements \
+      "$app/Contents/Frameworks/$helper"
+  done
+
+  for framework in "Electron Framework" ReactiveObjC Mantle Squirrel; do
+    codesign --force --sign - --preserve-metadata=entitlements \
+      "$app/Contents/Frameworks/$framework.framework/Versions/Current"
+  done
+
+  codesign --force --sign - --preserve-metadata=entitlements "$app"
+  codesign --verify --deep --strict --verbose=2 "$app"
+  if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then
+    xattr -dr com.apple.quarantine "$app"
+  fi
+  open "$app"
+)
+```
+
+Bricht der Block mit einem Fehler ab, teile die letzten Zeilen im [itzStats-Repository](https://github.com/Wambo-20/itzstats/issues). Wenn itzStats startet, kannst du die App künftig direkt aus **Programme** öffnen oder im Dock behalten. Nach einem Austausch der App kann die Freigabe für die neue Kopie erneut nötig sein.
 
 **Linux und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Android Hub stellt seine Weboberfläche nur lokal am Android-Gerät bereit; die macOS-App nutzt stattdessen die sichere Hub-Verbindung.
 
