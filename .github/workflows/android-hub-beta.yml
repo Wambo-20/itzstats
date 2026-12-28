@@ -1,7 +1,7 @@
 name: Android Hub Beta
 on:
   push:
-    branches: [android-hub-beta]
+    branches: [android-hub-beta, 'beta/0.6.16-medaillen']
     paths:
       - 'source/android/**'
       - '.github/workflows/android-hub-beta.yml'
@@ -60,12 +60,12 @@ jobs:
             unzip -l "$apk" | grep -F "lib/$abi/libitzstats.so"
           done
           mkdir -p android-artifact
-          cp "$apk" android-artifact/itzStats-Hub-0.2.2-beta4.apk
+          cp "$apk" android-artifact/itzStats-Hub-0.2.3-beta5.apk
           cd android-artifact
           sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: itzStats-Hub-0.2.2-beta4
+          name: itzStats-Hub-0.2.3-beta5
           path: android-artifact/
           retention-days: 30
           if-no-files-found: error
