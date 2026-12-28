@@ -17,7 +17,7 @@ file="electron-$version-linux-$electron.zip"
 base="https://github.com/electron/electron/releases/download/$version"
 curl -fsSL --retry 3 "$base/SHASUMS256.txt" -o SHASUMS256.txt
 curl -fsSL --retry 3 "$base/$file" -o "$file"
-grep -F "  $file" SHASUMS256.txt | sha256sum -c -
+awk -v f="$file" '$2==f || $2=="*"f {print $1"  "f; n++} END {if(n!=1)exit 1}' SHASUMS256.txt | sha256sum -c -
 pkg="$RUNNER_TEMP/pkg"
 app="$pkg/opt/itzstats"
 mkdir -p "$app" "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/share/applications" "$pkg/usr/share/icons/hicolor/256x256/apps" "$pkg/usr/share/doc/itzstats"

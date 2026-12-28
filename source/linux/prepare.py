@@ -25,6 +25,8 @@ p=stage/'index.html'
 s=p.read_text(encoding='utf-8')
 s=s.replace('Dieser Mac','Dieser PC').replace('solange der Mac läuft','solange Linux läuft').replace('Wenn der Mac ausgeschaltet ist oder schläft','Wenn der PC ausgeschaltet ist oder schläft').replace('auch wenn der Mac aus ist','auch wenn der PC aus ist').replace('macOS','Linux').replace('in Linux erlauben','in Linux erlauben')
 s=replace(s,'Der Buddy zeigt Meldungen in der App an.','Der Buddy zeigt Meldungen in der App und bei minimiertem Fenster als Linux-Benachrichtigung an.')
-s=replace(s,'<button class="wide" onclick="rpc(&quot;updateOpen&quot;)">Linux-Downloads auf GitHub</button>','<button class="wide" onclick="rpc(&quot;updateOpen&quot;)">Linux-Downloads auf GitHub</button><button class="wide" onclick="desktopBuddySettings()">Desktop-Buddy</button>')
+link='<hr><button class="wide" onclick="desktopBuddySettings()">Desktop-Buddy</button>'
+s=replace(s,'id="buddyTest">Buddy testen</button>','id="buddyTest">Buddy testen</button>'+link)
+s=replace(s,'id="remSave">Speichern</button>','id="remSave">Speichern</button>'+link)
 s=s.replace('Automatisch ausgeblendete Meldungen bleiben ungelesen im Buddy. Mehrere Meldungen warten nacheinander.','Anzeigedauer in der App. Die Anzeigedauer der Linux-Benachrichtigungen verwaltet deine Desktopumgebung.')
 p.write_text(s,encoding='utf-8')
