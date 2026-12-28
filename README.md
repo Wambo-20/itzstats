@@ -2,11 +2,11 @@
 
 Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
-itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi-Hubs anzeigen.
+itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.6.15** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.15** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
-**Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Klipper oder Home Assistant.
+**Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
 ## Raspberry Pi Hub
 
@@ -39,6 +39,14 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto.
+
+## Aktuelle Neuerungen (0.6.13 bis 0.6.15)
+
+- **Android Hub (Beta 4):** Ein altes Android-Gerät als lokaler Dauertracker. Unter Windows als eigene Datenquelle auswählen; die Kopplung erfolgt bequem per QR-Code statt Abtippen eines langen Schlüssels.
+- **Windows-Installer:** Installation mit Startmenü-Eintrag, alternativ weiterhin die portable ZIP-Version. Updates der regulären Windows-Version werden in der App angeboten.
+- **PrusaLink:** Unterstützung neuer binärer G-Code-Dateien mit zusätzlichem JSON-Metadatenblock. Verbrauchswerte aus geprüften INI-Metadaten bleiben maßgeblich; kein Abschalten von binärem G-Code nötig. Der automatische Zugriff auf Druckdateien bleibt modell- und firmwareabhängig.
+- **Druckdiagnose:** Technische JSON-Diagnose eines Druckauftrags exportieren; Dateinamen vor dem Teilen prüfen. Verbesserte Bambu-Dateizuordnung und Nachprüfung fehlender Prusa-Verbrauchsdaten.
+- **Desktop-Buddy:** Einstellungen unter Benachrichtigungen, statt separatem Einstellungsbereich.
 
 ## Neu in 0.6.12
 
@@ -86,21 +94,36 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 - H3C
 - P3C
 
-Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren. Prusa und Moonraker befinden sich im experimentellen Support (siehe unten).
+Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren. PrusaLink wird unter anderem auf XL und CORE ONE L+ erprobt, Moonraker bleibt experimentell (siehe unten).
 
 ## PrusaLink (Windows / Home Assistant / NAS, Beta)
 
 Prusa XL und CORE ONE lassen sich experimentell in derselben itzStats-App einrichten: **Drucker → Manuell hinzufügen → Prusa (Beta)**. Benötigt werden die lokale IPv4-Adresse und der PrusaLink-API-Schlüssel, kein Cloudkonto.
 
-Unterstützt werden normaler Text-G-Code und binärer G-Code (.bgcode). itzStats liest Metadaten für Grammmengen, Filamentlänge, Materialtyp, Filamentprofil, Hersteller (falls vorhanden) und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten.
+Unterstützt werden normaler Text-G-Code und binärer G-Code (.bgcode). itzStats liest Metadaten für Grammmengen, Filamentlänge, Materialtyp, Filamentprofil, Hersteller (falls vorhanden) und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten sowie der zusätzliche JSON-Slicer-Block in neueren BGCODE-Dateien.
 
 Seit 0.6.7 ist PrusaLink auch im NAS-Container verfügbar. 0.6.8 berücksichtigt die kurzen USB-Dateinamen und direkten Downloadpfade der PrusaLink-API sowie die langen Anzeigenamen. Im Druckverlauf kann ein abgeschlossener Auftrag ohne Verbrauchsdaten erneut geprüft werden, sofern die ursprüngliche Datei noch vorhanden und eindeutig zuzuordnen ist.
 
-Die Druckzeit und der Status wurden bereits im Praxistest mit einem Prusa XL erfasst. Der USB-Dateidownload und die Materialdaten der aktuellen Beta benötigen weitere Hardwaretests. Je nach Firmware sind Unterschiede möglich. HTTP nur im privaten Netz, kein Portforwarding.
+Druckzeit und Status wurden bereits auf einem Prusa XL erfasst. Beim CORE ONE L+ wurden nach dem BGCODE-Update 0.6.15 auch Verbrauchswerte angezeigt. Der USB-Dateidownload und die Materialdatenerfassung benötigen weiterhin Tests auf unterschiedlichen Geräten und Firmwareversionen. Je nach Firmware sind Unterschiede möglich. HTTP nur im privaten Netz, kein Portforwarding.
 
 ## Moonraker (Home Assistant / Windows, Beta)
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. Moonraker wird derzeit nicht im NAS-Collector unterstützt. HTTP nur im privaten Netz, kein Portforwarding.
+
+## Creality (separater Windows-Test)
+
+**[itzStats Creality Test 01 für Windows x64 herunterladen (EXE)](https://github.com/Wambo-20/itzstats/raw/refs/heads/creality-windows-test/test-downloads/itzStats-Creality-Test-01-x64.exe)** · [SHA256](https://github.com/Wambo-20/itzstats/blob/creality-windows-test/test-downloads/SHA256.txt) · [Test-Quellcode](https://github.com/Wambo-20/itzstats/tree/creality-windows-test)
+
+Experimenteller LAN-Tracker für Ender-3 V3, V3 KE, V3 Plus sowie potenziell K1, K2 und Hi mit Creality-OS-Originalfirmware. **Noch keine Modellfreigabe:** automatisierte Tests sind erfolgreich, echte Drucker müssen erst erprobt werden. Der Ender-3 V3 SE ohne Netzwerk-Erweiterung ist nicht direkt erreichbar.
+
+1. Reguläres itzStats vollständig beenden (auch im Infobereich der Taskleiste).
+2. Test-EXE starten. Drucker → Manuell hinzufügen → Creality (TEST).
+3. Einen Namen und die private IPv4-Adresse des Druckers eingeben. Kein Cloudkonto, kein Root, keine Portfreigabe; die lokale IP möglichst per DHCP-Reservierung festhalten.
+4. Kleinen Druck starten, Fortschritt, Dauer, Abschluss und gemeldete Filamentlänge prüfen. Bei Problemen die Druckdiagnose aus dem Druckverlauf sowie Modell und Firmwareversion teilen; keine persönlichen Dateinamen oder Zugangsdaten veröffentlichen.
+
+Der Test liest den lokalen WebSocket auf Port 9999 und sendet nur Statusabfragen/Heartbeat. Er steuert den Drucker nicht. Erfasst werden beobachtete Druckaufträge, Fortschritt, Druckzeit und, sofern gemeldet, die Filamentlänge in Metern. Gewicht, Materialprofil und nachträgliche Dateiprüfung werden noch nicht unterstützt. Fehlende Werte werden nicht geschätzt. Drucke während ausgeschaltetem PC fehlen; eine Druckerhistorie wird nicht importiert. Die Testversion zeigt Meter und Kilometer mit maximal zwei Nachkommastellen an.
+
+Die EXE ist noch nicht digital signiert, wird **nicht** über das reguläre Update-System verteilt und speichert getrennt unter `%LOCALAPPDATA%\itzStats-Creality-Test`. Kein Autostart, keine automatischen Updates oder Serverkopplung. Bestehende Statistiken bleiben unverändert. Nach dem Hardwaretest entscheiden wir über die reguläre Integration.
 
 ## Anycubic (noch nicht unterstützt)
 
@@ -117,6 +140,8 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 **[itzStats 0.6.15 Beta für Windows herunterladen](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true)**
 
 **[Windows-Installer 0.6.15 herunterladen](downloads/itzStats-0.6.15-Setup-x64.exe?raw=true)**
+
+**Experimentell:** [Creality-Test-EXE (separat, keine reguläre Aktualisierung)](#creality-separater-windows-test).
 
 
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
