@@ -40,7 +40,8 @@ func TestPersonalPrintMarkPreservesOriginal(t *testing.T) {
 	}
 	j.State = "FINISH"
 	_ = save("jobs", j.ID, j)
-	if _, e = setPersonalPrintMark(j.ID, "test"); e == nil {
+	if _, e = setPersonalPrintMark(j.ID, "intentional"); e == nil {
 		t.Fatal("success marked as failure")
 	}
+ if _,e=setPersonalPrintMark(j.ID,"test");e!=nil{t.Fatal(e)};if withPersonalMarks(rows[Job]("jobs"))[0].PersonalLabel!="test"{t.Fatal("missing test flag")}
 }

@@ -38,8 +38,8 @@ func setPersonalPrintMark(id, label string) (string, error) {
 	err := db.Update(func(tx *bolt.Tx) error {
 		jobs := tx.Bucket([]byte("jobs"))
 		var j Job
-		if jobs == nil || json.Unmarshal(jobs.Get([]byte(id)), &j) != nil || j.ID != id || j.State != "FAILED" {
-			return fmt.Errorf("Nur Aufträge mit Fehler oder Abbruch können gekennzeichnet werden")
+		if jobs == nil || json.Unmarshal(jobs.Get([]byte(id)), &j) != nil || j.ID != id || (j.State != "FAILED" && (j.State!="FINISH" || label=="intentional")) {
+			return fmt.Errorf("Kennzeichnung für diesen Druckstatus nicht möglich")
 		}
 		b, e := tx.CreateBucketIfNotExists([]byte(personalMarkBucket))
 		if e != nil {
@@ -71,11 +71,11 @@ func withPersonalMarks(jobs []Job) []Job {
 		for i := range out {
 			j := &out[i]
 			j.PersonalLabel = ""
-			if b == nil || j.State != "FAILED" {
+			if b == nil || (j.State!="FAILED"&&j.State!="FINISH") {
 				continue
 			}
 			var mark PersonalPrintMark
-			if json.Unmarshal(b.Get([]byte(j.ID)), &mark) == nil && mark.ID == j.ID && validPersonalLabel(mark.Label) {
+			if json.Unmarshal(b.Get([]byte(j.ID)), &mark) == nil && mark.ID == j.ID && validPersonalLabel(mark.Label) && (j.State=="FAILED"||mark.Label=="test") {
 				j.PersonalLabel = mark.Label
 			}
 		}

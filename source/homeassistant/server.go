@@ -240,7 +240,7 @@ func request(op string, d Device) (_ any, requestErr error) {
 	case "pinArt":
 		return pinImage(d.Name)
 	case "achievements":
-		return collections(rows[Job]("jobs"), time.Now()), nil
+		return collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), nil
 	case "status":
 		mu.Lock()
 		defer mu.Unlock()
@@ -357,7 +357,7 @@ func monitorServer(stop <-chan struct{}) {
 			break
 		}
 		now := time.Now()
-		fresh := s.advance(jobs, now, p, initial)
+		fresh := s.advance(withPersonalMarks(jobs), now, p, initial)
 		fresh = append(fresh, maintenanceReminders(&s, jobs, now)...)
 		if e := save("notificationState", "state", s); e != nil {
 			log.Print("Meldungen konnten nicht gespeichert werden")

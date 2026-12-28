@@ -23,7 +23,7 @@ func TestAllJokes(t *testing.T) {
 			}
 		}
 	}
-	if n != 75 {
+	if n != 84 {
 		t.Fatal(n)
 	}
 }
@@ -47,7 +47,7 @@ func TestNotificationsPersistent(t *testing.T) {
 	}
 	j2 := Job{State: "FINISH", Last: now.Add(time.Minute).Unix(), Parts: []Material{{Grams: 1100, Meters: 1100}}}
 	a = restored.advance([]Job{j, j2}, now.Add(2*time.Minute), p, false)
-	if len(a) != 3 {
+	if len(a) != 4 {
 		t.Fatal(a)
 	} // distance + weight in lifetime; saved streak
 	if a[len(a)-1].Title != "Serie gerettet!" {

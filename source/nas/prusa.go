@@ -356,6 +356,7 @@ func (w *Watch) prusaMaterial(key, id, task string, detail prusaJob) {
 		return
 	}
 	w.job.Parts = parts
+ w.job.LossPlanGrams=plannedGrams(parts)
  w.job.setFileNozzle(parts)
 	w.job.Note = note
  if pred:=planFromNote(note);pred>0 {w.job.CachePlan=pred}

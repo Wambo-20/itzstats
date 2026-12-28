@@ -450,7 +450,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 	case "pinArt":
 		return pinImage(d.Name)
 	case "achievements":
-		return collections(rows[Job]("jobs"), time.Now()), nil
+		return collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), nil
 	case "reward":
 		return reward(root, d.Name)
 	case "status":

@@ -29,14 +29,14 @@ func TestNewSecretPins(t *testing.T) {
 		jobs = append(jobs, job("black", fmt.Sprint(i), last+int64(i*100), 60, black))
 	}
 	c := secretAwards(jobs, now)
-	if len(c.Pins) != 21 {
+	if len(c.Pins) != 30 {
 		t.Fatal(len(c.Pins))
 	}
 	for _, p := range c.Pins {
 		if p.Goal == 4 {
 			t.Fatal("retired ID reused")
 		}
-		if p.Goal >= 12 && p.Date == 0 {
+		if p.Goal >= 12 && p.Goal <= 22 && p.Date == 0 {
 			t.Fatalf("new pin not earned: %v", p.Goal)
 		}
 	}
@@ -48,7 +48,7 @@ func TestNewSecretPins(t *testing.T) {
 	j := job("a", "unknown", last, 60)
 	j.Partial = true
 	for _, p := range secretAwards([]Job{j}, now).Pins {
-		if p.Goal >= 12 && p.Date != 0 {
+		if p.Goal >= 12 && p.Goal <= 22 && p.Date != 0 {
 			t.Fatal(p)
 		}
 	}

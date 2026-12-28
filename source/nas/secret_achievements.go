@@ -20,7 +20,7 @@ var secretDefinitions = []struct{ Name, Rule string }{
 	{"Urgestein", "Mindestens 365 Kalendertage nach dem ersten erfassten erfolgreichen Druck wieder einen Druck erfolgreich abschließen."},
 	{"Unbelehrbar", "Drei aufeinanderfolgende fehlgeschlagene Drucke mit demselben Modellnamen auf demselben Drucker erfassen."},
 	{"Krümelmonster", "Einen erfolgreichen Druck mit weniger als 1 g Filament abschließen."},
-	{"Quickie", "Einen Druck in weniger als fünf Minuten erfolgreich abschließen."},
+	{"Quickie", "Einen Druck in weniger als zehn Minuten erfolgreich abschließen."},
 	{"Déjà-vu", "Dasselbe Modell erfolgreich auf drei verschiedenen Druckern drucken."},
 	{"Zeitreisender", "Einen Druck im alten Jahr beginnen und im neuen Jahr erfolgreich abschließen."},
 	{"Murphy's Law", "Einen Fehldruck nach mindestens drei erfassten Druckstunden erleben."},
@@ -30,6 +30,15 @@ var secretDefinitions = []struct{ Name, Rule string }{
 	{"Regenbogen", "Zehn verschiedene Filamentfarben an einem Tag erfolgreich verdrucken."},
 	{"Schwarzmaler", "Zehn erfolgreiche Drucke hintereinander ausschließlich mit schwarzem Filament."},
 	{"Einmal alles", "Mit fünf verschiedenen Materialtypen erfolgreich gedruckt haben."},
+	{"Vitamin Itz", "Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen. Ausschließlich `DesignerUserId == 682904995` prüfen; unabhängig von Titel, Modell-ID oder Profil-ID."},
+	{"Stammkunde", "Fünf unterschiedliche Modelle desselben Designers erfolgreich drucken."},
+	{"Schwergewicht", "Bei einem erfolgreichen Druck mindestens 500 g Filament verbrauchen."},
+	{"Dreigängemenü", "An einem Tag drei verschiedene Materialtypen erfolgreich verdrucken."},
+	{"Läuft bei dir", "25 erfolgreiche reguläre Drucke hintereinander abschließen. Fehldrucke und Testdrucke unterbrechen die Serie."},
+	{"Glückspilz", "An einem Freitag, dem 13., einen Druck erfolgreich abschließen."},
+	{"Happy Birthday", "Am 20. August einen Druck erfolgreich abschließen (Geburtstag von Itz)."},
+	{"Bankrott", "Insgesamt mindestens 1 kg geschätzten Filamentverlust durch Fehldrucke erfassen. Pro Fehldruck: Slicer-Sollverbrauch in Gramm × letzter bekannter Druckfortschritt / 100. Nur Fehldrucke mit bekannten plausiblen Werten zählen; keine doppelte Erfassung."},
+	{"Die Antwort auf alles", "Einen Druck erfolgreich abschließen, dessen im G-Code hinterlegte geschätzte Gesamtdruckzeit 42 Minuten beträgt (42:00 bis 42:59). Nicht anhand der tatsächlichen Laufzeit prüfen."},
 }
 var secretQuotes = [][]string{
 	{"Andere zählen Schafe. Du zählst Schichten.", "Nachts um drei noch drucken. Ganz normales Verhalten.", "Schlaf ist was für Leute ohne 3D-Drucker.", "Dein Drucker hat offenbar andere Öffnungszeiten als du."},
@@ -53,10 +62,19 @@ var secretQuotes = [][]string{
 	{"Dein Filamentregal hat Konfetti gemacht.", "Einmal durch die Farbpalette, bitte. Die Rechnung ignorieren wir.", "Dezent ist heute ausgefallen.", "Dein Drucker hat heute mehr Farben gesehen als dein Kleiderschrank."},
 	{"Du hast alle Farben gekauft, um dann doch Schwarz zu drucken.", "Dunkelmodus jetzt auch im Filamentregal.", "Schwarz ist keine Phase. Das ist deine gesamte Farbberatung.", "Henry Ford wäre stolz auf dich."},
 	{"Du bestellst Filament offenbar nach dem Alphabet.", "Einmal die Speisekarte rauf und runter, bitte.", "Dein Drucker ist Allesfresser. Genau wie du.", "Andere haben einen Weinkeller. Du hast ein Filamentlager."},
+	{"Ein Itz-Modell gedruckt. Jetzt bist du offiziell Teil des Problems.", "Du gibst mir Reichweite und ich dir Platzprobleme. Fairer Deal.", "Na endlich. Hat ja gedauert, bis du was Vernünftiges druckst.", "Du hast guten Geschmack. Sag ich jetzt einfach mal ganz unbescheiden."},
+	{"Fünf Modelle. Willst du den Designer heiraten oder was?", "Dein Lieblingsdesigner schuldet dir langsam einen Döner.", "Das ist keine Fanliebe mehr. Das grenzt an Stalking.", "Sag mal, ist deine Download-Taste festgeklemmt?"},
+	{"Ein halbes Kilo Kunststoff. Was zum Teufel hast du da gedruckt?", "Die Spule hat sämtliche Lebensenergie verloren.", "Bitte sag mir, dass das Ding nicht nur im Schrank verstaubt.", "Das Teil braucht wahrscheinlich einen eigenen Stellplatz."},
+	{"Drei Materialien. Heute hat der Extruder richtig einen reingelangt.", "Chefkoch, dein Menü besteht aus geschmolzenem Kunststoff.", "Hat dein Hotend überhaupt noch Platz für Nachtisch?", "Dein Filamentregal ist offenbar als Buffet gedacht."},
+	{"25 Drucke ohne Fehlschlag. Hast du heimlich den Druckergott bestochen?", "Geht doch, du Sack! Und jetzt bloß nichts anfassen.", "Selbst dein Drucker ist überrascht, dass du es nicht verkackt hast.", "Bitte einmal kalibrieren. Dein Ego, nicht den Drucker."},
+	{"Freitag der 13. und alles hält. Das ist schon fast Hexerei.", "Murphy war heute offenbar im Urlaub.", "Geh einen Lottoschein kaufen. Jetzt sofort.", "Glück gehabt. Dein Druckbett hat den Kalender nicht gelesen."},
+	{"Itz hat Geburtstag. Wo bleibt meine verdammte Torte?", "Du hast mir tatsächlich etwas gedruckt. Ich tu einfach so, als wäre es für mich.", "Ein Geschenk hätte es auch getan. Meine Adresse kriegst du trotzdem nicht.", "Herzlichen Glückwunsch an mich. Du bekommst den Pin, ich die Falten."},
+	{"Ein Kilo für die Tonne. Deine Müllabfuhr schickt dir bald eine Dankeskarte.", "Du hast gerade eine komplette Rolle Lehrgeld bezahlt.", "Dein Filament hat sich für eine Karriere als Sondermüll entschieden.", "Finanzielle Fehlentscheidungen lassen sich offenbar auch in Schichten aufbauen."},
+	{"42 Minuten. Dein Slicer ist philosophisch weiter als du.", "Das Universum hat gesprochen. Bitte nicht neu slicen.", "Pack dein Handtuch ein. Wir sind hier fertig.", "Der Sinn des Lebens steht offenbar im G-Code. Na dann."},
 }
 
 // Retired ID 4 remains reserved; existing notification identities never move.
-var secretIDs = []int{1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}
+var secretIDs = []int{1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
 
 func secretAwards(jobs []Job, now time.Time) Category {
 	c := Category{Key: "secret", Title: "Geheime Medaillen", Unit: "Pin"}
@@ -173,7 +191,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 			if knownWeight && grams > 0 && grams < 1 {
 				unlock(12, j.Last)
 			}
-			if timed && j.Seconds < 300 {
+			if timed && j.Seconds < 600 {
 				unlock(13, j.Last)
 			}
 			if name != "" && name != "druckauftrag" && j.SN != "" {
@@ -299,5 +317,6 @@ func secretAwards(jobs []Job, now time.Time) Category {
 		sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
 		unlock(2, times[2])
 	}
+	newSecretAwards(sortJobs, now, unlock)
 	return c
 }

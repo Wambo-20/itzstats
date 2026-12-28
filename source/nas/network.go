@@ -306,7 +306,7 @@ func (w *Watch) record(b []byte, code string) {
 	if len(j.Parts) > 0 || j.File == "" && j.Name == "Druckauftrag" {
 		return
 	}
-	if w.fetching != j.ID || (j.State == "FINISH" && before != "FINISH") {
+	if w.fetching != j.ID || ((j.State == "FINISH" || j.State=="FAILED") && before != j.State) {
 		w.attempt = 0
 		w.fetching = j.ID
 	}
@@ -360,14 +360,15 @@ func (w *Watch) record(b []byte, code string) {
 					return
 				}
 				event(w.d.Name + " · " + note)
-				old.Parts = parts
- old.setFileNozzle(parts)
+				if x.State!="FINISH" {
+ if len(parts)>0&&validMD5(x.MD5)&&strings.Contains(note,"Prüfsumme · Sollverbrauch"){if n:=plannedGrams(parts);n>0{old.LossPlanGrams=n}}
+ } else {old.Parts=parts;old.setFileNozzle(parts)}
  if pred:=planFromNote(note);pred>0{old.CachePlan=pred}
 				old.Note = note
 				save("jobs", old.ID, old)
 				if w.job.ID == old.ID {
 					w.job = old
-					if len(parts) > 0 {
+					if len(parts) > 0 && x.State=="FINISH" {
 						w.s.Files = "Verbrauch erfasst"
 					} else {
 						w.s.Files = note

@@ -5,15 +5,19 @@ import (
 	"encoding/base64"
 	"fmt"
 	"sort"
+ "strings"
 	"time"
 )
 
-//go:embed pins/*.jpg pins/secret*.webp
+//go:embed pins/*.jpg pins/secret*.webp pins/*.png
 var pinArt embed.FS
 
 type Pin struct {
 	Goal, Value float64
 	Date        int64
+ Target float64 `json:",omitempty"`
+ End int64 `json:",omitempty"`
+ Unit string `json:",omitempty"`
 	Name string `json:",omitempty"`
 	Rule string `json:",omitempty"`
 }
@@ -41,7 +45,10 @@ var goals = []goalSet{
 }
 
 func pinImage(key string) (string, error) {
-	if key == "secret" || key == "secretnew" {
+	if strings.HasPrefix(key,"secret-") || strings.HasPrefix(key,"monthly-") {
+  for _, prefix:=range []string{"secret-","monthly-"} { for i:=1;i<=31;i++ {if key==fmt.Sprintf("%s%d",prefix,i) && ((prefix=="secret-"&&i>=23)||(prefix=="monthly-"&&i<=13)){b,e:=pinArt.ReadFile("pins/"+key+".png");if e!=nil{return "",e};return "data:image/png;base64,"+base64.StdEncoding.EncodeToString(b),nil}}};return "",fmt.Errorf("Kategorie unbekannt")
+ }
+ if key == "secret" || key == "secretnew" {
 		b, e := pinArt.ReadFile("pins/"+key+".webp")
 		if e != nil { return "", e }
 		return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
@@ -86,6 +93,7 @@ func collections(jobs []Job, t time.Time) []Collection {
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Last < sorted[j].Last })
 	out := []Collection{}
 	for _, year := range yy {
+ if year==0 {out=append(out, monthlyCollection(sorted,t))}
 		c := Collection{Year: year}
 		vals := make([]float64, len(goals))
 		for _, g := range goals {

@@ -1,5 +1,13 @@
 # itzStats Versionshistorie
 
+## 0.6.16 (in Vorbereitung)
+
+- 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins plus Jahresmeister. Bestehende Pin-IDs bleiben erhalten.
+- Monatliche Aufgaben und Fortschritt getrennt von Jahreskollektion und Lebenswerk. Buddy meldet neue Herausforderungen einmal pro Monat.
+- MakerWorld-Designer und Modell-IDs aus eindeutig zugeordneten 3MF-Druckdateien; Profil-Ersteller bleiben separat. Testdrucke können auch bei erfolgreichen Aufträgen gekennzeichnet werden.
+- Filamentlänge maximal zwei Nachkommastellen; Verbrauchsdaten bleiben unverändert. Unbekannte Materialwerte werden nicht ergänzt oder erfunden.
+- Für Windows, Home Assistant, NAS und Android Hub vorgesehen. Der separate Creality-Test bleibt experimentell. Hardwaretests und Freigabe stehen noch aus.
+
 ## 0.6.15
 
 - PrusaLink: BGCODE-Dateien mit zusätzlichem JSON-Slicer-Metadatenblock werden unterstützt. Die geprüften INI-Verbrauchswerte bleiben maßgeblich; beschädigte oder widersprüchliche Blöcke werden weiterhin abgelehnt.

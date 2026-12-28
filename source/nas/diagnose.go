@@ -142,7 +142,9 @@ func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
   head:=data[:min(len(data),128<<10)];parts=tagFilament(tagNozzle(header(head),headerNozzles(data)),readFilamentMetadata(bytes.NewReader(data)));pred=headerPlan(head);note="G-Code"
  }else{
   c,_:=cacheEntry(data,p,0);pred=cachePrediction(c,j);parts,note=usage(data,j)
+ if len(parts)>0&&parts[0].MakerWorld==nil{for _,a:=range c.Plates {if len(a)>0&&a[0].MakerWorld!=nil {parts[0].MakerWorld=a[0].MakerWorld;break}}}
  }
+ if hash && (active(j.State)||j.State=="FAILED") && len(parts)>0 {return parts,withPlan("FTPS · Prüfsumme · Sollverbrauch",pred),nil}
  if why:=filePlanCheck(j,pred,hash);why!=""{return nil,withPlan(why,pred),nil}
  if len(parts)==0{return nil,"Datei ohne Verbrauchswerte",nil}
  return parts,withPlan(note,pred),nil

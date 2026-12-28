@@ -6,6 +6,8 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 **Aktuelle Beta: 0.6.15** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
+**In Vorbereitung (0.6.16):** 30 geheime Medaillen, zwölf monatliche Herausforderungen für 2027 und eine zusätzliche Jahresmeister-Medaille. Die neue Version befindet sich noch in Prüfung. Die aktuell veröffentlichten Downloads bleiben unverändert.
+
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
 ## Raspberry Pi Hub

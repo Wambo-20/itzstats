@@ -20,6 +20,7 @@ type Device struct {
 	HistorySince                                                    int64
 }
 type Material struct {
+ MakerWorld *MakerWorldMetadata `json:",omitempty" xml:"-"`
  Profile string `json:",omitempty" xml:"-"`
  Vendor string `json:",omitempty" xml:"-"`
  PrusaPlan int64 `json:"-" xml:"-"`
@@ -31,6 +32,8 @@ type Material struct {
 	ID     string  `xml:"id,attr"`
 }
 type Job struct {
+ MakerWorld *MakerWorldMetadata `json:",omitempty"`
+ LossPlanGrams float64 `json:",omitempty"`
  PersonalLabel string `json:",omitempty"`
  PreparationSeconds int64 `json:",omitempty"`
  NozzlePlan string `json:",omitempty"`
@@ -205,7 +208,8 @@ func parse3mf(data []byte, plate string) ([]Material, error) {
 					}
 				}
 				if len(valid) > 0 {
-					return valid, nil
+					valid[0].MakerWorld=makerWorldMetadata(z)
+ return valid, nil
 				}
  if knownZero{return zeroMaterial(),nil}
 			}

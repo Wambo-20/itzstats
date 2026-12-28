@@ -88,7 +88,8 @@ func cacheEntry(data []byte, name string, t int64) (CacheEntry, error) {
 	}
 	for p := range plates {
 		if a, _ := usage(data, Job{Plate: p}); len(a) > 0 {
-			c.Plates[p] = a
+			if a[0].MakerWorld==nil{a[0].MakerWorld=makerWorldMetadata(z)}
+ c.Plates[p] = a
 		}
 	}
 	if len(c.Plates) == 0 {
@@ -359,7 +360,7 @@ func cacheLoop(root string, stop <-chan struct{}) {
 			if strings.HasPrefix(previous.SN, "MOON") || strings.HasPrefix(previous.SN, "PRUSA") {
 				continue
 			}
-			if (len(previous.Parts) > 0 && previous.NozzlePlan!="") || (!active(previous.State) && previous.State != "FINISH") || now()-previous.Last > 14*86400 {
+			if (previous.State=="FAILED"&&previous.LossPlanGrams>0)||(len(previous.Parts) > 0 && previous.NozzlePlan!="" && jobMakerWorld(previous)!=nil) || (!active(previous.State) && previous.State != "FINISH" && previous.State!="FAILED") || now()-previous.Last > 14*86400 {
 				continue
 			}
 			mu.Lock()
@@ -367,10 +368,12 @@ func cacheLoop(root string, stop <-chan struct{}) {
 			if w := fleet[j.SN]; w != nil && w.job.ID == j.ID {
 				j = w.job
 			}
-			if j.ID!="" && len(j.Parts)>0 && j.NozzlePlan=="" && j.State=="FINISH" {
+			if j.ID!="" && j.State=="FAILED" && j.LossPlanGrams==0 {
+ if g:=confirmedLossPlan(j,entries);g>0{j.LossPlanGrams=g;_ = save("jobs",j.ID,j);if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
+ } else if j.ID!="" && len(j.Parts)>0 && (j.NozzlePlan==""||jobMakerWorld(j)==nil) && j.State=="FINISH" {
     if a,_,_:=cacheMatch(j,entries);len(a)>0 {
      j.setFileNozzle(a)
-     if j.NozzlePlan!=""&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
+     if (j.NozzlePlan!=""||jobMakerWorld(j)!=nil)&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
     }
    } else if j.ID != "" && len(j.Parts) == 0 && (active(j.State) || j.State == "FINISH") {
 				a, n, p := cacheMatch(j, entries)

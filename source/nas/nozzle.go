@@ -160,6 +160,7 @@ func tagNozzle(parts []Material, n string) []Material {
 	return parts
 }
 func (j *Job) setFileNozzle(parts []Material) {
+ for _,p:=range parts{if p.MakerWorld!=nil {j.MakerWorld=p.MakerWorld;break}}
 	var n string
 	for _, p := range parts {
 		n = mergeNozzles(n, p.NozzlePlan)

@@ -98,6 +98,7 @@ func validTone(s string) string {
 }
 func awardText(g Category, i int, tone string) string {
 	p := g.Pins[i]
+ if g.Key=="monthly"{if validTone(tone)=="sachlich"{return p.Name+": "+p.Rule};return monthlyQuotes[i][0]}
 	if g.Key == "secret" {
 		if validTone(tone) == "sachlich" {return secretDefinitions[i].Name + ": " + secretDefinitions[i].Rule}
 		return secretQuotes[i][rand.Intn(len(secretQuotes[i]))]
@@ -160,7 +161,7 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 					order = append(order, group)
 				}
 				scope := "Lebenswerk"
-				if c.Year != 0 {
+				if c.Year == -2027 {scope="2027"} else if c.Year != 0 {
 					scope = fmt.Sprint(c.Year)
 				}
 				v.scopes = append(v.scopes, scope)
@@ -171,13 +172,15 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	for _, k := range order {
 		v := found[k]
 		pin := v.g.Pins[v.i]
-		if v.g.Key == "secret" {
+		if v.g.Key=="monthly"{fresh=append(fresh,Notification{"Monatliche Herausforderung · "+pin.Name+" (2027)",awardText(v.g,v.i,p.Tone),t.Unix()});continue}
+ if v.g.Key == "secret" {
 			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i,p.Tone), t.Unix()})
 			continue
 		}
 		fresh = append(fresh, Notification{fmt.Sprintf("%s · %g %s (%s)", v.g.Title, pin.Goal, v.g.Unit, strings.Join(v.scopes, " / ")), awardText(v.g, v.i, p.Tone), t.Unix()})
 	}
-	today := t.Format("2006-01-02")
+	if p.Enabled&&t.Year()==2027{key:=fmt.Sprintf("monthly-start/2027/%02d",t.Month());if !s.Seen[key]{s.Seen[key]=true;d:=monthlyDefinitions[int(t.Month())-1];fresh=append(fresh,Notification{"Neue Monatsherausforderung · "+d.Name,d.Rule,t.Unix()})}}
+ today := t.Format("2006-01-02")
 	yesterday := t.AddDate(0, 0, -1).Format("2006-01-02")
 	if p.Enabled && !initial && s.Reminder.Day != "" && s.Resolved != s.Reminder.Day {
 		mark := s.Reminder.Day

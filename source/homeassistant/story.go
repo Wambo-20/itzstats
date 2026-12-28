@@ -64,5 +64,6 @@ func storyQuotes() map[string][][]string {
 		}
 	}
 	out["secret"] = secretQuotes
+ out["monthly"]=monthlyQuotes
 	return out
 }

@@ -16,10 +16,10 @@ func TestCollectionsAnnualLifetime(t *testing.T) {
 		{State: "FINISH", Last: finish(2027, 1, 3), Seconds: 43200, Partial: true, Parts: []Material{{Grams: 600, Meters: 600}}},
 	}
 	c := collections(jobs, time.Unix(finish(2027, 1, 4), 0).In(loc))
-	if len(c) != 2 || c[0].Year != 2027 || c[1].Year != 0 || c[0].Total != 48 || c[1].Total != 75 {
+	if len(c) != 3 || c[0].Year != 2027 || c[2].Year != 0 || c[0].Total != 48 || c[2].Total != 84 {
 		t.Fatal(c)
 	}
-	if c[1].Categories[0].Pins[0].Date != finish(2027, 1, 1) {
+	if c[2].Categories[0].Pins[0].Date != finish(2027, 1, 1) {
 		t.Fatal("cross-year streak")
 	}
 	if c[0].Categories[0].Pins[0].Date != 0 {
@@ -96,7 +96,7 @@ func TestFirstOfficialCollection(t *testing.T) {
 	now := time.Date(2026, 12, 31, 15, 0, 0, 0, time.UTC)
 	job := Job{State: "FINISH", Last: now.Unix()}
 	c := collections([]Job{job}, now)
-	if len(c) != 2 || c[0].Year != 2027 || c[0].Earned != 0 || c[1].Year != 0 || c[1].Earned != 1 {
+	if len(c) != 3 || c[0].Year != 2027 || c[0].Earned != 0 || c[2].Year != 0 || c[2].Earned != 1 {
 		t.Fatal(c)
 	}
 	next := now.AddDate(0, 0, 1)
