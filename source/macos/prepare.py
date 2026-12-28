@@ -17,6 +17,8 @@ for name in ('green_windows.go','hub_admin_windows.go','buddy_windows.go'):
 for name in ('hub_admin_windows_test.go',):
     shutil.copyfile(src/name,stage/name.replace('_windows','_darwin'))
 shutil.copyfile(Path(__file__).with_name('main.go'),stage/'main_darwin.go')
+shutil.copyfile(Path(__file__).with_name('desktop_update.go'),stage/'desktop_update.go')
+shutil.copyfile(Path(__file__).with_name('desktop_update_test.go'),stage/'desktop_update_test.go')
 def replace(s,a,b):
     if a not in s: raise RuntimeError(f"Expected platform fragment missing: {a[:80]}")
     return s.replace(a,b)
@@ -45,7 +47,9 @@ html=replace(html,'<label><input id="auto" type="checkbox" \'+(state.auto?\'chec
 html=replace(html,"$('auto').onchange=async e=>{e.target.checked=await rpc('auto',{Name:e.target.checked?'on':'off'})};","")
 html=replace(html,'<hr><button class="wide" onclick="desktopBuddySettings()">Desktop-Buddy</button>','')
 html=replace(html,'Der Buddy zeigt neue Meldungen auch bei geschlossenem Windows-Fenster an.','Der Buddy zeigt Meldungen in der App an.')
-html=replace(html,'<button class="wide" onclick="checkUpdate(true)">Nach Updates suchen</button>','<button class="wide" onclick="rpc(&quot;updateOpen&quot;)">macOS-Downloads auf GitHub</button>')
-html=replace(html,"checkUpdate();setInterval(()=>checkUpdate(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});","")
 html=html.replace('Windows lokal','macOS lokal').replace('Windows: ','macOS: ').replace('Dieser PC','Dieser Mac').replace('solange Windows läuft','solange der Mac läuft').replace('Wenn der PC ausgeschaltet ist','Wenn der Mac ausgeschaltet ist oder schläft').replace('auch wenn Windows aus ist','auch wenn der Mac aus ist').replace('Bei Bedarf itzStats in der Windows-Firewall für private Netzwerke zulassen.','Bei Bedarf den Zugriff auf das lokale Netzwerk in macOS erlauben.')
+html=replace(html,'itzStats lädt das Paket von GitHub, prüft die SHA256-Prüfsumme und startet neu. Die Beta kann weiterhin unsigniert sein. Deine Druckdaten bleiben erhalten. Während des Neustarts ist die lokale Erfassung kurz unterbrochen.','itzStats lädt das passende Paket von GitHub und prüft die SHA256-Prüfsumme. Installiere es anschließend über dein Betriebssystem. Die Beta kann weiterhin unsigniert sein. Beende itzStats erst nach Abschluss laufender Drucke.')
+html=replace(html,'Jetzt herunterladen und installieren','Geprüftes Update herunterladen')
+html=replace(html,'itzStats startet anschließend automatisch neu. Bitte nicht beenden.','Die Erfassung läuft weiter. Bitte die App nicht beenden, bis der Download abgeschlossen ist.')
+html=replace(html,"try{await rpc('updateInstall',{Name:version})}","try{const path=await rpc('updateInstall',{Name:version});modal('Update heruntergeladen','<p>SHA256-Prüfsumme bestätigt.</p><p class=\"tiny\">'+esc(path)+'</p><p>Beende itzStats nach laufenden Drucken und installiere das Paket über dein Betriebssystem. Deine lokale Statistik bleibt im Benutzerordner.</p><button class=\"wide\" onclick=\"rpc(&quot;updateFolder&quot;)\">Downloadordner öffnen</button>')}")
 (stage/'index.html').write_text(html,encoding='utf-8')

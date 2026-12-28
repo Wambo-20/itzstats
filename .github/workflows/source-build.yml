@@ -94,3 +94,17 @@ jobs:
           name: itzStats-Windows-Setup
           path: ${{ runner.temp }}/itzstats-installer/
           if-no-files-found: error
+  desktop-updater:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+          cache-dependency-path: source/windows/go.sum
+      - name: Test staged desktop update core
+        run: |
+          python3 source/linux/prepare.py "$RUNNER_TEMP/desktop-update-test"
+          cd "$RUNNER_TEMP/desktop-update-test"
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -o "$RUNNER_TEMP/itzstats-update-test" .
