@@ -1,10 +1,5 @@
 name: Build and publish macOS beta
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'source/macos/**'
-      - '.github/workflows/macos-beta.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,118 @@
+name: Package macOS beta without Mac runner
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'source/macos/electron/**'
+      - '.github/workflows/macos-linux-beta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-beta
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {arch: arm64, electron: arm64, label: AppleSilicon}
+          - {arch: amd64, electron: x64, label: Intel}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.6'
+          cache-dependency-path: source/windows/go.sum
+      - name: Cross-build and test shared tracker
+        run: |
+          set -eu
+          python3 source/macos/prepare.py "$RUNNER_TEMP/mac-core"
+          (cd "$RUNNER_TEMP/mac-core" && CGO_ENABLED=0 GOOS=darwin GOARCH=${{ matrix.arch }} go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/itzstats-core" .)
+          file "$RUNNER_TEMP/itzstats-core"
+          if [ "${{ matrix.arch }}" = amd64 ]; then
+            cp -a "$RUNNER_TEMP/mac-core" "$RUNNER_TEMP/linux-test"
+            cd "$RUNNER_TEMP/linux-test"
+            for f in *_darwin*.go; do mv "$f" "${f/_darwin/_linux}"; done
+            go test ./...
+            go build -o "$RUNNER_TEMP/linux-core" .
+            cd "$GITHUB_WORKSPACE"
+            python3 source/macos/smoke.py "$RUNNER_TEMP/linux-core"
+          fi
+      - name: Fetch verified official Electron app
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          version=v45.8.2
+          file="electron-$version-darwin-${{ matrix.electron }}.zip"
+          base="https://github.com/electron/electron/releases/download/$version"
+          curl -fsSL --retry 3 "$base/SHASUMS256.txt" -o electron-sums.txt
+          curl -fsSL --retry 3 "$base/$file" -o "$file"
+          grep " $file$" electron-sums.txt | sha256sum -c -
+          mkdir electron
+          unzip -q "$file" -d electron
+          mv electron/Electron.app electron/itzStats.app
+      - name: Bundle and ad-hoc sign macOS application
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          tool=apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
+          base=https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0
+          curl -fsSL --retry 3 "$base/$tool" -o "$tool"
+          curl -fsSL --retry 3 "$base/$tool.sha256" -o "$tool.sha256"
+          printf '%s  %s\n' "$(tr -d '\r\n' < "$tool.sha256")" "$tool" | sha256sum -c -
+          tar -xzf "$tool"
+          codesign="$(find "$RUNNER_TEMP" -type f -name rcodesign -print -quit)"
+          test -x "$codesign"
+          cd "$GITHUB_WORKSPACE"
+          python3 source/macos/icon.py source/windows/app.ico "$RUNNER_TEMP/icon.png"
+          # Convert the existing logo to a 128px icon image for the ICNS container.
+          python3 -m pip install --quiet Pillow==11.3.0
+          python3 -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGBA').resize((128,128),Image.Resampling.LANCZOS).save(p)" "$RUNNER_TEMP/icon.png"
+          python3 source/macos/electron/package.py "$RUNNER_TEMP/electron/itzStats.app" "$RUNNER_TEMP/itzstats-core" "$RUNNER_TEMP/icon.png"
+          "$codesign" sign "$RUNNER_TEMP/electron/itzStats.app"
+          mkdir "$RUNNER_TEMP/mac-dist"
+          cd "$RUNNER_TEMP/electron"
+          zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.17-macOS-${{ matrix.label }}.zip" itzStats.app
+          unzip -tq "$RUNNER_TEMP/mac-dist/itzStats-0.6.17-macOS-${{ matrix.label }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-${{ matrix.label }}
+          path: ${{ runner.temp }}/mac-dist/*.zip
+          if-no-files-found: error
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: macOS-*
+          merge-multiple: true
+          path: /tmp/mac-dist
+      - name: Publish beta release and download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          (cd /tmp/mac-dist && sha256sum *.zip > SHA256-macOS.txt)
+          tag=macos-v0.6.17-beta.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" /tmp/mac-dist/* --clobber
+          else
+            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 1" --notes "Erste macOS Test-Beta mit Apple Silicon und Intel. Lokaler Tracker, sichere Hub-Verbindungen, Medaillen und Druckstatistik. Electron-Fenster, ad-hoc signiert und nicht notarisiert. Automatisierter Core-Test auf Linux und Darwin-Cross-Builds; echte Mac- und Druckertests stehen aus."
+          fi
+          git pull --ff-only origin main
+          python3 source/macos/electron/publish_readme.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Document downloadable macOS Beta 1 packages"
+          git push origin HEAD:main

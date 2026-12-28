@@ -1,7 +1,7 @@
 import json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 with tempfile.TemporaryDirectory() as home:
-    env=dict(os.environ, HOME=home)
+    env=dict(os.environ, HOME=home, XDG_CONFIG_HOME=home)
     binary=sys.argv[1]
     class Core:
         def __enter__(self):
@@ -37,5 +37,6 @@ with tempfile.TemporaryDirectory() as home:
         assert c.call('sourceInfo')['Mode']=='local'
         assert c.call('status')['version']=='0.6.17'
         assert c.call('achievements')
-    assert (Path(home)/'Library'/'Application Support'/'itzStats'/'statistik.db').exists()
-    print('macOS local core, source selection, achievements and export smoke test passed')
+    config=Path(home)/'Library'/'Application Support' if sys.platform=='darwin' else Path(home)
+    assert (config/'itzStats'/'statistik.db').exists()
+    print('Local core, source selection and achievements smoke test passed')
