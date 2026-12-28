@@ -64,3 +64,7 @@ Die Datenbank, Zugangsdaten, Kopplung und TLS-Identität werden nicht absichtlic
 verändert. Neue Versionen können unter Einstellungen → Nach Updates suchen
 geprüft werden. Diese Aktualisierung ist eine Beta und wurde noch nicht auf
 echter Zero-W-Hardware validiert.
+
+## Änderungen in 0.1.2
+
+Die Medaillen-Reiter haben keinen rechteckigen Außenschatten mehr. Technische Prüfhinweise in Freischaltbeschreibungen wurden entfernt; Freischaltlogik und bereits erreichte Pins bleiben unverändert.

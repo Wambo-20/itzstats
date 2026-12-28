@@ -3,11 +3,11 @@ android {
     namespace 'de.itzdruckt.itzstats.hub'
     compileSdk 35
     defaultConfig {
-        applicationId 'de.itzdruckt.itzstats.hub.beta6'
+        applicationId 'de.itzdruckt.itzstats.hub.beta7'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.2.4-beta6'
+        versionCode 7
+        versionName '0.2.4-beta7'
     }
     packaging {
         jniLibs {

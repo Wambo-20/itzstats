@@ -2,14 +2,14 @@ from pathlib import Path
 p=Path('README.md')
 s=p.read_text(encoding='utf-8')
 guide = Path('source/macos/electron/INSTALLATION-macOS.md').read_text(encoding='utf-8').strip()
-base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.18-beta.1/'
+base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.19-beta.1/'
 section=f"""## macOS (Beta)
 
-**[Apple Silicon (M-Serie)]({base}itzStats-0.6.18-macOS-AppleSilicon.zip)** · **[Intel-Mac]({base}itzStats-0.6.18-macOS-Intel.zip)** · [SHA256-Prüfsummen]({base}SHA256-macOS.txt)
+**[Apple Silicon (M-Serie)]({base}itzStats-0.6.19-macOS-AppleSilicon.zip)** · **[Intel-Mac]({base}itzStats-0.6.19-macOS-Intel.zip)** · [SHA256-Prüfsummen]({base}SHA256-macOS.txt)
 
 Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
 
-Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.18. Der Buddy steht in der App zur Verfügung; Updateprüfung und SHA256-geprüfter Download sind integriert; Installation über das Betriebssystem. Die separate Desktop-Buddy-Einblendung und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
+Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.19. Der Buddy steht in der App zur Verfügung; Updateprüfung und SHA256-geprüfter Download sind integriert; Installation über das Betriebssystem. Die separate Desktop-Buddy-Einblendung und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
 
 {guide}
 

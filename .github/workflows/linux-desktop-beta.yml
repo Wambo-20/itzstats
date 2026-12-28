@@ -52,12 +52,12 @@ jobs:
         run: |
           set -eu
           (cd /tmp/linux-dist && sha256sum *.deb > SHA256-Linux.txt)
-          tag=linux-v0.6.18-beta.1
+          tag=linux-v0.6.19-beta.1
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" /tmp/linux-dist/* --clobber
             gh release edit "$tag" --notes-file source/linux/INSTALLATION.md
           else
-            gh release create "$tag" /tmp/linux-dist/* --prerelease --title "itzStats 0.6.18 Linux Beta 1" --notes-file source/linux/INSTALLATION.md
+            gh release create "$tag" /tmp/linux-dist/* --prerelease --title "itzStats 0.6.19 Linux Beta 1" --notes-file source/linux/INSTALLATION.md
           fi
           git pull --ff-only origin main
           python3 source/linux/publish_readme.py
