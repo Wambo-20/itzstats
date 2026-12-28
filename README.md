@@ -4,11 +4,21 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.6.17** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.17** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
-**macOS und Linux:** Eine native Desktop-App ist nicht erforderlich, wenn eine itzStats-Weboberfläche im Heimnetz erreichbar ist (z. B. beim Raspberry Pi Hub). Ab macOS Sonoma 14 lässt sich die Oberfläche in Safari über „Ablage → Zum Dock hinzufügen“ als eigene Web-App mit Dock-Symbol und separatem Fenster speichern. [Apple-Anleitung](https://support.apple.com/de-de/104996). Unter Linux ist der Zugriff über den Browser möglich. Die Datenerfassung läuft weiterhin auf dem jeweiligen Server. Der Android Hub stellt seine Weboberfläche derzeit nur auf dem Android-Gerät selbst bereit; ein sicherer Browserzugriff aus dem Heimnetz ist dafür noch erforderlich.
+## macOS (Beta)
+
+**[Apple Silicon (M-Serie)](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/itzStats-0.6.17-macOS-AppleSilicon.zip)** · **[Intel-Mac](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/itzStats-0.6.17-macOS-Intel.zip)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/SHA256-macOS.txt)
+
+Erste eigenständige macOS-Testversion (Electron-Fenster). ZIP entpacken und itzStats.app in den Programme-Ordner ziehen. Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
+
+Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.17. Der Buddy steht in der App zur Verfügung; die separate Desktop-Buddy-Einblendung, automatische Updates und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
+
+**Test-Beta:** ad-hoc signiert, nicht mit Apple-Developer-Zertifikat signiert und nicht notarisiert. Beim Öffnen kann macOS warnen. Die Backend-Tests und die Cross-Kompilierung wurden auf Linux durchgeführt. Die App wurde noch nicht auf einem echten Mac mit Druckern getestet. Nutzung auf eigene Verantwortung; Prüfsummen und Quelle prüfen.
+
+**Linux und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Android Hub stellt seine Weboberfläche nur lokal am Android-Gerät bereit; die macOS-App nutzt stattdessen die sichere Hub-Verbindung.
 
 ## Raspberry Pi Hub
 
