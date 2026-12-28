@@ -23,6 +23,7 @@ def replace(s,a,b):
 s=(src/'story_export_windows.go').read_text(encoding='utf-8')
 s=replace(s,'"golang.org/x/sys/windows"','"path/filepath"')
 s=replace(s,'windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)','downloadsDir()')
+s=replace(s,'windows.KnownFolderPath(windows.FOLDERID_Downloads,0)','downloadsDir()')
 s+='''
 func downloadsDir()(string,error){
  home,e:=os.UserHomeDir();if e!=nil{return "",e}
@@ -38,7 +39,7 @@ s=replace(s,'shell.NewProc("ShellExecuteW").Call(hwnd,0,uintptr(unsafe.Pointer(p
 # Reuse the NAS engine's AES-GCM credential storage, scoped to the user's private directory.
 s=(root/'source/nas/server.go').read_text(encoding='utf-8')
 s=s[s.index('func loadKey('):s.index('func monitorServer(')]
-(stage/'credentials_darwin.go').write_text('package main\nimport("crypto/aes";"crypto/cipher";"crypto/rand";"encoding/base64";"fmt";"os";"path/filepath")\n'+s,encoding='utf-8')
+(stage/'credentials_darwin.go').write_text('package main\nimport("crypto/aes";"crypto/cipher";"crypto/rand";"encoding/base64";"fmt";"os";"path/filepath";"strings")\n'+s,encoding='utf-8')
 html=(src/'index.html').read_text(encoding='utf-8')
 html=replace(html,'<label><input id="auto" type="checkbox" \'+(state.auto?\'checked\':\'\')+\'> Mit Windows im Hintergrund starten</label>','')
 html=replace(html,"$('auto').onchange=async e=>{e.target.checked=await rpc('auto',{Name:e.target.checked?'on':'off'})};","")
