@@ -29,6 +29,7 @@ type Material struct {
 	ID     string  `xml:"id,attr"`
 }
 type Job struct {
+ Imported bool `json:",omitempty"`
  MakerWorld *MakerWorldMetadata `json:",omitempty"`
  LossProgress int `json:",omitempty"`
  LossPlanGrams float64 `json:",omitempty"`

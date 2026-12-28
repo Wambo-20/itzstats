@@ -3,7 +3,7 @@ android {
     namespace 'de.itzdruckt.itzstats.hub'
     compileSdk 35
     defaultConfig {
-        applicationId 'de.itzdruckt.itzstats.hub.beta4'
+        applicationId 'de.itzdruckt.itzstats.hub.beta5'
         minSdk 26
         targetSdk 35
         versionCode 5

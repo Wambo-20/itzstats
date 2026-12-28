@@ -41,6 +41,7 @@ func assessPrint(j Job, t time.Time) (string,string,bool) {
  if j.Partial || j.Start<=0 || j.Seconds<=0 {return "unknown","Zeitmessung unvollständig",false}
  if strings.Contains(strings.ToLower(j.Note),"manuell") {return "unknown","Manuell ergänzte Verbrauchsdaten",false}
  if j.CachePlan<=0 {return "unknown","Keine zugeordnete Slicerzeit für unabhängigen Zeitvergleich",false}
+ if j.Imported{return "unknown","Übertragener Druckauftrag; persönliche Statistik bleibt erhalten.",false}
  return "plausible","Zeit und verfügbare Materialdaten plausibel; keine externe Verifizierung",true
 }
 

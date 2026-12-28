@@ -418,7 +418,14 @@ func handler(password, token string) http.Handler {
 			if e := exportCSV(w); e != nil {
 				log.Print("CSV-Export fehlgeschlagen")
 			}
-		case r.URL.Path == "/import" && r.Method == "POST":
+		case r.URL.Path == "/transfer/import" && r.Method == "POST":
+ if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")),[]byte(token))!=1{http.Error(w,"Ungültige Sitzung",403);return}
+ if !validTransferFilename(r.Header.Get("X-Transfer-Name")){http.Error(w,"Bitte eine Transferdatei (.json) wählen",400);return}
+ now:=time.Now()
+ v,e:=readStatisticsTransfer(http.MaxBytesReader(w,r.Body,statisticsTransferLimit),now);if e!=nil{http.Error(w,e.Error(),400);return}
+ result,e:=importStatisticsTransfer(v,now);if e!=nil{http.Error(w,"Import konnte nicht gespeichert werden",500);return}
+ w.Header().Set("Content-Type","application/json; charset=utf-8");json.NewEncoder(w).Encode(result)
+ case r.URL.Path == "/import" && r.Method == "POST":
 			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")), []byte(token)) != 1 {
 				http.Error(w, "Ungültige Sitzung", 403)
 				return
