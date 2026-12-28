@@ -61,6 +61,28 @@ for(const [platform,mode,theme,width,height] of [
  assert(markCalls===2&&$('success').textContent==='50 %','undo restores quota');
  ${platform==='windows'?"sourceMode='server';assert(personalAction(state.jobs[1],1).includes('Server'),'read-only client');sourceMode='local';":''}
  state=maintState;rpc=maintRPC;
+ // Medals: old hubs can still send technical rule text; it must not appear
+ // in the actual detail modal. A rounded fill needs no outer compositor.
+ const originalLoadPinSheets=loadPinSheets;
+ loadPinSheets=async()=>{};
+ const legacyPin={Goal:23,Name:'Vitamin Itz',Date:testNow,Value:1,Rule:'Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen. Ausschließlich DesignerUserId == 682904995 prüfen; unabhängig von Titel, Modell-ID oder Profil-ID.'};
+ const secretGroup={Key:'secret',Title:'Geheime Medaillen',Unit:'Pin',Pins:[legacyPin]};
+ pinCollections=[{Year:-2027,Earned:0,Total:12,Categories:[]},{Year:2027,Earned:0,Total:48,Categories:[]},{Year:0,Earned:1,Total:1,Categories:[secretGroup]}];
+ selectedCollection=2027;renderPins();
+ const tabs=document.querySelector('.glassCollectionTabs'),tabsStyle=getComputedStyle(tabs);
+ assert(tabsStyle.boxShadow==='none'&&tabsStyle.backdropFilter==='none'&&tabsStyle.borderTopWidth==='0px'&&parseFloat(tabsStyle.borderTopLeftRadius)>=28,'rounded collection bar without rectangular shadow or backdrop');
+ assert(tabs.querySelectorAll('button').length===3&&tabs.querySelector('.selected').textContent==='Jahreskollektion','collection tabs and selection');
+ assert(getComputedStyle(tabs.querySelector('.selected')).boxShadow==='none','selected pill has no clipped outer shadow');
+ tabs.querySelectorAll('button')[2].click();
+ assert(selectedCollection===0,'lifetime tab selection');
+ document.querySelector('.pinCell').click();
+ assert(document.querySelector('.pinRule').textContent==='Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen.','Vitamin Itz detail without internal rule');
+ assert(!document.querySelector('.pinDetail').textContent.includes('DesignerUserId'),'technical metadata not rendered');
+ assert(pinRule(secretGroup,{...legacyPin,Date:0})==='Wie du diesen Pin freischaltest, bleibt ein Geheimnis.','locked rule stays secret');
+ assert(!pinRule(secretGroup,{Goal:30,Name:'Bankrott',Date:testNow,Rule:'internal formula'}).includes('formula'),'Bankrott legacy rule');
+ assert(!pinRule(secretGroup,{Goal:31,Name:'Die Antwort auf alles',Date:testNow,Rule:'internal formula'}).includes('formula'),'42-minute legacy rule');
+ $('modal').close();loadPinSheets=originalLoadPinSheets;
+ pinCollections=[];selectedCollection=null;
  await maintenanceView();
  assert(!$('modal').open,'maintenance must not open modal');
  assert($('dashboardScreen').hidden&&!$('maintenanceScreen').hidden,'screen swap');

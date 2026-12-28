@@ -73,3 +73,21 @@ func TestSecretAwards(t *testing.T) {
 		t.Fatal(a)
 	}
 }
+
+// The API rule is public-facing; the evaluator still owns all technical checks.
+func TestPublicSecretRules(t *testing.T) {
+ expected := map[int]string{
+  23: "Einen erfolgreichen Druck eines beliebigen Modells von itzdruckt abschließen.",
+  30: "Insgesamt mindestens 1 kg geschätzten Filamentverlust durch Fehldrucke erfassen.",
+  31: "Einen Druck erfolgreich abschließen, dessen vom Slicer geschätzte Druckzeit 42 Minuten beträgt (42:00 bis 42:59).",
+ }
+ for i, id := range secretIDs {
+  if rule, ok := expected[id]; ok {
+   if got := secretDefinitions[i].Rule; got != rule {
+    t.Errorf("pin %d public rule = %q, want %q", id, got, rule)
+   }
+   delete(expected, id)
+  }
+ }
+ if len(expected) != 0 { t.Fatal("missing existing pin IDs", expected) }
+}
