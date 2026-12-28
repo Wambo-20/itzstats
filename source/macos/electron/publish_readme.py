@@ -1,7 +1,7 @@
 from pathlib import Path
 p=Path('README.md')
 s=p.read_text(encoding='utf-8')
-base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/'
+base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.2/'
 section=f"""## macOS (Beta)
 
 **[Apple Silicon (M-Serie)]({base}itzStats-0.6.17-macOS-AppleSilicon.zip)** · **[Intel-Mac]({base}itzStats-0.6.17-macOS-Intel.zip)** · [SHA256-Prüfsummen]({base}SHA256-macOS.txt)
@@ -10,7 +10,7 @@ Erste eigenständige macOS-Testversion (Electron-Fenster). ZIP entpacken und itz
 
 Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.17. Der Buddy steht in der App zur Verfügung; die separate Desktop-Buddy-Einblendung, automatische Updates und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
 
-**Test-Beta:** ad-hoc signiert, nicht mit Apple-Developer-Zertifikat signiert und nicht notarisiert. Beim Öffnen kann macOS warnen. Die Backend-Tests und die Cross-Kompilierung wurden auf Linux durchgeführt. Die App wurde noch nicht auf einem echten Mac mit Druckern getestet. Nutzung auf eigene Verantwortung; Prüfsummen und Quelle prüfen.
+**Test-Beta:** nicht signiert und nicht notarisiert. macOS kann beim ersten Öffnen „unbekannter Entwickler“ anzeigen. Beim Öffnen kann macOS warnen. Die Backend-Tests und die Cross-Kompilierung wurden auf Linux durchgeführt. Die App wurde noch nicht auf einem echten Mac mit Druckern getestet. Nutzung auf eigene Verantwortung; Prüfsummen und Quelle prüfen.
 
 """
 if '## macOS (Beta)' not in s:
