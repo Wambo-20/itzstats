@@ -1,5 +1,13 @@
 # itzStats Versionshistorie
 
+## 0.6.19
+
+- Rechteckige Schatten- und Blur-Fläche hinter den Medaillen-Reitern entfernt; abgerundete Darstellung und aktive Auswahl bleiben erhalten.
+- Interne technische Prüfhinweise bei Vitamin Itz, Bankrott und Die Antwort auf alles entfernt, auch bei älteren Serverdaten in einem aktualisierten Desktop-Client.
+- Freischaltlogik, Pin-IDs und vorhandene Druckstatistiken unverändert.
+- Veröffentlicht für Windows, macOS, Linux, Home Assistant und NAS sowie Android Hub 0.2.4 Beta 7 und Raspberry Pi Hub 0.1.2 Beta 1.
+- Android Beta 7 muss wegen der Testsignatur parallel installiert werden; Statistiktransfer vor dem Wechsel. Automatisierte Tests erfolgreich; echte iPhone-Prüfung steht aus.
+
 ## 0.6.18
 
 - Einheitliches itzStats-Monogramm in App, Symbolen und Weboberflächen; Medaillen-Reiter überarbeitet und allgemeine redundante Hinweise entfernt.
