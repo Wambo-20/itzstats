@@ -1,5 +1,14 @@
 # itzStats Versionshistorie
 
+## 0.6.18
+
+- Einheitliches itzStats-Monogramm in App, Symbolen und Weboberflächen; Medaillen-Reiter überarbeitet und allgemeine redundante Hinweise entfernt.
+- Windows-Updateweg bleibt erhalten. macOS und Linux prüfen auf neue Versionen und laden passende, SHA256-geprüfte Installationspakete herunter.
+- Home Assistant und NAS erhalten Updateanzeigen mit dem jeweiligen Installationsweg.
+- Raspberry Pi Hub 0.1.1 Beta 1: native Aktualisierung ohne erneutes Flashen; Datenbank, Personalisierung und Kopplung bleiben erhalten. Programm-Rollback bei Startfehler.
+- Android Hub 0.2.4 Beta 6: integrierte Versionsprüfung und SHA256-geprüfter APK-Download mit Bestätigung durch den Android-Systeminstaller. Wechsel von Beta 5 per Statistiktransfer; ein dauerhaft verwendeter Signaturschlüssel ist für spätere In-Place-Updates erforderlich.
+- Automatisierte Builds und Tests für alle Plattformen erfolgreich. Geräte- und Drucker-Dauertests stehen weiterhin aus.
+
 ## 0.6.17
 
 - Korrektur der Veröffentlichung: Home Assistant erhält die neue Versionsnummer zusammen mit den aktualisierten Programmdateien. Ein erneutes Update behebt vorzeitig installierte 0.6.16-Pakete.
