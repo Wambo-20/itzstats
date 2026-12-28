@@ -4,7 +4,7 @@
 
 Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
-itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
+itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows, macOS und Linux können selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
 **Aktuelle Beta: 0.6.18** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
@@ -73,11 +73,14 @@ Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröff
 
 ## Raspberry Pi Hub
 
-**Neu: itzStats Hub 0.1.0 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
+**Aktuell: itzStats Hub 0.1.1 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
 
+- **[Native Installation und Update 0.1.1 (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.1-beta.1/itzStats-Hub-0.1.1-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.1-beta.1/SHA256.txt)
 - **[Fertiges SD-Karten-Image (ZIP, ca. 700 MB)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip)** für Raspberry Pi Zero W und vorgesehen für Zero 2 W.
 - [Ausführliche Anleitung, Quellcode und Hinweise zur Sicherheit](https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub)
-- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.1.0-beta.1)
+- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.1.1-beta.1)
+
+**Update ohne erneutes Flashen:** Erst laufende Drucke abschließen und Daten sichern. Das native ZIP herunterladen, die SHA256-Prüfsumme prüfen, entpacken und auf dem Pi aus dem entpackten Ordner `sudo bash update.sh` ausführen. Die Datenbank und Kopplung bleiben erhalten. Die Updateprüfung ist in den Hub-Einstellungen integriert. Das bestehende SD-Image 0.1.0 dient weiterhin zur Ersteinrichtung; anschließend auf 0.1.1 aktualisieren. Die neue Beta wurde automatisiert, aber noch nicht auf echter Pi-Hardware getestet.
 
 **Kurzinstallation (Windows):** ZIP entpacken, Raspberry Pi Imager 2.x installieren, `itzStats-Hub-Installieren.cmd` starten. Hub-Image auswählen, WLAN (2,4 GHz) und Benutzerkonto konfigurieren und die microSD-Karte schreiben. Achtung: Die Karte wird vollständig gelöscht. Anschließend `Hub-Passwort.html` öffnen und die erzeugte Passwortdatei direkt auf die bootfs-Partition kopieren. Pi starten, die private IPv4-Adresse im Router nachsehen und `https://<IP>:8765` öffnen. Benutzername: itzstats. Zertifikat vor dem Vertrauen gemäß Anleitung prüfen. Keine Internet-Portfreigaben einrichten. Drucker über die Oberfläche hinzufügen.
 
@@ -107,7 +110,8 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 - Neues einheitliches itzStats-Monogramm und überarbeitete Medaillenansicht.
 - Plattformgerechte Updateprüfung; Home Assistant und NAS weisen auf den jeweiligen Installationsweg hin.
-- macOS, Linux, Android und Raspberry Pi werden separat gebaut und nach erfolgreicher Prüfung veröffentlicht.
+- macOS und Linux erhalten geprüfte Paketdownloads, Android den APK-Updateweg und Raspberry Pi den nativen Update-Installer. Die Betriebssysteme bestätigen die Installation; keine stillen Installationen.
+- Alle Plattformen sind veröffentlicht. Der Android Hub erfordert wegen der bisherigen Testsignatur einmalig eine parallele Installation mit Statistiktransfer.
 
 ## Neu in 0.6.17
 
@@ -240,21 +244,21 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 
 ### Android Hub (Beta)
 
-**[itzStats Android Hub 0.2.3 Beta 5 herunterladen (APK)](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)**
+**[itzStats Android Hub 0.2.4 Beta 6 herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/SHA256SUMS.txt) · [Vorherige Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 
-Unter Windows „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
+Unter Windows, macOS oder Linux „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
 
-**Geplant: Zugriff von macOS und Linux.** Der Android Hub soll seine Weboberfläche künftig auch für berechtigte Geräte im Heimnetz bereitstellen. Damit kann ein Mac die Oberfläche ebenfalls als Web-App im Dock verwenden. Der externe Browserzugriff ist in dieser Beta noch nicht verfügbar; Windows verbindet sich weiterhin über die vorhandene Kopplung.
+**Geplant: direkter Browserzugriff auf den Android Hub.** Die native Desktop-App verbindet sich bereits über die sichere Kopplung; die Android-Weboberfläche ist derzeit nur lokal auf dem Android-Gerät verfügbar. Sobald der Zugriff aus dem Heimnetz unterstützt wird, kann die Oberfläche auch in Safari als Web-App zum Dock hinzugefügt werden.
 
-Beta 5 ist eine separate, mit einem Testschlüssel signierte App. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
+Beta 6 ist eine separate, mit einem Testschlüssel signierte App. Sie enthält eine automatische und manuelle Updateprüfung, SHA256-geprüfte APK-Downloads und übergibt die Installation nach Bestätigung an Android. Für spätere Updates derselben Paket-ID wird ein dauerhaft verwendeter Signaturschlüssel benötigt. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
-**Umzug auf Android Hub Beta 5:**
+**Umzug auf Android Hub Beta 6:**
 
-1. In Windows 0.6.16 die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
+1. In Windows 0.6.18 die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
 2. Die Datei aufs Handy kopieren. Laufende Drucke abschließen, den alten Android-Tracker stoppen und dessen Autostart deaktivieren. Die alte App und ihre Daten nicht löschen.
-3. Beta 5 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
+3. Beta 6 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
 4. Drucker erneut verbinden und Windows per QR-Code mit der neuen Beta koppeln. Die alte Erfassung ausgeschaltet lassen.
 
 Die Transferdatei enthält abgeschlossene Druckaufträge, Materialwerte und Testdruck-Kennzeichnungen, aber keine Drucker-Zugangscodes. Medaillen werden aus dem Verlauf berechnet. Vorhandene Aufträge werden nicht überschrieben; Duplikate werden übersprungen. Die Datei kann private Modellnamen und Druckerkennungen enthalten. Nicht öffentlich hochladen. Laufende Drucke, Kopplungsschlüssel und individuelle Einstellungen werden nicht übertragen.
