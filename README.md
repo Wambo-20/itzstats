@@ -8,6 +8,8 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
+**macOS und Linux:** Eine native Desktop-App ist nicht erforderlich, wenn eine itzStats-Weboberfläche im Heimnetz erreichbar ist (z. B. beim Raspberry Pi Hub). Ab macOS Sonoma 14 lässt sich die Oberfläche in Safari über „Ablage → Zum Dock hinzufügen“ als eigene Web-App mit Dock-Symbol und separatem Fenster speichern. [Apple-Anleitung](https://support.apple.com/de-de/104996). Unter Linux ist der Zugriff über den Browser möglich. Die Datenerfassung läuft weiterhin auf dem jeweiligen Server. Der Android Hub stellt seine Weboberfläche derzeit nur auf dem Android-Gerät selbst bereit; ein sicherer Browserzugriff aus dem Heimnetz ist dafür noch erforderlich.
+
 ## Raspberry Pi Hub
 
 **Neu: itzStats Hub 0.1.0 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
@@ -175,6 +177,8 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 
 Unter Windows „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
+
+**Geplant: Zugriff von macOS und Linux.** Der Android Hub soll seine Weboberfläche künftig auch für berechtigte Geräte im Heimnetz bereitstellen. Damit kann ein Mac die Oberfläche ebenfalls als Web-App im Dock verwenden. Der externe Browserzugriff ist in dieser Beta noch nicht verfügbar; Windows verbindet sich weiterhin über die vorhandene Kopplung.
 
 Beta 5 ist eine separate, mit einem Testschlüssel signierte App. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
