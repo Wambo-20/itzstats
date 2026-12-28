@@ -1,7 +1,7 @@
 from pathlib import Path
 p=Path('README.md')
 s=p.read_text(encoding='utf-8')
-base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.2/'
+base='https://github.com/Wambo-20/itzstats/releases/download/macos-v0.6.17-beta.1/'
 section=f"""## macOS (Beta)
 
 **[Apple Silicon (M-Serie)]({base}itzStats-0.6.17-macOS-AppleSilicon.zip)** · **[Intel-Mac]({base}itzStats-0.6.17-macOS-Intel.zip)** · [SHA256-Prüfsummen]({base}SHA256-macOS.txt)
