@@ -28,7 +28,7 @@ var art []byte
 
 var root string
 var storageKey []byte
-var desktopVersion = "0.6.17"
+var desktopVersion = "0.6.18"
 var outputMu sync.Mutex
 var ui macUI
 type macUI struct{}
@@ -182,7 +182,15 @@ func request(op string, d Device) (any, error) {
 		return saveStoryPNG(d.Secret)
 	case "diagnosticExport":
 		return saveDiagnosticJSON(d.Secret)
-	case "updateOpen":
+	case "updateCheck":
+ return desktopRefresh(true)
+ case "updateStatus":
+ return desktopRefresh(false)
+ case "updateInstall":
+ return desktopDownload(d.Name)
+ case "updateFolder":
+ dir,e:=downloadsDir();if e!=nil{return nil,e};return true,openPath(dir)
+ case "updateOpen":
  return true,openPath("https://github.com/Wambo-20/itzstats#macos-beta")
  case "androidPairStart":
         return startAndroidPair()
@@ -373,6 +381,7 @@ func run() error {
   if e=backup(root);e!=nil{return fmt.Errorf("Sicherung fehlgeschlagen: %w",e)}
  }
  stop:=make(chan struct{});defer close(stop)
+ go monitorDesktopUpdates(stop)
  defer cancelAndroidPair()
  token:=make([]byte,24);if _,e=rand.Read(token);e!=nil{return e};secret:=hex.EncodeToString(token)
  html:=strings.NewReplacer("ARTDATA",base64.StdEncoding.EncodeToString(art),"BUDDYDATA",base64.StdEncoding.EncodeToString(buddyArt),"SESSIONKEY",secret).Replace(page)

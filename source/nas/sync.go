@@ -45,7 +45,14 @@ func makeSyncIdentity() (syncIdentity, error) {
 	}
 	now := time.Now()
 	x := x509.Certificate{SerialNumber: n, Subject: pkix.Name{CommonName: "itzStats Green"}, NotBefore: now.Add(-time.Hour), NotAfter: now.AddDate(15, 0, 0), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}
-	id.Cert, e = x509.CreateCertificate(rand.Reader, &x, &x, &k.PublicKey, k)
+	if hubMode() {
+  x.Subject = pkix.Name{CommonName: "itzStats Hub"}
+  x.DNSNames = []string{"itzstats.local", "localhost"}
+  if h, err := os.Hostname(); err == nil && h != "" && h != "localhost" && h != "itzstats" {
+   x.DNSNames = append(x.DNSNames, h, h+".local")
+  }
+ }
+ id.Cert, e = x509.CreateCertificate(rand.Reader, &x, &x, &k.PublicKey, k)
 	if e != nil {
 		return id, e
 	}

@@ -2,9 +2,7 @@ name: Package macOS beta without Mac runner
 on:
   push:
     branches: [main]
-    paths:
-      - 'source/macos/electron/**'
-      - '.github/workflows/macos-linux-beta.yml'
+    paths: ['release/macos-version.txt']
   workflow_dispatch:
 permissions:
   contents: read
@@ -65,8 +63,8 @@ jobs:
           cp source/macos/electron/INSTALLATION-macOS.md "$RUNNER_TEMP/electron/"
           mkdir "$RUNNER_TEMP/mac-dist"
           cd "$RUNNER_TEMP/electron"
-          zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.17-macOS-${{ matrix.label }}.zip" itzStats.app INSTALLATION-macOS.md
-          unzip -tq "$RUNNER_TEMP/mac-dist/itzStats-0.6.17-macOS-${{ matrix.label }}.zip"
+          zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.18-macOS-${{ matrix.label }}.zip" itzStats.app INSTALLATION-macOS.md
+          unzip -tq "$RUNNER_TEMP/mac-dist/itzStats-0.6.18-macOS-${{ matrix.label }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-${{ matrix.label }}
@@ -93,7 +91,7 @@ jobs:
         run: |
           set -eu
           (cd /tmp/mac-dist && sha256sum *.zip > SHA256-macOS.txt)
-          tag=macos-v0.6.17-beta.1
+          tag=macos-v0.6.18-beta.1
           notes="$RUNNER_TEMP/macos-release.md"
           {
             printf '%s\n\n' 'macOS-Testversion für Apple Silicon und Intel. Die abgerundeten Medaillen-Reiter sind im hellen und dunklen Modus enthalten.'
@@ -104,7 +102,7 @@ jobs:
             gh release upload "$tag" /tmp/mac-dist/* --clobber
             gh release edit "$tag" --notes-file "$notes"
           else
-            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 1" --notes-file "$notes"
+            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.18 macOS Beta 1" --notes-file "$notes"
           fi
           git pull --ff-only origin main
           python3 source/macos/electron/publish_readme.py

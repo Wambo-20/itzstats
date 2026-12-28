@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     private TextView status, address, hint;
     private Button toggle, pairButton, copyButton;
     private WebView web;
+    private HubUpdates updates;
     private boolean loaded, resumed;
     private long generation;
     private ValueCallback<Uri[]> picker;
@@ -62,6 +63,9 @@ public class MainActivity extends Activity {
         auto.setTextColor(Color.WHITE); auto.setChecked(HubPrefs.get(this).getBoolean("autostart",false));
         auto.setOnCheckedChangeListener((b,v)->HubPrefs.get(this).edit().putBoolean("autostart",v).apply());
         bar.addView(auto);
+        updates = new HubUpdates(this);
+        Button updateButton = new Button(this); updateButton.setAllCaps(false); updateButton.setText("Nach Updates suchen · "+updates.version());
+        updateButton.setOnClickListener(v -> updates.check()); bar.addView(updateButton);
         LinearLayout actions = new LinearLayout(this);
         pairButton = new Button(this); pairButton.setAllCaps(false); pairButton.setText("PC koppeln");
         copyButton = new Button(this); copyButton.setAllCaps(false); copyButton.setText("Schlüssel kopieren");
@@ -191,11 +195,11 @@ public class MainActivity extends Activity {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data)); picker=null;
         }
     }
-    @Override protected void onResume() { super.onResume(); resumed=true; ui.removeCallbacks(tick); tick.run(); }
+    @Override protected void onResume() { super.onResume(); resumed=true; ui.removeCallbacks(tick); tick.run(); if(updates!=null)updates.autoCheck(); }
     @Override protected void onPause() { resumed=false; ui.removeCallbacks(tick); super.onPause(); }
     @Override protected void onDestroy() {
         resumed=false; ui.removeCallbacks(tick); probe.shutdownNow();
         if (picker!=null) picker.onReceiveValue(null);
-        web.destroy(); super.onDestroy();
+        if(updates!=null)updates.close(); web.destroy(); super.onDestroy();
     }
 }

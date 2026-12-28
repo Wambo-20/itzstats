@@ -3,11 +3,11 @@ android {
     namespace 'de.itzdruckt.itzstats.hub'
     compileSdk 35
     defaultConfig {
-        applicationId 'de.itzdruckt.itzstats.hub.beta5'
+        applicationId 'de.itzdruckt.itzstats.hub.beta6'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '0.2.3-beta5'
+        versionCode 6
+        versionName '0.2.4-beta6'
     }
     packaging {
         jniLibs {
@@ -21,4 +21,4 @@ android {
     }
 }
 
-dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0' }
+dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0'; implementation 'androidx.core:core:1.13.1' }

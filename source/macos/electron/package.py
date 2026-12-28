@@ -11,10 +11,11 @@ shutil.copyfile(core, resources/'itzstats-core')
 (resources/'itzstats-core').chmod(0o755)
 default=resources/'default_app.asar'
 if default.exists():default.unlink()
-# ICNS with an image derived from the existing itzStats icon.
-icns=b'ic07'+struct.pack('>I',len(icon)+8)+icon
-(resources/'itzStats.icns').write_bytes(b'icns'+struct.pack('>I',len(icns)+8)+icns)
+# Use the approved artwork with all native Retina icon representations.
+shutil.copyfile(src.parents[1]/'branding'/'itzStats.icns',resources/'itzStats.icns')
+for filename in ('itzStatsTrayTemplate.png','itzStatsTrayTemplate@2x.png'):
+    shutil.copyfile(src.parents[1]/'branding'/filename,resources/filename)
 p=bundle/'Contents/Info.plist'
 with p.open('rb') as f: info=plistlib.load(f)
-info.update(CFBundleName='itzStats',CFBundleDisplayName='itzStats',CFBundleIdentifier='de.itzdruckt.itzstats.macos',CFBundleShortVersionString='0.6.17',CFBundleVersion='1',CFBundleIconFile='itzStats.icns',NSLocalNetworkUsageDescription='itzStats verbindet sich im Heimnetz mit 3D-Druckern und Statistik-Hubs.')
+info.update(CFBundleName='itzStats',CFBundleDisplayName='itzStats',CFBundleIdentifier='de.itzdruckt.itzstats.macos',CFBundleShortVersionString='0.6.18',CFBundleVersion='1',CFBundleIconFile='itzStats.icns',NSLocalNetworkUsageDescription='itzStats verbindet sich im Heimnetz mit 3D-Druckern und Statistik-Hubs.')
 with p.open('wb') as f:plistlib.dump(info,f)
