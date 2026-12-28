@@ -137,6 +137,7 @@ func challengeModel(j Job) string {
 }
 func lossEstimate(j Job) float64 {
  if j.LossPlanGrams==0&&strings.HasPrefix(j.SN,"PRUSA")&&strings.Contains(j.Note,"PrusaLink")&&j.CachePlan>0{j.LossPlanGrams=plannedGrams(j.Parts)}
+ if j.LossProgress>0&&j.LossProgress<=100{j.Progress=j.LossProgress}
  if j.State!="FAILED"||j.Progress<=0||j.Progress>100||!reliableMaterial(j)||j.LossPlanGrams<=0||j.LossPlanGrams>=1e6||math.IsNaN(j.LossPlanGrams)||math.IsInf(j.LossPlanGrams,0){return 0}
  return j.LossPlanGrams*float64(j.Progress)/100
 }

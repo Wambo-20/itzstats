@@ -372,8 +372,9 @@ func cacheLoop(root string, stop <-chan struct{}) {
  if g:=confirmedLossPlan(j,entries);g>0{j.LossPlanGrams=g;_ = save("jobs",j.ID,j);if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
  } else if j.ID!="" && len(j.Parts)>0 && (j.NozzlePlan==""||jobMakerWorld(j)==nil) && j.State=="FINISH" {
     if a,_,_:=cacheMatch(j,entries);len(a)>0 {
-     j.setFileNozzle(a)
-     if (j.NozzlePlan!=""||jobMakerWorld(j)!=nil)&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
+     beforeNozzle,beforeMW:=j.NozzlePlan,jobMakerWorld(j)
+ j.setFileNozzle(a)
+     if (j.NozzlePlan!=beforeNozzle||(beforeMW==nil&&jobMakerWorld(j)!=nil))&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
     }
    } else if j.ID != "" && len(j.Parts) == 0 && (active(j.State) || j.State == "FINISH") {
 				a, n, p := cacheMatch(j, entries)

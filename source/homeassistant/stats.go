@@ -33,6 +33,7 @@ type Material struct {
 }
 type Job struct {
  MakerWorld *MakerWorldMetadata `json:",omitempty"`
+ LossProgress int `json:",omitempty"`
  LossPlanGrams float64 `json:",omitempty"`
  PersonalLabel string `json:",omitempty"`
  PreparationSeconds int64 `json:",omitempty"`
@@ -144,7 +145,8 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
 		j.RemainingAt = now
 	}
 	if p.Progress != nil {
-		j.Progress = *p.Progress
+		if *p.Progress>=0&&*p.Progress<=100&&(active(p.State)||*p.Progress>0){j.LossProgress=*p.Progress}
+ j.Progress = *p.Progress
 	}
 	j.State = p.State
 	j.Last = now
