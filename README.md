@@ -16,7 +16,7 @@ Erste eigenständige macOS-Testversion (Electron-Fenster). ZIP entpacken und itz
 
 Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport von 0.6.17. Der Buddy steht in der App zur Verfügung; die separate Desktop-Buddy-Einblendung, automatische Updates und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
 
-**Test-Beta:** ad-hoc signiert, nicht mit Apple-Developer-Zertifikat signiert und nicht notarisiert. Beim Öffnen kann macOS warnen. Die Backend-Tests und die Cross-Kompilierung wurden auf Linux durchgeführt. Die App wurde noch nicht auf einem echten Mac mit Druckern getestet. Nutzung auf eigene Verantwortung; Prüfsummen und Quelle prüfen.
+**Test-Beta:** Die ZIP-Dateien der Beta 1 wurden nach einem Fehler in der App-Signatur ersetzt. Der Ersatzbuild wird nach dem Paketieren ohne zusätzliche App-Signatur veröffentlicht und ist nicht notarisiert. Die Backend-Tests und die Cross-Kompilierung liefen auf Linux. Ob das neu gepackte Programm unter macOS startet, muss noch auf einem Mac geprüft werden.
 
 **Linux und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Android Hub stellt seine Weboberfläche nur lokal am Android-Gerät bereit; die macOS-App nutzt stattdessen die sichere Hub-Verbindung.
 
