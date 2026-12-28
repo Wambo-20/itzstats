@@ -12,9 +12,9 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 ## Linux (Beta)
 
-**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.17-beta.1/itzStats-0.6.17-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.17-beta.1/itzStats-0.6.17-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.17-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
+**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/itzStats-0.6.18-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/itzStats-0.6.18-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
 
-Eigenständige Desktop-App für Debian, Ubuntu und Linux Mint (64 Bit) mit lokalem Tracker, Hub-Verbindung, Medaillen und Buddy. Native Desktop-Benachrichtigungen bei minimiertem Fenster, keine separate animierte Desktop-Figur. Installation über die Paketverwaltung, Start aus dem Anwendungsmenü. Die App muss für lokale Erfassung geöffnet bleiben; Schließen beendet den Tracker. Mit NAS, Home Assistant oder Hub läuft der Tracker unabhängig vom Desktop weiter. Beta ohne automatische Updates, noch nicht auf echten Linux-Desktops und Druckern abschließend getestet.
+Eigenständige Desktop-App für Debian, Ubuntu und Linux Mint (64 Bit) mit lokalem Tracker, Hub-Verbindung, Medaillen und Buddy. Native Desktop-Benachrichtigungen bei minimiertem Fenster, keine separate animierte Desktop-Figur. Installation über die Paketverwaltung, Start aus dem Anwendungsmenü. Die App muss für lokale Erfassung geöffnet bleiben; Schließen beendet den Tracker. Mit NAS, Home Assistant oder Hub läuft der Tracker unabhängig vom Desktop weiter. Updateprüfung in der App mit SHA256-geprüftem DEB-Download, Installation über die Paketverwaltung; noch nicht auf echten Linux-Desktops und Druckern abschließend getestet.
 
 ## macOS (Beta)
 
