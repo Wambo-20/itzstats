@@ -6,7 +6,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows, macOS und Linux können selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.6.18** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.6.19** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
@@ -105,6 +105,12 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto.
+
+## Neu in 0.6.19
+
+- Rechteckigen Schatten hinter den Medaillen-Reitern entfernt; abgerundete Darstellung bleibt erhalten.
+- Vitamin Itz, Bankrott und der 42-Minuten-Pin zeigen verständliche Freischaltbedingungen ohne interne Prüfhinweise.
+- Freischaltlogik und bestehende Medaillen sind unverändert.
 
 ## Neu in 0.6.18
 
@@ -222,9 +228,10 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 ### Windows (64 Bit)
 
-**[itzStats 0.6.18 Beta für Windows herunterladen](downloads/itzStats-0.6.18-Windows-x64.zip?raw=true)**
+**[itzStats 0.6.19 Beta für Windows herunterladen](downloads/itzStats-0.6.19-Windows-x64.zip?raw=true)**
 
-**[Windows-Installer 0.6.18 herunterladen](downloads/itzStats-0.6.18-Setup-x64.exe?raw=true)**
+**[Windows-Installer 0.6.19 herunterladen](downloads/itzStats-0.6.19-Setup-x64.exe?raw=true)**
+
 
 
 
@@ -234,7 +241,7 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
 
-[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Version 0.6.14](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true) · [Version 0.6.15](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true) · [Version 0.6.16](downloads/itzStats-0.6.16-Windows-x64.zip?raw=true) · [Version 0.6.17](downloads/itzStats-0.6.17-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
+[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Version 0.6.14](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true) · [Version 0.6.15](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true) · [Version 0.6.16](downloads/itzStats-0.6.16-Windows-x64.zip?raw=true) · [Version 0.6.17](downloads/itzStats-0.6.17-Windows-x64.zip?raw=true) · [Version 0.6.18](downloads/itzStats-0.6.18-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
 Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig entpacken und `itzStats.exe` starten. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker, der Raspberry Pi Hub oder der Android Hub sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 

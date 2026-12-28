@@ -60,3 +60,7 @@ eac6b5439e88f2c12f605eadbe0d09c8cb2df9e411ec377d8f860b4a0faae06e  itzStats-0.6.1
 a4b0faded5bf397e2a18247c9b81647089adab086a3fc1f6a69cfdaa7df5cec7  itzStats-0.6.18-Windows-x64.zip
 
 db67323bfc0aec9b74c494540dc2dc453d40086d251a174a371dd2b2558fcc2d  itzStats-0.6.18-Setup-x64.exe
+
+d630f4d81cdb770f41468d63a7b95f671cb29827dcb47abed9415be897de3161  itzStats-0.6.19-Windows-x64.zip
+
+48ebff824d66b9384a683344f52269463cd0ae5d5c409aedc5720c063d016d70  itzStats-0.6.19-Setup-x64.exe
