@@ -4,9 +4,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows kann selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.6.15** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
-
-**In Vorbereitung (0.6.16):** 30 geheime Medaillen, zwölf monatliche Herausforderungen für 2027 und eine zusätzliche Jahresmeister-Medaille. Die neue Version befindet sich noch in Prüfung. Die aktuell veröffentlichten Downloads bleiben unverändert.
+**Aktuelle Beta: 0.6.16** · [Windows herunterladen](#windows-64-bit) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
@@ -42,9 +40,17 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto.
 
+## Neu in 0.6.16
+
+- **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt, exklusiven Pins und einer zusätzlichen Jahresmeister-Medaille für die vollständige Sammlung. Der Buddy meldet neue Herausforderungen einmal im Monat.
+- **30 geheime Medaillen:** Neun neue Motive, Freischaltungen mit MakerWorld-Metadaten bei eindeutig zugeordneten Dateien sowie neue Buddy-Sprüche. Geheime Bedingungen bleiben bis zur Freischaltung verborgen.
+- **Neue Medaillenübersicht:** Drei halbtransparente Glas-Buttons für Herausforderungen, Jahreskollektion und Lebenswerk. Jede Sammlung bleibt für sich, einschließlich der Story-Bilder zum Teilen.
+- **Statistik übertragen:** Du kannst den Druckverlauf aus deinem Windows-PC oder der verbundenen Android-Datenquelle in eine Transferdatei exportieren und auf dem Android Hub, NAS oder in Home Assistant übernehmen. Bereits vorhandene Aufträge werden übersprungen.
+- Filamentlänge und Gewicht werden mit maximal zwei Nachkommastellen angezeigt. Die gespeicherten Werte bleiben unverändert. Unbekannte Verbrauchsdaten werden nicht erfunden.
+
 ## Aktuelle Neuerungen (0.6.13 bis 0.6.15)
 
-- **Android Hub (Beta 4):** Ein altes Android-Gerät als lokaler Dauertracker. Unter Windows als eigene Datenquelle auswählen; die Kopplung erfolgt bequem per QR-Code statt Abtippen eines langen Schlüssels.
+- **Android Hub:** Ein altes Android-Gerät als lokaler Dauertracker. Unter Windows als eigene Datenquelle auswählen; die Kopplung erfolgt bequem per QR-Code statt Abtippen eines langen Schlüssels.
 - **Windows-Installer:** Installation mit Startmenü-Eintrag, alternativ weiterhin die portable ZIP-Version. Updates der regulären Windows-Version werden in der App angeboten.
 - **PrusaLink:** Unterstützung neuer binärer G-Code-Dateien mit zusätzlichem JSON-Metadatenblock. Verbrauchswerte aus geprüften INI-Metadaten bleiben maßgeblich; kein Abschalten von binärem G-Code nötig. Der automatische Zugriff auf Druckdateien bleibt modell- und firmwareabhängig.
 - **Druckdiagnose:** Technische JSON-Diagnose eines Druckauftrags exportieren; Dateinamen vor dem Teilen prüfen. Verbesserte Bambu-Dateizuordnung und Nachprüfung fehlender Prusa-Verbrauchsdaten.
@@ -158,13 +164,22 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 
 ### Android Hub (Beta)
 
-**[itzStats Android Hub 0.2.2 Beta 4 herunterladen (APK)](downloads/itzStats-Hub-0.2.2-beta4.apk?raw=true)**
+**[itzStats Android Hub 0.2.3 Beta 5 herunterladen (APK)](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)**
 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 
 Unter Windows „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
 
-Diese Android-Beta ist mit einem Testschlüssel signiert. Automatische APK-Updates werden noch nicht angeboten; bei einem späteren Wechsel des Signaturschlüssels ist eine Datenmigration nötig. Frühere interne Android-Betas können parallel installiert bleiben; deren Tracker vorher stoppen, damit nicht doppelt erfasst wird. Bestehende Daten bleiben in der vorherigen App. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
+Beta 5 ist eine separate, mit einem Testschlüssel signierte App. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
+
+**Umzug auf Android Hub Beta 5:**
+
+1. In Windows 0.6.16 die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
+2. Die Datei aufs Handy kopieren. Laufende Drucke abschließen, den alten Android-Tracker stoppen und dessen Autostart deaktivieren. Die alte App und ihre Daten nicht löschen.
+3. Beta 5 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
+4. Drucker erneut verbinden und Windows per QR-Code mit der neuen Beta koppeln. Die alte Erfassung ausgeschaltet lassen.
+
+Die Transferdatei enthält abgeschlossene Druckaufträge, Materialwerte und Testdruck-Kennzeichnungen, aber keine Drucker-Zugangscodes. Medaillen werden aus dem Verlauf berechnet. Vorhandene Aufträge werden nicht überschrieben; Duplikate werden übersprungen. Die Datei kann private Modellnamen und Druckerkennungen enthalten. Nicht öffentlich hochladen. Laufende Drucke, Kopplungsschlüssel und individuelle Einstellungen werden nicht übertragen.
 
 ### NAS (Docker, Linux amd64)
 

@@ -1,12 +1,13 @@
 # itzStats Versionshistorie
 
-## 0.6.16 (in Vorbereitung)
+## 0.6.16 
 
 - 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins plus Jahresmeister. Bestehende Pin-IDs bleiben erhalten.
 - Monatliche Aufgaben und Fortschritt getrennt von Jahreskollektion und Lebenswerk. Buddy meldet neue Herausforderungen einmal pro Monat.
 - MakerWorld-Designer und Modell-IDs aus eindeutig zugeordneten 3MF-Druckdateien; Profil-Ersteller bleiben separat. Testdrucke können auch bei erfolgreichen Aufträgen gekennzeichnet werden.
 - Filamentlänge maximal zwei Nachkommastellen; Verbrauchsdaten bleiben unverändert. Unbekannte Materialwerte werden nicht ergänzt oder erfunden.
-- Für Windows, Home Assistant, NAS und Android Hub vorgesehen. Der separate Creality-Test bleibt experimentell. Hardwaretests und Freigabe stehen noch aus.
+- Statistiktransfer als JSON aus Windows (lokale oder verbundene Datenquelle) mit Import in Android Hub, NAS und Home Assistant. Bestehende Jobs bleiben erhalten; Druckerzugänge werden nicht exportiert.
+- Android Hub 0.2.3 Beta 5 wird parallel zur vorherigen App installiert; alte Daten bleiben geschützt. Der separate Creality-Test bleibt experimentell. Praxisprüfungen auf realen Druckern stehen aus.
 
 ## 0.6.15
 

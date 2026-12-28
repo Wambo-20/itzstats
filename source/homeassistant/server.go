@@ -458,7 +458,7 @@ func handler(token string) http.Handler {
 				http.Error(w, "Ungültige Sitzung", 403)
 				return
 			}
-			data, e := io.ReadAll(http.MaxBytesReader(w, r.Body, statisticsTransferLimit))
+			data, e := io.ReadAll(http.MaxBytesReader(w, r.Body, transferLimit))
 			if e != nil {
 				http.Error(w, "Transferdatei nicht lesbar oder zu groß", 400)
 				return
