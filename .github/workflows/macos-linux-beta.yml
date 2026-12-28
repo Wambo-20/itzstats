@@ -72,7 +72,6 @@ jobs:
           python3 -m pip install --quiet Pillow==11.3.0
           python3 -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGBA').resize((128,128),Image.Resampling.LANCZOS).save(p)" "$RUNNER_TEMP/icon.png"
           python3 source/macos/electron/package.py "$RUNNER_TEMP/electron/itzStats.app" "$RUNNER_TEMP/itzstats-core" "$RUNNER_TEMP/icon.png"
-          "$codesign" sign "$RUNNER_TEMP/electron/itzStats.app"
           mkdir "$RUNNER_TEMP/mac-dist"
           cd "$RUNNER_TEMP/electron"
           zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.17-macOS-${{ matrix.label }}.zip" itzStats.app
@@ -103,11 +102,11 @@ jobs:
         run: |
           set -eu
           (cd /tmp/mac-dist && sha256sum *.zip > SHA256-macOS.txt)
-          tag=macos-v0.6.17-beta.1
+          tag=macos-v0.6.17-beta.2
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" /tmp/mac-dist/* --clobber
           else
-            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 1" --notes "Erste macOS Test-Beta mit Apple Silicon und Intel. Lokaler Tracker, sichere Hub-Verbindungen, Medaillen und Druckstatistik. Electron-Fenster, ad-hoc signiert und nicht notarisiert. Automatisierter Core-Test auf Linux und Darwin-Cross-Builds; echte Mac- und Druckertests stehen aus."
+            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 2" --notes "Erste macOS Test-Beta mit Apple Silicon und Intel. Lokaler Tracker, sichere Hub-Verbindungen, Medaillen und Druckstatistik. Electron-Fenster, nicht signiert und nicht notarisiert. Automatisierter Core-Test auf Linux und Darwin-Cross-Builds; echte Mac- und Druckertests stehen aus."
           fi
           git pull --ff-only origin main
           python3 source/macos/electron/publish_readme.py
@@ -115,5 +114,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add README.md
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Document downloadable macOS Beta 1 packages"
+          git commit -m "Document downloadable macOS Beta 2 packages"
           git push origin HEAD:main
