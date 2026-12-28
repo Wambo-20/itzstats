@@ -12,7 +12,7 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 ## Linux (Beta)
 
-**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/itzStats-0.6.18-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/itzStats-0.6.18-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.18-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
+**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.19-beta.1/itzStats-0.6.19-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.19-beta.1/itzStats-0.6.19-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.6.19-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
 
 Eigenständige Desktop-App für Debian, Ubuntu und Linux Mint (64 Bit) mit lokalem Tracker, Hub-Verbindung, Medaillen und Buddy. Native Desktop-Benachrichtigungen bei minimiertem Fenster, keine separate animierte Desktop-Figur. Installation über die Paketverwaltung, Start aus dem Anwendungsmenü. Die App muss für lokale Erfassung geöffnet bleiben; Schließen beendet den Tracker. Mit NAS, Home Assistant oder Hub läuft der Tracker unabhängig vom Desktop weiter. Updateprüfung in der App mit SHA256-geprüftem DEB-Download, Installation über die Paketverwaltung; noch nicht auf echten Linux-Desktops und Druckern abschließend getestet.
 
@@ -73,14 +73,14 @@ Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröff
 
 ## Raspberry Pi Hub
 
-**Aktuell: itzStats Hub 0.1.1 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
+**Aktuell: itzStats Hub 0.1.2 Beta 1**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
 
-- **[Native Installation und Update 0.1.1 (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.1-beta.1/itzStats-Hub-0.1.1-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.1-beta.1/SHA256.txt)
+- **[Native Installation und Update 0.1.2 (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.2-beta.1/itzStats-Hub-0.1.2-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.2-beta.1/SHA256.txt)
 - **[Fertiges SD-Karten-Image (ZIP, ca. 700 MB)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip)** für Raspberry Pi Zero W und vorgesehen für Zero 2 W.
 - [Ausführliche Anleitung, Quellcode und Hinweise zur Sicherheit](https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub)
-- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.1.1-beta.1)
+- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.1.2-beta.1)
 
-**Update ohne erneutes Flashen:** Erst laufende Drucke abschließen und Daten sichern. Das native ZIP herunterladen, die SHA256-Prüfsumme prüfen, entpacken und auf dem Pi aus dem entpackten Ordner `sudo bash update.sh` ausführen. Die Datenbank und Kopplung bleiben erhalten. Die Updateprüfung ist in den Hub-Einstellungen integriert. Das bestehende SD-Image 0.1.0 dient weiterhin zur Ersteinrichtung; anschließend auf 0.1.1 aktualisieren. Die neue Beta wurde automatisiert, aber noch nicht auf echter Pi-Hardware getestet.
+**Update ohne erneutes Flashen:** Erst laufende Drucke abschließen und Daten sichern. Das native ZIP herunterladen, die SHA256-Prüfsumme prüfen, entpacken und auf dem Pi aus dem entpackten Ordner `sudo bash update.sh` ausführen. Die Datenbank und Kopplung bleiben erhalten. Die Updateprüfung ist in den Hub-Einstellungen integriert. Das bestehende SD-Image 0.1.0 dient weiterhin zur Ersteinrichtung; anschließend auf 0.1.2 aktualisieren. Die neue Beta wurde automatisiert, aber noch nicht auf echter Pi-Hardware getestet.
 
 **Kurzinstallation (Windows):** ZIP entpacken, Raspberry Pi Imager 2.x installieren, `itzStats-Hub-Installieren.cmd` starten. Hub-Image auswählen, WLAN (2,4 GHz) und Benutzerkonto konfigurieren und die microSD-Karte schreiben. Achtung: Die Karte wird vollständig gelöscht. Anschließend `Hub-Passwort.html` öffnen und die erzeugte Passwortdatei direkt auf die bootfs-Partition kopieren. Pi starten, die private IPv4-Adresse im Router nachsehen und `https://<IP>:8765` öffnen. Benutzername: itzstats. Zertifikat vor dem Vertrauen gemäß Anleitung prüfen. Keine Internet-Portfreigaben einrichten. Drucker über die Oberfläche hinzufügen.
 
@@ -251,7 +251,7 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 
 ### Android Hub (Beta)
 
-**[itzStats Android Hub 0.2.4 Beta 6 herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/SHA256SUMS.txt) · [Vorherige Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
+**[itzStats Android Hub 0.2.4 Beta 7 herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta7/itzStats-Hub-0.2.4-beta7.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta7/SHA256SUMS.txt) · [Vorherige Beta 6](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk) · [Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 
@@ -259,13 +259,13 @@ Unter Windows, macOS oder Linux „itzStats Android Hub“ als Datenquelle ausw�
 
 **Geplant: direkter Browserzugriff auf den Android Hub.** Die native Desktop-App verbindet sich bereits über die sichere Kopplung; die Android-Weboberfläche ist derzeit nur lokal auf dem Android-Gerät verfügbar. Sobald der Zugriff aus dem Heimnetz unterstützt wird, kann die Oberfläche auch in Safari als Web-App zum Dock hinzugefügt werden.
 
-Beta 6 ist eine separate, mit einem Testschlüssel signierte App. Sie enthält eine automatische und manuelle Updateprüfung, SHA256-geprüfte APK-Downloads und übergibt die Installation nach Bestätigung an Android. Für spätere Updates derselben Paket-ID wird ein dauerhaft verwendeter Signaturschlüssel benötigt. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
+Beta 7 ist eine separate, mit einem Testschlüssel signierte App. Sie enthält eine automatische und manuelle Updateprüfung, SHA256-geprüfte APK-Downloads und übergibt die Installation nach Bestätigung an Android. Für spätere Updates derselben Paket-ID wird ein dauerhaft verwendeter Signaturschlüssel benötigt. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
-**Umzug auf Android Hub Beta 6:**
+**Umzug auf Android Hub Beta 7:**
 
-1. In Windows 0.6.18 die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
+1. In Windows 0.6.19 die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
 2. Die Datei aufs Handy kopieren. Laufende Drucke abschließen, den alten Android-Tracker stoppen und dessen Autostart deaktivieren. Die alte App und ihre Daten nicht löschen.
-3. Beta 6 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
+3. Beta 7 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
 4. Drucker erneut verbinden und Windows per QR-Code mit der neuen Beta koppeln. Die alte Erfassung ausgeschaltet lassen.
 
 Die Transferdatei enthält abgeschlossene Druckaufträge, Materialwerte und Testdruck-Kennzeichnungen, aber keine Drucker-Zugangscodes. Medaillen werden aus dem Verlauf berechnet. Vorhandene Aufträge werden nicht überschrieben; Duplikate werden übersprungen. Die Datei kann private Modellnamen und Druckerkennungen enthalten. Nicht öffentlich hochladen. Laufende Drucke, Kopplungsschlüssel und individuelle Einstellungen werden nicht übertragen.
