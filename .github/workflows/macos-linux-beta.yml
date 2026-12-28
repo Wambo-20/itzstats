@@ -102,11 +102,11 @@ jobs:
         run: |
           set -eu
           (cd /tmp/mac-dist && sha256sum *.zip > SHA256-macOS.txt)
-          tag=macos-v0.6.17-beta.2
+          tag=macos-v0.6.17-beta.1
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" /tmp/mac-dist/* --clobber
           else
-            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 2" --notes "Erste macOS Test-Beta mit Apple Silicon und Intel. Lokaler Tracker, sichere Hub-Verbindungen, Medaillen und Druckstatistik. Electron-Fenster, nicht signiert und nicht notarisiert. Automatisierter Core-Test auf Linux und Darwin-Cross-Builds; echte Mac- und Druckertests stehen aus."
+            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.17 macOS Beta 1" --notes "Erste macOS Test-Beta mit Apple Silicon und Intel. Lokaler Tracker, sichere Hub-Verbindungen, Medaillen und Druckstatistik. Electron-Fenster, nicht signiert und nicht notarisiert. Automatisierter Core-Test auf Linux und Darwin-Cross-Builds; echte Mac- und Druckertests stehen aus."
           fi
           git pull --ff-only origin main
           python3 source/macos/electron/publish_readme.py
