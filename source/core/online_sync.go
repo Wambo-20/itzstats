@@ -123,7 +123,7 @@ func onlineProfileText(s string, n int) string {
 }
 func onlineMap(j Job, key string, now time.Time, shareProfiles ...bool) (onlineJob, bool) {
 	var out onlineJob
-	if j.ID == "" || j.SN == "" || j.Start <= 0 || j.Last < j.Start || j.Last > now.Unix()+300 || j.Seconds < 0 || j.Seconds > 31*86400 || len(j.Parts) > 32 {
+	if j.EndConfirmed || j.ID == "" || j.SN == "" || j.Start <= 0 || j.Last < j.Start || j.Last > now.Unix()+300 || j.Seconds < 0 || j.Seconds > 31*86400 || len(j.Parts) > 32 {
 		return out, false
 	}
 	switch j.State {

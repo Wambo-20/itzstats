@@ -152,14 +152,10 @@ func plausibleTime(j Job, pred int64) bool {
 	if pred <= 0 || j.Seconds <= 0 || j.Last <= j.Start {
 		return false
 	}
-	if !timeMatches(j.Seconds, pred) {
-		return false
+	if j.Partial {
+		return partialTimeMatches(j, pred)
 	}
-	// A partially observed print is useful only if the wall-clock observation also agrees.
-	if j.Partial && !timeMatches(j.Last-j.Start, pred) {
-		return false
-	}
-	return true
+	return timeMatches(j.Seconds, pred)
 }
 func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 	if validMD5(j.MD5) {
