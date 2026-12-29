@@ -28,7 +28,7 @@ var art []byte
 
 var root string
 var storageKey []byte
-var desktopVersion = "0.6.19"
+var desktopVersion = "0.6.20"
 var outputMu sync.Mutex
 var ui macUI
 type macUI struct{}

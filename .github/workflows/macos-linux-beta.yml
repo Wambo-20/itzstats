@@ -63,8 +63,8 @@ jobs:
           cp source/macos/electron/INSTALLATION-macOS.md "$RUNNER_TEMP/electron/"
           mkdir "$RUNNER_TEMP/mac-dist"
           cd "$RUNNER_TEMP/electron"
-          zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.19-macOS-${{ matrix.label }}.zip" itzStats.app INSTALLATION-macOS.md
-          unzip -tq "$RUNNER_TEMP/mac-dist/itzStats-0.6.19-macOS-${{ matrix.label }}.zip"
+          zip -qry -y "$RUNNER_TEMP/mac-dist/itzStats-0.6.20-macOS-${{ matrix.label }}.zip" itzStats.app INSTALLATION-macOS.md
+          unzip -tq "$RUNNER_TEMP/mac-dist/itzStats-0.6.20-macOS-${{ matrix.label }}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-${{ matrix.label }}
@@ -91,24 +91,9 @@ jobs:
         run: |
           set -eu
           (cd /tmp/mac-dist && sha256sum *.zip > SHA256-macOS.txt)
-          tag=macos-v0.6.19-beta.1
-          notes="$RUNNER_TEMP/macos-release.md"
-          {
-            printf '%s\n\n' 'macOS-Testversion für Apple Silicon und Intel. Die Medaillen-Reiter haben keinen rechteckigen Schatten mehr; interne technische Medaillentexte wurden bereinigt.'
-            printf '%s\n\n' 'Wähle unter Assets das passende ZIP und die SHA256-Prüfsummen.'
-            cat source/macos/electron/INSTALLATION-macOS.md
-          } > "$notes"
+          tag=macos-v0.6.20-beta.1
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" /tmp/mac-dist/* --clobber
-            gh release edit "$tag" --notes-file "$notes"
           else
-            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.19 macOS Beta 1" --notes-file "$notes"
+            gh release create "$tag" /tmp/mac-dist/* --prerelease --title "itzStats 0.6.20 macOS Beta 1" --notes ""
           fi
-          git pull --ff-only origin main
-          python3 source/macos/electron/publish_readme.py
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update macOS installation instructions"
-          git push origin HEAD:main

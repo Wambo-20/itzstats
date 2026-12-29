@@ -73,11 +73,16 @@ jobs:
           set -euo pipefail
           version="$(cat release/hub-version.txt)"
           tag="hub-v$version-beta.1"
-          gh release create "$tag" /tmp/hub-dist/* --prerelease --latest=false --title "itzStats Hub $version Beta 1" --notes-file hub/README.md
+          gh release create "$tag" /tmp/hub-dist/* --prerelease --latest=false --title "itzStats Hub $version Beta 1" --notes ""
           git pull --ff-only origin main
           printf '{"version":"%s-hub-beta1"}\n' "$version" > updates/hub.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add updates/hub.json
           git commit -m "Publish Hub update manifest $version"
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+            sleep 2
+          done
+          exit 1
