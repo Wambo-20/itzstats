@@ -122,7 +122,7 @@
       "// Messages for the open window: one after the other, never over a dialog.\n",
       "function buddyInApp(title,text){if(Buddies.muted(title))return;buddyWaiting.push([title,text]);buddyNext()}\n",
       "function buddyNext(){if(buddyWaiting.length&&!$('modal').open&&$('buddy').hidden&&Buddies.can())showBuddy(...buddyWaiting.shift())}\n",
-      "function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};buddyTimeout=setTimeout(go,8000)}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}\n",
+      "function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};if(bubbleStay())buddyTimeout=setTimeout(go,bubbleStay())}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}\n",
       "async function showBuddy(title,text){\n"
     ],
     "new": [
@@ -136,7 +136,7 @@
       "// Messages for the open window: one after the other, never over a dialog.\n",
       "function buddyInApp(title,text){if(Buddies.muted(title))return;buddyWaiting.push([title,text]);buddyNext()}\n",
       "function buddyNext(){if(buddyWaiting.length&&!$('modal').open&&$('buddy').hidden&&Buddies.can())showBuddy(...buddyWaiting.shift())}\n",
-      "function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};buddyTimeout=setTimeout(go,8000)}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}\n",
+      "function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};if(bubbleStay())buddyTimeout=setTimeout(go,bubbleStay())}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}\n",
       "async function showBuddy(title,text){\n"
     ]
   },

@@ -22,6 +22,15 @@ func TestBuddyDurationCompatibility(t *testing.T){
  if _,e=writeUISettings(dir,`{"Theme":"system","BuddySeconds":100}`);e==nil{t.Fatal("invalid duration accepted")}
 }
 
+func TestBubbleDuration(t *testing.T){
+ dir:=t.TempDir()
+ for _,seconds:=range []int{-1,0,5,20,60}{
+  b,_:=json.Marshal(uiSettings{Theme:"system",BuddySeconds:10,BuddyAppSeconds:seconds});if _,e:=writeUISettings(dir,string(b));e!=nil{t.Fatal(e)}
+  got,e:=readUISettings(dir);if e!=nil||got.BuddyAppSeconds!=seconds||got.BuddySeconds!=10{t.Fatal(got,e)}
+ }
+ if _,e:=writeUISettings(dir,`{"Theme":"system","BuddyAppSeconds":100}`);e==nil{t.Fatal("invalid duration accepted")}
+}
+
 func TestBuddyMotionSetting(t *testing.T){
  dir:=t.TempDir()
  old,e:=writeUISettings(dir,`{"Theme":"system","BuddySeconds":20}`);if e!=nil||old.BuddyStill||old.BuddyQuiet{t.Fatal(old,e)}

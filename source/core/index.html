@@ -434,7 +434,7 @@ function hideBuddyOverlay(){clearTimeout(buddyTimeout);buddySerial++;$('buddy').
 // Messages for the open window: one after the other, never over a dialog.
 function buddyInApp(title,text){if(Buddies.muted(title))return;buddyWaiting.push([title,text]);buddyNext()}
 function buddyNext(){if(buddyWaiting.length&&!$('modal').open&&$('buddy').hidden&&Buddies.can())showBuddy(...buddyWaiting.shift())}
-function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};buddyTimeout=setTimeout(go,8000)}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}
+function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};if(bubbleStay())buddyTimeout=setTimeout(go,bubbleStay())}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}
 async function showBuddy(title,text){
  if(Buddies.muted(title)||Buddies.off())return;if(!Buddies.can()){if(buddyWaiting.length<20)buddyWaiting.push([title,text]);return}
  const token=++buddySerial;buddyTitle=title;buddyTarget=null;$('buddyPin').innerHTML='';
@@ -1013,12 +1013,13 @@ function markPersonalPrint(i){
 }
 let personalCommentTimer=0,pendingPersonalComment='';
 function hidePersonalComment(){clearTimeout(personalCommentTimer);$('buddyComment').hidden=true;pendingPersonalComment=''}
+function armComment(text){clearTimeout(personalCommentTimer);const ms=$('buddyComment').classList.contains('speech')?bubbleStay(text):20000;if(ms)personalCommentTimer=setTimeout(hidePersonalComment,ms)}
 function showPersonalComment(text){
  if(document.hidden){pendingPersonalComment=text;return;}
  const box=$('buddyComment'),r=$('buddyLauncher').getBoundingClientRect();
  $('buddyCommentText').textContent=text;box.hidden=false;
  if(!Buddies.seat(box)){box.style.top=Math.max(8,r.bottom+8)+'px';box.style.right=Math.min(Math.max(10,window.innerWidth-r.right),Math.max(10,window.innerWidth-box.offsetWidth-10))+'px'}pendingPersonalComment='';
- clearTimeout(personalCommentTimer);personalCommentTimer=setTimeout(hidePersonalComment,20000);
+ armComment(text)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
 
@@ -1088,9 +1089,13 @@ async function syncView(){
 
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
 function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
-let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
 function validBuddySeconds(value){return [0,10,20,60].includes(Number(value))?Number(value):0}
 function buddyDurationOptions(){return [[0,'Bis zum Wegklicken (Standard)'],[10,'10 Sekunden'],[20,'20 Sekunden'],[60,'60 Sekunden']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddySeconds===value?'selected':'')+'>'+label+'</option>').join('')}
+// Speech bubble in the app: 0 is the short default, -1 stays until it is closed.
+function validBubbleSeconds(value){return [0,5,20,60,-1].includes(Number(value))?Number(value):0}
+function bubbleStay(text=''){const s=uiPrefs.BuddyAppSeconds;return s<0?0:s?s*1000:Math.max(8000,text.length*110)}
+function bubbleDurationOptions(){return [[5,'5 Sekunden'],[0,'8 Sekunden (Standard)'],[20,'20 Sekunden'],[60,'60 Sekunden'],[-1,'Bis zum Wegklicken']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddyAppSeconds===value?'selected':'')+'>'+label+'</option>').join('')}
 function currentTheme(){return validTheme(uiPrefs.Theme)}
 function applyTheme(){const c=currentTheme();document.documentElement.dataset.theme=c==='dark'||(c==='system'&&themeQuery.matches)?'dark':'light'}
 function persistedKeys(set){return [...set].slice(-180)}
@@ -1101,7 +1106,7 @@ function saveUIPrefs(){
  return uiSaveQueue
 }
 async function initUIPrefs(){
- try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
  catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
  finally{uiReady=true;applyTheme();applyRail();Buddies.sync()}
 }
@@ -1328,7 +1333,7 @@ const Buddies=(()=>{
   const d=new Date(),hour=d.getHours(),f=feeling(),day=f==='ruhig'||f==='druckt'?[...(hour<5?quips.nacht:hour>5&&hour<10?quips.morgen:[]),...(d.getDay()===5?quips.freitag:d.getDay()===1?quips.montag:[]),...more()]:[]
   let pool=[...quips[f],...day].filter(x=>!said.includes(x));if(!pool.length){said=[];pool=quips[f]}
   const text=pool[Math.floor(Math.random()*pool.length)];said.push(text);if(said.length>30)said.shift()
-  showPersonalComment(text);clearTimeout(personalCommentTimer);personalCommentTimer=setTimeout(hidePersonalComment,Math.max(8000,text.length*110));top.talk();mark(Date.now());return true
+  showPersonalComment(text);top.talk();mark(Date.now());return true
  }
  // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.
  const later=ms=>{clearTimeout(jokeTimer);jokeTimer=setTimeout(()=>{
@@ -1359,19 +1364,20 @@ const buddyKinds=[['medal','Medaillen','Neue Medaillen und geheime Pins'],['stre
 function buddyMenu(back,test,corner='Wenn du gerade nicht auf der Startseite bist'){
  const row=(id,name,note,on)=>'<label class="setRow"><span><b>'+name+'</b>'+(note?'<small>'+note+'</small>':'')+'</span><input id="'+id+'" type="checkbox" '+(on?'checked':'')+'></label>',calm=matchMedia('(prefers-reduced-motion:reduce)').matches
  modal('Buddy','<button type="button" class="buddyStage" id="buddyStage" aria-label="Buddy antippen"><span class="buddyMascot" aria-hidden="true"></span></button>'
-  +'<h3 class="setHead">Wo er sich meldet</h3><div class="setGroup">'+row('buddyApp','In der Oberfläche','Sprechblase auf der Startseite',!uiPrefs.BuddyAppOff)+row('buddyEnabled','Unten in der Ecke',corner,!uiPrefs.DesktopBuddyOff)+'<label class="setRow"><span><b>Anzeigedauer</b><small>In der Ecke</small></span><select id="buddyDuration">'+buddyDurationOptions()+'</select></label></div><p class="setNote">Beides aus heißt: Buddy hält die Klappe. Im Meldungsverlauf steht trotzdem alles. Die Sprechblase verschwindet nach 8 Sekunden von selbst.</p>'
+  +'<h3 class="setHead">Wo er sich meldet</h3><div class="setGroup">'+row('buddyApp','In der Oberfläche','Sprechblase auf der Startseite',!uiPrefs.BuddyAppOff)+'<label class="setRow"><span><b>Anzeigedauer</b><small>In der Oberfläche</small></span><select id="bubbleDuration">'+bubbleDurationOptions()+'</select></label>'+row('buddyEnabled','Unten in der Ecke',corner,!uiPrefs.DesktopBuddyOff)+'<label class="setRow"><span><b>Anzeigedauer</b><small>In der Ecke</small></span><select id="buddyDuration">'+buddyDurationOptions()+'</select></label></div><p class="setNote">Beides aus heißt: Buddy hält die Klappe. Im Meldungsverlauf steht trotzdem alles.</p>'
   +'<h3 class="setHead">Worüber er sich meldet</h3><div class="setGroup" id="buddyKinds">'+buddyKinds.map(([k,name,note])=>row('buddyKind-'+k,name,note,!uiPrefs.BuddyMute.includes(k))).join('')+'</div>'
   +'<h3 class="setHead">Charakter</h3><div class="setGroup">'+row('buddyJokes','Sprüche','Ab und zu auf der Startseite',!uiPrefs.BuddyQuiet)+row('buddyMoves','Bewegung',calm?'Aus, weil dein Gerät „Bewegung reduzieren“ verlangt':'Ausgeschaltet zeigt er nur noch seine Stimmung',!uiPrefs.BuddyStill)+'</div>'
   +'<h3 class="setHead">Ausprobieren</h3><div class="setGroup"><button type="button" class="setRow" id="buddyTry"><b>Meldung zeigen</b></button><button type="button" class="setRow" id="buddyJoke"><b>Spruch zeigen</b></button></div>'
   +'<div class="setGroup"><button type="button" class="setRow" id="buddyTimes"><b>Erinnerungszeiten</b><i aria-hidden="true">›</i></button></div>',back)
  const stage=Buddies.make($('buddyStage').firstElementChild),leave=()=>{modalBack=null;$('modal').close();railHome()}
- const show=()=>{const off=Buddies.off();$('buddyKinds').classList.toggle('off',off);for(const x of $('buddyKinds').querySelectorAll('input'))x.disabled=off;$('buddyTry').disabled=off;$('buddyDuration').disabled=uiPrefs.DesktopBuddyOff;$('buddyJokes').disabled=$('buddyJoke').disabled=uiPrefs.BuddyAppOff}
+ const show=()=>{const off=Buddies.off();$('buddyKinds').classList.toggle('off',off);for(const x of $('buddyKinds').querySelectorAll('input'))x.disabled=off;$('buddyTry').disabled=off;$('buddyDuration').disabled=uiPrefs.DesktopBuddyOff;$('bubbleDuration').disabled=uiPrefs.BuddyAppOff;$('buddyJokes').disabled=$('buddyJoke').disabled=uiPrefs.BuddyAppOff}
  const placed=e=>{buddyWaiting=[];hideBuddyOverlay();show();stage.mood(e.target.checked?'fertig':'fehldruck',true);saveUIPrefs()}
  $('buddyStage').onclick=()=>stage.tap()
  $('buddyEnabled').onchange=e=>{uiPrefs.DesktopBuddyOff=!e.target.checked;placed(e)}
  $('buddyApp').onchange=e=>{uiPrefs.BuddyAppOff=!e.target.checked;placed(e)}
  for(const [k] of buddyKinds)$('buddyKind-'+k).onchange=e=>{uiPrefs.BuddyMute=uiPrefs.BuddyMute.filter(x=>x!==k);if(!e.target.checked)uiPrefs.BuddyMute.push(k);stage.mood(e.target.checked?{medal:'medaille',streak:'streak',challenge:'fertig',care:'druckt'}[k]:'ruhig',true);saveUIPrefs()}
  $('buddyDuration').onchange=e=>{uiPrefs.BuddySeconds=validBuddySeconds(e.target.value);armBuddyTimeout();saveUIPrefs()}
+ $('bubbleDuration').onchange=e=>{uiPrefs.BuddyAppSeconds=validBubbleSeconds(e.target.value);armBuddyTimeout();if(!$('buddyComment').hidden)armComment($('buddyCommentText').textContent);saveUIPrefs()}
  $('buddyJokes').onchange=e=>{uiPrefs.BuddyQuiet=!e.target.checked;if(e.target.checked)stage.talk();saveUIPrefs()}
  $('buddyMoves').onchange=e=>{uiPrefs.BuddyStill=!e.target.checked;Buddies.sync();if(e.target.checked)stage.tap();saveUIPrefs()}
  $('buddyTry').onclick=async()=>{leave();if(test)return test();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:'frech'}))}

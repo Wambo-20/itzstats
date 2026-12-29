@@ -6,7 +6,7 @@
 - Auf der Startseite ist Buddy größer und zeigt neue Meldungen kurz in einer Sprechblase aus Glas; ungelesene bleiben im Meldungsverlauf. In der Windows-App gilt das, solange das Fenster im Vordergrund ist; sonst meldet er sich wie bisher auf dem Desktop.
 - Ab und zu macht Buddy eine trockene Bemerkung. Im Menü „Buddy“ abschaltbar.
 - Die Auswahl „Ton der Meldungen“ entfällt: Buddy spricht überall denselben leicht sarkastischen Ton, auch wenn vorher „Sachlich“ oder „Ab 18“ gewählt war.
-- Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Anzeigedauer, Sprüche und Bewegung.
+- Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Sprüche, Bewegung und je eine eigene Anzeigedauer für Oberfläche und Ecke.
 - Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
 
 ## 0.7.0

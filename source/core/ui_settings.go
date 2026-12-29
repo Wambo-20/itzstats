@@ -17,6 +17,7 @@ type uiSettings struct {
  Expanded bool
  DesktopBuddyOff bool
  BuddySeconds int `json:",omitempty"`
+ BuddyAppSeconds int `json:",omitempty"` // speech bubble; 0 = short default, -1 = until closed
  BuddyStill bool `json:",omitempty"`
  BuddyQuiet bool `json:",omitempty"`
  BuddyMute []string `json:",omitempty"`
@@ -28,8 +29,9 @@ var uiSettingsMu sync.Mutex
 var uiEventKey = regexp.MustCompile("^[0-9]+:[0-9a-f]{16}$")
 var buddyMedalTitle = regexp.MustCompile(` · [0-9.e+]+ .+ \([^)]+\)`)
 func validBuddySeconds(seconds int)bool{return seconds==0||seconds==10||seconds==20||seconds==60}
+func validBubbleSeconds(seconds int)bool{return seconds==-1||seconds==0||seconds==5||seconds==20||seconds==60}
 func validUISettings(v uiSettings) bool {
- if !validBuddySeconds(v.BuddySeconds){return false}
+ if !validBuddySeconds(v.BuddySeconds)||!validBubbleSeconds(v.BuddyAppSeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
  if len(v.BuddyMute)>4{return false}
  for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"{return false}}
