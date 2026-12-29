@@ -211,8 +211,9 @@ html[data-theme="dark"] #maintenanceScreen .maint-chip.late{color:#ffd18a}
 #buddyLauncher,html[data-theme="dark"] #buddyLauncher{width:42px;height:44px;border:0;background:transparent;box-shadow:none;padding:0;border-radius:14px}
 #buddyLauncher:hover,html[data-theme="dark"] #buddyLauncher:hover{background:transparent}
 #buddyLauncher:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.buddyMascot{display:block;width:34px;height:40px;background:transparent url("data:image/png;base64,BUDDYDATA") center/contain no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 3px #0003)}
+.buddyMascot{display:block;width:34px;height:40px;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 3px #0003)}
 .buddyMascot:before,.buddyMascot:after{content:none}
+.buddyMascot:not(.live),.bdAct{background:transparent url("data:image/png;base64,BUDDYDATA") center/contain no-repeat}
 #buddyLauncher:hover .buddyMascot{transform:translateY(-1px)}
 #buddyCount{top:0;right:-3px}
 #buddy{width:min(420px,calc(100vw - 32px));right:16px;bottom:18px;border-radius:27px;border:1px solid #ffffffc9;background:linear-gradient(145deg,#fffffff0,#eaf2ffd9);box-shadow:0 12px 40px #17325426,inset 0 1px 1px #fff;backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);padding:17px 15px;align-items:center}
@@ -361,6 +362,27 @@ input[type="checkbox"]:active::before{width:29px}input[type="checkbox"]:checked:
 @keyframes screenIn{from{opacity:0;transform:translateY(10px)}}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+/* Buddy in motion: the wrapper takes the pose, the inner part the movement. Without script the plain picture stays. */
+.buddyMascot.live{background:none}.bdPose,.bdAct{display:block;width:100%;height:100%;transform-origin:52% 4%}
+.bdPose svg{display:block;width:100%;height:100%;overflow:visible}.bdPose [data-f]{display:none}.bdPose [data-f].on{display:inline}.bdPose :is(.glow,.gold){opacity:0}.bdPose :is(.glow,.gold).on{opacity:1}.buddyFace{cursor:pointer}
+.buddyMascot:not(.calm) .bdPose{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}.buddyMascot:not(.calm) .f{transition:transform .22s ease-out}.buddyMascot:not(.calm) :is(.glow,.gold){transition:opacity .4s}
+/* On the overview Buddy is larger and speaks in a bubble beside or below him. The header keeps its height. */
+body:not(.maintenancePage) #buddyLauncher{width:78px!important;height:84px!important;margin:-20px 0;border-radius:22px}body:not(.maintenancePage) #buddyLauncher .buddyMascot{width:66px;height:77px;margin:auto}body:not(.maintenancePage) #buddyCount{top:9px;right:3px;font-size:11px;padding:2px 5px;min-width:19px}
+@media(max-width:520px){body:not(.maintenancePage) #buddyLauncher{width:44px!important;height:56px!important;margin:-9px -5px;border-radius:16px}body:not(.maintenancePage) #buddyLauncher .buddyMascot{width:44px;height:51px;margin:0 -1px}body:not(.maintenancePage) #buddyCount{top:2px;right:-4px;font-size:10px;padding:1px 4px;min-width:16px}}
+#buddy.speech,#buddyComment.speech{position:absolute;bottom:auto;border-radius:24px;z-index:12;animation:none;color:inherit}#buddy.speech{width:min(390px,calc(100vw - 32px));padding:14px 14px 14px 18px}#buddy.speech .buddyFace{display:none}#buddyComment.speech{width:max-content;max-width:min(330px,calc(100vw - 32px));padding:13px 44px 13px 18px}
+.speech::after{content:"";position:absolute;width:16px;height:16px;transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%);background:var(--bubble);border:solid var(--bubbleEdge);border-width:1px 1px 0 0;border-radius:0 5px 0 0}.speech.beside::after{right:-9px;top:24px}.speech.below::after{top:-9px;left:var(--tail,50%);transform:rotate(-45deg)}
+/* The bubble is real glass: it only exists for seconds, so the blur costs nothing the rest of the time. */
+.speech{--bubble:#f4f8ff94;--bubbleEdge:#ffffffd9}html[data-theme="dark"] .speech{--bubble:#2b3a5094;--bubbleEdge:#ffffff3d}
+#buddy.speech,#buddyComment.speech,html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradient(160deg,#ffffff4d,#ffffff00 45%),var(--bubble);border-color:var(--bubbleEdge);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 14px #ffffff66,inset 0 -8px 16px -12px #6b9fe059,0 10px 30px #17325429}
+html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradient(160deg,#ffffff24,#ffffff00 45%),var(--bubble);box-shadow:inset 0 1px 0 #ffffff59,inset 0 0 14px #ffffff14,0 10px 30px #0006}.speech .buddyCopy small{color:inherit}
+@media(prefers-reduced-transparency:reduce){.speech{--bubble:#f4f8ff}html[data-theme="dark"] .speech{--bubble:#2b3a50}}
+/* Grouped settings: rounded groups, hairlines between the rows, switches on the right. */
+.buddyStage,html[data-theme="dark"] .buddyStage{display:block;width:132px;height:150px;margin:2px auto 16px;padding:8px 14px;border:0;background:transparent;box-shadow:none}.buddyStage:hover,html[data-theme="dark"] .buddyStage:hover{background:transparent}.buddyStage .buddyMascot{width:104px;height:122px;margin:auto}
+.setGroup{overflow:hidden;margin:0 0 14px;border:1px solid var(--glassEdge);border-radius:20px;background:var(--glass);box-shadow:var(--glassShade)}.setHead{margin:20px 16px 7px;font-size:13px;font-weight:600;color:var(--muted)}.setNote{margin:-6px 16px 14px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.setGroup .setRow,html[data-theme="dark"] .setGroup .setRow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;margin:0;padding:9px 16px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;cursor:pointer}.setRow+.setRow::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid var(--line)}
+.setRow b{display:block;font-weight:500;font-size:15px}.setRow small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--muted)}.setRow input[type="checkbox"]{margin:0}.setRow select{width:auto;max-width:58%;min-height:36px;margin:0}.setRow:has(select) span{flex:none}.setRow select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.setRow button:disabled,button.setRow:disabled{opacity:.45}.setRow:has(input:disabled){opacity:.5}.setRow i{font-style:normal;font-size:20px;color:var(--muted)}button.setRow b{color:var(--blue)}button.setRow:has(i) b{color:inherit}.setGroup.off .setRow{opacity:.5;cursor:default}
+button.setRow:active{transform:none!important;background:#7e9fd422!important}
+.speech.beside{transform-origin:100% 32px}.speech.below{transform-origin:var(--tail,50%) 0}@media(prefers-reduced-motion:no-preference){#buddy.speech,#buddyComment.speech{animation:speak .34s cubic-bezier(.3,1.5,.5,1)}}@keyframes speak{from{opacity:0;transform:scale(.72)}}
 .glassCollectionYears{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.glassCollectionYears button{border-radius:100px;padding:7px 14px;background:rgba(169,196,234,.09);border:1px solid rgba(169,196,234,.16);color:inherit}.glassCollectionYears button.selected{background:rgba(100,164,241,.22);border-color:rgba(175,213,255,.35)}
 .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible}.logo svg{width:32px;height:32px;display:block}
 </style>
@@ -407,12 +429,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('#choose'))$('picker'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('picker').hidden=true})
 
 let pinSheets={},pinCollections=[],selectedCollection=null,pinRequest=0
-let buddySerial=0,buddyTarget=null,buddyTitle='',buddyTimeout=null,webBuddyQueue=[]
-function hideBuddyOverlay(){clearTimeout(buddyTimeout);buddySerial++;$('buddy').hidden=true}
-function armBuddyTimeout(){clearTimeout(buddyTimeout);if(uiPrefs.BuddySeconds>0&&!$('buddy').hidden)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}
+let buddyWaiting=[],buddySerial=0,buddyTarget=null,buddyTitle='',buddyTimeout=null,webBuddyQueue=[]
+function hideBuddyOverlay(){clearTimeout(buddyTimeout);buddySerial++;$('buddy').hidden=true;if(buddyWaiting.length)setTimeout(buddyNext,500)}
+// Messages for the open window: one after the other, never over a dialog.
+function buddyInApp(title,text){if(Buddies.muted(title))return;buddyWaiting.push([title,text]);buddyNext()}
+function buddyNext(){if(buddyWaiting.length&&!$('modal').open&&$('buddy').hidden&&Buddies.can())showBuddy(...buddyWaiting.shift())}
+function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};buddyTimeout=setTimeout(go,8000)}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}
 async function showBuddy(title,text){
+ if(Buddies.muted(title)||Buddies.off())return;if(!Buddies.can()){if(buddyWaiting.length<20)buddyWaiting.push([title,text]);return}
  const token=++buddySerial;buddyTitle=title;buddyTarget=null;$('buddyPin').innerHTML='';
- $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;
+ $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;Buddies.message(title);
  armBuddyTimeout();
  try{const c=await rpc('achievements');if(token!==buddySerial)return;const ref=awardReference(title,c);if(!ref)return;
  buddyTarget=ref;$('buddyTitle').textContent='Meilenstein erreicht';$('buddyText').textContent=ref.g.Title+' · '+pinLabel(ref.g,ref.p)+' | '+text;
@@ -829,7 +855,7 @@ function spoolUpdate(jobs,ds){
  if(color!==spoolColor){spoolColor=color;renderSpoolColor()}
 }
 
-async function refresh(){state=await rpc('status');state.devices.sort((a,b)=>a.Name.localeCompare(b.Name));paint()}
+async function refresh(){state=await rpc('status');state.devices.sort((a,b)=>a.Name.localeCompare(b.Name));paint();Buddies.feel()}
 function devices(){let list=state.devices.slice();modal('Drucker',list.map((d,i)=>'<div class="row"><div><b>' +light(d)+''+esc(d.Name)+'</b><small>'+esc(d.IP)+' · '+esc(d.Link)+'<br>'+esc(d.Files)+' '+esc(d.Issue)+'</small></div><button id="edit'+i+'">Details</button></div>').join('')+'<p class="tiny">Home Assistant und Drucker müssen im selben privaten Netzwerk sein. LAN Only bleibt aus.</p><button class="blue wide" id="scan">Bambu Lab im Netzwerk suchen</button><div id="found"></div><label>Alternativ: lokales IPv4-Netz<input id="subnet" placeholder="192.168.178.0/24"></label><button id="scanSubnet" class="wide">IP-Bereich nach Bambu Lab durchsuchen</button><button id="manual" class="wide">Manuell hinzufügen</button>')
  $('manual').onclick=()=>setup({});list.forEach((d,i)=>$('edit'+i).onclick=()=>setup(d,true))
  const scan=async(b,op,data)=>{b.disabled=true;const old=b.textContent;b.textContent='Suche läuft …';try{let found=await rpc(op,data);if(!b.isConnected)return;$('found').innerHTML=found.length?found.map((d,i)=>'<button class="wide" id="d'+i+'">'+esc(d.Name)+' · '+esc(d.IP)+'</button>').join(''):'<p>Kein Drucker gefunden. Prüfe das Netz oder füge den Drucker manuell hinzu.</p>';found.forEach((d,i)=>$('d'+i).onclick=()=>setup(d))}catch(e){if(b.isConnected)$('found').textContent=e.message}finally{if(b.isConnected){b.disabled=false;b.textContent=old}}}
@@ -888,8 +914,8 @@ function hidePersonalComment(){clearTimeout(personalCommentTimer);$('buddyCommen
 function showPersonalComment(text){
  if(document.hidden){pendingPersonalComment=text;return;}
  const box=$('buddyComment'),r=$('buddyLauncher').getBoundingClientRect();
- box.style.top=Math.max(8,r.bottom+8)+'px';$('buddyCommentText').textContent=text;box.hidden=false;
- box.style.right=Math.min(Math.max(10,window.innerWidth-r.right),Math.max(10,window.innerWidth-box.offsetWidth-10))+'px';pendingPersonalComment='';
+ $('buddyCommentText').textContent=text;box.hidden=false;
+ if(!Buddies.seat(box)){box.style.top=Math.max(8,r.bottom+8)+'px';box.style.right=Math.min(Math.max(10,window.innerWidth-r.right),Math.max(10,window.innerWidth-box.offsetWidth-10))+'px'}pendingPersonalComment='';
  clearTimeout(personalCommentTimer);personalCommentTimer=setTimeout(hidePersonalComment,20000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
@@ -914,8 +940,8 @@ function awardReference(title,collections){
  const i=g.Pins.findIndex(p=>p.Goal===Number(goal)&&p.Date>0);if(i>=0)return {year:c.Year,gi,i,g,p:g.Pins[i]}}}
  return null
 }
-function updateBuddyCount(list){const n=list.filter(n=>!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).length;$('buddyCount').hidden=!n;$('buddyCount').textContent=n>99?'99+':n}
-function markRead(list){let changed=false;for(const n of list){const k=eventKey(n);if(!readEvents.has(k)){readEvents.add(k);changed=true}}if(changed)saveUIPrefs();updateBuddyCount(list)}
+function updateBuddyCount(list){const n=list.filter(n=>!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).length;$('buddyCount').hidden=!n;$('buddyCount').textContent=n>99?'99+':n;Buddies.feel(list)}
+function markRead(list){let changed=false;for(const n of list){const k=eventKey(n);if(!readEvents.has(k)){readEvents.add(k);changed=true}}if(changed)saveUIPrefs();buddyWaiting=[];updateBuddyCount(list)}
 async function notificationHistory(restore=false,openTitle=null){
  hideBuddyOverlay();
  modal('Meldungen','<p class="tiny">Deine Meldungen werden geladen …</p>');$('modal').classList.add('messages');
@@ -937,14 +963,14 @@ function dismissMessage(i){const n=notificationItems[i]?.n;if(!n)return;dismisse
 function dismissAllMessages(){if(!confirm('Alle sichtbaren Meldungen entfernen? Deine Medaillen bleiben erhalten.'))return;for(const x of notificationItems)dismissedEvents.add(eventKey(x.n));storeDismissed();notificationHistory()}
 function openNotificationPin(i){const ref=notificationItems[i]?.ref;if(!ref)return;messageScroll=$('body').scrollTop;selectedCollection=ref.year;pinDetails(ref.gi,ref.i,()=>notificationHistory(true),'Meldungen')}
 async function pollBuddy(){if(!uiReady)return;try{const list=(await rpc('notificationLog'))||[];updateBuddyCount(list);const keys=new Set(list.map(eventKey));
- if(lastEvents!==null&&!uiPrefs.DesktopBuddyOff){for(const n of list.filter(n=>!lastEvents.has(eventKey(n))&&!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).reverse())webBuddyQueue.push(n);if(webBuddyQueue.length>180)webBuddyQueue=webBuddyQueue.slice(-180)}
- if(uiPrefs.DesktopBuddyOff)webBuddyQueue=[];else if(!$('modal').open&&$('buddy').hidden){while(webBuddyQueue.length){const n=webBuddyQueue.shift();if(!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))){showBuddy(n.Title,n.Text);break}}}
+ if(lastEvents!==null&&!Buddies.off()){for(const n of list.filter(n=>!Buddies.muted(n.Title)&&!lastEvents.has(eventKey(n))&&!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).reverse())webBuddyQueue.push(n);if(webBuddyQueue.length>180)webBuddyQueue=webBuddyQueue.slice(-180)}
+ if(Buddies.off())webBuddyQueue=[];else if(!$('modal').open&&$('buddy').hidden&&Buddies.can()){while(webBuddyQueue.length){const n=webBuddyQueue.shift();if(!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))){showBuddy(n.Title,n.Text);break}}}
  lastEvents=keys}catch(e){}}
 
 async function reminderSettings(){
- const p=await rpc('reminderPrefs');modal('Benachrichtigungen','<button class="plain" onclick="settings()">‹ Einstellungen</button><label>Ton der Meldungen</label><select id="remTone" style="max-width:100%;width:100%">'+[['sachlich','Sachlich'],['frech','Frech'],['derb','Ab 18']].map(([v,n])=>'<option value="'+v+'" '+(p.Tone===v?'selected':'')+'>'+n+'</option>').join('')+'</select><label><input id="remOn" type="checkbox" '+(p.Enabled?'checked':'')+'> An die Druckserie erinnern</label><label>Erste Erinnerung (Uhr)<input type="number" min="0" max="22" id="remFirst" value="'+p.First+'"></label><label>Zweite Erinnerung (Uhr)<input type="number" min="1" max="23" id="remSecond" value="'+p.Second+'"></label><p class="tiny">Wenn heute bereits ein Druck erfolgreich abgeschlossen wurde oder voraussichtlich vor Mitternacht fertig wird, bleibt der Buddy ruhig.</p><button class="wide" id="buddyTest">Testbenachrichtigung anzeigen</button><button class="blue wide" id="remSave">Speichern</button>')
- $('buddyTest').onclick=async()=>{const tone=$('remTone').value;$('modal').close();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:tone}))}
- $('remSave').onclick=async()=>{await rpc('reminderSave',{Name:$('remOn').checked?'on':'off',IP:$('remFirst').value,Pin:$('remSecond').value,Secret:$('remTone').value});settings()}
+ const p=await rpc('reminderPrefs');modal('Benachrichtigungen','<button class="plain" onclick="settings()">‹ Einstellungen</button><label><input id="remOn" type="checkbox" '+(p.Enabled?'checked':'')+'> An die Druckserie erinnern</label><label>Erste Erinnerung (Uhr)<input type="number" min="0" max="22" id="remFirst" value="'+p.First+'"></label><label>Zweite Erinnerung (Uhr)<input type="number" min="1" max="23" id="remSecond" value="'+p.Second+'"></label><p class="tiny">Wenn heute bereits ein Druck erfolgreich abgeschlossen wurde oder voraussichtlich vor Mitternacht fertig wird, bleibt der Buddy ruhig.</p><button class="wide" id="buddyTest">Testbenachrichtigung anzeigen</button><button class="blue wide" id="remSave">Speichern</button>')
+ $('buddyTest').onclick=async()=>{$('modal').close();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:'frech'}))}
+ $('remSave').onclick=async()=>{await rpc('reminderSave',{Name:$('remOn').checked?'on':'off',IP:$('remFirst').value,Pin:$('remSecond').value,Secret:'frech'});settings()}
 }
 async function syncView(){
  modal('Windows verbinden','<p>Der Server bleibt der einzige Datensammler. Windows verwendet denselben Datenbestand verschlüsselt im Heimnetz.</p><p class="tiny">In der Home-Assistant-App-Konfiguration Port 8766 aktivieren. Verwende die private IP von Home Assistant. Keine Portweiterleitung ins Internet.</p><label>Leseschlüssel<input readonly id="syncCode" type="text"></label><button id="syncRotate" class="wide">Leseschlüssel erneuern</button><hr><h3>Verwaltungszugriff</h3><p class="tiny">Erlaubt Druckerverwaltung, Wartungsbestätigungen, Testdruck-Kennzeichnung, Dateiprüfung und Erinnerungen. Der separate Schlüssel berechtigt auch zum Lesen.</p><p id="syncAdminState" class="tiny"></p><label>Verwaltungsschlüssel<input readonly id="syncAdminCode" type="text" placeholder="Wird nur beim Erstellen angezeigt"></label><button id="syncAdminCreate" class="blue wide">Verwaltungsschlüssel erstellen / erneuern</button><button id="syncAdminRevoke" class="wide">Verwaltung widerrufen</button><p class="tiny">Schlüssel geheim halten. Nicht in Screenshots zeigen.</p><p id="syncErr" class="tiny"></p>')
@@ -960,7 +986,7 @@ async function syncView(){
 
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
 function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
-let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddySeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
 function validBuddySeconds(value){return [0,10,20,60].includes(Number(value))?Number(value):0}
 function buddyDurationOptions(){return [[0,'Bis zum Wegklicken (Standard)'],[10,'10 Sekunden'],[20,'20 Sekunden'],[60,'60 Sekunden']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddySeconds===value?'selected':'')+'>'+label+'</option>').join('')}
 function currentTheme(){return validTheme(uiPrefs.Theme)}
@@ -973,14 +999,11 @@ function saveUIPrefs(){
  return uiSaveQueue
 }
 async function initUIPrefs(){
- try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
  catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
- finally{uiReady=true;applyTheme();applyRail()}
+ finally{uiReady=true;applyTheme();applyRail();Buddies.sync()}
 }
-function browserBuddySettings(){modal('Buddy','<label><input id="buddyEnabled" type="checkbox" '+(!uiPrefs.DesktopBuddyOff?'checked':'')+'> Buddy-Hinweise in der App anzeigen</label><label>Anzeigedauer<select id="buddyDuration" style="width:100%;max-width:100%">'+buddyDurationOptions()+'</select></label><p class="tiny">Automatisch ausgeblendete Meldungen bleiben ungelesen im Meldungsverlauf.</p>',settings);
- $('buddyDuration').disabled=uiPrefs.DesktopBuddyOff;
- $('buddyEnabled').onchange=()=>{uiPrefs.DesktopBuddyOff=!$('buddyEnabled').checked;$('buddyDuration').disabled=uiPrefs.DesktopBuddyOff;if(uiPrefs.DesktopBuddyOff){webBuddyQueue=[];hideBuddyOverlay()}saveUIPrefs()};
- $('buddyDuration').onchange=e=>{uiPrefs.BuddySeconds=validBuddySeconds(e.target.value);armBuddyTimeout();saveUIPrefs()}}
+function browserBuddySettings(){buddyMenu(settings)}
 function themeView(){modal('Darstellung','<label>Farbschema<select id="themeChoice" style="width:100%;max-width:100%"><option value="system">Systemeinstellung</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>',settings);$('themeChoice').value=currentTheme();$('themeChoice').onchange=e=>{uiPrefs.Theme=validTheme(e.target.value);applyTheme();saveUIPrefs()}}
 themeQuery.addEventListener('change',applyTheme);applyTheme();
 
@@ -1075,6 +1098,184 @@ function renderMaintenance(){
   if(was!==title)enter([$('body')],back?-18:18,3);else if(moved)enter(parts.slice(0,6),0,0,20)
  }).observe($('body'),{childList:true})
  $('modal').addEventListener('close',()=>{page='';depth=0;delete spots.tabs})
+}
+
+// Buddy comes alive: his own render stays the body, only eyes and mouth are exchanged. The parts are cut from buddy.png,
+// "plate" covers the original face. Nothing runs between two movements except one timer, which rests while he is not visible.
+const Buddies=(()=>{
+ const calmQuery=matchMedia('(prefers-reduced-motion:reduce)'),all=new Set;let count=0
+ const can=()=>!uiPrefs.BuddyStill&&!calmQuery.matches&&!!Element.prototype.animate
+ const P={plate:'data:image/png;base64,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',eyeL:'data:image/png;base64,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',eyeR:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAkCAYAAAAD3IPhAAAJcElEQVR42mVY3ZNcVRH/dZ8zH7sz2Ul2N7vZXTYuSiLfyHclIQmkABVDlaVAIaVWYYlV8mLxF+ibvFj6Ron6pg+kfBFQED9AKcsoEKNkEyKfm02ygXWT2ZnZnZl77+n24Zx75g4kNTt1597bp0/37/fr7kMHDtwFAgEAmBmiAnECYoJhA1UFEUEBQBXkH4UTATPDMCPNMlhrQcDQ8/k9cQJ4CwBRWE+B8C0ifn0ignMOouINgRB8y98FoFD1L+SO5yYJBCaGOAfvr0AVYGJkmQs2KBpjNt5ZLa5BIGKwcwIiFKIAMBGYKDow2A2gUKgqjGFvhAnGWhhjg1FvBwCMMYACzARm/7zKwEHNA8AMAmCtMRARiHinVPOdEERc9NpHJzhGg7Q65/xumUFMyLI+AEKaJiFSGmyE7RBBoZCQBb+mAqqwBAIxQ8VBxKfFv4zocW4sD62xBsaYSWvsjSIizrk/EdGMqqwYYwMOwiJEgHqEqPiIQhXMA+RAFCDAigoIABsbdxFAAXUK4oH3xliwYTCbq5J+79Ra++J8u9P5ReocrDEoWbM2Olp7fMuW+pFKpdJIknQ9c5m3GfDqnICZoDqIjk+rgg4eOARVBRuGBlSL+Gv/oGeNLVkYNrOtTufipc5mtzw5d6Rx2cJD9fFJjIzWkHU3cGHpXVx4+xS0fQlTE+OfbzQaL6n4hTLnkIeWmKAhGgjBExFYH36FyzKoaiQcFJAYWgMmxoXVtSdkcv62vQ8/hNvuuOOhqYlxGFOCZYaFoN3r4v2z53D0Dy/g2HO//v3aB0uY3bGDaqOjIU1SoJB3TKnAqIMHD0Gci6BFCB8bBpPHkzUGK8322dl9X5q795FHsXthBpoJ1ruCfqqByj6l1RLDGuCd/57Gsz/9MVaOvYr5mR00MjICl2UQlRANghMXiOPZSvv33wmoN6iqXvjCA+VyCdaWqiuX1pvz93298uVHvomJ+gham4JeJpHCH//HBFRKBhubLTz39E+w+MIR7NwxTeVyyUcjpC4Xz6CoYKjHCFGuBbkG+PRcbLfv337wK5UvPPgN1CtVrHUcuqkXNvWi/ImPE8VmP0O5sgX3P/YEFvbei7MrK6qiYGIA8Mqs/jqXD7NzfqcXMtGBMMGjvNvrgT9z8+Lh7zyB6UYdrZ6DiOYbCc/lyh5KBgbREgFKlQrmr74Op4+9dq536SOMjW1ZdOL6RRYNIkocxUdEgBAZYwxaXNVbH/gW5ie2otNzcKKQsHvJHQoREvXKrIXfFIosdRjfPoe7H/3e3IajH3U3u628hnmZYBCxj1LYVFBZQJyAidFLs4X5/Ydx3TXXoNfPkDiBqHcmLhz0Sopp8orh2Rg+aeqw66Y92Hn7XVhdu6ggjqVCgy3yZSOwiAL/g+wnI1sfvuGuwygzoZdJLI/F3UtcvPAJfwbPKEQU4BI+98UHkJhyKCEcsanqpZ9zRqgqmAglY5FmKRpX3vLD2bmd6CUCF8Gq8RthRzFVMU06FK0cW845XLbrWsxcfwt6ve4WZkKapZDISAXnrUNoV2CttSmXbr/81v0YrVikIoNoRMEaROETWMkdi6jJhVdRLVewa+8hbPTTP0tBTP198v0MAmZUFSqSmW1TRxd2fRYaHdEYDW990PAUGaEFLKHgXNyBCC678gZItT7R7ycwbLxDzHkXwIVSz0gzh+rM5dja2IbMFfQk15TwXxRDojdE06HOKWYBTgS1bdOo7pi/vNdPriDmT3lMOThx4CgNoWInIhibuwKGDZwTfFxjh3YbWo3imsi1Z3A5BGRbqmLbziuQuWyPYXMf8npIBCtOgr4QGArHFmPT84GaWrQ5FAXKJQEUkDFoSQtK6O/pwIYhwvjcAj4U96Sq3OqdlOCM+OabQGAmiNqbx8YnhlMQG85CH52vOtRga2RQMT05o4I4oDE5jUwxm2XufF4PiQg2b6AJBMMMcPlr1VptyJHItsKPRARlQj8T9JMEUEGpVELZGBii2MIWthFSqKjUtoCM/Q0bAglA8OSxvg4oyPitmFL5+nK5UsDgJyuzEqHV6+LdE8dw4eQb0M2WX7nWwNRVN2L3NTdha60+5EY+dKgCpZEayJYP+epNcaqwpEF5c1lmcw+YIHnIY+Z9MhwB584t4fizv8LIh+9gYbIBawxc5iDNNTT/+jb+cfo4rr77q9gxPQvSYlZ9xKwtgY39rYiL8sHM4JwvHGih4jb7SRoQrh+LCHB26V38/edPonHhrWxbxWBpaWnqzROLtHjqFJ1ZPvOw7W1g4sIijh95Cu8vL0NiYAIuiZA5B+fSB0VCHxxGHjbMUUWdE2i/e2e71Ywv5720ErDWvIjXn3kaU1nnrGTpz84sL9PGxsZq3k52e91nzq2s0Plz5yu11feOnv7dL7HabELjqOK/N1tNIE3/ScyFeUrAFC4IhCRJUXH91y4tv+drBYe+RIFOkuDY88+g8r8Pvg11L3Y2Oo+z8eWfDIOZ4DIH5xy6m92ktd7cY87859ipV55HP/UTggBIVLH63kk0Rsp7mXxrK6GcMNRPfqIKJw5Va65qLf4NH61+CCUCmLEpwL9feRHNN/746Xql9N12q/WYcy7M0IPmioJhYkI/SZBudm5O3vwLFo++jGavh2YmWHzrBNaOv4q5mZm+cxlEBCq+PaF9+w6CgDh8l0oWk9untTd3JbZeuw+2VsPKyX9h4/WX3pgo0+5mc33MhUnTZS7WlVib4FvJnEdjY2Pfp/r4D7LZXchMBekHJ7BQt7i0tvb2emt9d5ZmUTpo394D8cJaPydXK9Ubtk9NH+/CQomwtWKgWYIzy8u1fj/ZzFkxhCkR37eEsdcYDnYJ1UrlnrGxxkv1eh3GGJxfWXlqY6PzuKggy7JBC7t3z/6goig044BzDrXR2p21ev1lVTnbbrfm4/FGHMoLLAyjrHggerqLg8LbAggl66dWCb/7uhXKEQjWGH9E4ZzEyivi2dXqtF9ptVvGGCN5QcwniZyuGpRMRGCMjacZA+WmeMySpomfXIfuA9ZaP1GmWQrDBmwY4jx2mAmlUhlOBKoQJvhwAhAVWLYRt5zjlxlsDAj+WfHvFqo4hcMeijjLcZqfbljfGGt4OT9FYgAunmQ5p/EcxRgDVRkccxBDxPkUOedPF5iQpdnwQdGgUEEhw+WGCBCA87IveZoG4Ik7iWc04XY+XnjW5MVUBowqjDyi/giNwqicH5vlbamErp6I8H8WYz6yAHkNvQAAAABJRU5ErkJggg==',mouth:'data:image/png;base64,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'}
+ const blue='#8fd1f8',eye=(d,edge=2)=>'<path d="'+d+'" transform="translate(.9,-1.1)" fill="#17191d" stroke="#17191d" stroke-width="'+(edge+1)+'" stroke-linejoin="round"/><path d="'+d+'" transform="translate(-.4,1.3)" fill="#77797f" stroke="#77797f" stroke-width="'+edge+'" stroke-linejoin="round"/><path d="'+d+'" fill="'+blue+'" stroke="'+blue+'" stroke-width="'+edge+'" stroke-linejoin="round"/>'
+ const oval=(x,y)=>'M'+-x+',0a'+x+','+y+' 0 1 0 '+2*x+',0a'+x+','+y+' 0 1 0 '+-2*x+',0Z'
+ const shine=(x,y)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="3" ry="3.6" fill="#e2f5ff"/>'
+ const star=Array.from({length:10},(_,i)=>{const r=i%2?6.6:14.5,a=Math.PI*(i/5-.5);return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)+1).toFixed(1)}).join('L')
+ const line=(d,c,w)=>'<path d="'+d+'" transform="translate(-.3,1.3)" fill="none" stroke="#75777c" stroke-width="'+w+'" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+ const eyes={open:eye(oval(10.5,12.5))+shine(-4,-5),wide:eye(oval(12.5,15))+shine(-4.5,-6),sad:eye('M-11,1L9,-8C13,-4 12,11 1,11.5C-7,12 -11,7 -11,1Z',3),star:eye('M'+star+'Z',3),wink:line('M-11,3Q0,-9 11,3',blue,5.5)}
+ const mouths={grin:'<path d="M-18,-6Q0,0 18,-6Q15,13 0,13Q-15,13 -18,-6Z" transform="translate(-.3,1.4)" fill="#75777c" stroke="#75777c" stroke-width="2" stroke-linejoin="round"/><path d="M-18,-6Q0,0 18,-6Q15,13 0,13Q-15,13 -18,-6Z" fill="#111215" stroke="#111215" stroke-width="2" stroke-linejoin="round"/><path d="M-9.500,9.200Q0,2.500 9.500,9.200Q0,15 -9.500,9.200Z" fill="#5aa9d6"/>',frown:line('M-13,5Q0,-7 13,5','#111215',5.5),o:line('M0,-1.500L0,1.500','#111215',10)}
+ // Face, resting pose, direction of view
+ const moods={
+  ruhig:{eye:'smile',mouth:'smile'},
+  druckt:{eye:'open',mouth:'smile',look:[-.1,.75],glow:1},
+  fertig:{eye:'smile',mouth:'grin'},
+  medaille:{eye:'star',mouth:'grin',gold:1},
+  fehldruck:{eye:'sad',mouth:'frown',pose:'rotate(-5deg) translateY(1.5%)',look:[-.2,.55]},
+  streak:{eye:'wide',mouth:'o'}
+ }
+ const spark='M0,-9Q1.300,-1.300 9,0Q1.300,1.300 0,9Q-1.300,1.300 -9,0Q-1.300,-1.300 0,-9Z',sparks=[[22,40,1],[196,34,1.3],[210,104,.8],[10,116,.9],[52,214,.8],[186,206,1.1]]
+ const make=host=>{
+  for(const b of all)if(!b.host.isConnected)all.delete(b)
+  const id='buddyGlow'+(++count)
+  const img=(k,x,y,w,h)=>'<image href="'+P[k]+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'
+  const face=set=>Object.entries(set).map(([k,v])=>'<g data-f="'+k+'">'+v+'</g>').join('')
+  host.innerHTML='<span class="bdPose"><span class="bdAct"><svg viewBox="0 0 221 256" aria-hidden="true"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="#ffdf8a"/><stop offset=".35" stop-color="#ff9d2e" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient></defs>'
+   +img('plate',80,91,106,60)+'<g class="glow"><circle cx="118" cy="233" r="21" fill="url(#'+id+')"/></g>'
+   +'<g class="f eyes"><g transform="translate(99.5,111)"><g class="lid" data-e="l"><g data-f="smile">'+img('eyeL',-19.5,-18,39,36)+'</g>'+face(eyes)+'</g></g><g transform="translate(167.5,110)"><g class="lid" data-e="r"><g data-f="smile">'+img('eyeR',-17.5,-18,35,36)+'</g><g transform="scale(.87,1)">'+face({open:eyes.open,wide:eyes.wide,star:eyes.star,wink:eyes.wink})+'</g><g transform="scale(-.87,1)">'+face({sad:eyes.sad})+'</g></g></g></g>'
+   +'<g class="f mouth"><g transform="translate(134.5,139)"><g class="lip"><g data-f="smile">'+img('mouth',-22.5,-12,45,24)+'</g>'+face(mouths)+'</g></g></g>'
+   +'<g class="gold">'+sparks.map(([x,y,s])=>'<g transform="translate('+x+','+y+') scale('+s+')"><path class="sp" d="'+spark+'" fill="#f2b632" stroke="#c98a12" stroke-width=".8"/></g>').join('')+'</g></svg></span></span>';host.classList.add('live')
+  const root=host,q=s=>root.querySelector(s),act=q('.bdAct'),lids=[...root.querySelectorAll('.lid')],lip=q('.lip'),gold=[...root.querySelectorAll('.sp')]
+  let mood='ruhig',timer=0,back=0,beat=0,taps=0,gaze=null,serial=0
+  const show=(box,k)=>{for(const g of box.querySelectorAll('[data-f]'))g.classList.toggle('on',g.dataset.f===k)}
+  const wear=(l,r,m)=>{show(lids[0],l);show(lids[1],r);show(lip,m)}
+  const place=()=>{const [x,y]=can()&&gaze||moods[mood].look||[0,0];q('.eyes').style.transform='translate('+x*7+'px,'+y*6+'px)';q('.mouth').style.transform='translate('+x*4.5+'px,'+y*3.500+'px)'}
+  const run=(frames,duration,easing='ease-in-out')=>can()&&!document.hidden?act.animate(frames.map(f=>typeof f==='string'?{transform:f}:f),{duration,easing}):null
+  const blink=(then,t=230)=>{
+   if(!can()||document.hidden){then?.();return}
+   const k=[{transform:'none'},{transform:'scale(1.06,.08)',offset:.42},{transform:'scale(1.06,.08)',offset:.55},{transform:'none'}]
+   for(const l of lids)l.animate(k,{duration:t,easing:'ease-in-out'});if(then)setTimeout(()=>then(),t*.47)
+  }
+  const face3=(l,r,m)=>{const mine=++serial;blink(()=>mine===serial&&wear(l,r,m))}
+  const own=()=>{const m=moods[mood];face3(m.eye,m.eye,m.mouth)}
+  const hop=(h=9,n=1)=>{const one=['none',{transform:'translateY(2%) scale(1.05,.94)',offset:.16},{transform:'translateY('+-h+'%) scale(.97,1.04)',offset:.46},{transform:'translateY(1.500%) scale(1.04,.95)',offset:.76},'none'];const a=run(one,560);if(a&&n>1)a.onfinish=()=>hop(h*.6,n-1)}
+  const wiggle=(d=7,t=620)=>run(['none','rotate('+d+'deg)','rotate('+-d+'deg)','rotate('+d*.6+'deg)','rotate('+-d*.3+'deg)','none'],t)
+  const twinkle=()=>{if(can())gold.forEach((g,i)=>g.animate([{transform:'scale(0) rotate(-60deg)'},{transform:'scale(1.250) rotate(10deg)',offset:.6},{transform:'none'}],{duration:620,delay:i*70,easing:'ease-out',fill:'backwards'}))}
+  const enter={ruhig(){run(['none','translateY(1.500%)','none'],700)},druckt(){run(['none','translateY(3%)','none'],600)},fertig(){hop(11,2)},medaille(){hop(12);twinkle();setTimeout(()=>mood==='medaille'&&wiggle(6),600)},fehldruck(){run(['rotate(5deg) translateY(-1.500%)','rotate(-2deg) translateY(2%)','none'],900)},streak(){hop(6);setTimeout(()=>mood==='streak'&&wiggle(3,420),580)}}
+  const glance=list=>{if(gaze)return;list.forEach((g,i)=>setTimeout(()=>{if(!held){gaze=g;place()}},i*520))}
+  let held=false
+ // Own small movement, every third round more than a blink
+  const idle={
+   ruhig(){beat%2?run(['none','rotate(2.200deg)','rotate(-1.600deg)','none'],2600):glance([[-.8,.1],[.5,.2],null])},
+   druckt(){glance([[-.7,.8],[.6,.8],null]);run(['none','translateX(-4%)','translateX(4%)','none'],1900)},
+   fertig(){hop(5)},medaille(){twinkle();wiggle(3,700)},
+   fehldruck(){run(['none','translateY(-1.500%) scale(1.01)','translateY(2%) scale(.995)','none'],2400)},
+   streak(){glance([[-.9,0],[.9,0],null]);wiggle(2,380)}}
+  const plan=()=>{clearTimeout(timer);timer=0;if(document.hidden||!can()||!host.offsetWidth)return;timer=setTimeout(()=>{if(++beat%3)blink();else idle[mood]();plan()},3000+Math.random()*2600)}
+  const pose=()=>{const m=moods[mood];q('.bdPose').style.transform=m.pose||'none';q('.glow').classList.toggle('on',!!m.glow);q('.gold').classList.toggle('on',!!m.gold)}
+  const me={host,
+   mood(k,again){if(k===mood&&!again){if(!timer)plan();return}clearTimeout(back);mood=k;pose();place();own();enter[k]();plan()},
+   look(x,y){held=true;gaze=[x,y];place()},
+   rest(){held=false;gaze=null;place()},
+   tap(){
+    clearTimeout(back);const sad=mood==='fehldruck',n=taps++%3
+    if(sad){face3('open','open','smile');run(['none','rotate(4deg)','none'],700)}
+    else if(n===0){face3('smile','smile','grin');hop(10)}
+    else if(n===1){face3('smile','wink','smile');run(['none','rotate(-7deg)','rotate(-7deg)','none'],900)}
+    else{face3('wink','wink','grin');wiggle(9)}
+    back=setTimeout(()=>own(),1300)},
+   talk(){if(!can())return;clearTimeout(back);const mine=++serial,m=moods[mood];wear(m.eye,m.eye,m.mouth);for(let i=1;i<9;i++)setTimeout(()=>{if(mine===serial)show(lip,i<8&&i%2?(m.mouth==='grin'?'smile':m.mouth==='frown'?'o':'grin'):m.mouth)},i*150)},
+   sync(){root.classList.toggle('calm',!can());if(!can())for(const a of root.getAnimations({subtree:true}))a.cancel();place();plan()}}
+  all.add(me);wear(moods[mood].eye,moods[mood].eye,moods[mood].mouth);pose();me.sync();return me
+ }
+ // One shared listener for the pointer, at most once per frame
+ let at=null,frame=0,quiet=0
+ const aim=()=>{frame=0;if(!at||!can())return;for(const b of all){const r=b.host.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;const x=at.x-r.left-r.width*.6,y=at.y-r.top-r.height*.45,d=Math.hypot(x,y)||1,k=Math.min(1,d/Math.max(70,r.width*.6));b.look(x/d*k,y/d*k)}
+  clearTimeout(quiet);quiet=setTimeout(()=>{for(const b of all)b.rest()},1800)}
+ const see=e=>{if(!can())return;at={x:e.clientX,y:e.clientY};if(!frame)frame=requestAnimationFrame(aim)}
+ addEventListener('pointermove',e=>{if(e.pointerType!=='touch')see(e)},{passive:true});addEventListener('pointerdown',see,{passive:true})
+ const sync=()=>{for(const b of all)b.sync()}
+ document.addEventListener('visibilitychange',sync);calmQuery.addEventListener('change',sync)
+ // What he feels follows the prints and messages that itzStats already knows. Fresh events win for five minutes.
+ const medal=t=>/^(Monatliche Herausforderung|Geheime Medaille) · /.test(t)||/ · [0-9.e+]+ .+ \([^)]+\)/.test(t)
+ const forMessage=t=>medal(t)?'medaille':t.startsWith('Serie gerettet')?'fertig':t==='Druckserie unterbrochen'?'fehldruck':t==='Deine Druckserie'?'streak':'ruhig'
+ let events=[]
+ const feeling=()=>{
+  const now=Date.now()/1000,fresh=at=>at>now-300&&at<=now+60,today=new Date().toDateString()
+  if(events.some(n=>fresh(n.At)&&medal(n.Title)))return 'medaille'
+  const last=(state.jobs||[]).filter(j=>['FINISH','FAILED'].includes(j.State)&&!j.Imported&&j.Plausibility!=='excluded'&&fresh(j.Last)&&!(j.State==='FAILED'&&j.PersonalLabel)).sort((a,b)=>b.Last-a.Last)[0]
+  if(last)return last.State==='FINISH'?'fertig':'fehldruck'
+  if((state.devices||[]).some(d=>d.Online&&d.Printing))return 'druckt'
+  // The hub sends this reminder only when no running print will save the day.
+  if(state.seriesStatus==='pending'&&events.some(n=>n.Title==='Deine Druckserie'&&new Date(n.At*1000).toDateString()===today))return 'streak'
+  return 'ruhig'
+ }
+ const top=make(document.querySelector('#buddyLauncher .buddyMascot')),card=make(document.querySelector('#buddy .buddyMascot'))
+ // Dry remarks, only on the overview and never over a message. {n} takes a real number from the current state.
+ const quips={
+  ruhig:['Kein Druck aktiv. Ist dir das Filament ausgegangen oder die Ausreden?','Alle Drucker frei. Deine Kreativität offenbar auch.','Du guckst Statistiken an, statt welche zu produzieren. Kann man machen.','Das Druckbett ist leer. Dein Download-Ordner garantiert nicht.','Ich häng hier nur rum. Buchstäblich.','Dein Filament zieht gerade Wasser. Ich wollt’s nur gesagt haben.','Irgendwo wartet eine STL seit zwei Jahren auf ihren großen Tag.','So still heute. Hat der Drucker Urlaub eingereicht?','Na los, druck irgendeinen unnötigen Scheiß. Machst du doch sonst auch.','Noch ein Benchy löst bestimmt all deine Probleme.'],
+  druckt:['Starr ruhig weiter drauf. Davon wird’s garantiert schneller.','Die Restzeit ist gelogen. Das weißt du, das weiß ich, das weiß der Slicer.','Ich schufte, du guckst zu. Faire Aufteilung.','Noch keine Spaghetti. Aber der Druck ist ja noch jung.','Schon wieder nachgesehen? Er druckt immer noch.','Brauchst du das Teil wirklich? Egal. Rein damit.','Dein Stromzähler macht gerade mehr Sport als du.','Bitte nicht am Tisch wackeln. Ja, du bist gemeint.'],
+  fertig:['Fertig. Und jetzt ab in die Kiste zu den anderen absolut notwendigen Teilen.','Hat geklappt. Tu nicht so, als wärst du nicht überrascht.','Fertig. Jetzt musst du nur noch jemanden finden, der das Ding braucht.','Gern geschehen. Ich hab ja nur die ganze Arbeit gemacht.','Viel Spaß beim Stützen-Abknibbeln. Ich schau weg.'],
+  medaille:['Eine Medaille! Dein Ego braucht bald ein eigenes Regal.','Verdient hast du sie. Bezahlt auch. In Filament.','Ich bin stolz auf dich. Erzähl’s bloß keinem.'],
+  fehldruck:['Das ist kein Fehldruck. Das ist moderne Kunst.','Lag bestimmt am Filament. Liegt ja nie an dir.','Für die Tonne gedruckt. Aber mit Hingabe.','Druckbett gereinigt? Ich frag für einen Freund.','Ich war’s nicht. Ich bin nur die Düse.'],
+  streak:['Deine Serie hängt am seidenen Filament. Nur so als Info.','Heute noch nichts gedruckt. Ich bin nicht nervös. DU bist nervös.','Druck irgendwas. Ich verrat auch keinem, wie sinnlos es ist.','Mitternacht kommt übrigens jeden Tag. Auch heute, du Schlafmütze.'],
+  nacht:['Es ist mitten in der Nacht. Der Drucker hat wenigstens eine Ausrede.'],
+  morgen:['Erst Kaffee, dann kalibrieren. In der Reihenfolge.'],
+  freitag:['Freitag. Zeit für den Druck, der dir das ganze Wochenende versaut.'],
+  montag:['Montag. Selbst die Düse wird heute nicht richtig warm.']
+ }
+ const more=()=>{const ds=state.devices||[],on=ds.filter(d=>d.Online&&d.Printing),off=ds.filter(d=>!d.Online).length,out=[]
+  if(on.length>2)out.push(on.length+' Drucker gleichzeitig. Das Finanzamt hätte da ein paar Fragen.')
+  if(on.length===1&&on[0].Progress>=90&&on[0].Progress<100)out.push(on[0].Progress+' Prozent. Genau jetzt geht normalerweise alles schief.')
+  if(!on.length&&off&&ds.length>off)out.push((off===1?'Ein Drucker ist':off+' Drucker sind')+' offline. '+(off===1?'Der hat’s gut.':'Die haben’s gut.'))
+  if(state.cur>=7)out.push(state.cur+' Tage am Stück. Andere nennen das Hobby, ich nenn das Hilferuf.')
+  return out}
+ let said=[],jokeTimer=0
+ const mark=v=>{try{if(v)localStorage.setItem('itzstats.buddy.joke',v);return +localStorage.getItem('itzstats.buddy.joke')||0}catch{return 0}}
+ const home=()=>!document.hidden&&!document.body.classList.contains('maintenancePage')&&!$('modal').open&&$('picker').hidden
+ const joke=()=>{
+  if(!$('buddy').hidden||!$('buddyComment').hidden)return false
+  const d=new Date(),hour=d.getHours(),f=feeling(),day=f==='ruhig'||f==='druckt'?[...(hour<5?quips.nacht:hour>5&&hour<10?quips.morgen:[]),...(d.getDay()===5?quips.freitag:d.getDay()===1?quips.montag:[]),...more()]:[]
+  let pool=[...quips[f],...day].filter(x=>!said.includes(x));if(!pool.length){said=[];pool=quips[f]}
+  const text=pool[Math.floor(Math.random()*pool.length)];said.push(text);if(said.length>30)said.shift()
+  showPersonalComment(text);clearTimeout(personalCommentTimer);personalCommentTimer=setTimeout(hidePersonalComment,Math.max(8000,text.length*110));top.talk();mark(Date.now());return true
+ }
+ // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.
+ const later=ms=>{clearTimeout(jokeTimer);jokeTimer=setTimeout(()=>{
+  let next=60000
+  try{if(!uiPrefs.BuddyQuiet&&!uiPrefs.BuddyAppOff&&state.devices?.length&&home()&&Date.now()-mark()>600000){if(seatable()&&joke())next=(12+Math.random()*13)*60000}}catch{}
+  later(next)},ms)}
+ later(15000+Math.random()*15000)
+ // Bubble beside Buddy when there is room, otherwise below. False when he is out of sight, then the card at the bottom speaks.
+ const seatable=()=>{const r=top.host.getBoundingClientRect();return !document.body.classList.contains('maintenancePage')&&r.width>0&&r.bottom>20&&r.top<innerHeight}
+ const seat=box=>{
+  const ok=seatable()&&!uiPrefs.BuddyAppOff;box.classList.toggle('speech',ok);box.classList.remove('beside','below');if(!ok){box.style.cssText='';return false}
+  const r=top.host.getBoundingClientRect(),w=document.documentElement.clientWidth,room=r.left-$('series').getBoundingClientRect().right-40,beside=room>=box.offsetWidth
+  box.classList.add(beside?'beside':'below');box.style.left='auto'
+  const right=beside?w-r.left+16:Math.min(Math.max(12,w-r.right-60),w-box.offsetWidth-12)
+  box.style.right=right+'px';box.style.top=(beside?r.top+4:r.bottom+12)+scrollY+'px'
+  box.style.setProperty('--tail',Math.min(box.offsetWidth-34,Math.max(20,r.left+r.width/2-(w-right-box.offsetWidth)-7))+'px');return true
+ }
+ addEventListener('resize',()=>{for(const b of [$('buddy'),$('buddyComment')])if(!b.hidden&&b.classList.contains('speech'))seat(b)},{passive:true})
+ $('modal').addEventListener('close',()=>setTimeout(buddyNext,400))
+ $('buddyLauncher').addEventListener('click',()=>top.tap());card.host.parentNode.addEventListener('click',()=>card.tap())
+ const kind=t=>t.startsWith('Wartung prüfen')?'care':t.startsWith('Neue Monatsherausforderung')?'challenge':/^(Deine Druckserie|Serie gerettet|Druckserie unterbrochen)/.test(t)?'streak':medal(t)?'medal':''
+ // Bubble and corner are separate choices; without a free place a message waits for the overview.
+ return {sync,make,off:()=>uiPrefs.BuddyAppOff&&uiPrefs.DesktopBuddyOff,can:()=>!uiPrefs.DesktopBuddyOff||!uiPrefs.BuddyAppOff&&seatable(),muted:t=>uiPrefs.BuddyMute.includes(kind(t)),feel(list){if(list)events=list;top.mood(feeling());buddyNext()},seat,joke,message(title){hidePersonalComment();if(seat($('buddy'))){top.mood(forMessage(title),true);top.talk()}else card.mood(forMessage(title),true)}}
+})()
+
+// One menu for everything about Buddy, shared by all platforms. "test" lets desktop apps use their own notification.
+const buddyKinds=[['medal','Medaillen','Neue Medaillen und geheime Pins'],['streak','Druckserie','Erinnerung, gerettet oder gerissen'],['challenge','Monatsherausforderung','Wenn eine neue startet'],['care','Wartung','Wenn eine Prüfung ansteht']]
+function buddyMenu(back,test,corner='Wenn du gerade nicht auf der Startseite bist'){
+ const row=(id,name,note,on)=>'<label class="setRow"><span><b>'+name+'</b>'+(note?'<small>'+note+'</small>':'')+'</span><input id="'+id+'" type="checkbox" '+(on?'checked':'')+'></label>',calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+ modal('Buddy','<button type="button" class="buddyStage" id="buddyStage" aria-label="Buddy antippen"><span class="buddyMascot" aria-hidden="true"></span></button>'
+  +'<h3 class="setHead">Wo er sich meldet</h3><div class="setGroup">'+row('buddyApp','In der Oberfläche','Sprechblase auf der Startseite',!uiPrefs.BuddyAppOff)+row('buddyEnabled','Unten in der Ecke',corner,!uiPrefs.DesktopBuddyOff)+'<label class="setRow"><span><b>Anzeigedauer</b><small>In der Ecke</small></span><select id="buddyDuration">'+buddyDurationOptions()+'</select></label></div><p class="setNote">Beides aus heißt: Buddy hält die Klappe. Im Meldungsverlauf steht trotzdem alles. Die Sprechblase verschwindet nach 8 Sekunden von selbst.</p>'
+  +'<h3 class="setHead">Worüber er sich meldet</h3><div class="setGroup" id="buddyKinds">'+buddyKinds.map(([k,name,note])=>row('buddyKind-'+k,name,note,!uiPrefs.BuddyMute.includes(k))).join('')+'</div>'
+  +'<h3 class="setHead">Charakter</h3><div class="setGroup">'+row('buddyJokes','Sprüche','Ab und zu auf der Startseite',!uiPrefs.BuddyQuiet)+row('buddyMoves','Bewegung',calm?'Aus, weil dein Gerät „Bewegung reduzieren“ verlangt':'Ausgeschaltet zeigt er nur noch seine Stimmung',!uiPrefs.BuddyStill)+'</div>'
+  +'<h3 class="setHead">Ausprobieren</h3><div class="setGroup"><button type="button" class="setRow" id="buddyTry"><b>Meldung zeigen</b></button><button type="button" class="setRow" id="buddyJoke"><b>Spruch zeigen</b></button></div>'
+  +'<div class="setGroup"><button type="button" class="setRow" id="buddyTimes"><b>Erinnerungszeiten</b><i aria-hidden="true">›</i></button></div>',back)
+ const stage=Buddies.make($('buddyStage').firstElementChild),leave=()=>{modalBack=null;$('modal').close();railHome()}
+ const show=()=>{const off=Buddies.off();$('buddyKinds').classList.toggle('off',off);for(const x of $('buddyKinds').querySelectorAll('input'))x.disabled=off;$('buddyTry').disabled=off;$('buddyDuration').disabled=uiPrefs.DesktopBuddyOff;$('buddyJokes').disabled=$('buddyJoke').disabled=uiPrefs.BuddyAppOff}
+ const placed=e=>{buddyWaiting=[];hideBuddyOverlay();show();stage.mood(e.target.checked?'fertig':'fehldruck',true);saveUIPrefs()}
+ $('buddyStage').onclick=()=>stage.tap()
+ $('buddyEnabled').onchange=e=>{uiPrefs.DesktopBuddyOff=!e.target.checked;placed(e)}
+ $('buddyApp').onchange=e=>{uiPrefs.BuddyAppOff=!e.target.checked;placed(e)}
+ for(const [k] of buddyKinds)$('buddyKind-'+k).onchange=e=>{uiPrefs.BuddyMute=uiPrefs.BuddyMute.filter(x=>x!==k);if(!e.target.checked)uiPrefs.BuddyMute.push(k);stage.mood(e.target.checked?{medal:'medaille',streak:'streak',challenge:'fertig',care:'druckt'}[k]:'ruhig',true);saveUIPrefs()}
+ $('buddyDuration').onchange=e=>{uiPrefs.BuddySeconds=validBuddySeconds(e.target.value);armBuddyTimeout();saveUIPrefs()}
+ $('buddyJokes').onchange=e=>{uiPrefs.BuddyQuiet=!e.target.checked;if(e.target.checked)stage.talk();saveUIPrefs()}
+ $('buddyMoves').onchange=e=>{uiPrefs.BuddyStill=!e.target.checked;Buddies.sync();if(e.target.checked)stage.tap();saveUIPrefs()}
+ $('buddyTry').onclick=async()=>{leave();if(test)return test();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:'frech'}))}
+ $('buddyJoke').onclick=()=>{leave();Buddies.joke()}
+ $('buddyTimes').onclick=()=>reminderSettings()
+ show()
 }
 
 function yearStats(jobs,year){const selected=jobs.filter(j=>j.Plausibility!=='excluded'&&['FINISH','FAILED'].includes(j.State)&&j.Last>0&&new Date(j.Last*1000).getFullYear()===year),ok=selected.filter(j=>j.State==='FINISH'),measured=ok.filter(j=>j.Parts?.length);
@@ -1178,7 +1379,7 @@ async function onlineSettings(){
   else {$('onlineConnect').onclick=async()=>{if(!$('onlineConsent').checked){alert('Bitte die optionale Übertragung bestätigen.');return}const key=$('onlineKey').value;$('onlineConnect').disabled=true;try{await rpc('onlineEnable',{Secret:key});$('onlineKey').value='';onlineSettings()}catch(e){alert(e.message);$('onlineConnect').disabled=false}}}
  }catch(e){modal('itzStats Online','<p>'+esc(e.message)+'</p>',settings)}
 }
-function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy-Hinweise</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
+function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
 initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,12*60*60*1000);
 setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script></html>

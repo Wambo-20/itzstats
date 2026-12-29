@@ -21,3 +21,32 @@ func TestBuddyDurationCompatibility(t *testing.T){
  }
  if _,e=writeUISettings(dir,`{"Theme":"system","BuddySeconds":100}`);e==nil{t.Fatal("invalid duration accepted")}
 }
+
+func TestBuddyMotionSetting(t *testing.T){
+ dir:=t.TempDir()
+ old,e:=writeUISettings(dir,`{"Theme":"system","BuddySeconds":20}`);if e!=nil||old.BuddyStill||old.BuddyQuiet{t.Fatal(old,e)}
+ if _,e=writeUISettings(dir,`{"Theme":"system","BuddySeconds":20,"BuddyStill":true,"BuddyQuiet":true}`);e!=nil{t.Fatal(e)}
+ got,e:=readUISettings(dir);if e!=nil||!got.BuddyStill||!got.BuddyQuiet||got.BuddySeconds!=20{t.Fatal(got,e)}
+}
+
+func TestBuddyPlaces(t *testing.T){
+ dir:=t.TempDir()
+ for payload,want:=range map[string]bool{`{"Theme":"system"}`:false,`{"Theme":"system","DesktopBuddyOff":true}`:true,`{"Theme":"system","DesktopBuddyOff":true,"BuddyAppOff":false}`:false,`{"Theme":"system","BuddyAppOff":true}`:true}{
+  if _,e:=writeUISettings(dir,payload);e!=nil{t.Fatal(e)}
+  got,e:=readUISettings(dir);if e!=nil||got.buddyAppOff()!=want{t.Fatal(payload,got,e)}
+ }
+}
+func TestBuddyMutedKinds(t *testing.T){
+ for kind,titles:=range map[string][]string{
+  "medal":{"Druckaufträge · 100 Drucke (2027 / Lebenswerk)","Geheime Medaille · Bankrott (Lebenswerk)","Monatliche Herausforderung · Test (2027)"},
+  "streak":{"Deine Druckserie","Serie gerettet!","Druckserie unterbrochen"},
+  "challenge":{"Neue Monatsherausforderung · Test"},"care":{"Wartung prüfen"},
+ }{
+  for _,title:=range titles{for _,k:=range []string{"medal","streak","challenge","care"}{
+   if (uiSettings{BuddyMute:[]string{k}}).buddyMuted(title)!=(k==kind){t.Fatal(title,k)}
+  }}
+ }
+ all:=uiSettings{BuddyMute:[]string{"medal","streak","challenge","care"}}
+ if all.buddyMuted("Buddy · Testbenachrichtigung")||all.buddyMuted("itzStats · Update verfügbar"){t.Fatal("test and update messages must stay")}
+ if _,e:=writeUISettings(t.TempDir(),`{"Theme":"system","BuddyMute":["other"]}`);e==nil{t.Fatal("unknown kind accepted")}
+}

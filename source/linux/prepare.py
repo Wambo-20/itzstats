@@ -18,12 +18,13 @@ s=replace(s,'#macos-beta','#linux-beta')
 s=replace(s,'func enqueueDesktopBuddy(title,msg string) { ui.Eval(fmt.Sprintf("showBuddy(%s,%s)",encode(title),encode(msg))) }','''func enqueueDesktopBuddy(title,msg string) {
  ui.Eval(fmt.Sprintf("showBuddy(%s,%s)",encode(title),encode(msg)))
  prefs,_:=readUISettings(root)
- send(map[string]any{"kind":"buddy","title":title,"text":msg,"disabled":prefs.DesktopBuddyOff,"force":strings.Contains(title,"Testbenachrichtigung")})
+ send(map[string]any{"kind":"buddy","title":title,"text":msg,"disabled":prefs.DesktopBuddyOff||prefs.buddyMuted(title),"force":strings.Contains(title,"Testbenachrichtigung")})
 }''')
 p.write_text(s,encoding='utf-8')
 p=stage/'index.html'
 s=p.read_text(encoding='utf-8')
 s=s.replace('Dieser Mac','Dieser PC').replace('solange der Mac läuft','solange Linux läuft').replace('Wenn der Mac ausgeschaltet ist oder schläft','Wenn der PC ausgeschaltet ist oder schläft').replace('auch wenn der Mac aus ist','auch wenn der PC aus ist').replace('macOS','Linux').replace('in Linux erlauben','in Linux erlauben')
+s=replace(s,"{Name:'frech'}),'Wenn du gerade nicht auf der Startseite bist'","{Name:'frech'}),'Als Benachrichtigung, auch wenn itzStats im Hintergrund ist'")
 s=replace(s,'Der Buddy zeigt Meldungen in der App an.','Der Buddy zeigt Meldungen in der App und bei minimiertem Fenster als Linux-Benachrichtigung an.')
 link='<hr><button class="wide" onclick="desktopBuddySettings()">Desktop-Buddy</button>'
 s=replace(s,'id="buddyTest">Buddy testen</button>','id="buddyTest">Buddy testen</button>'+link)

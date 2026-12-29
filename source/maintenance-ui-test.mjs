@@ -36,6 +36,27 @@ for(const [platform,mode,theme,width,height] of [
  ${platform==='windows'?'desktopBuddySettings();':'browserBuddySettings();'}
  assert($('buddyDuration').value==='20','stored duration selected');
  $('modal').close();uiPrefs.BuddySeconds=0;
+ const mood=()=>document.querySelector('#buddyLauncher .lid .on').dataset.f+'/'+document.querySelector('#buddyLauncher .lip .on').dataset.f,at=Math.floor(Date.now()/1000),keep=state;
+ uiPrefs.BuddyStill=true;Buddies.sync();
+ for(const [want,s,log] of [
+  ['open/smile',{devices:[{Online:true,Printing:true}],jobs:[]},[]],
+  ['smile/grin',{devices:[{Online:true,Printing:true}],jobs:[{State:'FINISH',Last:at-20}]},[]],
+  ['sad/frown',{devices:[],jobs:[{State:'FAILED',Last:at-20},{State:'FINISH',Last:at-90}]},[]],
+  ['smile/smile',{devices:[],jobs:[{State:'FAILED',Last:at-20,PersonalLabel:'test'},{State:'FINISH',Last:at-900}]},[]],
+  ['star/grin',{devices:[],jobs:[{State:'FINISH',Last:at-20}]},[{Title:'Druckaufträge · 100 Drucke (Lebenswerk)',At:at-10}]],
+  ['smile/smile',{devices:[],jobs:[]},[{Title:'Neue Monatsherausforderung · Test',At:at-10}]],
+  ['wide/o',{devices:[],jobs:[],seriesStatus:'pending'},[{Title:'Deine Druckserie',At:at}]],
+  ['smile/smile',{devices:[],jobs:[],seriesStatus:'done'},[{Title:'Deine Druckserie',At:at}]]
+ ]){state=s;Buddies.feel(log);assert(mood()===want,'Buddy '+want+' statt '+mood())}
+ const moving=document.querySelector('#buddyLauncher .buddyMascot').getAnimations({subtree:true}).map(a=>(a.transitionProperty||'motion')+' '+a.effect.target.className);assert(!moving.length,'Buddy still when switched off: '+moving);
+ window.scrollTo(0,0);showPersonalComment('Hallo');assert($('buddyComment').classList.contains('speech'),'speech bubble on the overview');
+ const bubble=$('buddyComment').getBoundingClientRect();assert(bubble.left>=0&&bubble.right<=innerWidth,'bubble inside the window');hidePersonalComment();
+ buddyInApp('Deine Druckserie','Eins');buddyInApp('Serie gerettet!','Zwei');assert($('buddy').classList.contains('speech')&&$('buddyText').textContent==='Eins'&&buddyWaiting.length===1,'messages wait for each other');const wait=setTimeout,delays=[];window.setTimeout=(f,ms)=>{delays.push(ms);return 0};armBuddyTimeout();window.setTimeout=wait;assert(delays[0]===8000,'bubble leaves on its own');buddyWaiting=[];hideBuddyOverlay();
+ const saveRPC=rpc,sent=[];rpc=async(op,d)=>{if(op==='uiSettingsSave'){sent.push(JSON.parse(d.Secret));return true}return saveRPC(op,d)};
+ buddyMenu(settings);assert(!$('buddyMoves').checked,'Buddy switch reflects setting');$('buddyKind-streak').click();await uiSaveQueue;assert(sent.at(-1).BuddyMute.join()==='streak','kind saved');
+ buddyInApp('Deine Druckserie','Stumm');assert(!buddyWaiting.length,'muted kind stays silent');assert(Buddies.muted('Serie gerettet!')&&!Buddies.muted('Wartung prüfen'),'only the chosen kind');
+ $('buddyEnabled').click();assert(!$('buddyKind-care').disabled&&$('buddyDuration').disabled,'bubble still on');$('buddyApp').click();assert(Buddies.off()&&$('buddyKind-care').disabled&&$('buddyDuration').disabled,'details off when both places are off');$('buddyApp').click();$('buddyEnabled').click();assert(Buddies.can(),'both places back');$('buddyKind-streak').click();await uiSaveQueue;assert(sent.at(-1).BuddyMute.length===0,'kind back on');rpc=saveRPC;$('modal').close();
+uiPrefs.BuddyStill=false;Buddies.sync();state=keep;
 
  const testNow=Math.floor(Date.now()/1000);
  state={devices:maintState.devices.map(d=>({...d})),cur:0,best:0,seriesStatus:'lost',jobs:[

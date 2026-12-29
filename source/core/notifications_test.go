@@ -17,7 +17,7 @@ func TestAllJokes(t *testing.T) {
 		}
 		for i := range g.Pins {
 			n++
-			v := awardText(g, i, "frech")
+			v := awardText(g, i)
 			if strings.Contains(v, "verfickte") || strings.Contains(v, "freigeschaltet") {
 				t.Fatal(v)
 			}
@@ -124,13 +124,10 @@ func TestStreakStates(t *testing.T) {
 		}
 	}
 }
-func TestBuddyPreview(t *testing.T) {
-	for _, tone := range []string{"sachlich", "frech", "derb"} {
-		if buddyTestText(tone) == "" {
-			t.Fatal(tone)
+func TestBuddyHasOneTone(t *testing.T) {
+	for _, stored := range []string{"sachlich", "frech", "derb", ""} {
+		if validTone(stored) != "frech" || buddyTestText(stored) != buddyTestText("frech") {
+			t.Fatal(stored)
 		}
-	}
-	if buddyTestText("frech") == buddyTestText("sachlich") {
-		t.Fatal("tone ignored")
 	}
 }

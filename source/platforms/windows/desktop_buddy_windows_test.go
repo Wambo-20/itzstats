@@ -18,3 +18,11 @@ func TestDesktopBuddyQueueDuration(t *testing.T){
  startBuddyCountdown(&permanent,now)
  if !permanent.Until.IsZero(){t.Fatal("default must stay visible")}
 }
+
+func TestBuddyInAppKeepsSpecialMessagesOnDesktop(t *testing.T) {
+	for title, want := range map[string]bool{"Deine Druckserie": true, "Serie gerettet!": true, "Wartung prüfen": false, "itzStats · Update verfügbar": false, "Buddy · Testbenachrichtigung": false} {
+		if buddyInApp(title) != want {
+			t.Fatal(title)
+		}
+	}
+}

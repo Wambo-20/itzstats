@@ -1,5 +1,14 @@
 # itzStats Versionshistorie
 
+## 0.7.1
+
+- Buddy bewegt sich: Er blinzelt, schaut dem Mauszeiger nach, reagiert auf Antippen und zeigt, ob gerade gedruckt wird, ein Druck fertig oder fehlgeschlagen ist, eine Medaille dazukam oder die Druckserie wackelt. „Bewegung reduzieren“ im Betriebssystem wird beachtet.
+- Auf der Startseite ist Buddy größer und zeigt neue Meldungen kurz in einer Sprechblase aus Glas; ungelesene bleiben im Meldungsverlauf. In der Windows-App gilt das, solange das Fenster im Vordergrund ist; sonst meldet er sich wie bisher auf dem Desktop.
+- Ab und zu macht Buddy eine trockene Bemerkung. Im Menü „Buddy“ abschaltbar.
+- Die Auswahl „Ton der Meldungen“ entfällt: Buddy spricht überall denselben leicht sarkastischen Ton, auch wenn vorher „Sachlich“ oder „Ab 18“ gewählt war.
+- Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Anzeigedauer, Sprüche und Bewegung.
+- Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
+
 ## 0.7.0
 
 - Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.

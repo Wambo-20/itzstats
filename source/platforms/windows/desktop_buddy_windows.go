@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"fmt"
 	"image"
 	"image/color"
@@ -247,9 +248,24 @@ func applyDesktopBuddySettings(v uiSettings) {
  for i:=range buddyQueue {if !buddyQueue[i].Comment{buddyQueue[i].Seconds=v.BuddySeconds;buddyQueue[i].Until=time.Time{}}}
  refreshDesktopBuddy()
 }
+func desktopInFront() bool {
+	return call("IsWindowVisible", hwnd) != 0 && call("IsIconic", hwnd) == 0 && call("GetForegroundWindow") == hwnd
+}
+func buddyInApp(title string) bool {
+	return title != "Wartung prüfen" && !strings.HasPrefix(title, "itzStats ·") && !strings.HasPrefix(title, "Buddy ·")
+}
 func enqueueDesktopBuddy(title, msg string) {
 	settings, e := readUISettings(root)
-	if e != nil || settings.DesktopBuddyOff {
+	if e != nil || settings.buddyMuted(title) {
+		return
+	}
+	// The window tells it when it is in front, or when the corner of the desktop is switched off.
+	// Otherwise update and maintenance messages keep their own click target on the desktop.
+	if !settings.buddyAppOff() && (settings.DesktopBuddyOff || desktopInFront() && buddyInApp(title)) {
+		ui.Eval(fmt.Sprintf("buddyInApp(%s,%s)", encode(title), encode(msg)))
+		return
+	}
+	if settings.DesktopBuddyOff {
 		return
 	}
 	for _, item := range buddyQueue {
@@ -267,7 +283,7 @@ func enqueueDesktopBuddy(title, msg string) {
 // The comment is cosmetic, unlike important notifications: it never changes
 // notification history and is automatically dismissed after 20 seconds.
 func routePersonalBuddyComment(text string) {
-	if call("IsWindowVisible", hwnd) != 0 && call("IsIconic", hwnd) == 0 && call("GetForegroundWindow") == hwnd {
+	if desktopInFront() {
 		ui.Eval(fmt.Sprintf("showPersonalComment(%s)", encode(text)))
 		return
 	}
