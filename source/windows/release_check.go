@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const desktopVersion = "0.6.19"
+const desktopVersion = "0.6.20"
 const releaseManifest = "https://raw.githubusercontent.com/Wambo-20/itzstats/main/updates/windows.json"
 const releaseDownloads = "https://github.com/Wambo-20/itzstats#downloads"
 

@@ -109,39 +109,6 @@ jobs:
         with:
           name: server-publish-packages
           path: ${{ runner.temp }}/servers
-      - name: Read Android release artifact
-        id: android
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json, os, pathlib, re
-          meta=json.loads(pathlib.Path('release/android-release.json').read_text())
-          assert re.fullmatch(r'itzStats-Hub-[0-9.]+-beta[0-9]+',meta['artifact'])
-          assert isinstance(meta['run_id'],int) and meta['run_id']>0
-          apk=meta['artifact']+'.apk'
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              f.write(f"run={meta['run_id']}\nartifact={meta['artifact']}\napk={apk}\nneeded={str(not pathlib.Path('downloads',apk).exists()).lower()}\n")
-          PY
-      - uses: actions/download-artifact@v4
-        if: steps.android.outputs.needed == 'true'
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ steps.android.outputs.run }}
-          name: ${{ steps.android.outputs.artifact }}
-          path: ${{ runner.temp }}/android-release
-      - name: Verify and prepare Android APK
-        if: steps.android.outputs.needed == 'true'
-        shell: bash
-        env:
-          APK: ${{ steps.android.outputs.apk }}
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/android-release"
-          sha256sum -c SHA256SUMS.txt
-          test -f "$APK"
-          cp "$APK" "$GITHUB_WORKSPACE/downloads/$APK"
-          sha256sum "$APK" >> "$GITHUB_WORKSPACE/downloads/SHA256.txt"
       - name: Prepare server artifacts and smoke-test NAS
         shell: bash
         run: |
@@ -157,9 +124,16 @@ jobs:
           sed -i -E "s/io.hass.version=\"[^\"]+\"/io.hass.version=\"$version-ha-beta1\"/" itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64
           printf '%s-beta1\n' "$version" > nas/VERSION
           sed -i -E "s/org.opencontainers.image.version=\"[^\"]+\"/org.opencontainers.image.version=\"$version-beta1\"/" nas/Dockerfile
+          docker build --platform linux/amd64 -f itzstats/Dockerfile.amd64 -t itzstats-ha-smoke itzstats
+          cid=$(docker create itzstats-ha-smoke)
+          docker cp "$cid:/etc/ssl/certs/ca-certificates.crt" "$RUNNER_TEMP/ha-ca.crt"
+          docker rm "$cid"
+          test -s "$RUNNER_TEMP/ha-ca.crt"
           IMAGE=ghcr.io/wambo-20/itzstats-nas
           docker build --platform linux/amd64 -t "$IMAGE:$version-beta1" nas
           docker run -d --name itzstats-smoke -e ITZSTATS_PASSWORD="TemporarySmokeTest1234" -e ITZSTATS_SYNC=true -p 127.0.0.1:18765:8765 "$IMAGE:$version-beta1"
+          docker cp itzstats-smoke:/etc/ssl/certs/ca-certificates.crt "$RUNNER_TEMP/nas-ca.crt"
+          test -s "$RUNNER_TEMP/nas-ca.crt"
           trap 'docker logs itzstats-smoke; docker rm -f itzstats-smoke' EXIT
           for i in {1..15}; do
             if curl -fsS -u itzstats:TemporarySmokeTest1234 http://127.0.0.1:18765/ >/tmp/itzstats-smoke.html; then
@@ -191,25 +165,8 @@ jobs:
           with sums.open('a') as f: f.write(f'\n{digest}  {file.name}\n')
           installer = root/'downloads'/f'itzStats-{version}-Setup-x64.exe'
           with sums.open('a') as f: f.write(f'\n{hashlib.sha256(installer.read_bytes()).hexdigest()}  {installer.name}\n')
-          readme = root/'README.md'
-          text = readme.read_text()
-          text = re.sub(r'\*\*Aktuelle Beta: [0-9.]+\*\*',f'**Aktuelle Beta: {version}**',text,count=1)
-          if '## Neu in 0.6.19' not in text:
-              text = text.replace('## Neu in 0.6.18','## Neu in 0.6.19\n\n- Rechteckigen Schatten hinter den Medaillen-Reitern entfernt; abgerundete Darstellung bleibt erhalten.\n- Vitamin Itz, Bankrott und der 42-Minuten-Pin zeigen verständliche Freischaltbedingungen ohne interne Prüfhinweise.\n- Freischaltlogik und bestehende Medaillen sind unverändert.\n\n## Neu in 0.6.18',1)
-          text,n = re.subn(r'\*\*\[itzStats [0-9.]+ Beta für Windows herunterladen\]\(downloads/itzStats-[0-9.]+-Windows-x64\.zip\?raw=true\)\*\*', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**',text,count=1)
-          assert n == 1
-          text = re.sub(r'\n\*\*\[Windows-Installer[^\n]*\n', '\n', text)
-          text = text.replace(f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**', f'**[itzStats {version} Beta für Windows herunterladen](downloads/{file.name}?raw=true)**\n\n**[Windows-Installer {version} herunterladen](downloads/{installer.name}?raw=true)**')
-          old = 'Der Download bleibt manuell.'
-          new = 'Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Die 0.5.1 muss einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert.'
-          text=text.replace(old,new)
-          text=text.replace('[Vorherige Version 0.4.1]',f'[Version {previous}](downloads/itzStats-{previous}-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1]')
-          text = text.replace('ZIP vollständig entpacken und `itzStats.exe` starten. Ein Installer ist nicht erforderlich. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker oder der Raspberry Pi Hub sein.', 'Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig entpacken und `itzStats.exe` starten. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker, der Raspberry Pi Hub oder der Android Hub sein.')
-          if '### Android Hub (Beta)' not in text:
-              text = text.replace('### NAS (Docker, Linux amd64)', (root/'release/android-download.md').read_text() + '### NAS (Docker, Linux amd64)', 1)
-          readme.write_text(text)
           PY
-          git add downloads/itzStats-*-Windows-x64.zip downloads/itzStats-*-Setup-x64.exe downloads/itzStats-Hub-*.apk downloads/SHA256.txt updates/windows.json README.md itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
+          git add downloads/itzStats-*-Windows-x64.zip downloads/itzStats-*-Setup-x64.exe downloads/SHA256.txt updates/windows.json itzstats/itzstats-amd64 itzstats/itzstats-arm64 itzstats/SHA256.txt itzstats/config.yaml itzstats/Dockerfile itzstats/Dockerfile.aarch64 itzstats/Dockerfile.amd64 nas/itzstats-amd64 nas/SHA256.txt nas/Dockerfile nas/VERSION
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Publish itzStats beta $(cat release/windows-version.txt)"
