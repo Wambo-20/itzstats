@@ -46,6 +46,7 @@ html[data-theme="dark"] dialog::backdrop{background:#0009}
 html[data-theme="dark"] :is(.empty,.yearSummary,.awardMessage,.award,pre,#buddy,#quick .wide){background:#293546;border-color:var(--line);color:#eaf1fa}
 html[data-theme="dark"] :is(.headline,.bars span,.pinCell small,.awardMessage .messageDate){color:var(--muted)}
 html[data-theme="dark"] :is(.awardEyebrow,.awardMessage .messageLink){color:var(--blue)}
+.days .bars{gap:0}.days .bars i{width:74%;border-radius:3px 3px 1px 1px}.days .bars i:not([style="height:0%"]){min-height:3px}.days .bars span{white-space:nowrap}.days .bars div:not(:first-child):not(:nth-child(5n)) span{display:none}
 html[data-theme="dark"] .bars{background:repeating-linear-gradient(to top,#384658 0 1px,transparent 1px 25%)}
 html[data-theme="dark"] .stats>div+div{border-color:var(--line)}
 html[data-theme="dark"] .pinPic{mix-blend-mode:normal}
@@ -571,10 +572,11 @@ function paint(){
  let complete=counted.filter(j=>j.State==='FINISH'),ended=counted.filter(j=>['FINISH','FAILED'].includes(j.State)&&!personalLabel(j)),measured=complete.filter(j=>j.Parts?.length),secs=counted.reduce((a,j)=>a+j.Seconds,0)
  $('length').textContent=len(total(counted,'Meters'));$('weight').textContent=mass(total(counted,'Grams'))
  $('duration').textContent=secs>=3600?fmt(secs/3600)+' h':fmt(secs/60)+' min';$('count').textContent=fmt(counted.length);$('success').textContent=ended.length?fmt(100*complete.length/ended.length)+' %':'–';const ignored=counted.filter(j=>personalLabel(j)).length;$('successNote').textContent=ignored?ignored+' nicht gewertet':'';$('success').title=ignored?'Persönliche Quote ohne gekennzeichnete Testdrucke und Abbrüche':'Erfolgreiche abgeschlossene Drucke'
+ $('graph').classList.toggle('days',period===1)
  let labels=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],idx=d=>d.getMonth(),name='Monat'
  if(period===-1){labels=Array.from({length:12},(_,i)=>String(i*2).padStart(2,'0')+' h');idx=d=>Math.floor(d.getHours()/2);name='2 Stunden'}
  if(period===0){labels=['Mo','Di','Mi','Do','Fr','Sa','So'];idx=d=>(d.getDay()+6)%7;name='Tag'}
- if(period===1){labels=Array.from({length:Math.ceil(new Date(y,m+1,0).getDate()/7)},(_,i)=>'ab '+(i*7+1)+'.');idx=d=>Math.floor((d.getDate()-1)/7);name='7 Tage'}
+ if(period===1){labels=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>(i+1)+'.');idx=d=>d.getDate()-1;name='Tag'}
  if(period===3&&counted.some(j=>date(j).getFullYear()!==today.getFullYear())){labels=[...new Set(counted.map(j=>date(j).getFullYear()))].sort();idx=d=>labels.indexOf(d.getFullYear());name='Jahr'}
  let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}
  let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})
