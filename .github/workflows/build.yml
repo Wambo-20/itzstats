@@ -161,7 +161,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Schlüssel wurde nicht erzeugt' }
           $env:KEY_PASSWORD = Get-Content "$env:ITZ_TEST_DIR/password.txt" -Raw
           $list = keytool -list -keystore "$env:ITZ_TEST_DIR/itzstats-android.p12" -storepass:env KEY_PASSWORD
-          if ($LASTEXITCODE -ne 0 -or !($list -match '^itzstats,.*PrivateKeyEntry')) { throw "Java liest den Schlüssel nicht: $list" }
+          if ($LASTEXITCODE -ne 0 -or !($list -match 'PrivateKeyEntry')) { throw "Java liest den Schlüssel nicht: $list" }
           $decoded = [Convert]::FromBase64String((Get-Content "$env:ITZ_TEST_DIR/base64.txt" -Raw))
           if ([Convert]::ToBase64String($decoded) -ne [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:ITZ_TEST_DIR/itzstats-android.p12"))) { throw 'Base64-Wert falsch' }
           if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=itzStats') { throw 'Schlüssel blieb im Zertifikatspeicher' }
@@ -301,7 +301,7 @@ jobs:
             GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildvcs=false -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w -X main.serverVersion=$VERSION" -o "$out/libitzstats.so" .
             "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
           done
-      # Ohne hinterlegten Schlüssel entsteht nur ein Testpaket mit wechselnder Signatur.
+      # Ohne hinterlegten Schlüssel unterschreibt ein Wegwerfschlüssel. Das Release verlangt den echten.
       - name: Assemble APK
         working-directory: build/source/android
         env:
@@ -309,11 +309,19 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
+          umask 077
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/itzstats.p12"
+          trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
           if [ -n "$KEYSTORE_BASE64" ]; then
-            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/itzstats.p12"
-            trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
-            (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE")
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          else
+            ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storetype PKCS12 -storepass:env ANDROID_KEYSTORE_PASSWORD -alias test -keyalg RSA -keysize 2048 -validity 30 -dname "CN=itzStats Test"
           fi
+          # Windows vergibt beim Erzeugen einen eigenen Namen für den Eintrag.
+          ANDROID_KEY_ALIAS="$(LC_ALL=C keytool -list -keystore "$ANDROID_KEYSTORE_FILE" -storepass:env ANDROID_KEYSTORE_PASSWORD | sed -n 's/,.*PrivateKeyEntry.*//p')"
+          export ANDROID_KEY_ALIAS
+          test -n "$ANDROID_KEY_ALIAS"
           gradle --no-daemon :app:assembleDebug
       - name: Verify APK signature and native binaries
         run: |

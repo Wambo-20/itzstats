@@ -16,12 +16,13 @@ android {
         versionName releaseVersion + '-beta1'
     }
     signingConfigs {
-        // Ohne eigenen Schlüssel (Tests, Pull Requests) gilt der wechselnde Debug-Schlüssel.
+        // Ohne eigenen Schlüssel (lokale Tests) gilt der wechselnde Debug-Schlüssel.
         if (keystorePath) {
             debug {
                 storeFile file(keystorePath)
+                storeType 'PKCS12'
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias 'itzstats'
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
                 keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             }
         }
