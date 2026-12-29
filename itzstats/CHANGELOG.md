@@ -1,3 +1,15 @@
+## 0.7.1-ha-beta1
+
+- Buddy bewegt sich: Er blinzelt, schaut dem Mauszeiger nach, reagiert auf Antippen und zeigt, ob gerade gedruckt wird, ein Druck fertig oder fehlgeschlagen ist, eine Medaille dazukam oder die Druckserie wackelt. „Bewegung reduzieren“ im Betriebssystem wird beachtet.
+- Auf der Startseite ist Buddy größer und zeigt neue Meldungen kurz in einer Sprechblase aus Glas; ungelesene bleiben im Meldungsverlauf. In der Windows-App gilt das, solange das Fenster im Vordergrund ist; sonst meldet er sich wie bisher auf dem Desktop.
+- Ab und zu macht Buddy eine trockene Bemerkung. Im Menü „Buddy“ abschaltbar.
+- Die Auswahl „Ton der Meldungen“ entfällt: Buddy spricht überall denselben leicht sarkastischen Ton, auch wenn vorher „Sachlich“ oder „Ab 18“ gewählt war.
+- Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Sprüche, Bewegung und je eine eigene Anzeigedauer für Oberfläche und Ecke.
+- Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
+- Solange ein Drucker arbeitet, dreht sich die Filamentspule ruhig mit und ihr loses Ende schwingt sanft. „Bewegung reduzieren“ im Betriebssystem schaltet das ab.
+- Schlägt die automatische Updateprüfung auf NAS, Raspberry Pi oder Home Assistant fehl, versucht itzStats es nach zehn Minuten erneut statt erst nach zwölf Stunden.
+- Bei der Erfolgsquote auf der Startseite steht kein Zusatz „nicht gewertet“ mehr. Die Berechnung bleibt gleich.
+
 ## 0.7.0-ha-beta1
 
 - Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.
