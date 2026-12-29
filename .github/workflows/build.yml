@@ -152,6 +152,23 @@ jobs:
           & $iscc "/DExePath=$dir/itzStats.exe" "/DBuildVersion=$env:VERSION" "/O$out" installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path "$out/itzStats-$env:VERSION-Setup-x64.exe")) { throw 'Installer fehlt' }
+      - name: Check the Android key script
+        shell: pwsh
+        run: |
+          $env:ITZ_TEST_DIR = Join-Path $env:RUNNER_TEMP 'key-test'
+          $script = 'build\source\android\schluessel-erstellen.cmd'
+          cmd /c $script
+          if ($LASTEXITCODE -ne 0) { throw 'Schlüssel wurde nicht erzeugt' }
+          $env:KEY_PASSWORD = Get-Content "$env:ITZ_TEST_DIR/password.txt" -Raw
+          $list = keytool -list -keystore "$env:ITZ_TEST_DIR/itzstats-android.p12" -storepass:env KEY_PASSWORD
+          if ($LASTEXITCODE -ne 0 -or !($list -match '^itzstats,.*PrivateKeyEntry')) { throw "Java liest den Schlüssel nicht: $list" }
+          $decoded = [Convert]::FromBase64String((Get-Content "$env:ITZ_TEST_DIR/base64.txt" -Raw))
+          if ([Convert]::ToBase64String($decoded) -ne [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:ITZ_TEST_DIR/itzstats-android.p12"))) { throw 'Base64-Wert falsch' }
+          if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=itzStats') { throw 'Schlüssel blieb im Zertifikatspeicher' }
+          cmd /c $script
+          if ($LASTEXITCODE -eq 0) { throw 'Vorhandener Schlüssel würde überschrieben' }
+          Remove-Item -Recurse $env:ITZ_TEST_DIR
+          exit 0
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-windows

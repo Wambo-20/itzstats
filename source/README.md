@@ -46,7 +46,7 @@ One version, one run, all platforms:
 
 The run stops before publishing anything if a test, a build or a package is missing. Installed apps are offered the update once the final commit with the update manifests is on `main`.
 
-Android needs a permanent signing key (PKCS12, alias `itzstats`) in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Never commit the key, and keep a backup: without it, installed Android apps cannot be updated again.
+Android needs a permanent signing key (PKCS12, alias `itzstats`) in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. On Windows, `android/schluessel-erstellen.cmd` creates one and guides through storing it. Never commit the key, and keep a backup: without it, installed Android apps cannot be updated again.
 
 ## License
 
