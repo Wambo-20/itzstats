@@ -71,7 +71,7 @@ func backfillBambuParts(d Device,code string,j Job)([]Material,string){
  a,n,e:=readMedia(c,p,j);if e!=nil{return nil,"FTPS · "+reason(e)};return a,n
 }
 func recoverFilamentProfile(j Job,network bool) error {
- if !profileMissing(j)&&!profilePrusaMissing(j){return fmt.Errorf("Keine fehlenden Filamentprofile")}
+ if !profileMissing(j)&&!profilePrusaMissing(j)&&!gapFileRejected(j){return fmt.Errorf("Keine fehlenden Filamentprofile")}
  if !strings.HasPrefix(j.SN,"PRUSA") {
   if a,_:=cached(j);len(a)>0&&saveBackfilledProfiles(j.ID,a){return nil}
  }
@@ -86,7 +86,7 @@ func recoverFilamentProfile(j Job,network bool) error {
   parts,note=backfillBambuParts(d,code,j)
  }
  if len(parts)==0{return fmt.Errorf("%s",note)}
- if profilePrusaMissing(j){return amend(j.ID,parts,note,false)}
+ if profilePrusaMissing(j)||gapFileRejected(j){return amend(j.ID,parts,note,false)}
  if !saveBackfilledProfiles(j.ID,parts){return fmt.Errorf("Kein eindeutiges Filamentprofil gefunden oder gespeicherte Verbrauchswerte stimmen nicht überein")}
  return nil
 }
@@ -107,7 +107,7 @@ func profileBackfillLoop(stop <-chan struct{}){
    t:=time.Now();checks:=0
    for _,j:=range jobs {
     select {case <-stop:return;default:}
-    if (!profileMissing(j)&&!profilePrusaMissing(j))||t.Sub(last[j.ID])<time.Hour{continue}
+    if (!profileMissing(j)&&!profilePrusaMissing(j)&&!gapFileRejected(j))||t.Sub(last[j.ID])<time.Hour{continue}
     if checks>=20{return};checks++
     if !strings.HasPrefix(j.SN,"PRUSA") {if a,_:=cached(j);len(a)>0&&saveBackfilledProfiles(j.ID,a){last[j.ID]=t;continue}}
     if _,e:=profileDevice(j);e!=nil{last[j.ID]=t.Add(-55*time.Minute);continue}

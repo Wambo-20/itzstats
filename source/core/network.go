@@ -31,6 +31,8 @@ type Watch struct {
 	fetching      string
 	attempt       int
 	seen, flushed int64
+	dropAt        int64
+	drop          Packet
 }
 
 var mu sync.Mutex
@@ -276,6 +278,13 @@ func (w *Watch) record(b []byte, code string) {
  if staleBambuCompletion(*j,p,now()) {return}
  // A changing task at the same terminal progress is not evidence of a new print.
  if sameBambuTail(*j,p) {p.Task=j.Task}
+ if resumesPrint(*j,p,now()) {j.State="RUNNING";j.Progress=j.LossProgress}
+ held,dropped:=w.holdDrop(&p,now())
+ if held {return}
+ // After a gap, a terminal status of a different print says nothing about this one.
+ if active(j.State) && !active(p.State) && p.State!="" && now()-j.Last>gapLimit && otherPrint(*j,p) {
+  j.State="UNKNOWN";j.Partial=true;save("jobs",j.ID,j);return
+ }
  if active(j.State) && active(p.State) && ((p.Task != "" && p.Task != "0" && j.Task != "" && j.Task != "0" && p.Task != j.Task) || (p.Progress != nil && *p.Progress+5 < j.Progress)) {
 		j.State = "UNKNOWN"
 		j.Partial = true
@@ -289,6 +298,10 @@ func (w *Watch) record(b []byte, code string) {
 	prevRemaining := j.Remaining
 	if !j.step(p, w.d.SN, now()) {
 		return
+	}
+	if dropped > 0 && j.Start > dropped && j.State == "RUNNING" {
+		j.Seconds += j.Start - dropped
+		j.Start = dropped
 	}
 	if before == j.State && j.Last-w.flushed < 15 && j.File == prevFile && prevName == j.Name && prevPlate == j.Plate && prevTask == j.Task && prevNozzle == j.Nozzle && prevMD5 == j.MD5 && prevRemaining == j.Remaining {
 		return
@@ -415,6 +428,8 @@ func start(d Device, code string) {
 					w.s.Link = "Warte auf Status"
 				}
 				mu.Unlock()
+				requested := now()
+				connected := requested
 				for c.IsConnected() {
 					select {
 					case <-w.stop:
@@ -427,7 +442,15 @@ func start(d Device, code string) {
 						w.s.Online = false
 						w.s.Link = "Warte auf Status"
 					}
+					action := silenceAction(active(w.job.State), now()-max(w.seen, connected), now()-requested)
 					mu.Unlock()
+					if action == "reconnect" {
+						break
+					}
+					if action == "request" {
+						requested = now()
+						c.Publish("device/"+d.SN+"/request", 0, false, `{"pushing":{"sequence_id":"1","command":"pushall"}}`)
+					}
 				}
 				c.Disconnect(0)
 			}

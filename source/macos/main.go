@@ -117,8 +117,8 @@ func export() error {
 	f.WriteString("\ufeff")
 	c := csv.NewWriter(f)
 	c.Comma = ';'
-	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien", "Düse laut Slicer", "Düsenabweichung", "Persönliche Kennzeichnung"})
-	for _, j := range withPersonalMarks(rows[Job]("jobs")) {
+	c.Write([]string{"Beginn", "Seriennummer", "Auftrag", "Status", "Sekunden beobachtet", "Lücke", "Düse", "Plan g", "Plan m", "Materialien", "Düse laut Slicer", "Düsenabweichung", "Persönliche Kennzeichnung", "Sekunden ergänzt"})
+	for _, j := range withPersonalMarks(checkedJobs(rows[Job]("jobs"), time.Now())) {
   j.Nozzle=nozzleSizes(j.Nozzle);j.setFileNozzle(j.Parts)
 		var g, m float64
 		var list []string
@@ -133,7 +133,7 @@ func export() error {
 			}
 			return strings.ReplaceAll(fmt.Sprintf("%.3f", v), ".", ",")
 		}
-		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", "), j.NozzlePlan, fmt.Sprint(j.NozzleConflict), j.PersonalLabel}
+		line := []string{time.Unix(j.Start, 0).Format("02.01.2006 15:04:05"), j.SN, j.Name, j.State, fmt.Sprint(j.Seconds), fmt.Sprint(j.Partial), j.Nozzle, num(g), num(m), strings.Join(list, ", "), j.NozzlePlan, fmt.Sprint(j.NozzleConflict), j.PersonalLabel, fmt.Sprint(j.SupplementSeconds)}
 		for i, s := range line {
 			if strings.ContainsAny(first(s), "=+-@") {
 				line[i] = "'" + s

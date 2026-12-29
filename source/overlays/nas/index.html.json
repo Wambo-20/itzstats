@@ -57,7 +57,7 @@
   {
     "old": [
       " let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}\n",
-      " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})\n",
+      " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+printTime(j),0):total(a,mode==='g'?'Grams':'Meters')})\n",
       " let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)\n",
       " $('graph').innerHTML=!counted.length?'<div class=\"empty\"><h3>'+(ds.length?'Noch keine Drucke in diesem Zeitraum':'Deinen ersten Drucker verbinden')+'</h3><p>'+(ds.length?'itzStats erfasst neue Drucke, solange der Client läuft.':'Die Statistik liegt auf deinem Home Assistant. Bambu Lab und Prusa (Beta) können manuell hinzugefügt werden.')+'</p><button class=\"blue\" onclick=\"devices()\">'+(ds.length?'Verbindung prüfen':'＋ Drucker hinzufügen')+'</button></div>':'<div class=\"chart\"><div class=\"flex\"><h3>'+(mode==='g'||mode==='m'?'Verbrauch':options[mode])+' pro '+name+'</h3><select id=\"chartMode\" onchange=\"mode=this.value;paint()\">'+Object.entries(options).map(([k,v])=>'<option value=\"'+k+'\" '+(k===mode?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class=\"bars\">'+labels.map((l,i)=>'<div title=\"'+l+' · '+val(vals[i])+'\"><i style=\"height:'+100*vals[i]/Math.max(.000001,...vals)+'%\"></i><span>'+l+'</span></div>').join('')+'</div><small>Verbrauchsdaten für '+measured.length+' von '+complete.length+' erfolgreichen Drucken. Druckzeit nur während der Erfassung.</small></div>'\n",
       " let daily=jobs.filter(j=>date(j)>=today)\n",
@@ -66,7 +66,7 @@
     ],
     "new": [
       " let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}\n",
-      " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})\n",
+      " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+printTime(j),0):total(a,mode==='g'?'Grams':'Meters')})\n",
       " let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)\n",
       " $('graph').innerHTML=!counted.length?'<div class=\"empty\"><h3>'+(ds.length?'Noch keine Drucke in diesem Zeitraum':'Deinen ersten Drucker verbinden')+'</h3><p>'+(ds.length?'itzStats erfasst neue Drucke, solange der Client läuft.':'Dein Drucker bleibt mit Bambu Handy verbunden. Die Statistik liegt auf deinem NAS.')+'</p><button class=\"blue\" onclick=\"devices()\">'+(ds.length?'Verbindung prüfen':'＋ Drucker hinzufügen')+'</button></div>':'<div class=\"chart\"><div class=\"flex\"><h3>'+(mode==='g'||mode==='m'?'Verbrauch':options[mode])+' pro '+name+'</h3><select id=\"chartMode\" onchange=\"mode=this.value;paint()\">'+Object.entries(options).map(([k,v])=>'<option value=\"'+k+'\" '+(k===mode?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class=\"bars\">'+labels.map((l,i)=>'<div title=\"'+l+' · '+val(vals[i])+'\"><i style=\"height:'+100*vals[i]/Math.max(.000001,...vals)+'%\"></i><span>'+l+'</span></div>').join('')+'</div><small>Verbrauchsdaten für '+measured.length+' von '+complete.length+' erfolgreichen Drucken. Druckzeit nur während der Erfassung.</small></div>'\n",
       " let daily=jobs.filter(j=>date(j)>=today)\n",

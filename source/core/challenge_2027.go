@@ -50,7 +50,7 @@ func knownGrams(j Job) float64 {
  for _,p:=range j.Parts {if p.Grams<=0||math.IsNaN(p.Grams)||math.IsInf(p.Grams,0){return 0};n+=p.Grams}
  if n>=1e6{return 0};return n
 }
-func observedTime(j Job) bool {return reliableMaterial(j)&&!j.Partial&&j.Seconds>0&&j.Start>0&&j.Last>=j.Start&&j.Seconds<=j.Last-j.Start+120}
+func observedTime(j Job) bool {return reliableMaterial(j)&&recordTimed(j)&&recordSeconds(j)>0&&j.Start>0&&j.Last>=j.Start&&recordSeconds(j)<=j.Last-j.Start+120}
 func usableType(p Material) string {
  s:=strings.ToLower(strings.TrimSpace(p.Type))
  if (p.Grams<=0&&p.Meters<=0)||s==""||s=="g-code"||s=="unknown"||strings.Contains(s,"unbekannt")||strings.Contains(s,"gemischt"){return ""}
@@ -120,12 +120,12 @@ func monthlyCollection(jobs []Job,t time.Time) Collection {
   if j.State=="FAILED"{if i==8{run=0};continue};if j.State!="FINISH"{continue}
   switch i {
   case 0:p.Value++
-  case 1:if observedTime(j){p.Value+=float64(j.Seconds)/3600}
+  case 1:if observedTime(j){p.Value+=float64(recordSeconds(j))/3600}
   case 2:if reliableMaterial(j){for _,part:=range j.Parts{if part.Meters>0&&!math.IsNaN(part.Meters)&&!math.IsInf(part.Meters,0){p.Value+=part.Meters}}}
   case 3:days[day(when)]=true;p.Value=float64(len(days))
   case 4:if reliableMaterial(j){for _,part:=range j.Parts{if v:=usableColor(part);v!=""{colors[v]=true}}};p.Value=float64(len(colors))
   case 5:if v:=challengeModel(j);v!=""{models[v]=true};p.Value=float64(len(models))
-  case 6:if observedTime(j)&&j.Seconds>=10800{p.Value++}
+  case 6:if observedTime(j)&&recordSeconds(j)>=10800{p.Value++}
   case 7:if when.Weekday()==time.Saturday||when.Weekday()==time.Sunday{y,w:=when.ISOWeek();weekends[fmt.Sprintf("%d-%d",y,w)]=true};p.Value=float64(len(weekends))
   case 8:run++;p.Value=max(p.Value,float64(run))
   case 9:if n:=knownGrams(j);n>0&&n<30{if v:=challengeModel(j);v!=""{small[v]=true}};p.Value=float64(len(small))
