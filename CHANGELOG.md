@@ -8,6 +8,7 @@
 - Die Monatsansicht der Übersicht zeigt einen Balken für jeden Tag statt Abschnitte von sieben Tagen.
 - Auf schmalen Bildschirmen verdeckt die Filamentspule den Pfeil zum nächsten Zeitraum nicht mehr.
 - Medaillenvitrine: getrennt nach Jahreskollektion, Herausforderungen, Lebenswerk und geheimen Pins, jeweils mit Überschrift.
+- Pausen bei P1- und A1-Druckern gelten nicht mehr als Lücke in der Zeitmessung, solange der Drucker erreichbar ist.
 - Android Hub: dauerhafter Signaturschlüssel. Der Wechsel auf diese Version braucht einmalig einen Statistiktransfer; spätere Versionen lassen sich direkt darüber installieren.
 - Buttons, Reiter, Auswahlfelder und Schalter haben überall dieselbe abgerundete Glasform. Umschalten, Öffnen und Zurückgehen laufen mit kurzen, weichen Übergängen; „Bewegung reduzieren“ im Betriebssystem schaltet sie ab.
 
