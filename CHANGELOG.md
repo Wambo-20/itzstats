@@ -6,6 +6,7 @@
 - Funktionen, Statistiken, Pin-IDs und Druckeranbindungen bleiben unverändert. Vorhandene Installationen finden das Update über den bisherigen Weg.
 - Optionale Synchronisierung mit itzStats Online: Hersteller und Druckprofil lassen sich zusätzlich freigeben. Die Freigabe ist ausgeschaltet, bis sie bewusst aktiviert wird.
 - Android Hub: dauerhafter Signaturschlüssel. Der Wechsel auf diese Version braucht einmalig einen Statistiktransfer; spätere Versionen lassen sich direkt darüber installieren.
+- Buttons, Reiter, Auswahlfelder und Schalter haben überall dieselbe abgerundete Glasform. Umschalten, Öffnen und Zurückgehen laufen mit kurzen, weichen Übergängen; „Bewegung reduzieren“ im Betriebssystem schaltet sie ab.
 
 ## 0.6.19
 
