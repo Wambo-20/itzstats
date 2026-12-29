@@ -50,7 +50,7 @@ Automatische Hub-Updates, Migration und direkter Schreibzugriff aus der Windows-
 
 ## Quellen und Lizenz
 
-itzStats ist GPLv3. Der vollständige Quellcode und der Image-Build befinden sich im GitHub-Repository, Verzeichnis `hub/` und `source/nas/`. Das Systemimage basiert auf einem unveränderten offiziellen Raspberry Pi OS Lite mit hinzugefügtem itzStats-Dienst. Die genaue Basis inklusive SHA256 und Download-URL steht in `base-image.json`; Hinweise zu OS-Quellen: https://www.raspberrypi.com/software/operating-systems/ und https://www.raspberrypi.com/licensing/ . Die OS-Paketlizenzen befinden sich in `/usr/share/doc` auf dem Pi. itzStats-Lizenzen: `/usr/local/share/doc/itzstats-hub`.
+itzStats ist GPLv3. Der vollständige Quellcode und der Image-Build befinden sich im GitHub-Repository, Verzeichnis `hub/` und `source/` (Core und NAS-Variante). Das Systemimage basiert auf einem unveränderten offiziellen Raspberry Pi OS Lite mit hinzugefügtem itzStats-Dienst. Die genaue Basis inklusive SHA256 und Download-URL steht in `base-image.json`; Hinweise zu OS-Quellen: https://www.raspberrypi.com/software/operating-systems/ und https://www.raspberrypi.com/licensing/ . Die OS-Paketlizenzen befinden sich in `/usr/share/doc` auf dem Pi. itzStats-Lizenzen: `/usr/local/share/doc/itzstats-hub`.
 
 ## Aktualisierung von Hub 0.1.0
 

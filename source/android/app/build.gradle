@@ -1,13 +1,30 @@
 plugins { id 'com.android.application' }
+
+// Version und Signatur kommen aus dem gemeinsamen Release, siehe source/README.md.
+def releaseVersion = new File(rootDir, '../../release/version.txt').text.trim()
+def releaseParts = releaseVersion.tokenize('.')*.toInteger()
+def keystorePath = System.getenv('ANDROID_KEYSTORE_FILE')
+
 android {
     namespace 'de.itzdruckt.itzstats.hub'
     compileSdk 35
     defaultConfig {
-        applicationId 'de.itzdruckt.itzstats.hub.beta8'
+        applicationId 'de.itzdruckt.itzstats.hub.app'
         minSdk 26
         targetSdk 35
-        versionCode 8
-        versionName '0.2.5-beta8'
+        versionCode releaseParts[0] * 10000 + releaseParts[1] * 100 + releaseParts[2]
+        versionName releaseVersion + '-beta1'
+    }
+    signingConfigs {
+        // Ohne eigenen Schlüssel (Tests, Pull Requests) gilt der wechselnde Debug-Schlüssel.
+        if (keystorePath) {
+            debug {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'itzstats'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
     }
     packaging {
         jniLibs {

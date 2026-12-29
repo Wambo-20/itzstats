@@ -1,0 +1,56 @@
+[
+  {
+    "old": [
+      "\t}\n",
+      "\tnow := time.Now()\n",
+      "\tx := x509.Certificate{SerialNumber: n, Subject: pkix.Name{CommonName: \"itzStats Green\"}, NotBefore: now.Add(-time.Hour), NotAfter: now.AddDate(15, 0, 0), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}\n",
+      "\tid.Cert, e = x509.CreateCertificate(rand.Reader, &x, &x, &k.PublicKey, k)\n",
+      "\tif e != nil {\n",
+      "\t\treturn id, e\n",
+      "\t}\n"
+    ],
+    "new": [
+      "\t}\n",
+      "\tnow := time.Now()\n",
+      "\tx := x509.Certificate{SerialNumber: n, Subject: pkix.Name{CommonName: \"itzStats Green\"}, NotBefore: now.Add(-time.Hour), NotAfter: now.AddDate(15, 0, 0), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}\n",
+      "\tif hubMode() {\n",
+      "  x.Subject = pkix.Name{CommonName: \"itzStats Hub\"}\n",
+      "  x.DNSNames = []string{\"itzstats.local\", \"localhost\"}\n",
+      "  if h, err := os.Hostname(); err == nil && h != \"\" && h != \"localhost\" && h != \"itzstats\" {\n",
+      "   x.DNSNames = append(x.DNSNames, h, h+\".local\")\n",
+      "  }\n",
+      " }\n",
+      " id.Cert, e = x509.CreateCertificate(rand.Reader, &x, &x, &k.PublicKey, k)\n",
+      "\tif e != nil {\n",
+      "\t\treturn id, e\n",
+      "\t}\n"
+    ]
+  },
+  {
+    "old": [
+      "\t\tlog.Print(\"Windows-Verbindung konnte nicht gestartet werden: \", strings.Split(e.Error(), \"\\n\")[0])\n",
+      "\t}\n",
+      "}\n"
+    ],
+    "new": [
+      "\t\tlog.Print(\"Windows-Verbindung konnte nicht gestartet werden: \", strings.Split(e.Error(), \"\\n\")[0])\n",
+      "\t}\n",
+      "}\n",
+      "\n",
+      "// Android's authenticated loopback UI may reuse a management key without rotating it.\n",
+      "func(s *syncState) androidPairKey(dir string, admin bool)(string,error){\n",
+      " if !admin{return s.pairCode(),nil}\n",
+      " s.mu.Lock();defer s.mu.Unlock()\n",
+      " id:=s.id\n",
+      " if len(id.AdminToken)!=32{\n",
+      "  id.AdminToken=make([]byte,32)\n",
+      "  if _,e:=rand.Read(id.AdminToken);e!=nil{return \"\",e}\n",
+      "  if e:=writeIdentity(dir,id);e!=nil{return \"\",e}\n",
+      "  s.id=id\n",
+      " }\n",
+      " pin:=sha256.Sum256(id.Cert)\n",
+      " return \"itz2.\"+hex.EncodeToString(pin[:])+\".\"+hex.EncodeToString(id.AdminToken),nil\n",
+      "}\n"
+    ]
+  }
+]

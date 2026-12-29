@@ -1,0 +1,23 @@
+[
+  {
+    "old": [
+      "\t\tentries := rows[CacheEntry](\"slicerCache\")\n",
+      "\t\tfor _, previous := range rows[Job](\"jobs\") {\n",
+      "   if strings.HasPrefix(previous.SN,\"PRUSA\")||strings.HasPrefix(previous.SN,\"MOON\"){continue}\n",
+      "\t\t\tif strings.HasPrefix(previous.SN, \"MOON\") || strings.HasPrefix(previous.SN, \"PRUSA\") {\n",
+      "\t\t\t\tcontinue\n",
+      "\t\t\t}\n",
+      "\t\t\tif (previous.State==\"FAILED\"&&previous.LossPlanGrams>0)||(len(previous.Parts) > 0 && previous.NozzlePlan!=\"\" && jobMakerWorld(previous)!=nil) || (!active(previous.State) && previous.State != \"FINISH\" && previous.State!=\"FAILED\") || now()-previous.Last > 14*86400 {\n",
+      "\t\t\t\tcontinue\n",
+      "\t\t\t}\n"
+    ],
+    "new": [
+      "\t\tentries := rows[CacheEntry](\"slicerCache\")\n",
+      "\t\tfor _, previous := range rows[Job](\"jobs\") {\n",
+      "   if strings.HasPrefix(previous.SN,\"PRUSA\")||strings.HasPrefix(previous.SN,\"MOON\"){continue}\n",
+      "\t\t\tif (previous.State==\"FAILED\"&&previous.LossPlanGrams>0)||(len(previous.Parts) > 0 && previous.NozzlePlan!=\"\" && jobMakerWorld(previous)!=nil) || (!active(previous.State) && previous.State != \"FINISH\" && previous.State!=\"FAILED\") || now()-previous.Last > 14*86400 {\n",
+      "\t\t\t\tcontinue\n",
+      "\t\t\t}\n"
+    ]
+  }
+]

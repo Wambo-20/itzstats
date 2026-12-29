@@ -1,5 +1,12 @@
 # itzStats Versionshistorie
 
+## 0.7.0
+
+- Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.
+- Funktionen, Statistiken, Pin-IDs und Druckeranbindungen bleiben unverändert. Vorhandene Installationen finden das Update über den bisherigen Weg.
+- Optionale Synchronisierung mit itzStats Online: Hersteller und Druckprofil lassen sich zusätzlich freigeben. Die Freigabe ist ausgeschaltet, bis sie bewusst aktiviert wird.
+- Android Hub: dauerhafter Signaturschlüssel. Der Wechsel auf diese Version braucht einmalig einen Statistiktransfer; spätere Versionen lassen sich direkt darüber installieren.
+
 ## 0.6.19
 
 - Rechteckige Schatten- und Blur-Fläche hinter den Medaillen-Reitern entfernt; abgerundete Darstellung und aktive Auswahl bleiben erhalten.

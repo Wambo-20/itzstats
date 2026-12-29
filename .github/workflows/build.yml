@@ -1,0 +1,312 @@
+# Baut alle Pakete aus demselben Core. Veröffentlicht nichts.
+name: Build all platforms
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['source/**', 'hub/**', 'release/**', '.github/workflows/build.yml']
+permissions:
+  contents: read
+env:
+  GO_VERSION: '1.23.6'
+
+jobs:
+  # Einmal zusammensetzen; alle weiteren Jobs verwenden genau diesen Stand.
+  stage:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.stage.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: stage
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s source -p 'test_stage.py'
+          python3 source/stage.py "$RUNNER_TEMP/build"
+          tar -C "$RUNNER_TEMP" -czf build.tar.gz build
+          echo "version=$(cat release/version.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-source
+          path: build.tar.gz
+          if-no-files-found: error
+
+  servers:
+    needs: stage
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.stage.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: staged-source}
+      - run: tar -xzf build.tar.gz
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: build/source/nas/go.sum
+      # Nacheinander: ein Bambu-Test belegt fest Port 8883.
+      - name: Test Home Assistant and NAS
+        run: |
+          (cd build/source/homeassistant && go test ./...)
+          (cd build/source/nas && go test ./...)
+      - name: Browser tests
+        run: |
+          node build/source/diagnostic-ui-test.mjs
+          node build/source/maintenance-ui-test.mjs "$RUNNER_TEMP/maintenance-preview"
+      - name: Build Home Assistant, NAS and Hub
+        run: |
+          set -euo pipefail
+          mkdir -p ha nas hub-files hub-dist
+          build() { # Quelle, Architektur, Version, Ziel
+            (cd "build/source/$1" && CGO_ENABLED=0 GOOS=linux GOARCH="$2" GOARM=6 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$3" -o "$GITHUB_WORKSPACE/$4" .)
+          }
+          build homeassistant amd64 "$VERSION-ha-beta1" ha/itzstats-amd64
+          build homeassistant arm64 "$VERSION-ha-beta1" ha/itzstats-arm64
+          build nas amd64 "$VERSION-beta1" nas/itzstats-amd64
+          build nas arm "$VERSION-hub-beta1" hub-files/itzstats-armv6
+          build nas arm64 "$VERSION-hub-beta1" hub-files/itzstats-arm64
+          build nas amd64 "$VERSION-hub-beta1" hub-amd64
+      - name: Smoke-test containers
+        run: |
+          set -euo pipefail
+          cp ha/* build/itzstats/
+          cp nas/* build/nas/
+          docker build --platform linux/amd64 -f build/itzstats/Dockerfile.amd64 -t itzstats-ha-smoke build/itzstats
+          cid=$(docker create itzstats-ha-smoke)
+          docker cp "$cid:/etc/ssl/certs/ca-certificates.crt" ha-ca.crt
+          docker rm "$cid"
+          test -s ha-ca.crt
+          docker build --platform linux/amd64 -t itzstats-nas-smoke build/nas
+          docker run -d --name itzstats-smoke -e ITZSTATS_PASSWORD=TemporarySmokeTest1234 -e ITZSTATS_SYNC=true -p 127.0.0.1:18765:8765 itzstats-nas-smoke
+          trap 'docker logs itzstats-smoke; docker rm -f itzstats-smoke' EXIT
+          docker cp itzstats-smoke:/etc/ssl/certs/ca-certificates.crt nas-ca.crt
+          test -s nas-ca.crt
+          for i in {1..15}; do
+            if curl -fsS -u itzstats:TemporarySmokeTest1234 http://127.0.0.1:18765/ > page.html; then
+              grep -q 'Story teilen' page.html
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: Smoke-test and package Raspberry Pi Hub
+        run: |
+          set -euo pipefail
+          for script in build/hub/*.sh; do bash -n "$script"; done
+          bash build/hub/test-setup.sh
+          bash build/hub/smoke.sh hub-amd64
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user
+          bash build/hub/smoke.sh hub-files/itzstats-armv6 qemu-arm -cpu arm1176
+          bash build/hub/smoke.sh hub-files/itzstats-arm64 qemu-aarch64
+          cp build/hub/{README.md,hub-init.sh,hub-start.sh,install.sh,update.sh,itzstats-hub.service,itzstats-hub-init.service} hub-files/
+          cp build/LICENSE hub-files/LICENSE.txt
+          cp build/source/THIRD-PARTY-LICENSES.txt hub-files/Lizenzen.txt
+          cd hub-files
+          sha256sum itzstats-* hub-*.sh install.sh update.sh README.md LICENSE.txt Lizenzen.txt > SHA256.txt
+          zip -q "../hub-dist/itzStats-Hub-$VERSION-Native.zip" *
+      - uses: actions/upload-artifact@v4
+        with: {name: pkg-ha, path: ha/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: pkg-nas, path: nas/, if-no-files-found: error}
+      - uses: actions/upload-artifact@v4
+        with: {name: pkg-hub, path: hub-dist/, if-no-files-found: error}
+
+  windows:
+    needs: stage
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.stage.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: staged-source}
+      - run: tar -xzf build.tar.gz
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: build/source/windows/go.sum
+      - name: Test and package unsigned x64 build
+        shell: pwsh
+        working-directory: build/source/windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:CGO_ENABLED='0'
+          $dir = Join-Path $env:RUNNER_TEMP 'itzstats-package'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "$dir/itzStats.exe" .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $meta = (Get-Item "$dir/itzStats.exe").VersionInfo
+          if ($meta.ProductName -ne 'itzStats' -or $meta.ProductVersion -ne "$env:VERSION.0") { throw 'Windows version resource mismatch' }
+          Copy-Item INSTALL-WINDOWS.txt "$dir/Anleitung.txt"
+          Copy-Item ../../LICENSE "$dir/LICENSE.txt"
+          Copy-Item ../THIRD-PARTY-LICENSES.txt "$dir/Lizenzen.txt"
+          $out = Join-Path $env:RUNNER_TEMP 'itzstats-release'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Compress-Archive -Path "$dir/*" -DestinationPath "$out/itzStats-$env:VERSION-Windows-x64.zip"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          & $iscc "/DExePath=$dir/itzStats.exe" "/DBuildVersion=$env:VERSION" "/O$out" installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path "$out/itzStats-$env:VERSION-Setup-x64.exe")) { throw 'Installer fehlt' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-windows
+          path: ${{ runner.temp }}/itzstats-release/
+          if-no-files-found: error
+
+  macos:
+    needs: stage
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.stage.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: arm64, electron: arm64, label: AppleSilicon, digest: 4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e}
+          - {arch: amd64, electron: x64, label: Intel, digest: 5f24b6b10fdc4c40ca1ff4927cc4f7f29a3743f63230a4970d10c282f5b8ab2f}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: staged-source}
+      - run: tar -xzf build.tar.gz
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: build/source/windows/go.sum
+      - name: Cross-build and test shared tracker
+        run: |
+          set -euo pipefail
+          python3 build/source/macos/prepare.py "$RUNNER_TEMP/mac-core"
+          cd "$RUNNER_TEMP/mac-core"
+          export CGO_ENABLED=0
+          GOOS=darwin GOARCH=${{ matrix.arch }} go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/itzstats-core" .
+          GOOS=darwin GOARCH=${{ matrix.arch }} go test -c -o "$RUNNER_TEMP/itzstats.test" .
+          if [ "${{ matrix.arch }}" = amd64 ]; then
+            cp -a "$RUNNER_TEMP/mac-core" "$RUNNER_TEMP/linux-test"
+            cd "$RUNNER_TEMP/linux-test"
+            for f in *_darwin*.go; do mv "$f" "${f/_darwin/_linux}"; done
+            go test ./...
+            go build -o "$RUNNER_TEMP/linux-core" .
+            cd "$GITHUB_WORKSPACE"
+            python3 build/source/macos/smoke.py "$RUNNER_TEMP/linux-core"
+          fi
+      - name: Fetch verified official Electron app
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version=v45.8.2
+          file="electron-$version-darwin-${{ matrix.electron }}.zip"
+          curl -fsSL --retry 3 "https://github.com/electron/electron/releases/download/$version/$file" -o "$file"
+          printf '%s  %s\n' "${{ matrix.digest }}" "$file" | sha256sum -c -
+          mkdir electron
+          unzip -q "$file" -d electron
+          mv electron/Electron.app electron/itzStats.app
+      - name: Bundle macOS application and installation guide
+        run: |
+          set -euo pipefail
+          python3 build/source/macos/icon.py build/source/windows/app.ico "$RUNNER_TEMP/icon.png"
+          python3 -m pip install --quiet Pillow==11.3.0
+          python3 -c "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGBA').resize((128,128),Image.Resampling.LANCZOS).save(p)" "$RUNNER_TEMP/icon.png"
+          python3 build/source/macos/electron/package.py "$RUNNER_TEMP/electron/itzStats.app" "$RUNNER_TEMP/itzstats-core" "$RUNNER_TEMP/icon.png"
+          cp build/source/macos/electron/INSTALLATION-macOS.md "$RUNNER_TEMP/electron/"
+          mkdir "$RUNNER_TEMP/mac-dist"
+          out="$RUNNER_TEMP/mac-dist/itzStats-$VERSION-macOS-${{ matrix.label }}.zip"
+          cd "$RUNNER_TEMP/electron"
+          zip -qry -y "$out" itzStats.app INSTALLATION-macOS.md
+          unzip -tq "$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-macos-${{ matrix.label }}
+          path: ${{ runner.temp }}/mac-dist/*.zip
+          if-no-files-found: error
+
+  linux:
+    needs: stage
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, electron: x64}
+          - {arch: arm64, electron: arm64}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: staged-source}
+      - run: tar -xzf build.tar.gz
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: build/source/windows/go.sum
+      - name: Build and verify Linux package
+        run: bash build/source/linux/package.sh ${{ matrix.arch }} ${{ matrix.electron }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/linux-dist/*.deb
+          if-no-files-found: error
+
+  android:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.stage.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: staged-source}
+      - run: tar -xzf build.tar.gz
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: build/source/nas/go.sum
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1'}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Build native trackers
+        working-directory: build/source/nas
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for entry in "arm64-v8a arm64 aarch64-linux-android26-clang" "armeabi-v7a arm armv7a-linux-androideabi26-clang" "x86_64 amd64 x86_64-linux-android26-clang"; do
+            read -r abi arch compiler <<< "$entry"
+            out="../android/app/src/main/jniLibs/$abi"
+            mkdir -p "$out"
+            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildvcs=false -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w -X main.serverVersion=$VERSION" -o "$out/libitzstats.so" .
+            "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
+          done
+      # Ohne hinterlegten Schlüssel entsteht nur ein Testpaket mit wechselnder Signatur.
+      - name: Assemble APK
+        working-directory: build/source/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/itzstats.p12"
+            trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
+            (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE")
+          fi
+          gradle --no-daemon :app:assembleDebug
+      - name: Verify APK signature and native binaries
+        run: |
+          set -euo pipefail
+          apk=build/source/android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$apk" | grep -F "lib/$abi/libitzstats.so"
+          done
+          mkdir android-dist
+          cp "$apk" "android-dist/itzStats-Hub-$VERSION-beta1.apk"
+      - uses: actions/upload-artifact@v4
+        with: {name: pkg-android, path: android-dist/, if-no-files-found: error}

@@ -1,0 +1,25 @@
+[
+  {
+    "old": [
+      "\t\"time\"\n",
+      ")\n",
+      "\n",
+      "type Device struct {\n",
+      "\tName, IP, SN, Secret, Pin, FilePin, Brand, HardwareSerial, Port string\n",
+      "\tHistorySince                                                    int64\n",
+      "}\n",
+      "type Material struct {\n",
+      " MakerWorld *MakerWorldMetadata `json:\",omitempty\" xml:\"-\"`\n",
+      " Profile string `json:\",omitempty\" xml:\"-\"`\n"
+    ],
+    "new": [
+      "\t\"time\"\n",
+      ")\n",
+      "\n",
+      "type Device struct{ Name, IP, SN, Secret, Pin, FilePin, Brand, HardwareSerial string }\n",
+      "type Material struct {\n",
+      " MakerWorld *MakerWorldMetadata `json:\",omitempty\" xml:\"-\"`\n",
+      " Profile string `json:\",omitempty\" xml:\"-\"`\n"
+    ]
+  }
+]

@@ -6,7 +6,7 @@
 
 ### Wenn macOS „itzStats ist beschädigt“ meldet
 
-Die Beta ist nicht von Apple notarisiert. Bei einem früheren ZIP war außerdem die Signatur des Electron-Pakets fehlerhaft. Verwende den folgenden Weg nur für das ZIP aus dem [offiziellen itzStats-Release](https://github.com/Wambo-20/itzstats/releases/tag/macos-v0.6.19-beta.1). Vergleiche vorher die SHA256-Prüfsumme des ZIPs mit der Datei `SHA256-macOS.txt` im Release. Tippe dazu `shasum -a 256` mit einem Leerzeichen dahinter ins Terminal, zieh das ZIP ins Fenster und drücke Enter.
+Die Beta ist nicht von Apple notarisiert. Bei einem früheren ZIP war außerdem die Signatur des Electron-Pakets fehlerhaft. Verwende den folgenden Weg nur für das ZIP aus dem [offiziellen itzStats-Release](https://github.com/Wambo-20/itzstats/releases/tag/macos-v0.0.0-beta.1). Vergleiche vorher die SHA256-Prüfsumme des ZIPs mit der Datei `SHA256-macOS.txt` im Release. Tippe dazu `shasum -a 256` mit einem Leerzeichen dahinter ins Terminal, zieh das ZIP ins Fenster und drücke Enter.
 
 Wenn die Prüfsumme stimmt und die App in **Programme** liegt, kopiere den ganzen Block ins Terminal. Er signiert die App und ihre Komponenten lokal neu, prüft die Signatur und entfernt erst danach die Download-Quarantäne für diese Kopie. Er benötigt kein `sudo`.
 

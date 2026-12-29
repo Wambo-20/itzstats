@@ -1,0 +1,112 @@
+# Veröffentlicht alle Plattformen gemeinsam. Startet nur von Hand, nie durch einen Merge.
+name: Release all platforms
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/wambo-20/itzstats-nas
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::Veröffentlichung nur von main."; exit 1; fi
+          if [ -z "$KEYSTORE" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Der dauerhafte Android-Schlüssel fehlt (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD)."; exit 1
+          fi
+          version="$(python3 release/publish.py check)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          path: ${{ runner.temp }}/raw
+      - name: Prepare repository files and checksums
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          dist="$RUNNER_TEMP/dist"
+          for folder in "$RUNNER_TEMP"/raw/pkg-*; do
+            kind="${folder##*/pkg-}"; kind="${kind%%-*}"
+            mkdir -p "$dist/$kind"
+            cp "$folder"/* "$dist/$kind/"
+          done
+          python3 release/publish.py apply "$dist"
+          chmod +x itzstats/itzstats-amd64 itzstats/itzstats-arm64 nas/itzstats-amd64
+      - name: Push versioned NAS image
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --platform linux/amd64 -t "$IMAGE:$VERSION-beta1" nas
+          docker push "$IMAGE:$VERSION-beta1"
+          docker logout ghcr.io
+      - name: Create GitHub releases
+        run: |
+          set -euo pipefail
+          publish() { # Tag, Titel, Ordner
+            if gh release view "$1" >/dev/null 2>&1; then
+              gh release upload "$1" "$RUNNER_TEMP/dist/$3"/* --clobber
+            else
+              gh release create "$1" "$RUNNER_TEMP/dist/$3"/* --target "$GITHUB_SHA" --prerelease --latest=false --title "$2" --notes ""
+            fi
+          }
+          publish "macos-v$VERSION-beta.1" "itzStats $VERSION macOS Beta 1" macos
+          publish "linux-v$VERSION-beta.1" "itzStats $VERSION Linux Beta 1" linux
+          publish "hub-v$VERSION-beta.1" "itzStats Hub $VERSION Beta 1" hub
+          publish "android-hub-v$VERSION-beta1" "itzStats Android Hub $VERSION Beta 1" android
+      # Erst dieser Commit bietet das Update den installierten Apps an.
+      - name: Publish manifests and packages in one commit
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add downloads updates itzstats nas README.md
+          git commit -m "Publish itzStats $VERSION for all platforms"
+          git push origin HEAD:main
+
+  nas-beta-tag:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - name: Point the beta image at this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:beta" "$IMAGE:$VERSION-beta1"
+          docker logout ghcr.io

@@ -1,0 +1,413 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"net/http"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	bolt "go.etcd.io/bbolt"
+)
+
+// Only the actual collecting process uploads. This is disabled until the owner
+// explicitly supplies a scoped Online hub key. No credentials in the UI response.
+const onlineEndpoint = "https://app.itzstats.de/v1/sync"
+const onlineBucket = "onlineSync"
+const onlineSentBucket = "onlineSyncSent"
+
+var onlineKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{30,128}$`)
+var onlineMu sync.Mutex
+var onlineLast int64
+var onlineMessage = "Noch keine Übertragung."
+var onlineClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+type onlineSettings struct {
+	Cipher        string
+	ShareProfiles bool
+}
+type onlinePart struct {
+	Type    string   `json:"type"`
+	Color   string   `json:"color,omitempty"`
+	Profile string   `json:"profile,omitempty"`
+	Vendor  string   `json:"vendor,omitempty"`
+	Grams   *float64 `json:"grams"`
+	Meters  *float64 `json:"meters"`
+}
+type onlineFacts struct {
+	ModelKey       string  `json:"model_key,omitempty"`
+	ExactModelKey  string  `json:"exact_model_key,omitempty"`
+	TaskKey        string  `json:"task_key,omitempty"`
+	Partial        bool    `json:"partial"`
+	Imported       bool    `json:"imported"`
+	RejectedFile   bool    `json:"rejected_file"`
+	ManualMaterial bool    `json:"manual_material"`
+	ExplicitZero   bool    `json:"explicit_zero"`
+	Prusa          bool    `json:"prusa"`
+	PersonalLabel  string  `json:"personal_label,omitempty"`
+	Progress       int     `json:"progress"`
+	LossProgress   int     `json:"loss_progress"`
+	LossPlanGrams  float64 `json:"loss_plan_grams"`
+	CachePlan      int64   `json:"cache_plan"`
+	DesignerID     string  `json:"designer_id,omitempty"`
+	DesignModelID  string  `json:"design_model_id,omitempty"`
+}
+type onlineJob struct {
+	JobID      string       `json:"job_id"`
+	PrinterID  string       `json:"printer_id"`
+	StartedAt  time.Time    `json:"started_at"`
+	FinishedAt time.Time    `json:"finished_at"`
+	Duration   int64        `json:"duration_seconds"`
+	State      string       `json:"state"`
+	Grams      *float64     `json:"grams"`
+	Meters     *float64     `json:"meters"`
+	Materials  []onlinePart `json:"materials"`
+	Facts      *onlineFacts `json:"facts,omitempty"`
+}
+
+func onlineDigest(key, domain, value string) []byte {
+	h := hmac.New(sha256.New, []byte(key))
+	h.Write([]byte(domain + "\x00" + value))
+	return h.Sum(nil)
+}
+func onlineUUID(key, domain, value string) string {
+	h := onlineDigest(key, domain, value)[:16]
+	h[6] = h[6]&15 | 64
+	h[8] = h[8]&63 | 128
+	return fmt.Sprintf("%x-%x-%x-%x-%x", h[:4], h[4:6], h[6:8], h[8:10], h[10:])
+}
+func onlineHash(key, domain, value string) string {
+	if value == "" {
+		return ""
+	}
+	return hex.EncodeToString(onlineDigest(key, domain, value))
+}
+func onlineAmount(v float64) *float64 {
+	if v <= 0 || v > 1e6 || math.IsNaN(v) || math.IsInf(v, 0) {
+		return nil
+	}
+	return &v
+}
+func onlineTotal(parts []onlinePart, grams bool) *float64 {
+	if len(parts) == 0 {
+		return nil
+	}
+	var n float64
+	for _, p := range parts {
+		v := p.Meters
+		if grams {
+			v = p.Grams
+		}
+		if v == nil {
+			return nil
+		}
+		n += *v
+	}
+	return onlineAmount(n)
+}
+func onlineProfileText(s string, n int) string {
+	s = strings.TrimSpace(s)
+	if len([]rune(s)) > n || strings.ContainsAny(s, "\r\n\x00") {
+		return ""
+	}
+	return s
+}
+func onlineMap(j Job, key string, now time.Time, shareProfiles ...bool) (onlineJob, bool) {
+	var out onlineJob
+	if j.ID == "" || j.SN == "" || j.Start <= 0 || j.Last < j.Start || j.Last > now.Unix()+300 || j.Seconds < 0 || j.Seconds > 31*86400 || len(j.Parts) > 32 {
+		return out, false
+	}
+	switch j.State {
+	case "FINISH":
+		out.State = "completed"
+	case "FAILED":
+		out.State = "failed"
+	default:
+		return out, false
+	}
+	out.JobID = onlineUUID(key, "job", j.SN+"\x00"+j.ID)
+	out.PrinterID = onlineUUID(key, "printer", j.SN)
+	out.StartedAt = time.Unix(j.Start, 0).UTC()
+	out.FinishedAt = time.Unix(j.Last, 0).UTC()
+	out.Duration = j.Seconds
+	out.Materials = []onlinePart{}
+	for _, p := range j.Parts {
+		name := strings.TrimSpace(p.Type)
+		// Export custom profile strings only with explicit additional consent.
+		if name == "" || len(name) > 64 || strings.ContainsAny(name, "\r\n\x00") {
+			name = "Unbekannt"
+		}
+		part := onlinePart{Type: name, Color: usableColor(p), Grams: onlineAmount(p.Grams), Meters: onlineAmount(p.Meters)}
+		if len(shareProfiles) > 0 && shareProfiles[0] {
+			part.Profile = onlineProfileText(p.Profile, 160)
+			part.Vendor = onlineProfileText(p.Vendor, 80)
+		}
+		out.Materials = append(out.Materials, part)
+	}
+	out.Grams = onlineTotal(out.Materials, true)
+	out.Meters = onlineTotal(out.Materials, false)
+	f := &onlineFacts{Partial: j.Partial, Imported: j.Imported, ExplicitZero: explicitZero(j.Parts), Prusa: strings.HasPrefix(j.SN, "PRUSA"),
+		RejectedFile:   strings.Contains(j.Note, "Datei abgelehnt") || strings.Contains(j.CacheNote, "Datei abgelehnt"),
+		ManualMaterial: strings.Contains(strings.ToLower(j.Note), "manuell"), Progress: max(0, min(100, j.Progress)), LossProgress: max(0, min(100, j.LossProgress))}
+	if j.CachePlan > 0 && j.CachePlan <= 31*86400 {
+		f.CachePlan = j.CachePlan
+	}
+	if v := onlineAmount(j.LossPlanGrams); v != nil {
+		f.LossPlanGrams = *v
+	}
+	if validPersonalLabel(j.PersonalLabel) {
+		f.PersonalLabel = j.PersonalLabel
+	}
+	name := strings.ToLower(strings.TrimSpace(j.Name))
+	if name == "" {
+		name = strings.ToLower(strings.TrimSpace(j.File))
+	}
+	f.ExactModelKey = onlineHash(key, "exact", name)
+	f.ModelKey = onlineHash(key, "model", challengeModel(j))
+	if j.Task != "0" {
+		f.TaskKey = onlineHash(key, "task", j.Task)
+	}
+	if m := jobMakerWorld(j); m != nil {
+		if mwNumeric.MatchString(m.DesignerUserId) {
+			f.DesignerID = m.DesignerUserId
+		}
+		if mwModel.MatchString(m.DesignModelId) {
+			f.DesignModelID = m.DesignModelId
+		}
+	}
+	out.Facts = f
+	return out, true
+}
+func onlineRead() (onlineSettings, error) {
+	var cfg onlineSettings
+	if db == nil {
+		return cfg, fmt.Errorf("Nur auf dem lokal erfassenden Hub verfügbar.")
+	}
+	err := db.View(func(tx *bolt.Tx) error {
+		b := tx.Bucket([]byte(onlineBucket))
+		if b == nil || b.Get([]byte("settings")) == nil {
+			return nil
+		}
+		return json.Unmarshal(b.Get([]byte("settings")), &cfg)
+	})
+	return cfg, err
+}
+func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfiles ...*bool) error {
+	data, e := json.Marshal(struct {
+		Jobs []onlineJob `json:"jobs"`
+	}{jobs})
+	if e != nil {
+		return e
+	}
+	req, e := http.NewRequestWithContext(ctx, "POST", onlineEndpoint, bytes.NewReader(data))
+	if e != nil {
+		return fmt.Errorf("Online-Anfrage konnte nicht erstellt werden")
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+key)
+	response, e := onlineClient.Do(req)
+	if e != nil {
+		return fmt.Errorf("Online-Server nicht erreichbar. Lokale Erfassung läuft weiter.")
+	}
+	defer response.Body.Close()
+	if response.StatusCode != 200 {
+		return fmt.Errorf("Online-Server meldet HTTP %d. Lokale Erfassung läuft weiter.", response.StatusCode)
+	}
+	var reply struct {
+		Accepted         int  `json:"accepted"`
+		Protocol         int  `json:"protocol"`
+		MaterialProfiles bool `json:"material_profiles"`
+	}
+	if e = json.NewDecoder(io.LimitReader(response.Body, 8192)).Decode(&reply); e != nil || reply.Accepted != len(jobs) || reply.Protocol < 2 {
+		return fmt.Errorf("Unvollständige Online-Bestätigung")
+	}
+	if len(materialProfiles) > 0 && materialProfiles[0] != nil {
+		*materialProfiles[0] = reply.MaterialProfiles
+	}
+	return nil
+}
+func onlineRequest(op string, d Device) (any, error) {
+	onlineMu.Lock()
+	defer onlineMu.Unlock()
+	cfg, e := onlineRead()
+	if e != nil {
+		return nil, e
+	}
+	status := func() map[string]any {
+		return map[string]any{"enabled": cfg.Cipher != "", "last": onlineLast, "message": onlineMessage, "shareProfiles": cfg.ShareProfiles}
+	}
+	switch op {
+	case "onlineStatus":
+		return status(), nil
+	case "onlineEnable":
+		if cfg.Cipher != "" {
+			return nil, fmt.Errorf("Online-Synchronisation ist bereits aktiviert.")
+		}
+		key := strings.TrimSpace(d.Secret)
+		if !onlineKeyPattern.MatchString(key) {
+			return nil, fmt.Errorf("Ungültiger Online-Hub-Schlüssel.")
+		}
+		if e = onlineSend(context.Background(), key, []onlineJob{}); e != nil {
+			return nil, e
+		}
+		cipher, e := protect(key, true)
+		if e != nil {
+			return nil, fmt.Errorf("Online-Schlüssel konnte nicht sicher gespeichert werden.")
+		}
+		cfg = onlineSettings{Cipher: cipher}
+		if e = save(onlineBucket, "settings", cfg); e != nil {
+			return nil, e
+		}
+		onlineMessage = "Kopplung bestätigt. Synchronisation startet automatisch."
+		onlineLast = 0
+		return status(), nil
+	case "onlineProfiles":
+		if cfg.Cipher == "" {
+			return nil, fmt.Errorf("Zuerst Online koppeln.")
+		}
+		cfg.ShareProfiles = d.Secret == "yes"
+		if e = save(onlineBucket, "settings", cfg); e != nil {
+			return nil, e
+		}
+		return status(), nil
+	case "onlineDisable":
+		if e = save(onlineBucket, "settings", nil); e != nil {
+			return nil, e
+		}
+		cfg = onlineSettings{}
+		onlineMessage = "Online-Synchronisation deaktiviert."
+		onlineLast = 0
+		return status(), nil
+	}
+	return nil, fmt.Errorf("Unbekannte Online-Aktion")
+}
+func onlineCycle(ctx context.Context) {
+	onlineMu.Lock()
+	defer onlineMu.Unlock()
+	cfg, e := onlineRead()
+	if e != nil || cfg.Cipher == "" {
+		return
+	}
+	key, e := protect(cfg.Cipher, false)
+	if e != nil {
+		onlineMessage = "Online-Schlüssel nicht lesbar."
+		return
+	}
+	// Local data stays untouched; only final records are exported.
+	// Keep excluded final records as well so late plausibility decisions can be recalculated server-side.
+	shareProfiles := false
+	if cfg.ShareProfiles {
+		if e := onlineSend(ctx, key, []onlineJob{}, &shareProfiles); e != nil {
+			onlineMessage = e.Error()
+			return
+		}
+	}
+	jobs := withPersonalMarks(rows[Job]("jobs"))
+	now := time.Now()
+	batch := []onlineJob{}
+	hashes := map[string]string{}
+	sentCount := 0
+	flush := func() bool {
+		if len(batch) == 0 {
+			return true
+		}
+		if e := onlineSend(ctx, key, batch); e != nil {
+			onlineMessage = e.Error()
+			return false
+		}
+		e := db.Update(func(tx *bolt.Tx) error {
+			b, e := tx.CreateBucketIfNotExists([]byte(onlineSentBucket))
+			if e != nil {
+				return e
+			}
+			for id, h := range hashes {
+				if e = b.Put([]byte(id), []byte(h)); e != nil {
+					return e
+				}
+			}
+			return nil
+		})
+		if e != nil {
+			onlineMessage = "Übertragung bestätigt, lokaler Checkpoint nicht gespeichert."
+			return false
+		}
+		sentCount += len(batch)
+		batch = []onlineJob{}
+		hashes = map[string]string{}
+		return true
+	}
+	for _, j := range jobs {
+		if ctx.Err() != nil {
+			return
+		}
+		v, ok := onlineMap(j, key, now, shareProfiles)
+		if !ok {
+			continue
+		}
+		payload, e := json.Marshal(v)
+		if e != nil {
+			continue
+		}
+		sum := sha256.Sum256(payload)
+		hash := hex.EncodeToString(sum[:])
+		known := false
+		_ = db.View(func(tx *bolt.Tx) error {
+			if b := tx.Bucket([]byte(onlineSentBucket)); b != nil {
+				known = string(b.Get([]byte(v.JobID))) == hash
+			}
+			return nil
+		})
+		if known {
+			continue
+		}
+		batch = append(batch, v)
+		hashes[v.JobID] = hash
+		if len(batch) >= 10 && !flush() {
+			return
+		}
+		if sentCount >= 200 {
+			break
+		}
+	}
+	if !flush() {
+		return
+	}
+	if sentCount == 0 {
+		if e := onlineSend(ctx, key, []onlineJob{}); e != nil {
+			onlineMessage = e.Error()
+			return
+		}
+	}
+	onlineLast = time.Now().Unix()
+	onlineMessage = fmt.Sprintf("Synchronisiert: %d neue/geänderte Aufträge.", sentCount)
+}
+func monitorOnline(stop <-chan struct{}) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		select {
+		case <-stop:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	t := time.NewTicker(30 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			onlineCycle(ctx)
+		}
+	}
+}

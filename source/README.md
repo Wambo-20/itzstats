@@ -1,55 +1,50 @@
 # itzStats source code
 
-Source of the current beta implementations (see [the published version history](../CHANGELOG.md)):
-- `windows/`: Windows x64; Bambu, Prusa and Moonraker
-- `homeassistant/`: Linux amd64/aarch64; Bambu, Prusa and Moonraker
-- `nas/`: Linux amd64; Bambu and Prusa
+All platforms are built from one shared core (see [the published version history](../CHANGELOG.md)):
+- `core/`: canonical tracker, statistics, medals and web interface, based on the Home Assistant variant
+- `overlays/`: small, context-checked differences for NAS and Windows
+- `platforms/`: files that exist for one platform only
+- `manifest.json`: which files each platform receives; `stage.py` assembles them and stops if a difference no longer fits
+- `macos/`, `linux/`: desktop shells on top of the assembled Windows variant
+- `android/`: Android shell; Android and the Raspberry Pi Hub (`../hub/`) use the NAS variant
+
+`reference-lock.json` holds the checksums of version 0.6.20 from before the move. `python3 source/stage.py DIR --version 0.6.20 --verify` lists every file that differs from it. It is a historical baseline: once the core changes on purpose, differences are expected.
 
 This first public source baseline has no private developer maintenance utilities. Those utilities were unreachable in the distributed application. Local test paths and personal notes were omitted or anonymized. The existing prebuilt beta packages remain unchanged; new builds from this source are functionally intended to be equivalent, not byte-identical to past downloads. No user databases, printer access codes or connection keys are included.
 
 ## Build
 
-Go 1.23.6 (or a compatible later Go release), with network access for the pinned modules in the respective go.mod and go.sum. Build from the repository root. The Windows application requires Microsoft Edge WebView2 Runtime when run.
-
-Linux / macOS shell, for Home Assistant:
+Requires Python 3.9, Go 1.23.6 and network access for the pinned modules. The Windows application requires Microsoft Edge WebView2 Runtime when run.
 
 ```sh
-cd source/homeassistant
-go mod download
-go test ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o ../../itzstats-amd64 .
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o ../../itzstats-arm64 .
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o ../../itzStats-Windows-Transfer.exe ./exporter
+python3 source/check.py              # tests and cross-builds every Go variant
+python3 source/stage.py ../build     # complete source trees with the version from release/version.txt
 ```
 
-The HA container expects Ingress and the Supervisor's network. Use the existing configuration in the root `itzstats/` directory, copying the two Linux executables into it for local image builds.
-
-For NAS:
+The staged folder contains `source/homeassistant`, `source/nas` and `source/windows` as ordinary Go modules, for example:
 
 ```sh
-cd source/nas
-go mod download
-go test ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o ../../itzstats-amd64 .
+cd ../build/source/homeassistant
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.7.0-ha-beta1" -o itzstats-amd64 .
 ```
 
-The root `nas/` directory contains the Docker instructions. Never reuse sample secrets.
+Change shared behaviour in `core/`, never in a staged folder. Version numbers in the sources are the placeholder `0.0.0`; staging fills them in.
 
-For Windows, in PowerShell:
+Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
 
-```powershell
-cd source/windows
-go mod download
-go test ./...
-$env:CGO_ENABLED="0"
-$env:GOOS="windows"
-$env:GOARCH="amd64"
-go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o ../../itzStats.exe .
-```
+Local builds are unsigned.
 
-The checked-in icon and version resource is derived from `app.ico` and `desktopVersion`. Rebuild it after version changes with `python version_resource.py`. Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
+## Release
 
-Local builds are unsigned; there is no code signing service or signing key in this repository. GitHub Actions provides the public build/check workflow. An explicit change to `release/windows-version.txt` triggers the unified beta package workflow, which tests all three source modules, checks PE version metadata, builds the Home Assistant and NAS binaries and publishes versioned artifacts and checksums. The NAS image is published to GHCR.
+One version, one run, all platforms:
+
+1. Raise `release/version.txt` and add a matching section to `CHANGELOG.md`.
+2. Merge. This only builds and tests; it publishes nothing.
+3. Start the workflow "Release all platforms" manually on `main`.
+
+The run stops before publishing anything if a test, a build or a package is missing. Installed apps are offered the update once the final commit with the update manifests is on `main`.
+
+Android needs a permanent signing key (PKCS12, alias `itzstats`) in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Never commit the key, and keep a backup: without it, installed Android apps cannot be updated again.
 
 ## License
 

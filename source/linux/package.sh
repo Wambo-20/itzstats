@@ -2,7 +2,7 @@
 set -euo pipefail
 arch="$1"
 electron="$2"
-root="$GITHUB_WORKSPACE"
+root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 stage="$RUNNER_TEMP/linux-core"
 python3 "$root/source/linux/prepare.py" "$stage"
 (cd "$stage" && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/itzstats-core" .)
@@ -52,7 +52,7 @@ StartupWMClass=itzStats
 EOF
 cat > "$pkg/DEBIAN/control" <<EOF
 Package: itzstats
-Version: 0.6.20~beta1
+Version: 0.0.0~beta1
 Architecture: $arch
 Maintainer: itzdruckt
 Section: utils
@@ -62,7 +62,7 @@ Description: Lokale 3D-Druckstatistik und Buddy
  Eigenstaendige Desktop-App mit lokalem Tracker und Hub-Verbindung.
 EOF
 mkdir -p "$RUNNER_TEMP/linux-dist"
-deb="$RUNNER_TEMP/linux-dist/itzStats-0.6.20-Linux-$arch.deb"
+deb="$RUNNER_TEMP/linux-dist/itzStats-0.0.0-Linux-$arch.deb"
 dpkg-deb --root-owner-group --build "$pkg" "$deb"
 dpkg-deb --info "$deb"
 if [ "$arch" = amd64 ]; then

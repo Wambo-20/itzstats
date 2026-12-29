@@ -28,7 +28,7 @@ var art []byte
 
 var root string
 var storageKey []byte
-var desktopVersion = "0.6.20"
+var desktopVersion = "0.0.0"
 var outputMu sync.Mutex
 var ui macUI
 type macUI struct{}
@@ -157,7 +157,7 @@ var sourceMu sync.Mutex
 
 func request(op string, d Device) (any, error) {
 	switch op {
- case "onlineStatus","onlineEnable","onlineDisable":
+ case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles":
  if desktopMode!="local"{return nil,fmt.Errorf("Online-Verbindung direkt auf dem erfassenden Hub einrichten.")}
  return onlineRequest(op,d)
 
@@ -237,7 +237,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "reminderSave":
+		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -303,6 +303,8 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 		return true, save("reminderPrefs", "prefs", ReminderPrefs{d.Name == "on", first, second, validTone(d.Secret)})
 	case "pinArt":
 		return pinImage(d.Name)
+	case "coreSnapshot":
+        return localCoreSnapshot(), nil
 	case "achievements":
 		return collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), nil
 	case "reward":

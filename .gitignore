@@ -16,3 +16,6 @@ __pycache__/
 /source/**/itzstats-amd64
 /source/**/itzstats-arm64
 /source/**/*.test
+*.p12
+*.jks
+*.keystore
