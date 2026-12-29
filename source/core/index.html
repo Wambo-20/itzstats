@@ -317,6 +317,29 @@ label:has(>input[type="checkbox"]):not([hidden]){display:flex;align-items:center
 
 .bars i{transform-origin:50% 100%}
 
+/* Backdrop: gives the glass something to shine through. The colours sit in a fixed layer that never repaints
+   while scrolling. */
+:root{--base:#eef3fb;--glass:linear-gradient(180deg,#ffffffd1,#ffffff80);--glassHover:linear-gradient(180deg,#fff,#eaf3ffcc);--glassEdge:#ffffffd9;--glassShade:inset 0 1px 0 #fff,inset 0 -1px 1px #5c7ba81f,0 0 0 1px #38588a1f,0 2px 6px #1c31511a;--glassWell:linear-gradient(180deg,#5f7ba82e,#7f9ac021);--glassWellShade:inset 0 1px 2px #1c315124,inset 0 0 0 1px #ffffff73;--sheet:#fbfcffd9;--sheetSolid:#f8fafff5;--sheetEdge:#ffffffe6;--card:#ffffff94}
+html[data-theme="dark"]{--base:#0e141f;--glass:linear-gradient(180deg,#8ba6d13d,#5b75a026);--glassHover:linear-gradient(180deg,#9dbbea59,#6f8dbd40);--glassEdge:#ffffff1f;--glassShade:inset 0 1px 0 #ffffff2e,inset 0 -1px 1px #0000002e,0 2px 6px #0003;--glassWell:linear-gradient(180deg,#05091266,#0b132159);--glassWellShade:inset 0 1px 2px #0006,inset 0 0 0 1px #ffffff14;--sheet:#1a2232db;--sheetSolid:#202a3cf5;--sheetEdge:#ffffff24;--card:#1a243694}
+html,html[data-theme="dark"]{background:var(--base)}
+body,html[data-theme="dark"] body{background:transparent}
+body{--blue:#0757bd;--muted:#4f5a6e;--line:#c3cfe2;--railBg:#ffffff61}
+html[data-theme="dark"] body{--blue:#8ebeff;--muted:#b3c0d2;--line:#ffffff24;--railBg:#0b121e73}
+body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:0;height:100vh;height:100lvh;pointer-events:none;background:radial-gradient(62vmax 52vmax at 102% -6%,#8edcf5c7,#8edcf500 72%),radial-gradient(58vmax 50vmax at 62% 42%,#a9c6ffb3,#a9c6ff00 72%),radial-gradient(64vmax 56vmax at -8% 104%,#c9bdfbb8,#c9bdfb00 72%),radial-gradient(46vmax 38vmax at 104% 106%,#ffd9c98f,#ffd9c900 72%)}
+html[data-theme="dark"] body::before{background:radial-gradient(62vmax 52vmax at 102% -6%,#0c6f98a6,#0c6f9800 72%),radial-gradient(58vmax 50vmax at 60% 44%,#1c4aa380,#1c4aa300 72%),radial-gradient(64vmax 56vmax at -8% 104%,#4b36a094,#4b36a000 72%),radial-gradient(46vmax 38vmax at 104% 106%,#7a3a5a4d,#7a3a5a00 72%)}
+dialog,html[data-theme="dark"] dialog{background:var(--sheet);border:1px solid var(--sheetEdge)}
+dialog::backdrop,html[data-theme="dark"] dialog::backdrop{background:#22385a3d;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+html[data-theme="dark"] dialog::backdrop{background:#05080f80}
+.modalHead,html[data-theme="dark"] .modalHead{background:transparent}
+.collection .yearSelector,html[data-theme="dark"] .collection .yearSelector{background:var(--sheetSolid);border-radius:18px;padding:5px 14px;box-shadow:inset 0 0 0 1px var(--sheetEdge)}
+#picker,html[data-theme="dark"] #picker{background:var(--sheetSolid);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pinCell small{color:var(--muted)}
+:is(.empty,.yearSummary,.award,pre,.maint-device-card,.awardMessage,.awardMessage:not(:disabled):hover),html[data-theme="dark"] :is(.empty,.yearSummary,.award,pre,.awardMessage,.awardMessage:not(:disabled):hover){background:var(--card);border-color:var(--sheetEdge)}
+#maintenanceScreen,html[data-theme="dark"] #maintenanceScreen{--maint-surface:var(--card)}
+input:not([type="checkbox"]),html[data-theme="dark"] input:not([type="checkbox"]){background:var(--card)}
+.bars{background:repeating-linear-gradient(to top,#5f7ba840 0 1px,transparent 1px 25%)}html[data-theme="dark"] .bars{background:repeating-linear-gradient(to top,#ffffff1f 0 1px,transparent 1px 25%)}
+@media(prefers-reduced-transparency:reduce){:root{--sheet:#fff;--sheetSolid:#fff;--card:#fff}html[data-theme="dark"]{--sheet:#202735;--sheetSolid:#202735;--card:#293546}body::before{display:none}}
+
 /* Motion: short, only transform and opacity on large surfaces. Off when the system asks for less motion. */
 @media(prefers-reduced-motion:no-preference){
 button,select{transition:transform .38s cubic-bezier(.3,1.7,.5,1),box-shadow .2s,color .2s,opacity .2s}

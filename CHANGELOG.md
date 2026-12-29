@@ -13,6 +13,7 @@
 - Meldet ein Bambu-Drucker während eines Drucks länger als eine Minute nichts, fragt itzStats den Status selbst neu an, höchstens alle fünf Minuten.
 - Android Hub: dauerhafter Signaturschlüssel. Der Wechsel auf diese Version braucht einmalig einen Statistiktransfer; spätere Versionen lassen sich direkt darüber installieren.
 - Buttons, Reiter, Auswahlfelder und Schalter haben überall dieselbe abgerundete Glasform. Umschalten, Öffnen und Zurückgehen laufen mit kurzen, weichen Übergängen; „Bewegung reduzieren“ im Betriebssystem schaltet sie ab.
+- Neuer weicher Hintergrund, hell und dunkel. Er scheint durch Buttons, Karten und Fenster und bleibt beim Scrollen stehen.
 
 ## 0.6.19
 
