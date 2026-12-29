@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private boolean loaded, resumed;
     private long generation;
     private ValueCallback<Uri[]> picker;
+    private String download;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService probe = Executors.newSingleThreadExecutor();
     private final Runnable tick = new Runnable() {
@@ -106,6 +107,17 @@ public class MainActivity extends Activity {
                 catch (ActivityNotFoundException e) { picker = null; callback.onReceiveValue(null); return true; }
             }
         });
+        // Backup und CSV: die WebView speichert Downloads nicht selbst.
+        web.setDownloadListener((url, agent, disposition, mime, length) -> {
+            if (!local(Uri.parse(url))) return;
+            java.util.regex.Matcher name = java.util.regex.Pattern.compile("filename=\"([^\"/\\\\]+)\"").matcher(disposition == null ? "" : disposition);
+            download = url;
+            Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name.find() ? name.group(1) : "itzStats-Datei");
+            try { startActivityForResult(save,43); }
+            catch (ActivityNotFoundException e) { download = null; Toast.makeText(this,"Keine App zum Speichern von Dateien gefunden",Toast.LENGTH_LONG).show(); }
+        });
+        if (state != null) download = state.getString("download");
         toggle.setOnClickListener(v -> {
             if (HubPrefs.enabled(this)) {
                 HubPrefs.enable(this,false); stopService(new Intent(this,TrackerService.class));
@@ -187,10 +199,43 @@ public class MainActivity extends Activity {
             else {String code=AndroidPair.localCode(this,admin);ui.post(()->{android.content.ClipboardManager cm=getSystemService(android.content.ClipboardManager.class);android.content.ClipData clip=android.content.ClipData.newPlainText("itzStats Schlüssel",code);if(Build.VERSION.SDK_INT>=33){PersistableBundle meta=new PersistableBundle();meta.putBoolean("android.content.extra.IS_SENSITIVE",true);clip.getDescription().setExtras(meta);}cm.setPrimaryClip(clip);Toast.makeText(this,"Schlüssel vollständig kopiert",Toast.LENGTH_SHORT).show();});}
         }catch(Exception e){ui.post(()->Toast.makeText(this,offer==null?"Schlüssel nicht verfügbar":"Kopplung fehlgeschlagen: PC, QR-Code und Firewall prüfen",Toast.LENGTH_LONG).show());}});
     }
+    @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); state.putString("download",download); }
+    private void saveDownload(Uri target) {
+        final String url = download; download = null;
+        if (url == null) return;
+        probe.execute(() -> {
+            String message = "Datei gespeichert";
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection)new URL(url).openConnection(java.net.Proxy.NO_PROXY);
+                c.setConnectTimeout(5000); c.setReadTimeout(60000); c.setInstanceFollowRedirects(false);
+                String login = "itzstats:" + HubPrefs.password(this);
+                c.setRequestProperty("Authorization","Basic " + android.util.Base64.encodeToString(login.getBytes(java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP));
+                if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
+                long expected = c.getContentLengthLong(), written = 0;
+                try (java.io.InputStream in = c.getInputStream(); java.io.OutputStream out = getContentResolver().openOutputStream(target,"w")) {
+                    if (out == null) throw new java.io.IOException("Speicherort nicht verfügbar");
+                    byte[] buffer = new byte[65536];
+                    for (int n; (n = in.read(buffer)) != -1; written += n) out.write(buffer,0,n);
+                }
+                if (expected >= 0 && written != expected) throw new java.io.IOException("unvollständig");
+            } catch (Exception e) {
+                message = "Speichern fehlgeschlagen. Bitte erneut versuchen.";
+                // Keine halbe Datei zurücklassen, die wie ein Backup aussieht.
+                try { android.provider.DocumentsContract.deleteDocument(getContentResolver(),target); } catch (Exception ignored) {}
+            } finally { if (c != null) c.disconnect(); }
+            final String text = message;
+            ui.post(() -> Toast.makeText(getApplicationContext(),text,Toast.LENGTH_LONG).show());
+        });
+    }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
         com.google.zxing.integration.android.IntentResult scan=com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(request,result,data);
         if(scan!=null){if(scan.getContents()!=null)try{chooseAccess(AndroidPair.parse(scan.getContents()));}catch(Exception e){Toast.makeText(this,"Kein gültiger itzStats-Kopplungscode",Toast.LENGTH_LONG).show();}return;}
+        if (request==43) {
+            if (result==RESULT_OK && data!=null && data.getData()!=null) saveDownload(data.getData()); else download=null;
+            return;
+        }
         if (request==42 && picker!=null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data)); picker=null;
         }

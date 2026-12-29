@@ -180,6 +180,8 @@ func request(op string, d Device) (any, error) {
 		return storeStoryName(root, d.Name)
 	case "storyQuotes":
 		return storyQuotes(), nil
+	case "backupSave", "backupChunk", "backupRestore":
+		return backupRequest(op, d)
 	case "statisticsTransferExport":
  return exportStatisticsFile()
  case "storyExport":

@@ -22,7 +22,7 @@ Eigenständige Desktop-App für Debian, Ubuntu und Linux Mint (64 Bit) mit lokal
 
 Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
 
-Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Transferexport der aktuellen Version. Der Buddy steht in der App zur Verfügung; Updateprüfung und SHA256-geprüfter Download sind integriert; Installation über das Betriebssystem. Die separate Desktop-Buddy-Einblendung und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
+Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforderungen, CSV und Backup der aktuellen Version. Der Buddy steht in der App zur Verfügung; Updateprüfung und SHA256-geprüfter Download sind integriert; Installation über das Betriebssystem. Die separate Desktop-Buddy-Einblendung und Autostart-Einrichtung fehlen zunächst. Kein Cloudkonto nötig.
 
 ### Installation auf dem Mac
 
@@ -104,7 +104,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Testdrucke:** Fehler oder bewusst abgebrochene Aufträge für die persönliche Erfolgsquote kennzeichnen. Ursprünglicher Druckstatus und Druckzeit bleiben erhalten.
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
-- **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), verschlüsselter Transfer und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
+- **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
 ## Neu in 0.6.19
@@ -129,7 +129,7 @@ Korrekturupdate für die Veröffentlichung von 0.6.16. Home Assistant erhält di
 - **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt, exklusiven Pins und einer zusätzlichen Jahresmeister-Medaille für die vollständige Sammlung. Der Buddy meldet neue Herausforderungen einmal im Monat.
 - **30 geheime Medaillen:** Neun neue Motive, Freischaltungen mit MakerWorld-Metadaten bei eindeutig zugeordneten Dateien sowie neue Buddy-Sprüche. Geheime Bedingungen bleiben bis zur Freischaltung verborgen.
 - **Neue Medaillenübersicht:** Drei halbtransparente Glas-Buttons für Herausforderungen, Jahreskollektion und Lebenswerk. Jede Sammlung bleibt für sich, einschließlich der Story-Bilder zum Teilen.
-- **Statistik übertragen:** Du kannst den Druckverlauf aus deinem Windows-PC oder der verbundenen Android-Datenquelle in eine Transferdatei exportieren und auf dem Android Hub, NAS oder in Home Assistant übernehmen. Bereits vorhandene Aufträge werden übersprungen.
+- **Backup:** Eine passwortgeschützte Datei mit Druckhistorie, Medaillen, Wartung, Einstellungen und Druckern. Sie lässt sich auf jeder Plattform wiederherstellen, auch für den Umzug auf ein anderes Gerät.
 - Filamentlänge und Gewicht werden mit maximal zwei Nachkommastellen angezeigt. Die gespeicherten Werte bleiben unverändert. Unbekannte Verbrauchsdaten werden nicht erfunden.
 
 ## Aktuelle Neuerungen (0.6.13 bis 0.6.15)
@@ -262,14 +262,14 @@ Unter Windows, macOS oder Linux „itzStats Android Hub“ als Datenquelle ausw�
 
 Beta 7 ist eine separate, mit einem Testschlüssel signierte App. Sie enthält eine automatische und manuelle Updateprüfung, SHA256-geprüfte APK-Downloads und übergibt die Installation nach Bestätigung an Android. Für spätere Updates derselben Paket-ID wird ein dauerhaft verwendeter Signaturschlüssel benötigt. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
-**Umzug auf Android Hub Beta 7:**
+**Umzug von einer älteren Android-Beta (ab Version 0.7.0):**
 
-1. In der aktuellen Windows-Version die bisherige Datenquelle wählen (dieser PC oder die alte Android-Beta). Unter Einstellungen → Statistik übertragen eine JSON-Transferdatei erstellen.
+1. In itzStats auf dem PC die alte Android-Beta als Datenquelle wählen. Unter Einstellungen → Backup „Druckhistorie speichern“ antippen.
 2. Die Datei aufs Handy kopieren. Laufende Drucke abschließen, den alten Android-Tracker stoppen und dessen Autostart deaktivieren. Die alte App und ihre Daten nicht löschen.
-3. Beta 7 parallel installieren und starten. Unter Einstellungen → Statistik übernehmen die Transferdatei auswählen und importieren.
-4. Drucker erneut verbinden und Windows per QR-Code mit der neuen Beta koppeln. Die alte Erfassung ausgeschaltet lassen.
+3. Den neuen Android Hub installieren und starten. Unter Einstellungen → Backup die Datei bei „Backup wiederherstellen“ auswählen. Ein Passwort ist dafür nicht nötig.
+4. Drucker erneut verbinden und den PC per QR-Code neu koppeln. Die alte Erfassung ausgeschaltet lassen.
 
-Die Transferdatei enthält abgeschlossene Druckaufträge, Materialwerte und Testdruck-Kennzeichnungen, aber keine Drucker-Zugangscodes. Medaillen werden aus dem Verlauf berechnet. Vorhandene Aufträge werden nicht überschrieben; Duplikate werden übersprungen. Die Datei kann private Modellnamen und Druckerkennungen enthalten. Nicht öffentlich hochladen. Laufende Drucke, Kopplungsschlüssel und individuelle Einstellungen werden nicht übertragen.
+Die alten Android-Betas können noch kein vollständiges Backup erstellen. Diese Datei enthält deshalb nur abgeschlossene Drucke mit Material und Testdruck-Kennzeichnung, keine Drucker und Zugangscodes. Medaillen werden aus dem Verlauf neu berechnet. Doppelte Drucke werden übersprungen. Die Datei kann private Modellnamen enthalten und gehört nicht ins Internet.
 
 ### NAS (Docker, Linux amd64)
 
@@ -291,13 +291,17 @@ Unterstützt: aarch64 (z. B. Green) und amd64. Die App wird aus einem vorgebaute
 
 Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Die Repository-Installation hat einen eigenen Datenbereich. Für den Umzug von der alten lokalen 0.3.9-Version gibt es das [lokale Umzugsupdate](downloads/itzStats-0.4.0-HomeAssistant-Umzugsupdate.zip?raw=true). Nur auf die bisherige lokale App anwenden und die Dokumentation zum Datenumzug beachten.
 
-## Umzug von Windows zu Home Assistant
+## Backup und Umzug
 
-Der bisherige Transfer-Helfer ist für Bambu-Drucker gedacht. Moonraker- und Prusa-Drucker zunächst direkt auf der gewünschten Datenquelle einrichten.
+Ab Version 0.7.0 gibt es auf jeder Plattform denselben Menüpunkt **Einstellungen → Backup**. Eine einzige Datei enthält Druckhistorie, Medaillen, Wartung, Einstellungen und Drucker mit Zugangscodes. Sie ist mit einem selbst gewählten Passwort verschlüsselt und passt auf jedes itzStats, zum Beispiel von Windows zu Home Assistant oder vom NAS auf den Mac.
 
-**[Windows-Transfer-Helfer herunterladen](downloads/itzStats-Windows-Transfer.zip?raw=true)**
+1. **Backup speichern:** Passwort wählen und die Datei an einem sicheren Ort ablegen. Ohne Passwort lässt sie sich nicht mehr öffnen.
+2. **Umziehen:** Laufende Drucke abschließen, auf dem alten Gerät ein Backup speichern und itzStats dort beenden, damit nicht beide Geräte aufzeichnen.
+3. **Backup wiederherstellen:** Auf dem neuen Gerät die Datei auswählen und das Passwort eingeben. itzStats zeigt vorher, was in der Datei steckt. Vorhandene Daten werden nur nach deiner Bestätigung ersetzt; davor legt itzStats eine Sicherheitskopie im Ordner `Backups` an.
 
-Die bisherige Windows-App vollständig beenden, ZIP entpacken und den Helfer als denselben Windows-Benutzer starten. Die erzeugte verschlüsselte Transferdatei und den separaten Schlüssel in der Home-Assistant-App unter Einstellungen → Daten übernehmen prüfen und importieren. Die Windows-Datenbank bleibt unverändert. Danach die Windows-App im Servermodus verwenden, um eine doppelte Erfassung zu vermeiden. Transferdatei und Schlüssel nicht veröffentlichen.
+Ist die Desktop-App mit einem Server verbunden, das Backup bitte direkt auf dem Server machen. itzStats Online ist nicht enthalten und wird auf einem neuen Gerät neu gekoppelt. NAS, Raspberry Pi und Android unterstützen kein Moonraker/Klipper: Solche Drucker werden beim Wiederherstellen ausgelassen, ihre Druckhistorie bleibt erhalten.
+
+Ältere Transferdateien (`.itztransfer` mit Transferschlüssel) und Statistikdateien (`.json`) lassen sich an derselben Stelle einlesen. Backup-Dateien und Passwörter nie veröffentlichen.
 
 ## FAQ
 

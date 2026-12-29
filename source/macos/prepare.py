@@ -23,7 +23,7 @@ def replace(s,a,b):
     if a not in s: raise RuntimeError(f"Expected platform fragment missing: {a[:80]}")
     return s.replace(a,b)
 s=(src/'story_export_windows.go').read_text(encoding='utf-8')
-s=replace(s,'"golang.org/x/sys/windows"','"path/filepath"')
+s=replace(s,'\t"golang.org/x/sys/windows"\n','')
 s=replace(s,'windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)','downloadsDir()')
 s=replace(s,'windows.KnownFolderPath(windows.FOLDERID_Downloads,0)','downloadsDir()')
 s+='''

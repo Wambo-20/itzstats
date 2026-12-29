@@ -4,7 +4,7 @@ Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800. Unterstützt Bambu
 
 ## Einmaliger Wechsel vom lokalen TAR-Image
 
-Erst ein Backup des Datenvolumes erstellen. Laufende Version nicht deinstallieren
+Erst ein Backup des Datenvolumes erstellen (oder ab 0.7.0 unter Einstellungen → Backup eine Backup-Datei speichern). Laufende Version nicht deinstallieren
 und das Volume niemals löschen. Nachdem das GHCR-Paket öffentlich verfügbar ist,
 im bisherigen Compose-Projekt nur die Image-Zeile auf
 `ghcr.io/wambo-20/itzstats-nas:beta` ändern und `pull_policy: never` entfernen.

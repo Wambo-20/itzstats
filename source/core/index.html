@@ -910,17 +910,6 @@ async function reminderSettings(){
  $('buddyTest').onclick=async()=>{const tone=$('remTone').value;$('modal').close();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:tone}))}
  $('remSave').onclick=async()=>{await rpc('reminderSave',{Name:$('remOn').checked?'on':'off',IP:$('remFirst').value,Pin:$('remSecond').value,Secret:$('remTone').value});settings()}
 }
-function migrationView(){
- modal('Daten übernehmen','<p>Übernimm deine Drucker, Zugangscodes, Druckhistorie und Meldungen von Windows oder einer anderen itzStats-App. Die Daten werden nicht zusammengeführt.</p><p class="tiny">Alle Drucke möglichst abschließen. Beende die alte Erfassung nach dem Export, bevor du hier importierst.</p><label>Transferdatei<input id="migrationFile" type="file" accept=".itztransfer"></label><label>Transferschlüssel<input id="migrationKey" type="password" autocomplete="off" maxlength="64"></label><p class="tiny">Der Schlüssel ist vertraulich. Nutze eine vertrauenswürdige lokale Verbindung oder deine HTTPS-Home-Assistant-Adresse.</p><div id="migrationStatus" class="tiny"></div><label id="replaceLabel" hidden><input id="replaceGreen" type="checkbox"> Vorhandene Daten sichern und durch Transfer ersetzen</label><button id="previewTransfer" class="wide">Transfer prüfen</button><button id="applyTransfer" class="blue wide" disabled>Alles übernehmen</button>')
- const f=$('migrationFile'),k=$('migrationKey'),a=$('applyTransfer'),p=$('previewTransfer'),st=$('migrationStatus'),c=$('replaceGreen'),label=$('replaceLabel')
- let checkedFile=null,checkedKey='',needsReplace=false
- function reset(){checkedFile=null;checkedKey='';needsReplace=false;c.checked=false;label.hidden=true;a.disabled=true;st.textContent=''}
- c.onchange=()=>a.disabled=!checkedFile||(needsReplace&&!c.checked)
- f.onchange=reset;k.oninput=reset
- async function send(mode,file,key){let r=await fetch(ingressBase+'migrate',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-Transfer-Key':key,'X-Transfer-Mode':mode,'X-Transfer-Replace':c.checked?'yes':'no'},body:file});if(!r.ok)throw Error(await r.text());return await r.json()}
- p.onclick=async()=>{reset();let file=f.files[0],key=k.value.trim();if(!file||!(/^[a-f0-9]{64}$/i.test(key))){st.textContent='Bitte Datei und den vollständigen Schlüssel auswählen.';return}p.disabled=true;try{let v=await send('preview',file,key);if(f.files[0]!==file||k.value.trim()!==key)return;checkedFile=file;checkedKey=key;st.textContent=v.Printers+' Drucker · '+v.Jobs+' Aufträge · '+v.Cache+' Cache-Einträge'+(v.Running?' · '+v.Running+' laufende Aufträge (Unterbrechung möglich)':'')+'. Bereit zur Übernahme.';needsReplace=Boolean(v.GreenPrinters||v.GreenJobs);if(needsReplace){st.textContent+=' In dieser Installation: '+v.GreenPrinters+' Drucker, '+v.GreenJobs+' Aufträge (inkl. Papierkorb). Diese bleiben nur in der Sicherung, nicht in der neuen Statistik.';label.hidden=false}a.disabled=needsReplace}catch(e){st.textContent=e.message}finally{p.disabled=false}}
- a.onclick=async()=>{if(!checkedFile)return;a.disabled=true;p.disabled=true;f.disabled=true;k.disabled=true;c.disabled=true;try{let v=await send('apply',checkedFile,checkedKey);k.value='';checkedKey='';checkedFile=null;st.textContent=v.Printers+' Drucker und '+v.Jobs+' Aufträge übernommen. Alte Erfassung beendet lassen.';await refresh()}catch(e){st.textContent=e.message;a.disabled=false;p.disabled=false;f.disabled=false;k.disabled=false;c.disabled=false}}
-}
 async function syncView(){
  modal('Windows verbinden','<p>Der Server bleibt der einzige Datensammler. Windows verwendet denselben Datenbestand verschlüsselt im Heimnetz.</p><p class="tiny">In der Home-Assistant-App-Konfiguration Port 8766 aktivieren. Verwende die private IP von Home Assistant. Keine Portweiterleitung ins Internet.</p><label>Leseschlüssel<input readonly id="syncCode" type="text"></label><button id="syncRotate" class="wide">Leseschlüssel erneuern</button><hr><h3>Verwaltungszugriff</h3><p class="tiny">Erlaubt Druckerverwaltung, Wartungsbestätigungen, Testdruck-Kennzeichnung, Dateiprüfung und Erinnerungen. Der separate Schlüssel berechtigt auch zum Lesen.</p><p id="syncAdminState" class="tiny"></p><label>Verwaltungsschlüssel<input readonly id="syncAdminCode" type="text" placeholder="Wird nur beim Erstellen angezeigt"></label><button id="syncAdminCreate" class="blue wide">Verwaltungsschlüssel erstellen / erneuern</button><button id="syncAdminRevoke" class="wide">Verwaltung widerrufen</button><p class="tiny">Schlüssel geheim halten. Nicht in Screenshots zeigen.</p><p id="syncErr" class="tiny"></p>')
  const err=$('syncErr'),read=$('syncCode'),admin=$('syncAdminCode'),info=$('syncAdminState'),create=$('syncAdminCreate'),revoke=$('syncAdminRevoke'),rotate=$('syncRotate');
@@ -930,14 +919,6 @@ async function syncView(){
  create.onclick=async()=>{if(!confirm('Windows darf die Statistik auf diesem Server verwalten. Ein bisheriger Verwaltungsschlüssel wird ungültig. Fortfahren?'))return;create.disabled=true;revoke.disabled=true;try{admin.value=await rpc('syncAdminCreate');setState(true)}catch(e){err.textContent=e.message;try{setState(await rpc('syncAdminState'))}catch(_){}}finally{create.disabled=false}};
  revoke.onclick=async()=>{if(!confirm('Alle Windows-Verwaltungsverbindungen widerrufen?'))return;create.disabled=true;revoke.disabled=true;try{await rpc('syncAdminRevoke');admin.value='';setState(false)}catch(e){err.textContent=e.message;try{setState(await rpc('syncAdminState'))}catch(_){}}finally{create.disabled=false}};
  }catch(e){err.textContent=e.message;create.disabled=true;revoke.disabled=true;rotate.disabled=true}
-}
-function exportView(){
- modal('Daten sichern','<p>Erstelle eine verschlüsselte Transferdatei für den Umzug zu einer neuen itzStats-Installation.</p><p class="tiny">Drucke möglichst abschließen und bis zum Umzug keine neuen starten. In der Datei stecken auch Druckerzugänge. Bewahre Datei und Schlüssel getrennt auf. Nicht auf GitHub hochladen.</p><button class="blue wide" id="makeTransfer">Verschlüsselte Sicherung erstellen</button><div id="exportStatus" class="tiny"></div><label id="exportKeyLabel" hidden>Transferschlüssel (vertraulich)<input id="exportKey" readonly type="text"></label><button class="wide" id="saveTransfer" hidden>Sicherung herunterladen</button>')
- const make=$('makeTransfer'),st=$('exportStatus'),key=$('exportKey'),save=$('saveTransfer'),label=$('exportKeyLabel')
- let file=null
- key.onclick=()=>key.select()
- make.onclick=async()=>{make.disabled=true;st.textContent='Erstelle Sicherung …';try{let r=await fetch(ingressBase+'transfer-export',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY'}});if(!r.ok)throw Error(await r.text());const k=r.headers.get('X-Transfer-Key');if(!k||!(/^[a-f0-9]{64}$/i.test(k)))throw Error('Transferschlüssel fehlt. Sicherung bitte erneut erstellen.');file=await r.blob();key.value=k;label.hidden=false;save.hidden=false;st.textContent='Sicherung bereit. Schlüssel getrennt aufbewahren und Datei herunterladen.'}catch(e){st.textContent=e.message;make.disabled=false}}
- save.onclick=()=>{if(!file)return;const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download='itzStats-Sicherung.itztransfer';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 }
 
 
@@ -1087,10 +1068,63 @@ async function yearReview(){
  button.onclick=async()=>{button.disabled=true;input.disabled=true;sel.disabled=true;try{const saved=await rpc('storyNameSave',{Name:input.value});if(!saved)throw Error('Bitte Benutzernamen eingeben.');input.value=saved;draw();button.disabled=true;const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itzStats-Jahresrueckblick-'+recapYear+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);result.textContent='Download gestartet.';}catch(e){result.textContent=e.message}finally{input.disabled=false;sel.disabled=false;button.disabled=!input.value.trim()}}
 }
 
-function statisticsImportView(){
- modal('Statistik übernehmen','<p>Übernimm eine Statistik-Transferdatei aus Windows. Bestehende Aufträge bleiben erhalten, Duplikate werden übersprungen. Drucker müssen separat verbunden sein.</p><label>Transferdatei wählen<input id="statisticsFile" type="file" accept=".json,application/json"></label><button class="blue wide" id="statisticsApply">Statistik importieren</button><p class="tiny" id="statisticsResult"></p>',settings);
- $('statisticsApply').onclick=async()=>{const f=$('statisticsFile').files[0],st=$('statisticsResult'),button=$('statisticsApply');if(!f){st.textContent='Wähle die JSON-Transferdatei aus.';return}button.disabled=true;st.textContent='Import läuft …';try{const r=await fetch(ingressBase+'transfer/import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-Transfer-Name':encodeURIComponent(f.name)},body:f});if(!r.ok)throw Error(await r.text());const v=await r.json();st.textContent=v.Added+' Aufträge übernommen, '+v.Skipped+' bereits vorhanden. Du kannst jetzt deine Drucker verbinden.';await refresh()}catch(e){st.textContent=e.message;button.disabled=false}}
+// BEGIN backup
+function backupText(n,one,many){return n+' '+(n===1?one:many)}
+function backupWarnings(list){return (list||[]).map(t=>'<br><b>'+esc(t)+'</b>').join('')}
+function backupView(){
+ const native=typeof window.native==='function',base=typeof ingressBase==='string'?ingressBase:'/';
+ if(native&&sourceMode!=='local'){
+  modal('Backup','<p>Deine Daten liegen auf dem verbundenen Server. Öffne itzStats dort im Browser und wähle Einstellungen → Backup. So sind auch Drucker und Wartung dabei.</p>'+(sourceMode==='server'?'<hr><h3>Nur die Druckhistorie</h3><p class="tiny">Falls der Server noch keinen Backup-Knopf hat, kannst du hier seine Druckhistorie ohne Drucker und Zugangscodes speichern.</p><button class="wide" onclick="statisticsTransferExport()">Druckhistorie speichern</button>':''),settings);return
+ }
+ modal('Backup','<p>Eine Datei mit allem: Druckhistorie, Medaillen, Wartung, Einstellungen und Drucker mit Zugangscodes. Sie passt auf jedes itzStats, also auch für den Umzug auf ein anderes Gerät.</p><h3>Backup speichern</h3><label>Passwort wählen (mindestens 8 Zeichen)<input id="backupPass" type="password" autocomplete="new-password" maxlength="128"></label><label>Passwort wiederholen<input id="backupPass2" type="password" autocomplete="new-password" maxlength="128"></label><p class="tiny">Merke dir das Passwort gut. Ohne Passwort lässt sich das Backup nicht mehr öffnen.</p><button class="blue wide" id="backupSave">Backup speichern</button><p class="tiny" id="backupSaved" role="status"></p><hr><h3>Backup wiederherstellen</h3><label>Backup-Datei<input id="restoreFile" type="file"></label><label>Passwort des Backups<input id="restorePass" type="password" autocomplete="off" maxlength="128"></label><p class="tiny">Ältere Umzugs- und Statistikdateien funktionieren auch. Bei .itztransfer gib den Transferschlüssel ein, bei .json bleibt das Passwort leer.</p><button class="wide" id="restoreCheck">Datei prüfen</button><p class="tiny" id="restoreInfo" role="status"></p><div id="restoreReplaceLabel" hidden><label><input id="restoreReplace" type="checkbox"> Vorhandene Daten durch das Backup ersetzen</label></div><button class="blue wide" id="restoreApply" hidden>Wiederherstellen</button><p class="tiny">itzStats Online ist nicht enthalten und wird auf einem neuen Gerät neu gekoppelt.</p>',settings);
+ const p1=$('backupPass'),p2=$('backupPass2'),save=$('backupSave'),saved=$('backupSaved');
+ const file=$('restoreFile'),pass=$('restorePass'),check=$('restoreCheck'),info=$('restoreInfo'),replace=$('restoreReplace'),label=$('restoreReplaceLabel'),apply=$('restoreApply');
+ async function send(path,headers,body){const r=await fetch(base+path,{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY',...headers},body});if(!r.ok)throw Error(await r.text());return r.json()}
+ save.onclick=async()=>{
+  const password=p1.value.normalize('NFC');
+  if([...password].length<8){saved.textContent='Das Passwort braucht mindestens 8 Zeichen.';return}
+  if(password!==p2.value.normalize('NFC')){saved.textContent='Die beiden Passwörter sind verschieden.';return}
+  save.disabled=true;saved.textContent='Backup wird erstellt …';
+  try{
+   if(native){const v=await rpc('backupSave',{Secret:password});saved.innerHTML='Gespeichert: '+esc(v.Path)+backupWarnings(v.Warnings)}
+   else{const v=await send('backup',{'X-Backup-Password':encodeURIComponent(password)});saved.innerHTML='Backup erstellt. Falls der Download nicht startet: <a id="backupLink" download="'+esc(v.Name)+'" href="'+esc(base+'backup/'+v.ID)+'">Datei speichern</a>'+backupWarnings(v.Warnings);$('backupLink').click()}
+   p1.value='';p2.value=''
+  }catch(e){saved.textContent=e.message}finally{save.disabled=false}
+ };
+ let checked=null;
+ function reset(){checked=null;replace.checked=false;label.hidden=true;apply.hidden=true;info.textContent=''}
+ function lock(on){for(const x of [file,pass,check,replace,apply])x.disabled=on}
+ file.onchange=reset;pass.oninput=reset;
+ replace.onchange=()=>{apply.disabled=!replace.checked};
+ async function chunk(f,id,offset){const bytes=new Uint8Array(await f.slice(offset,offset+(2<<20)).arrayBuffer());let text='';for(let i=0;i<bytes.length;i+=32768)text+=String.fromCharCode(...bytes.subarray(i,i+32768));await rpc('backupChunk',{Name:id,Port:String(offset),Secret:btoa(text)});return offset+bytes.length}
+ async function restore(job,mode){
+  if(!native)return send('restore',{'X-Backup-Password':encodeURIComponent(job.password),'X-Backup-Mode':mode,'X-Backup-Replace':replace.checked?'yes':'no'},job.file);
+  if(!job.id){const id=Date.now()+'-'+Math.random();let offset=0;while(offset<job.file.size)offset=await chunk(job.file,id,offset);job.id=id}
+  return rpc('backupRestore',{Name:job.id,Secret:job.password,Brand:mode,Pin:replace.checked?'yes':'no'})
+ }
+ check.onclick=async()=>{
+  reset();const f=file.files[0];if(!f){info.textContent='Bitte zuerst eine Datei auswählen.';return}
+  if(f.size>(64<<20)||!f.size){info.textContent=f.size?'Die Datei ist größer als 64 MB.':'Die Datei ist leer.';return}
+  const job={file:f,password:pass.value.normalize('NFC')};lock(true);info.textContent='Datei wird geprüft …';
+  try{
+   const v=await restore(job,'preview'),from=v.Created?' vom '+new Date(v.Created*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'';
+   checked=job;apply.hidden=false;
+   if(v.Kind==='statistics'){info.textContent='Druckhistorie'+from+' mit '+backupText(v.Jobs,'Druck','Drucken')+'. Neue Drucke werden ergänzt, vorhandene bleiben erhalten.';lock(false);return}
+   const skipped=v.Unsupported||[],exists=v.ExistingPrinters+v.ExistingJobs>0;
+   info.innerHTML='Backup'+esc(from)+' mit '+backupText(v.Printers,'Drucker','Druckern')+' und '+backupText(v.Jobs,'Druck','Drucken')+'.'+(v.Running?' Beim Speichern lief noch ein Druck, seine Zeit kann unvollständig sein.':'')+(skipped.length?'<br><b>Dieses itzStats unterstützt folgende Drucker nicht: '+esc(skipped.join(', '))+'. Ihre Druckhistorie wird trotzdem übernommen.</b>':'')+(exists?'<br>Hier sind aktuell '+backupText(v.ExistingPrinters,'Drucker','Drucker')+' und '+backupText(v.ExistingJobs,'Druck','Drucke')+' vorhanden. Sie werden ersetzt. Vorher legt itzStats automatisch eine Sicherheitskopie an.':'');
+   label.hidden=!exists;lock(false);apply.disabled=exists;apply.scrollIntoView({block:'nearest'})
+  }catch(e){info.textContent=e.message;lock(false)}
+ };
+ apply.onclick=async()=>{
+  if(!checked)return;lock(true);info.textContent='Daten werden übernommen …';
+  try{
+   const v=await restore(checked,'apply');reset();file.value='';pass.value='';
+   info.textContent=v.Kind==='statistics'?backupText(v.Added,'Druck','Drucke')+' übernommen, '+v.Skipped+' bereits vorhanden.':backupText(v.Printers,'Drucker','Drucker')+' und '+backupText(v.Jobs,'Druck','Drucke')+' wiederhergestellt. Bist du umgezogen? Dann beende itzStats auf dem alten Gerät, damit nicht beide aufzeichnen.';
+   lock(false);info.scrollIntoView({block:'nearest'});await initUIPrefs();await refresh()
+  }catch(e){info.textContent=e.message;lock(false)}
+ }
 }
+// END backup
 async function maybePlatformUpdate(){
  if(state.androidHub)return;
  try{const x=await rpc('platformUpdate');const b=$('platformUpdateNotice');if(!b)return;b.textContent='Version '+x.Latest+' verfügbar';b.style.display=x.Available?'':'none'}catch{}
@@ -1108,7 +1142,7 @@ async function onlineSettings(){
   else {$('onlineConnect').onclick=async()=>{if(!$('onlineConsent').checked){alert('Bitte die optionale Übertragung bestätigen.');return}const key=$('onlineKey').value;$('onlineConnect').disabled=true;try{await rpc('onlineEnable',{Secret:key});$('onlineKey').value='';onlineSettings()}catch(e){alert(e.message);$('onlineConnect').disabled=false}}}
  }catch(e){modal('itzStats Online','<p>'+esc(e.message)+'</p>',settings)}
 }
-function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy-Hinweise</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="migrationView()">Daten übernehmen</button><button class="wide" onclick="exportView()">Daten sichern / Umzug</button><button class="wide" onclick="statisticsImportView()">Statistik übernehmen</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
+function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy-Hinweise</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
 initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,12*60*60*1000);
 setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script></html>

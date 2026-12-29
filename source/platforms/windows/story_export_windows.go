@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image/png"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/sys/windows"
@@ -57,4 +58,38 @@ func saveDiagnosticJSON(data string) (string,error) {
  _,e=f.WriteString(data+"\n");ce:=f.Close();if e==nil{e=ce}
  if e!=nil{os.Remove(f.Name());return "",e}
  return f.Name(),nil
+}
+
+// Speichert unter dem vorgesehenen Namen und überschreibt nie eine vorhandene Datei.
+func saveBackupFile(name string, data []byte) (string, error) {
+	dir, e := windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)
+	if e != nil {
+		return "", e
+	}
+	base, ext := strings.TrimSuffix(name, filepath.Ext(name)), filepath.Ext(name)
+	path := filepath.Join(dir, name)
+	var f *os.File
+	for i := 2; ; i++ {
+		f, e = os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if e == nil {
+			break
+		}
+		if !os.IsExist(e) || i > 999 {
+			return "", e
+		}
+		path = filepath.Join(dir, fmt.Sprintf("%s (%d)%s", base, i, ext))
+	}
+	_, e = f.Write(data)
+	if e == nil {
+		e = f.Sync()
+	}
+	if ce := f.Close(); e == nil {
+		e = ce
+	}
+	if e != nil {
+		os.Remove(path)
+		return "", e
+	}
+	openFolder(dir)
+	return path, nil
 }
