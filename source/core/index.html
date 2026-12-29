@@ -284,6 +284,7 @@ html[data-theme] select{appearance:none;-webkit-appearance:none;border:1px solid
 html[data-theme] select:hover{color:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23558fd8' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") right 13px center/11px no-repeat,var(--glassHover)}
 html[data-theme] select option{background:Canvas;color:CanvasText}
 #chartMode{min-height:34px}
+.spoolLive canvas{aspect-ratio:3/2}.spoolLive .spoolStrand{position:absolute;max-width:none;aspect-ratio:auto;pointer-events:none}
 #nav{position:relative;z-index:2}@media(max-width:720px){.spoolLive{margin-top:32px}}
 #picker{border-radius:22px;border:1px solid var(--glassEdge)}
 #picker button,html[data-theme="dark"] #picker button{background:transparent;border-radius:15px;min-height:40px;align-items:center}
@@ -706,15 +707,19 @@ function paint(){
  let daily=jobs.filter(j=>date(j)>=today)
  $('quick').innerHTML='<small>Heute · geschätzt</small><div class="big">'+len(total(daily,'Meters'))+'</div><p class="weight">'+mass(total(daily,'Grams'))+'</p>'+ds.map(d=>'<div class="row"><div>' +light(d)+''+esc(d.Name)+'</div><b>'+len(total(daily.filter(j=>j.SN===d.SN),'Meters'))+'</b></div>').join('')+'<button class="wide" onclick="rpc(\'full\')">Statistik öffnen</button>'
 }
-let spoolFavorite=null,spoolData=null,spoolColor=''
-const spoolPhoto=new Image(),spoolCanvas=$('spoolCanvas')
+let spoolFavorite=null,spoolData=null,spoolColor='',spoolStrandKey=''
+const spoolPhoto=new Image(),spoolCanvas=$('spoolCanvas'),spoolStrand=document.createElement('canvas')
+spoolStrand.className='spoolStrand';spoolStrand.setAttribute('aria-hidden','true');spoolCanvas.after(spoolStrand)
 const spoolLayer=document.createElement('canvas');spoolLayer.width=1152;spoolLayer.height=768
-// The photograph stays unchanged. Composite its precise silhouette and loose strand
-// onto a transparent canvas, then paint a separate soft contact shadow.
-function spoolMatte(source){
- const m=document.createElement('canvas');m.width=1152;m.height=768
- const c=m.getContext('2d');c.scale(2,2);c.fillStyle='#fff'
- c.beginPath()
+// spool.jpg holds four 704x736 panels: neutral spool body, filament mask, light and gloss.
+// The filament is lit in its real colour, so light, dark and vivid colours all keep their depth.
+const SPOOL_W=704,SPOOL_H=736,SPOOL_X=368,SPOOL_Y=8
+const spoolLinear=Float32Array.from({length:256},(_,i)=>Math.pow(i/255,2.2))
+const spoolEncoded=Uint8ClampedArray.from({length:4097},(_,i)=>Math.round(255*Math.pow(i/4096,1/2.2)))
+const spoolTone=v=>spoolEncoded[Math.min(4096,Math.round(v*4096))]
+function spoolRGB(){return [1,3,5].map(i=>spoolLinear[parseInt((spoolColor||'#0A46E6').slice(i,i+2),16)])}
+function spoolOutline(c){
+ c.save();c.scale(2,2);c.beginPath()
  c.moveTo(376,31);c.bezierCurveTo(358,17,338,10,319,10)
  c.bezierCurveTo(247,10,187,94,187,188)
  c.bezierCurveTo(187,274,231,347,281,357)
@@ -722,20 +727,7 @@ function spoolMatte(source){
  c.lineTo(368,353);c.bezierCurveTo(385,365,404,370,422,370)
  c.bezierCurveTo(484,370,534,287,534,190)
  c.bezierCurveTo(534,97,491,10,436,10)
- c.bezierCurveTo(411,10,393,19,376,31);c.closePath();c.fill()
- const a=c.getImageData(0,0,1152,768).data,d=source.data
- const smooth=(x,lo,hi)=>{let t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return t*t*(3-2*t)}
- for(let i=0;i<d.length;i+=4){
-  const px=(i/4)%1152,py=Math.floor(i/4/1152)
-  let alpha=a[i+3]/255
-  // The filament outside the outline is separated by its saturated blue hue.
-  if(px<520&&py>460&&py<716){
-   const strand=smooth(d[i+2]-d[i],24,92)*smooth(d[i+2]-d[i+1],15,65)
-   alpha=Math.max(alpha,strand)
-  }
-  d[i+3]=Math.round(255*alpha)
- }
- return source
+ c.bezierCurveTo(411,10,393,19,376,31);c.closePath();c.fill();c.restore()
 }
 function spoolShadow(ctx){
  ctx.save();ctx.translate(715,704);ctx.scale(1,.17)
@@ -759,35 +751,73 @@ function filamentCard(){
 }
 function renderSpoolColor(){
  if(!spoolData)return
- const ctx=spoolCanvas.getContext('2d'),out=new ImageData(new Uint8ClampedArray(spoolData.data),1152,768),d=out.data
- if(spoolColor){
-  const rgb=[1,3,5].map(i=>parseInt(spoolColor.slice(i,i+2),16))
-  const smooth=(x,a,b)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
-  for(let i=0;i<d.length;i+=4){
-   const r=d[i],g=d[i+1],b=d[i+2]
-   // Recolor only strongly saturated blue filament; keep the white flanges and reflections intact.
-   const a=smooth(b-r,38,103)*smooth(b-g,11,45)
-   if(a<=0)continue
-   const shade=Math.min(1.33,Math.max(.16,(g*.75+b*.25)/145))
-   const highlight=smooth(r,35,180)*.42
-   for(let c=0;c<3;c++){
-    const target=Math.min(255,rgb[c]*shade+(255-rgb[c])*highlight)
-    d[i+c]=d[i+c]*(1-a)+target*a
-   }
-  }
+ const {body,mask,light,gloss}=spoolData,rgb=spoolRGB(),out=new ImageData(SPOOL_W,SPOOL_H),d=out.data
+ for(let i=0;i<d.length;i+=4){
+  const m=mask[i]/255,l=spoolLinear[light[i]]*1.25,s=spoolLinear[gloss[i]]*.55
+  for(let c=0;c<3;c++)d[i+c]=m<.01?body[i+c]:spoolTone(spoolLinear[body[i+c]]*(1-m)+(rgb[c]*l+s)*m)
+  d[i+3]=255
  }
- spoolLayer.getContext('2d').putImageData(out,0,0)
- ctx.clearRect(0,0,1152,768);spoolShadow(ctx);ctx.drawImage(spoolLayer,0,0)
-
+ const c=spoolLayer.getContext('2d');c.clearRect(0,0,1152,768);c.putImageData(out,SPOOL_X,SPOOL_Y)
+ c.globalCompositeOperation='destination-in';spoolOutline(c);c.globalCompositeOperation='source-over'
+ spoolStrandKey='';drawSpool()
+}
+// The loose end follows one winding, lifts off and runs in an arc to the filament total.
+const spoolWinding=[[575.1,120],[548.4,151],[527.8,182],[511.0,213],[498.1,244],[488.2,275],[481.5,306],[477.0,337],[474.8,368]]
+function spoolPath(endX,endY){
+ const p=spoolWinding.map(([x,y])=>({x,y,lift:0})),last=p[p.length-1],before=p[p.length-2]
+ // The wider the gap to the number, the longer and flatter the arc.
+ const slope=(last.x-before.x)/(last.y-before.y),goalX=Math.min(endX,135),wide=Math.min(1,(285-goalX)/1500),bottom={x:285-190*wide,y:676+16*wide},span=bottom.x-goalX
+ const curve=(a,b,c,e,n,lift)=>{for(let i=1;i<=n;i++){const t=i/n,u=1-t;p.push({x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*e.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*e.y,lift:lift?t:1})}}
+ const rise=Math.max(0,bottom.y-endY)
+ curve(last,{x:last.x+slope*(165+25*wide),y:last.y+165+25*wide},{x:bottom.x+130+110*wide,y:bottom.y},bottom,48,true)
+ curve(bottom,{x:bottom.x-span*(.42-.08*wide),y:bottom.y},{x:goalX+span*.34,y:endY+rise*.24},{x:goalX,y:endY},96)
+ return p
+}
+function spoolLine(c,p,dx,dy){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)):c.moveTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)))}
+function drawSpool(){
+ if(!spoolData)return
+ const box=spoolCanvas.parentNode,width=spoolCanvas.offsetWidth;if(!width)return
+ // Layout positions, not screen positions: page transitions must not shift the end of the arc.
+ const label=$('length'),range=document.createRange();range.selectNodeContents(label)
+ const zoom=label.getBoundingClientRect().width/label.offsetWidth||1,k=width/1152,dpr=Math.min(3,window.devicePixelRatio||1)
+ const gap=Math.max(8,width*.03),endX=(label.offsetLeft-box.offsetLeft+range.getBoundingClientRect().width/zoom+gap)/k,endY=(label.offsetTop+label.offsetHeight/2-box.offsetTop)/k
+ const key=[width,dpr,Math.round(endX),Math.round(endY),spoolColor].join();if(key===spoolStrandKey)return;spoolStrandKey=key
+ const p=spoolPath(endX,endY),thick=Math.max(7.2,1.5/k)
+ for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;p[i].nx=(b.y-a.y)/l;p[i].ny=-(b.x-a.x)/l;if(p[i].nx*.5+p[i].ny*.85>0){p[i].nx*=-1;p[i].ny*=-1}}
+ // Spool: scale down in halves so that the fine windings stay calm on small screens.
+ let source=spoolLayer,w=1152,h=768;const tw=Math.min(1152,Math.round(width*dpr)),th=Math.round(tw*2/3)
+ while(w/2>=tw){const half=document.createElement('canvas');half.width=w/=2;half.height=h/=2;const x=half.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(source,0,0,w,h);source=half}
+ spoolCanvas.width=tw;spoolCanvas.height=th
+ let c=spoolCanvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ c.drawImage(source,0,0,tw,th);c.scale(tw/1152,tw/1152);c.lineCap=c.lineJoin='round'
+ // Soft shadow of the loose end, only where it passes over the spool.
+ c.globalCompositeOperation='source-atop'
+ const near=p.filter(q=>q.x>360).map(q=>({...q,x:q.x+5+13*q.lift,y:q.y+3+10*q.lift})),rise=near[Math.min(6,near.length-1)]
+ const dusk=c.createLinearGradient(0,near[0].y,0,rise.y);dusk.addColorStop(0,'rgba(12,15,26,0)');dusk.addColorStop(1,'rgba(12,15,26,.085)');c.strokeStyle=dusk
+ for(const s of [.8,1.3,1.8,2.4,3.1]){c.lineWidth=thick*s;spoolLine(c,near,0);c.stroke()}
+ c.globalCompositeOperation='destination-over';spoolShadow(c)
+ // Loose end on its own layer: it may leave the picture but never catches a click.
+ const pad=thick*2,left=Math.min(endX,...p.map(q=>q.x))-pad,right=Math.max(...p.map(q=>q.x))+pad,top=Math.min(...p.map(q=>q.y))-pad,bottom=Math.max(...p.map(q=>q.y))+pad
+ spoolStrand.style.cssText='left:'+left*k+'px;top:'+top*k+'px;width:'+(right-left)*k+'px;height:'+(bottom-top)*k+'px'
+ spoolStrand.width=Math.ceil((right-left)*k*dpr);spoolStrand.height=Math.ceil((bottom-top)*k*dpr)
+ c=spoolStrand.getContext('2d');c.scale(k*dpr,k*dpr);c.translate(-left,-top);c.lineCap=c.lineJoin='round'
+ const rgb=spoolRGB(),tone=(l,s)=>'rgb('+rgb.map(v=>spoolTone(v*l+s)).join()+')'
+ for(const [size,shift,l,s] of [[1,0,.26,.006],[.8,.07,.5,.012],[.58,.13,.8,.03],[.34,.18,1,.09],[.15,.21,1,.36]]){c.lineWidth=thick*size;c.strokeStyle=tone(l,s);spoolLine(c,p,thick*shift);c.stroke()}
+ const fade=Math.min((285-endX)*.6,400/k),erase=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<=8;i++){const t=i/8;g.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}c.fillStyle=g;c.fillRect(left,top,right-left,bottom-top)}
+ c.globalCompositeOperation='destination-out'
+ erase(endX,0,endX+Math.max(fade,40),0);erase(0,p[0].y,0,p[0].y+110)
 }
 spoolPhoto.onload=()=>{
- const ctx=spoolCanvas.getContext('2d')
- ctx.drawImage(spoolPhoto,0,0,1152,768)
- spoolData=spoolMatte(ctx.getImageData(0,0,1152,768))
+ const c=document.createElement('canvas');c.width=2*SPOOL_W;c.height=2*SPOOL_H
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(spoolPhoto,0,0)
+ const part=(a,b)=>x.getImageData(a*SPOOL_W,b*SPOOL_H,SPOOL_W,SPOOL_H).data
+ spoolData={body:part(0,0),mask:part(1,0),light:part(0,1),gloss:part(1,1)}
  renderSpoolColor()
 }
+if(window.ResizeObserver){const o=new ResizeObserver(()=>drawSpool());o.observe(spoolCanvas.parentNode);o.observe($('length'))}else window.addEventListener('resize',drawSpool)
 spoolPhoto.src=getComputedStyle(document.documentElement).getPropertyValue('--spoolSource').match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/)?.[0]||''
 function spoolUpdate(jobs,ds){
+ requestAnimationFrame(drawSpool)
  spoolFavorite=favoriteFilament(jobs)
  const color=spoolFavorite?.color||''
  if(color!==spoolColor){spoolColor=color;renderSpoolColor()}
