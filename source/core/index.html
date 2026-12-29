@@ -803,19 +803,24 @@ function renderSpoolColor(){
  spoolStrandKey='';drawSpool()
 }
 // The loose end follows one winding, lifts off and runs in an arc to the filament total.
-const spoolWinding=[[575.1,120],[548.4,151],[527.8,182],[511.0,213],[498.1,244],[488.2,275],[481.5,306],[477.0,337],[474.8,368]]
+const spoolWinding=[[575.1,120],[548.4,151],[527.8,182],[511,213],[498.1,244],[488.2,275]]
+// Cubic spline with even curvature: no kinks where the swings meet.
+function spoolSpline(points,first,final,steps){
+ const n=points.length-1,t=[0];for(let i=1;i<=n;i++)t[i]=t[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1])
+ const solve=o=>{const m=[first[o]],c=[0],d=[first[o]];for(let i=1;i<n;i++){const l=t[i]-t[i-1],r=t[i+1]-t[i],w=2*(l+r)-r*c[i-1];c[i]=l/w;d[i]=(3*(r*(points[i][o]-points[i-1][o])/l+l*(points[i+1][o]-points[i][o])/r)-r*d[i-1])/w}m[n]=final[o];for(let i=n-1;i>0;i--)m[i]=d[i]-c[i]*m[i+1];return m}
+ const mx=solve(0),my=solve(1),out=[]
+ for(let k=1,i=0;k<=steps;k++){const s=t[n]*k/steps;while(i<n-1&&s>t[i+1])i++;const g=t[i+1]-t[i],u=(s-t[i])/g,a=2*u*u*u-3*u*u+1,b=(u*u*u-2*u*u+u)*g,c=1-a,d=(u*u*u-u*u)*g;out.push([a*points[i][0]+b*mx[i]+c*points[i+1][0]+d*mx[i+1],a*points[i][1]+b*my[i]+c*points[i+1][1]+d*my[i+1]])}
+ return out
+}
 function spoolPath(endX,endY){
- const p=spoolWinding.map(([x,y])=>({x,y,lift:0})),last=p[p.length-1],before=p[p.length-2]
- // Three swings: down from the spool, up over a crest and gently into the number.
- const slope=(last.x-before.x)/(last.y-before.y),goalX=Math.min(endX,135),wide=Math.min(1,(285-goalX)/1500),span=285-goalX
- const low={x:292-210*wide,y:690+22*wide},crest={x:goalX+(low.x-goalX)*.4,y:endY-Math.min(120,span*.11)},run=low.x-crest.x,out=crest.x-goalX
- const curve=(a,b,c,e,n,lift)=>{for(let i=1;i<=n;i++){const t=i/n,u=1-t;p.push({x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*e.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*e.y,lift:lift?t:1})}}
- curve(last,{x:last.x+slope*(170+30*wide),y:last.y+170+30*wide},{x:low.x+115+125*wide,y:low.y},low,48,true)
- curve(low,{x:low.x-run*(.5-.08*wide),y:low.y},{x:crest.x+run*(.5-.08*wide),y:crest.y},crest,72)
- curve(crest,{x:crest.x-out*.4,y:crest.y},{x:goalX+out*.4,y:endY},{x:goalX,y:endY},48)
+ const p=spoolWinding.map(([x,y])=>({x,y,lift:0})),last=spoolWinding[spoolWinding.length-1],goalX=Math.min(endX,135),wide=Math.min(1,(285-goalX)/1500)
+ // One flat S: a shallow dip beside the spool, a slight crest and a level end at the number.
+ const low=[285-330*wide,Math.max(endY+95,560+30*wide)],run=low[0]-goalX,crest=[goalX+run*.3,endY-10-24*wide]
+ const free=spoolSpline([last,[425-10*wide,455],low,crest,[goalX,endY]],[-.27,.96],[-.98,.2],180)
+ for(const [x,y] of free)p.push({x,y,lift:Math.max(0,Math.min(1,(last[0]-x)/110))})
  return p
 }
-function spoolLine(c,p,dx,dy){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)):c.moveTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)))}
+function spoolLine(c,p,dx){c.beginPath();let a,b;p.forEach((q,i)=>{const x=q.x+q.nx*dx,y=q.y+q.ny*dx;i?c.quadraticCurveTo(a,b,(a+x)/2,(b+y)/2):c.moveTo(x,y);a=x;b=y});c.lineTo(a,b)}
 function spoolNormals(p){for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;p[i].nx=(b.y-a.y)/l;p[i].ny=-(b.x-a.x)/l;if(p[i].nx*.5+p[i].ny*.85>0){p[i].nx*=-1;p[i].ny*=-1}}return p}
 // Turning parts. The front flange has 40 hole positions per ring, 29 of them drilled and the rest taken by the lettering.
 // Each ring is a measured closed curve in the picture, so perspective stays right at every angle.
@@ -891,50 +896,54 @@ function drawSpool(){
  spoolStrand.style.cssText='left:'+left*k+'px;top:'+top*k+'px;width:'+(right-left)*k+'px;height:'+(bottom-top)*k+'px'
  spoolStrand.width=Math.ceil((right-left)*k*dpr);spoolStrand.height=Math.ceil((bottom-top)*k*dpr)
  spoolCanvas.width=tw;spoolCanvas.height=th
- // Way along the loose end, for the travelling wave
- let way=0;for(let i=0;i<p.length;i++){if(i)way+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);p[i].way=way}
- for(const q of p){const u=q.way/way;q.sway=q.x<430?spoolFade(u,.12,.5)*(1-spoolFade(u,.72,1)):0}
+ // Way along the loose end; the sway is widest in the middle and fades out towards both ends.
+ let way=0;for(let i=spoolWinding.length;i<p.length;i++){way+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);p[i].way=way}
+ for(const q of p){q.way=(q.way||0)/way;q.sway=Math.pow(Math.sin(Math.PI*q.way),2)}
  spoolStill={body,sign,shade,p,thick,k,dpr,endX,left,right,top,bottom,rgb:spoolRGB()}
  spoolFrame()
 }
-const SPOOL_WAVE=22
-function spoolFrame(){
- const {body,shade,p,thick,k,dpr,endX,left,right,top,bottom,rgb}=spoolStill,{angle,way,power}=spoolTurn
- let c=spoolCanvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolCanvas.width,spoolCanvas.height)
+const SPOOL_WAVE=16
+function spoolFrame(){spoolFrameBody();spoolFrameStrand()}
+function spoolFrameBody(){
+ const {body,shade}=spoolStill,{angle}=spoolTurn,c=spoolCanvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolCanvas.width,spoolCanvas.height)
  c.drawImage(body,0,0);const f=spoolCanvas.width/1152;c.scale(f,f);spoolTurning(c,angle)
  c.setTransform(1,0,0,1,0,0);c.drawImage(shade,0,0);c.scale(f,f);c.globalCompositeOperation='destination-over';spoolShadow(c)
- const line=power?spoolNormals(p.map(q=>({x:q.x,y:q.y+SPOOL_WAVE*power*q.sway*Math.sin((q.way-way*2.2)*2*Math.PI/760)}))):p
- c=spoolStrand.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolStrand.width,spoolStrand.height)
+}
+function spoolFrameStrand(){
+ const {p,thick,k,dpr,endX,left,right,top,bottom,rgb}=spoolStill,{power,time}=spoolTurn
+ // One long wave over the whole length, fourteen seconds per swing, drifting towards the number.
+ const line=power?spoolNormals(p.map(q=>({x:q.x,y:q.y+SPOOL_WAVE*power*q.sway*Math.sin(q.way*5-time*2*Math.PI/14)}))):p
+ const c=spoolStrand.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolStrand.width,spoolStrand.height)
  c.scale(k*dpr,k*dpr);c.translate(-left,-top);c.lineCap=c.lineJoin='round'
  const tone=(l,s)=>'rgb('+rgb.map(v=>spoolTone(v*l+s)).join()+')'
  for(const [size,shift,l,s] of [[1,0,.26,.006],[.8,.07,.5,.012],[.58,.13,.8,.03],[.34,.18,1,.09],[.15,.21,1,.36]]){c.lineWidth=thick*size;c.strokeStyle=tone(l,s);spoolLine(c,line,thick*shift);c.stroke()}
- // Faint gleams travel with the filament while it is drawn off.
- if(power){c.strokeStyle='#fff';c.lineWidth=thick*.26;for(const [dash,a] of [[84,.13],[34,.15]]){c.globalAlpha=a*power;c.setLineDash([dash,380-dash]);c.lineDashOffset=-(way+(84-dash)/2);spoolLine(c,line,thick*.2);c.stroke()}c.setLineDash([]);c.globalAlpha=1}
  const fade=Math.min((285-endX)*.6,400/k),erase=(x0,y0,x1,y1,x,y,w,h)=>{const g=c.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<=8;i++){const t=i/8;g.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}c.fillStyle=g;c.fillRect(x,y,w,h)}
  c.globalCompositeOperation='destination-out'
  const soft=endX+Math.max(fade,40);erase(endX,0,soft,0,left,top,soft-left,bottom-top)
  const start=p[0].x-150;erase(0,p[0].y,0,p[0].y+110,start,top,right-start,p[0].y+110-top)
 }
-// The spool turns calmly while a shown printer prints: one turn in 40 seconds, endless and never empty.
+// The spool turns calmly while a shown printer prints: one turn a minute, endless and never empty.
 // Afterwards it rolls on until the lettering is upright again. Reduced motion keeps it still.
-const spoolTurn={angle:0,way:0,power:0,last:0,frame:0,wait:40,seen:true},spoolCalm=matchMedia('(prefers-reduced-motion:reduce)'),SPOOL_SPEED=2*Math.PI/40
+const spoolTurn={angle:0,time:0,power:0,last:0,frame:0,count:0,every:1,late:0,seen:true},spoolCalm=matchMedia('(prefers-reduced-motion:reduce)'),SPOOL_SPEED=2*Math.PI/60
 function spoolPrinting(){const v=$('filter').value;return !spoolCalm.matches&&(state?.devices||[]).some(d=>d.Online&&d.Printing&&(!v||d.SN===v))}
 function spoolMove(){if(!spoolTurn.frame&&spoolStill&&(spoolTurn.angle||spoolTurn.power||spoolPrinting())){spoolTurn.last=0;spoolTurn.frame=requestAnimationFrame(spoolStep)}}
 function spoolStep(now){
  const t=spoolTurn;t.frame=0
- if(spoolCalm.matches){t.angle=t.power=t.way=0;spoolFrame();return}
+ if(spoolCalm.matches){t.angle=t.power=0;spoolFrame();return}
  if(document.hidden||!t.seen||!spoolCanvas.offsetWidth)return
- const since=now-t.last
- if(t.last&&since<t.wait){t.frame=requestAnimationFrame(spoolStep);return}
- // Slow devices get fewer pictures instead of a busy page.
- if(t.last)t.wait=since>t.wait*1.9?Math.min(120,t.wait*1.3):Math.max(40,t.wait*.98)
- const dt=t.last?Math.min(.25,since/1000):0,on=spoolPrinting(),rest=2*Math.PI-t.angle;t.last=now
+ // Steady rhythm: the strand moves with every screen refresh, the slow turn with every second one.
+ // Slow devices skip evenly instead of stuttering.
+ t.frame=requestAnimationFrame(spoolStep)
+ if(t.last&&now-t.last<12)return
+ t.count++;if(t.last&&t.count%t.every)return
+ const since=t.last?now-t.last:0,on=spoolPrinting(),rest=2*Math.PI-t.angle,dt=Math.min(.1,since/1000);t.last=now
+ t.late=Math.max(0,Math.min(40,t.late+(since>t.every*25?3:-1)));if(t.late>30&&t.every<3){t.every++;t.late=0}
  const goal=on?1:t.angle?Math.max(.04,Math.min(1,rest/.35)):0
  t.power+=(goal-t.power)*(1-Math.exp(-dt/1.1))
- const step=SPOOL_SPEED*t.power*dt;t.way+=step*318
+ const step=SPOOL_SPEED*t.power*dt;t.time=(t.time+dt)%14
  if(!on&&(t.angle===0||step>=rest||rest<.004)){t.angle=0;if(t.power<.01)t.power=0}else t.angle=(t.angle+step)%(2*Math.PI)
- if(!$('modal').open)spoolFrame()
- if(on||t.angle||t.power)t.frame=requestAnimationFrame(spoolStep)
+ if(!$('modal').open){if(t.every>1||t.count%2||!t.angle)spoolFrameBody();spoolFrameStrand()}
+ if(!on&&!t.angle&&!t.power){cancelAnimationFrame(t.frame);t.frame=0}
 }
 if(window.IntersectionObserver)new IntersectionObserver(e=>{spoolTurn.seen=e[e.length-1].isIntersecting;spoolMove()}).observe(spoolCanvas.parentNode)
 document.addEventListener('visibilitychange',spoolMove);spoolCalm.addEventListener?.('change',spoolMove)
