@@ -1,0 +1,1526 @@
+{
+  "format": 1,
+  "core_version": "0.1.0-dev",
+  "platforms": {
+    "homeassistant": {
+      "Buddy-Automation-Beispiel.yaml": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "cache.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "cache_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "daily_backup.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "diagnose.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "diagnose_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "discovery.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "events.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "export_transfer.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "export_transfer_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "exporter/main_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "exporter/transfer_format.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "file_check.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "file_check_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "go.mod": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "go.sum": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "index.html": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_backup_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "makerworld.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals.py": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/100.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/14.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/180.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/3.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/30.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/365.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/60.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/7.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "migration.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "migration_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "moonraker.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "moonraker_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "network.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "new_secret_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/distance.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/lifetime.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/marathon.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-1.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-10.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-11.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-12.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-13.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-2.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-3.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-4.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-5.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-6.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-7.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-8.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-9.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/prints.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-23.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-24.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-25.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-26.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-27.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-28.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-29.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-30.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-31.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/streak.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/time.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/weight.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "platform_update.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "platform_update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "reminders.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "reuse_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "server.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "server_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "server_version.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "spool.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stats.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_variants.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "sync.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "transfer_format.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "ui_settings.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "ui_settings_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "update.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      }
+    },
+    "nas": {
+      "achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "cache.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/cache.go.json"
+      },
+      "cache_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "daily_backup.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "diagnose.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "diagnose_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "events.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "file_check.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "file_check_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "go.mod": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "go.sum": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "hub_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "index.html": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/index.html.json"
+      },
+      "maintenance.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/maintenance.go.json"
+      },
+      "maintenance_backup_test.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/maintenance_backup_test.go.json"
+      },
+      "makerworld.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals.py": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/100.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/14.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/180.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/3.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/30.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/365.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/60.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/7.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "network.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/network.go.json"
+      },
+      "new_secret_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/distance.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/lifetime.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/marathon.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-1.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-10.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-11.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-12.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-13.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-2.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-3.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-4.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-5.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-6.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-7.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-8.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-9.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/prints.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-23.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-24.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-25.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-26.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-27.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-28.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-29.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-30.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-31.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/streak.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/time.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/weight.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "platform_update.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "platform_update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "reminders.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "reuse_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "server.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/server.go.json"
+      },
+      "server_test.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/server_test.go.json"
+      },
+      "server_version.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "spool.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stats.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/stats.go.json"
+      },
+      "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_variants.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "sync.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/nas/sync.go.json"
+      },
+      "sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "ui_settings.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "ui_settings_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "update.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      }
+    },
+    "windows": {
+      "INSTALL-WINDOWS.txt": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "android_pair.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "android_pair_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "app.ico": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bambu_recovery_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "bgcode_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy_glass.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "buddy_glass_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "buddy_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "cache.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "cache_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "challenge_2027_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "core_snapshot_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "daily_backup.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "desktop_buddy_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "desktop_buddy_windows_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "diagnose.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "diagnose_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "events.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "file_check.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "file_check_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "go.mod": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/windows/go.mod.json"
+      },
+      "go.sum": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/windows/go.sum.json"
+      },
+      "green_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "hub_admin_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "hub_admin_windows_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "icon.rc": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "index.html": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/windows/index.html.json"
+      },
+      "installer.iss": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "main_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "maintenance.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_backup_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "makerworld.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "match_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "material_profile_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals.py": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/100.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/14.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/180.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/3.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/30.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/365.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/60.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "medals/7.3mf": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "moonraker.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "moonraker_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "network.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/windows/network.go.json"
+      },
+      "new_secret_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "notifications_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "nozzle_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "personal_mark_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/distance.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/lifetime.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/marathon.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-1.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-10.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-11.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-12.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-13.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-2.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-3.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-4.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-5.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-6.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-7.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-8.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/monthly-9.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/prints.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-23.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-24.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-25.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-26.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-27.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-28.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-29.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-30.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-31.png": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/streak.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/time.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/weight.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "plausibility_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "profile_backfill_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "prusa_usb_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "release_check.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "release_check_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "release_install_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "release_install_windows_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "release_package.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "release_package_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "reminders.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "reuse_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "secret_achievements_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "source_mode.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "source_mode_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "spool.jpg": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "statistics_transfer_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stats.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_export_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "story_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_variants.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "transfer_windows.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "ui_settings.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "ui_settings_test.go": {
+        "mode": 420,
+        "kind": "overlay",
+        "overlay": "overlays/windows/ui_settings_test.go.json"
+      },
+      "update.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "version_resource.py": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      }
+    }
+  }
+}

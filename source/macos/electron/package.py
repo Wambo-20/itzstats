@@ -17,5 +17,5 @@ for filename in ('itzStatsTrayTemplate.png','itzStatsTrayTemplate@2x.png'):
     shutil.copyfile(src.parents[1]/'branding'/filename,resources/filename)
 p=bundle/'Contents/Info.plist'
 with p.open('rb') as f: info=plistlib.load(f)
-info.update(CFBundleName='itzStats',CFBundleDisplayName='itzStats',CFBundleIdentifier='de.itzdruckt.itzstats.macos',CFBundleShortVersionString='0.6.20',CFBundleVersion='1',CFBundleIconFile='itzStats.icns',NSLocalNetworkUsageDescription='itzStats verbindet sich im Heimnetz mit 3D-Druckern und Statistik-Hubs.')
+info.update(CFBundleName='itzStats',CFBundleDisplayName='itzStats',CFBundleIdentifier='de.itzdruckt.itzstats.macos',CFBundleShortVersionString='0.0.0',CFBundleVersion='1',CFBundleIconFile='itzStats.icns',NSLocalNetworkUsageDescription='itzStats verbindet sich im Heimnetz mit 3D-Druckern und Statistik-Hubs.')
 with p.open('wb') as f:plistlib.dump(info,f)

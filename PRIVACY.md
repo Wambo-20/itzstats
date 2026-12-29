@@ -1,13 +1,34 @@
 # Datenschutz und Datenflüsse
 
-itzStats erfasst lokal Druckerstatus, Auftragsnamen, Druckzeit, verfügbare Materialinformationen und daraus abgeleitete Statistiken. Printer-Zugangsdaten werden für die Einrichtung benötigt und lokal gespeichert. Die derzeitige Beta übermittelt diese Druckstatistik nicht an einen zentralen itzStats-Dienst.
+itzStats erfasst lokal Druckerstatus, Auftragsnamen, Druckzeit, verfügbare Materialinformationen und daraus abgeleitete Statistiken. Druckerzugangsdaten werden für die Einrichtung benötigt und lokal gespeichert. Die Erfassung funktioniert vollständig ohne Konto und ohne Cloud. An einen zentralen Dienst werden Druckdaten nur übertragen, wenn du die Synchronisierung mit itzStats Online selbst einschaltest (siehe unten).
 
 - Lokale Drucker: Die App kommuniziert mit vom Nutzer ausgewählten Druckern im Heimnetz. Die Drucker-API kann je nach Hersteller unverschlüsselt sein. Keine Ports ins Internet weiterleiten.
 - Optionaler lokaler Server: Windows liest Daten vom ausdrücklich eingerichteten Home-Assistant- oder NAS-Server. Verbindungsschlüssel und Transferdateien sind vertraulich.
+- Updateprüfung auf macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub: Auch diese Varianten fragen öffentliche Versionsangaben bei GitHub ab, die NAS-Variante bei einem verfügbaren Update zusätzlich bei der GitHub Container Registry. Dabei fallen die üblichen Verbindungsdaten an, etwa die IP-Adresse. Druckdaten werden nicht übertragen.
 - Windows-Updateprüfung: Die App fragt beim Start und alle zwölf Stunden eine öffentliche Versionsdatei bei GitHub ab. Dabei erhält GitHub die üblichen Verbindungsdaten (z. B. IP-Adresse). Druckstatistik, Druckerzugänge und persönliche Auftragsinformationen werden bei dieser Anfrage nicht übertragen. Bei einer ausdrücklich bestätigten Installation lädt die App das versionierte Programmpaket ebenfalls von GitHub, prüft dessen SHA256-Prüfsumme und ersetzt nur die EXE. Die Statistik bleibt am bisherigen Speicherort. Es gilt die [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - Home Assistant: Ein optional eingerichteter Webhook kann Meldungen über Home Assistant weitergeben. Die Zustellung hängt von dessen Benachrichtigungseinstellungen ab.
 - Story-Export: Der freiwillige Benutzername wird auf dem jeweiligen PC oder Server separat gespeichert. Ein PNG wird ausschließlich lokal aus der ausgewählten freigeschalteten Medaille, dem Benutzernamen, dem Spruch und dem Freischaltdatum erstellt. Keine automatische Veröffentlichung oder Social-Media-Anmeldung.
-- Die öffentliche Rangliste und Benutzerkonten sind nicht Bestandteil dieser Beta.
+- Benutzerkonten gehören nicht zur lokalen App. Sie gibt es nur beim getrennten, optionalen Dienst itzStats Online.
+
+## Optional: Synchronisierung mit itzStats Online
+
+Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats Online einen Hub-Schlüssel einträgst und zustimmst. Danach überträgt die Instanz, die deine Drucker erfasst, beendete Aufträge verschlüsselt (HTTPS) an `app.itzstats.de`. Das umfasst auch die **bereits vorhandene Druckhistorie**, nicht nur neue Aufträge.
+
+Übertragen werden je Auftrag:
+
+- Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen oder fehlgeschlagen) und Fortschritt
+- Material, Farbe, Gramm und Meter
+- Angaben zur Auswertung: unvollständige Erfassung, Import, abgelehnte Datei, manuell ergänztes Material, geplante Zeit und Menge, eigene Kennzeichnung (zum Beispiel Testdruck) und ob es ein Prusa-Drucker ist
+- Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Hub-Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
+- Bei MakerWorld-Modellen die öffentliche Modell-ID und die ID der Person, die das Modell entworfen hat, im Klartext
+
+Nur mit zusätzlicher Freigabe (ab Version 0.7.0, standardmäßig aus): Hersteller und Filamentprofile. Selbst vergebene Profilnamen können persönliche Angaben enthalten.
+
+Nicht übertragen werden Druckerzugänge, Seriennummern im Klartext, IP-Adressen der Drucker, Auftrags- und Dateinamen im Klartext, Druckdateien und Kamerabilder. Wie bei jeder Internetverbindung sieht der Server die IP-Adresse deines Anschlusses.
+
+Du kannst die Synchronisierung jederzeit unter Einstellungen → itzStats Online stoppen. **Bereits übertragene Daten bleiben dabei online gespeichert.** Den Hub-Schlüssel kannst du in itzStats Online unter Hubs widerrufen.
+
+## Beenden und Entfernen
 
 Die Windows-App lässt sich über Einstellungen → itzStats beenden vollständig schließen. Damit endet auch die Hintergrundprüfung. Unter Einstellungen kann der Windows-Autostart deaktiviert werden. Zum Entfernen der portablen App anschließend die Programmdatei löschen. Der lokale Statistikordner bleibt als Datensicherung erhalten; nur bewusst entfernen. Auf NAS und Home Assistant die App stoppen, sichern und bei Bedarf über die jeweilige Plattform deinstallieren. Ein lokales Datenvolume oder eine Sicherung nicht unbeabsichtigt löschen.
 

@@ -1,0 +1,55 @@
+[
+  {
+    "old": [
+      ")\n",
+      "\n",
+      "type Status struct {\n",
+      "\tPrinting                                      bool\n",
+      "\tProgress                                      int\n",
+      "\tName, IP, SN, Link, Files, Issue, Brand, Port string\n",
+      "\tOnline                                        bool\n",
+      "}\n",
+      "type Watch struct {\n",
+      "\td             Device\n"
+    ],
+    "new": [
+      ")\n",
+      "\n",
+      "type Status struct {\n",
+      "\tPrinting                         bool\n",
+      "\tProgress                         int\n",
+      "\tName, IP, SN, Link, Files, Issue, Brand string\n",
+      "\tOnline                           bool\n",
+      "}\n",
+      "type Watch struct {\n",
+      "\td             Device\n"
+    ]
+  },
+  {
+    "old": [
+      "\t}(w.d, *j)\n",
+      "}\n",
+      "func start(d Device, code string) {\n",
+      "\tif d.Brand == \"moonraker\" {\n",
+      "\t\tstartMoon(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tif d.Brand == \"prusa\" {\n",
+      "\t\tstartPrusa(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tmu.Lock()\n",
+      "\tdefer mu.Unlock()\n",
+      "\tif old := fleet[d.SN]; old != nil {\n"
+    ],
+    "new": [
+      "\t}(w.d, *j)\n",
+      "}\n",
+      "func start(d Device, code string) {\n",
+      " if d.Brand==\"prusa\" {startPrusa(d,code);return}\n",
+      "\tmu.Lock()\n",
+      "\tdefer mu.Unlock()\n",
+      "\tif old := fleet[d.SN]; old != nil {\n"
+    ]
+  }
+]

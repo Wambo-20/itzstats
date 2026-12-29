@@ -1,5 +1,22 @@
 # itzStats Versionshistorie
 
+## 0.7.0 (in Vorbereitung)
+
+- Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.
+- Vorhandene Statistiken, Einstellungen, Pin-IDs und Druckerverbindungen bleiben erhalten. Vorhandene Installationen finden das Update über den bisherigen Weg.
+- Optionale Synchronisierung mit itzStats Online: Hersteller und Druckprofil lassen sich zusätzlich freigeben. Die Freigabe ist ausgeschaltet, bis sie bewusst aktiviert wird.
+- Die Monatsansicht der Übersicht zeigt einen Balken für jeden Tag statt Abschnitte von sieben Tagen.
+- Auf schmalen Bildschirmen verdeckt die Filamentspule den Pfeil zum nächsten Zeitraum nicht mehr.
+- Medaillenvitrine: getrennt nach Jahreskollektion, Herausforderungen, Lebenswerk und geheimen Pins, jeweils mit Überschrift.
+- Pausen bei P1- und A1-Druckern gelten nicht mehr als Lücke in der Zeitmessung, solange der Drucker erreichbar ist.
+- Druckstarts bei P1- und A1-Druckern werden auch dann vollständig erkannt, wenn der Drucker den Fortschritt 0 nicht mitsendet.
+- Meldet ein Bambu-Drucker während eines Drucks länger als eine Minute nichts, fragt itzStats den Status selbst neu an, höchstens alle fünf Minuten.
+- Android Hub: dauerhafter Signaturschlüssel. Der Wechsel auf diese Version braucht einmalig einen Statistiktransfer; spätere Versionen lassen sich direkt darüber installieren.
+- Buttons, Reiter, Auswahlfelder und Schalter haben überall dieselbe abgerundete Glasform. Umschalten, Öffnen und Zurückgehen laufen mit kurzen, weichen Übergängen; „Bewegung reduzieren“ im Betriebssystem schaltet sie ab.
+- Aktualisierte Go-Laufzeit mit den Sicherheitskorrekturen der letzten Monate.
+- Datenschutzhinweise ergänzt: Sie beschreiben jetzt, was die optionale Synchronisierung mit itzStats Online überträgt.
+- Neuer weicher Hintergrund, hell und dunkel. Er scheint durch Buttons, Karten und Fenster und bleibt beim Scrollen stehen.
+
 ## 0.6.19
 
 - Rechteckige Schatten- und Blur-Fläche hinter den Medaillen-Reitern entfernt; abgerundete Darstellung und aktive Auswahl bleiben erhalten.

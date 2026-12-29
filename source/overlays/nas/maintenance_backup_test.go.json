@@ -1,0 +1,24 @@
+[
+  {
+    "old": [
+      " if e.Marks[\"guides\"]!=old||e.Marks[\"bed\"]!=old||e.Marks[\"belts\"]!=updated {t.Fatalf(\"migration lost marks: %#v\",e.Marks)}\n",
+      " if len(e.Marks)!=6 {t.Fatalf(\"expected five checks plus legacy mark: %#v\",e.Marks)}\n",
+      "}\n",
+      "\n",
+      "func TestMaintenanceAutoProfile(t *testing.T) {\n",
+      " for _,tc:=range []struct{device Device;want string}{\n",
+      "  {Device{Name:\"Prusa XL\",Brand:\"prusa\"},\"prusa-xl\"},\n",
+      "  {Device{Name:\"CORE One\",Brand:\"prusa\"},\"prusa-core-one\"},\n",
+      "  {Device{Name:\"Franks Drucker\",Brand:\"prusa\"},\"generic-fdm\"},\n",
+      "  {Device{Name:\"XL\",Brand:\"bambu\"},\"generic-fdm\"},\n",
+      "  {Device{Name:\"Snapmaker U1\",Brand:\"moonraker\"},\"snapmaker-u1\"},\n",
+      " } {if got:=maintenanceAutoProfile(tc.device);got!=tc.want{t.Errorf(\"%s: got %s want %s\",tc.device.Name,got,tc.want)}}\n",
+      "}\n"
+    ],
+    "new": [
+      " if e.Marks[\"guides\"]!=old||e.Marks[\"bed\"]!=old||e.Marks[\"belts\"]!=updated {t.Fatalf(\"migration lost marks: %#v\",e.Marks)}\n",
+      " if len(e.Marks)!=6 {t.Fatalf(\"expected five checks plus legacy mark: %#v\",e.Marks)}\n",
+      "}\n"
+    ]
+  }
+]

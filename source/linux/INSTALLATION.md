@@ -1,6 +1,6 @@
 # itzStats Linux Beta 1
 
-Eigenständige Desktop-Version von itzStats 0.6.20, mit lokalem Tracker oder vorhandener Datenquelle (NAS, Home Assistant, Raspberry Pi Hub, Android Hub). Buddy-Meldungen in der App und native Linux-Benachrichtigungen auch bei minimiertem Fenster. Die separate animierte Windows-Buddy-Figur auf dem Desktop ist noch nicht enthalten. Die Desktopumgebung bestimmt die Darstellung und Anzeigedauer der nativen Meldungen.
+Eigenständige Desktop-Version von itzStats 0.0.0, mit lokalem Tracker oder vorhandener Datenquelle (NAS, Home Assistant, Raspberry Pi Hub, Android Hub). Buddy-Meldungen in der App und native Linux-Benachrichtigungen auch bei minimiertem Fenster. Die separate animierte Windows-Buddy-Figur auf dem Desktop ist noch nicht enthalten. Die Desktopumgebung bestimmt die Darstellung und Anzeigedauer der nativen Meldungen.
 
 ## Installation
 
@@ -11,7 +11,7 @@ Passende .deb-Datei und SHA256-Linux.txt aus dem offiziellen Release laden, Prü
 Datei per Paketverwaltung öffnen oder im Downloadordner im Terminal:
 
 ```sh
-sudo apt install ./itzStats-0.6.20-Linux-amd64.deb
+sudo apt install ./itzStats-0.0.0-Linux-amd64.deb
 ```
 
 Auf ARM64 stattdessen den Dateinamen mit arm64 verwenden. itzStats anschließend über das Anwendungsmenü öffnen. Nicht mit sudo starten. Die lokalen Daten bleiben in `~/.config/itzStats` (bzw. XDG_CONFIG_HOME) gespeichert.

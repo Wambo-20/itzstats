@@ -1,0 +1,57 @@
+[
+  {
+    "old": [
+      "import (\n",
+      " \"encoding/json\"\n",
+      " \"fmt\"\n",
+      " \"strings\"\n",
+      " \"sync\"\n",
+      " \"time\"\n",
+      ")\n"
+    ],
+    "new": [
+      "import (\n",
+      " \"encoding/json\"\n",
+      " \"fmt\"\n",
+      " \"sync\"\n",
+      " \"time\"\n",
+      ")\n"
+    ]
+  },
+  {
+    "old": [
+      " for _, d := range rows[Device](\"devices\") { if d.SN == sn { return true } }\n",
+      " return false\n",
+      "}\n",
+      "// A known brand and an exact model name are required; custom nicknames never\n",
+      "// guess at a manufacturer's lubrication or replacement schedule.\n",
+      "func maintenanceAutoProfile(d Device) string {\n",
+      " name := strings.ToLower(strings.TrimSpace(d.Name))\n",
+      " brand := strings.ToLower(strings.TrimSpace(d.Brand))\n",
+      " for _, p := range maintenanceProfiles() {\n",
+      "  if p.Brand == \"\" { continue }\n",
+      "  pb := strings.ToLower(p.Brand)\n",
+      "  for _, model := range p.Models {\n",
+      "   model = strings.ToLower(model)\n",
+      "   if (brand == pb && (name == model || name == pb+\" \"+model)) ||\n",
+      "    (brand == \"moonraker\" && name == pb+\" \"+model) { return p.ID }\n",
+      "  }\n",
+      " }\n",
+      " return \"generic-fdm\"\n",
+      "}\n",
+      "func maintenanceNormalize(e maintenanceEntry) maintenanceEntry {\n",
+      " if e.Marks == nil { e.Marks = map[string]maintenanceMark{} }\n",
+      " // Older versions confirmed the entire inspection as a single task. Keep that\n"
+    ],
+    "new": [
+      " for _, d := range rows[Device](\"devices\") { if d.SN == sn { return true } }\n",
+      " return false\n",
+      "}\n",
+      "// The NAS collector currently supports Bambu devices without model metadata.\n",
+      "func maintenanceAutoProfile(d Device) string { return \"generic-fdm\" }\n",
+      "func maintenanceNormalize(e maintenanceEntry) maintenanceEntry {\n",
+      " if e.Marks == nil { e.Marks = map[string]maintenanceMark{} }\n",
+      " // Older versions confirmed the entire inspection as a single task. Keep that\n"
+    ]
+  }
+]

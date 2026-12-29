@@ -1,0 +1,32 @@
+[
+  {
+    "old": [
+      "\t}(w.d, *j)\n",
+      "}\n",
+      "func start(d Device, code string) {\n",
+      "\tif d.Brand == \"moonraker\" {\n",
+      "\t\tstartMoon(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tif d.Brand == \"prusa\" {\n",
+      "\t\tstartPrusa(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tmu.Lock()\n"
+    ],
+    "new": [
+      "\t}(w.d, *j)\n",
+      "}\n",
+      "func start(d Device, code string) {\n",
+      "\tif d.Brand == \"prusa\" {\n",
+      "\t\tstartPrusa(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tif d.Brand == \"moonraker\" {\n",
+      "\t\tstartMoon(d, code)\n",
+      "\t\treturn\n",
+      "\t}\n",
+      "\tmu.Lock()\n"
+    ]
+  }
+]

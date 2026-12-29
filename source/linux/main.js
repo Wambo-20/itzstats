@@ -32,7 +32,7 @@ else {
    win.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
    win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
    win.webContents.on('will-navigate',(event,url)=>{if(url!==origin)event.preventDefault();});
-   win.webContents.on('did-finish-load',()=>{ready=true;if(smoke){win.webContents.executeJavaScript("(async()=>{const v=await rpc('sourceInfo');return document.body.innerText.includes('itzStats') && v.Version==='0.6.20'})()").then(ok=>{if(!ok)throw new Error('RPC smoke failed');console.log('Electron window and RPC smoke passed');app.quit();}).catch(e=>{console.error(e);app.exit(1);});}});
+   win.webContents.on('did-finish-load',()=>{ready=true;if(smoke){win.webContents.executeJavaScript("(async()=>{const v=await rpc('sourceInfo');return document.body.innerText.includes('itzStats') && v.Version==='0.0.0'})()").then(ok=>{if(!ok)throw new Error('RPC smoke failed');console.log('Electron window and RPC smoke passed');app.quit();}).catch(e=>{console.error(e);app.exit(1);});}});
    win.on('closed',()=>{win=null;app.quit();});
    core=spawn(path.join(process.resourcesPath,'itzstats-core'),[],{stdio:['pipe','pipe','inherit']});
    core.stdin.on('error',()=>{if(!quitting)warning('Die lokale Datenverbindung wurde beendet.');});
