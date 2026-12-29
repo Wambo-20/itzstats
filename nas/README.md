@@ -13,6 +13,10 @@ Image herunterladen und Container neu bereitstellen. Die Daten bleiben im Volume
 
 ## Weitere Updates
 
+Die Versionen 0.6.18 und 0.6.19 können nicht prüfen, ob es ein Update gibt, und noch
+ältere haben keine Updateanzeige. Von dort das neue Image einmal von Hand laden wie
+unten beschrieben. Ab 0.6.20 zeigt itzStats neue Versionen selbst an.
+
 Im selben Compose-Verzeichnis:
 
 ```sh

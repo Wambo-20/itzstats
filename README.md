@@ -97,15 +97,30 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 ## Was kann itzStats?
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
-- **Medaillen & Druckserien:** Jahreskollektionen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 21 geheime Lebenswerk-Pins. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
+- **Medaillen & Druckserien:** Jahreskollektionen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** persönliche Druckstatistiken für das ausgewählte Jahr.
-- **Buddy:** Meldungen zu Meilensteinen und Wartung, anklickbare Benachrichtigungen, abschaltbare Desktop-Hinweise unter Windows und Meldungen im Web-Client mit wählbarer Anzeigedauer.
+- **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
+- **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
 - **Wartung:** eigene Wartungsübersicht für alle eingerichteten Drucker oder einen einzelnen Drucker, Fortschritt, letzte Wartung, Wartungsverlauf und Erinnerungen. Modellabhängige Empfehlungen, allgemeine FDM-Prüfempfehlungen als Rückfalloption.
 - **Testdrucke:** Fehler oder bewusst abgebrochene Aufträge für die persönliche Erfolgsquote kennzeichnen. Ursprünglicher Druckstatus und Druckzeit bleiben erhalten.
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.7.1
+
+- **Buddy in Bewegung:** Er blinzelt, reagiert auf Antippen und spricht auf der Startseite in einer Sprechblase. Alle Einstellungen stehen im neuen Menü „Buddy“. Die Auswahl „Ton der Meldungen“ entfällt, es gibt nur noch einen, leicht sarkastischen Ton.
+- **Neue Filamentspule:** schärfer gezeichnet. Sie dreht sich ruhig, solange ein Drucker arbeitet.
+- „Bewegung reduzieren“ im Betriebssystem wird bei beiden beachtet.
+- **Update vom NAS mit 0.6.19 oder älter:** Diese Versionen zeigen neue Updates nicht an. Bitte das neue Image einmal von Hand laden, siehe [NAS-Anleitung](nas/README.md). Danach meldet itzStats Updates wieder selbst.
+
+## Neu in 0.7.0
+
+- **Ein Update für alle:** Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi und Android tragen jetzt dieselbe Versionsnummer und erhalten Neuerungen gemeinsam.
+- **Backup:** Eine passwortgeschützte Datei sichert alle Daten und lässt sich auf jeder Plattform wiederherstellen, siehe [Backup und Umzug](#backup-und-umzug).
+- **Oberfläche:** Balken für jeden Tag in der Monatsansicht, nach Herkunft gegliederte Medaillenvitrine, einheitliche Knöpfe mit weichen Übergängen und ein neuer Hintergrund.
+- **Zeitmessung:** Pausen, Druckstarts und kurze Funkstille bei Bambu-Druckern werden zuverlässiger erfasst.
 
 ## Neu in 0.6.19
 
@@ -129,7 +144,7 @@ Korrekturupdate für die Veröffentlichung von 0.6.16. Home Assistant erhält di
 - **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt, exklusiven Pins und einer zusätzlichen Jahresmeister-Medaille für die vollständige Sammlung. Der Buddy meldet neue Herausforderungen einmal im Monat.
 - **30 geheime Medaillen:** Neun neue Motive, Freischaltungen mit MakerWorld-Metadaten bei eindeutig zugeordneten Dateien sowie neue Buddy-Sprüche. Geheime Bedingungen bleiben bis zur Freischaltung verborgen.
 - **Neue Medaillenübersicht:** Drei halbtransparente Glas-Buttons für Herausforderungen, Jahreskollektion und Lebenswerk. Jede Sammlung bleibt für sich, einschließlich der Story-Bilder zum Teilen.
-- **Backup:** Eine passwortgeschützte Datei mit Druckhistorie, Medaillen, Wartung, Einstellungen und Druckern. Sie lässt sich auf jeder Plattform wiederherstellen, auch für den Umzug auf ein anderes Gerät.
+- **Statistik übertragen:** Du kannst den Druckverlauf aus deinem Windows-PC oder der verbundenen Android-Datenquelle in eine Transferdatei exportieren und auf dem Android Hub, NAS oder in Home Assistant übernehmen. Bereits vorhandene Aufträge werden übersprungen. Seit 0.7.0 ersetzt das gemeinsame Backup diesen Weg.
 - Filamentlänge und Gewicht werden mit maximal zwei Nachkommastellen angezeigt. Die gespeicherten Werte bleiben unverändert. Unbekannte Verbrauchsdaten werden nicht erfunden.
 
 ## Aktuelle Neuerungen (0.6.13 bis 0.6.15)
@@ -138,7 +153,7 @@ Korrekturupdate für die Veröffentlichung von 0.6.16. Home Assistant erhält di
 - **Windows-Installer:** Installation mit Startmenü-Eintrag, alternativ weiterhin die portable ZIP-Version. Updates der regulären Windows-Version werden in der App angeboten.
 - **PrusaLink:** Unterstützung neuer binärer G-Code-Dateien mit zusätzlichem JSON-Metadatenblock. Verbrauchswerte aus geprüften INI-Metadaten bleiben maßgeblich; kein Abschalten von binärem G-Code nötig. Der automatische Zugriff auf Druckdateien bleibt modell- und firmwareabhängig.
 - **Druckdiagnose:** Technische JSON-Diagnose eines Druckauftrags exportieren; Dateinamen vor dem Teilen prüfen. Verbesserte Bambu-Dateizuordnung und Nachprüfung fehlender Prusa-Verbrauchsdaten.
-- **Desktop-Buddy:** Einstellungen unter Benachrichtigungen, statt separatem Einstellungsbereich.
+- **Desktop-Buddy:** Einstellungen unter Benachrichtigungen, statt separatem Einstellungsbereich (seit 0.7.1 im eigenen Menü „Buddy“).
 
 ## Neu in 0.6.12
 

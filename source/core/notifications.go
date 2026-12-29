@@ -90,30 +90,18 @@ var jokes = map[string][]string{
 	},
 }
 
-func validTone(s string) string {
-	if s == "sachlich" || s == "derb" {
-		return s
-	}
-	return "frech"
-}
-func awardText(g Category, i int, tone string) string {
+// Buddy knows one tone. Stored choices of earlier versions and older clients all end up here.
+func validTone(string) string { return "frech" }
+func awardText(g Category, i int) string {
 	p := g.Pins[i]
- if g.Key=="monthly"{if validTone(tone)=="sachlich"{return p.Name+": "+p.Rule};return monthlyQuotes[i][0]}
+ if g.Key=="monthly"{return monthlyQuotes[i][0]}
 	if g.Key == "secret" {
-		if validTone(tone) == "sachlich" {return secretDefinitions[i].Name + ": " + secretDefinitions[i].Rule}
 		return secretQuotes[i][rand.Intn(len(secretQuotes[i]))]
 	}
-	basic := fmt.Sprintf("%g %s erreicht. Deine Auszeichnung wurde freigeschaltet.", p.Goal, g.Unit)
-	if validTone(tone) == "sachlich" {
-		return basic
-	}
-	msg := basic
+	msg := fmt.Sprintf("%g %s erreicht. Deine Auszeichnung wurde freigeschaltet.", p.Goal, g.Unit)
 	if j := jokes[g.Key]; i < len(j) {
 		variants := append([]string{j[i]}, extraStoryQuotes[g.Key][i]...)
 		msg = variants[rand.Intn(len(variants))]
-	}
-	if tone == "derb" && rand.Intn(3) == 0 {
-		msg += []string{" Junge, Junge.", " Alter Schwede!", " Heilige Düse."}[rand.Intn(3)]
 	}
 	return msg
 }
@@ -172,12 +160,12 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	for _, k := range order {
 		v := found[k]
 		pin := v.g.Pins[v.i]
-		if v.g.Key=="monthly"{fresh=append(fresh,Notification{"Monatliche Herausforderung · "+pin.Name+" (2027)",awardText(v.g,v.i,p.Tone),t.Unix()});continue}
+		if v.g.Key=="monthly"{fresh=append(fresh,Notification{"Monatliche Herausforderung · "+pin.Name+" (2027)",awardText(v.g,v.i),t.Unix()});continue}
  if v.g.Key == "secret" {
-			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i,p.Tone), t.Unix()})
+			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i), t.Unix()})
 			continue
 		}
-		fresh = append(fresh, Notification{fmt.Sprintf("%s · %g %s (%s)", v.g.Title, pin.Goal, v.g.Unit, strings.Join(v.scopes, " / ")), awardText(v.g, v.i, p.Tone), t.Unix()})
+		fresh = append(fresh, Notification{fmt.Sprintf("%s · %g %s (%s)", v.g.Title, pin.Goal, v.g.Unit, strings.Join(v.scopes, " / ")), awardText(v.g, v.i), t.Unix()})
 	}
 	if p.Enabled&&t.Year()==2027{key:=fmt.Sprintf("monthly-start/2027/%02d",t.Month());if !s.Seen[key]{s.Seen[key]=true;d:=monthlyDefinitions[int(t.Month())-1];fresh=append(fresh,Notification{"Neue Monatsherausforderung · "+d.Name,d.Rule,t.Unix()})}}
  today := t.Format("2006-01-02")
@@ -185,10 +173,7 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	if p.Enabled && !initial && s.Reminder.Day != "" && s.Resolved != s.Reminder.Day {
 		mark := s.Reminder.Day
 		if mark == today && successfulOn(jobs, t) {
-			msg := "Deine Druckserie wurde heute fortgesetzt."
-			if p.Tone != "sachlich" {
-				msg = pickText("Serie gerettet. Jetzt kannst du beruhigt schlafen.", "Na also. Geht doch!", "Das war knapp, du Sack! 🔥")
-			}
+			msg := pickText("Serie gerettet. Jetzt kannst du beruhigt schlafen.", "Na also. Geht doch!", "Das war knapp, du Sack! 🔥")
 			fresh = append(fresh, Notification{"Serie gerettet!", msg, t.Unix()})
 			s.Resolved = mark
 		} else if mark != today {
@@ -199,27 +184,18 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	// Limit to a recently observed day, never replay ancient missed streaks.
 	yEnd := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()).Add(-time.Second)
 	if p.Enabled && !initial && s.LastDay == yesterday && !successfulOn(jobs, yEnd) && successfulOn(jobs, yEnd.AddDate(0, 0, -1)) {
-		msg := "Deine Druckserie wurde gestern unterbrochen. Heute kannst du neu starten."
-		if p.Tone != "sachlich" {
-			msg = pickText("Tja. Scheiße gelaufen. Heute starten wir neu.", "Deine Druckserie ist gerissen. Wenigstens war's kein Filament.", "Hinfallen, Druckbett reinigen, weitermachen.")
-		}
+		msg := pickText("Tja. Scheiße gelaufen. Heute starten wir neu.", "Deine Druckserie ist gerissen. Wenigstens war's kein Filament.", "Hinfallen, Druckbett reinigen, weitermachen.")
 		fresh = append(fresh, Notification{"Druckserie unterbrochen", msg, t.Unix()})
 	}
 	s.LastDay = today
 	if !initial {
 		slot := reminderSlot(jobs, t, p)
 		if slot > 0 && (s.Reminder.Day != today || slot > s.Reminder.Slot) {
-			msg := reminderText(jobs, t)
-			if p.Tone != "sachlich" {
-				prefix := pickText("Na, heute noch nichts gedruckt? Was ist denn mit dir los?", "Dein Drucker schaut schon ganz traurig.")
-				if slot == 2 {
-					prefix = pickText("Junge, deine Druckserie hängt am seidenen Filament!", "Jetzt aber zackig!")
-				}
-				if p.Tone == "derb" && slot == 1 {
-					prefix = pickText(prefix, "Beweg deinen Hintern und schmeiß den Slicer an!")
-				}
-				msg = prefix + " " + msg
+			prefix := pickText("Na, heute noch nichts gedruckt? Was ist denn mit dir los?", "Dein Drucker schaut schon ganz traurig.")
+			if slot == 2 {
+				prefix = pickText("Junge, deine Druckserie hängt am seidenen Filament!", "Jetzt aber zackig!")
 			}
+			msg := prefix + " " + reminderText(jobs, t)
 			fresh = append(fresh, Notification{"Deine Druckserie", msg, t.Unix()})
 			s.Reminder = ReminderMark{today, slot}
 		}
@@ -251,13 +227,6 @@ func streakStatus(cur int, jobs []Job, t time.Time) string {
 }
 
 // Preview only: this text is not an achievement, reminder or persisted event.
-func buddyTestText(tone string) string {
-	switch validTone(tone) {
-	case "sachlich":
-		return "So sehen deine Erinnerungen und neuen Auszeichnungen aus."
-	case "derb":
-		return "Heilige Düse! Dein Buddy ist bereit. Jetzt aber zackig!"
-	default:
-		return "Na, läuft doch! Dein kleiner Druck-Buddy meldet sich zum Dienst."
-	}
+func buddyTestText(string) string {
+	return "Na, läuft doch! Dein kleiner Druck-Buddy meldet sich zum Dienst."
 }

@@ -38,6 +38,12 @@ Beim Fehler neue App stoppen und alte App wieder starten (ggf. Port 8766 zurück
 
 In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und itz1-Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Windows bleibt im Server-Modus lesend.
 
+## Buddy und Filamentspule
+
+Buddy sitzt auf der Startseite, reagiert auf Antippen und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase. Unter Einstellungen → Buddy lässt sich einstellen, wo, wie lange und worüber er sich meldet. Sprüche und Bewegung sind einzeln abschaltbar. Im Meldungsverlauf steht immer alles. Es gibt nur noch einen, leicht sarkastischen Ton; die frühere Tonauswahl entfällt.
+
+Die Filamentspule zeigt den Verbrauch im gewählten Zeitraum und dreht sich, solange ein Drucker arbeitet. „Bewegung reduzieren“ im Betriebssystem schaltet die Animationen ab.
+
 ## Wartung, Medaillen und Testdrucke
 
 Über die Seitennavigation gelangst du zu Wartung, Medaillen, Vitrine, Jahresrückblick und Meldungen. In der Wartung kannst du alle eingerichteten Drucker ansehen oder einen einzelnen auswählen und erledigte Aufgaben bestätigen. Bei unbekannter Wartungshistorie wird kein Wartungsstand erfunden. Für unbekannte Modelle gelten allgemeine FDM-Prüfempfehlungen.
