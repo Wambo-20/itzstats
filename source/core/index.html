@@ -251,6 +251,91 @@ html[data-theme="dark"] #buddyComment{color:#f3f6fa;background:linear-gradient(1
   outline: 2px solid var(--blue);
   outline-offset: 1px;
 }
+
+/* Glass controls: one shape language for buttons, tabs, switches and fields.
+   Highlights are drawn inside the shape; no backdrop-filter, because WebKit can clip it to a rectangle. */
+:root{--glass:linear-gradient(180deg,#fffffff2,#f3f7feb8);--glassHover:linear-gradient(180deg,#fff,#e3eefff0);--glassEdge:#c9d5e6;--glassShade:inset 0 1px 0 #fff,inset 0 -1px 1px #5c7ba814,0 1px 2px #1c315114;--glassWell:linear-gradient(180deg,#dfe6f1d9,#edf1f8d9);--glassWellShade:inset 0 1px 2px #1c31511c,inset 0 0 0 1px #c9d5e680;--pill:linear-gradient(180deg,#fff,#f6f9ff);--pillShade:inset 0 1px 0 #fff,inset 0 0 0 1px #b9c9de99,inset 0 -1px 2px #5c7ba81f;--tint:linear-gradient(180deg,#e2efff,#cfe3ff);--tintShade:inset 0 1px 0 #ffffffd9,inset 0 0 0 1px #8fb9ee80;--ease:cubic-bezier(.22,.8,.25,1)}
+html[data-theme="dark"]{--glass:linear-gradient(180deg,#3a475bd9,#273140d9);--glassHover:linear-gradient(180deg,#475871,#30405a);--glassEdge:#48566c;--glassShade:inset 0 1px 0 #ffffff24,inset 0 -1px 1px #0000002e,0 1px 2px #0003;--glassWell:linear-gradient(180deg,#1a2230,#232d3d);--glassWellShade:inset 0 1px 2px #0006,inset 0 0 0 1px #ffffff12;--pill:linear-gradient(180deg,#566882,#43536b);--pillShade:inset 0 1px 0 #ffffff3d,inset 0 0 0 1px #ffffff17,inset 0 -1px 1px #0003;--tint:linear-gradient(180deg,#31527f,#274368);--tintShade:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #7fb0f040}
+button{border-radius:22px;border-color:var(--glassEdge);background:var(--glass);background-clip:padding-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html[data-theme="dark"] button{border-color:var(--glassEdge);background:var(--glass)}
+:where(button:not(.plain,.pinCell,.awardMessage,.spoolLive,.maint-back,.appRail button,.segment button,.glassCollectionTab,#picker button)){box-shadow:var(--glassShade)}
+:where(html) button:not(:disabled):not(.plain):hover{background:var(--glassHover)}
+:where(html) button.blue,html[data-theme="dark"] button.blue,#maintenanceScreen .maint-row button.blue{background:linear-gradient(180deg,#3f9bff,#0a6fe6);border-color:#0b66cf;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 1px #00328033,0 2px 6px #0769d526}
+:where(html) button.blue:not(:disabled):hover,html[data-theme="dark"] button.blue:not(:disabled):hover{background:linear-gradient(180deg,#54a7ff,#157aef);color:#fff;filter:none}
+button.wide{min-height:44px}
+:is(button,select,input,summary):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.plain,html[data-theme="dark"] .plain{background:transparent;border:0;min-height:34px;padding:7px 11px}
+.plain:not(:disabled):hover,html[data-theme="dark"] .plain:not(:disabled):hover{background:color-mix(in srgb,var(--blue) 11%,transparent);color:var(--blue)}
+#modalClose,html[data-theme="dark"] #modalClose{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--glassEdge);border-radius:50%;background:var(--glass);box-shadow:var(--glassShade);line-height:1;color:var(--muted)}
+#modalClose:hover,html[data-theme="dark"] #modalClose:hover{background:var(--glassHover);color:var(--blue)}
+#series{min-height:32px;padding:4px 11px}
+.jobrow,.awardMessage,.pinCell,.maint-device-card{border-radius:18px}
+.spoolLive,html[data-theme="dark"] .spoolLive,.pinCell,html[data-theme="dark"] .pinCell{background:transparent;box-shadow:none}
+.pinCell:not(:disabled):hover,html[data-theme="dark"] .pinCell:not(:disabled):hover{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.spoolLive:not(:disabled):hover,html[data-theme="dark"] .spoolLive:not(:disabled):hover{background:transparent}
+.awardMessage,.awardMessage:not(:disabled):hover{background:linear-gradient(135deg,#fff,#edf4ff)}
+html[data-theme="dark"] .awardMessage,html[data-theme="dark"] .awardMessage:not(:disabled):hover{background:#293546}
+.maint-back,html[data-theme="dark"] .maint-back{border-radius:50%}
+#buddy .buddyCopy .plain{min-height:30px;padding:4px 10px;margin-left:-10px}
+
+/* Fields and pop-up menus */
+input:not([type="checkbox"]){border-radius:14px;min-height:42px}
+html[data-theme] select{appearance:none;-webkit-appearance:none;border:1px solid var(--glassEdge);border-radius:22px;padding-right:32px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%237f8ea5' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") right 13px center/11px no-repeat,var(--glass);box-shadow:var(--glassShade)}
+html[data-theme] select:hover{color:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23558fd8' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") right 13px center/11px no-repeat,var(--glassHover)}
+html[data-theme] select option{background:Canvas;color:CanvasText}
+#chartMode{min-height:34px}
+#picker{border-radius:22px;border:1px solid var(--glassEdge)}
+#picker button,html[data-theme="dark"] #picker button{background:transparent;border-radius:15px;min-height:40px;align-items:center}
+#picker button:hover,html[data-theme="dark"] #picker button:hover{background:color-mix(in srgb,var(--blue) 11%,transparent)}
+
+/* Switches */
+input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex-shrink:0;width:46px;height:28px;margin:0 10px 0 0;padding:0;border:0;border-radius:999px;vertical-align:middle;cursor:pointer;background:#c5cedb;box-shadow:inset 0 1px 3px #1c315133}
+html[data-theme="dark"] input[type="checkbox"]{background:#465468;box-shadow:inset 0 1px 3px #0006}
+input[type="checkbox"]::before{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:999px;background:linear-gradient(180deg,#fff,#eef3fa);box-shadow:0 1px 3px #0f254540}
+input[type="checkbox"]:checked,html[data-theme="dark"] input[type="checkbox"]:checked{background:#1f86f5}
+input[type="checkbox"]:checked::before{transform:translateX(18px)}
+input[type="checkbox"]:disabled{opacity:.5}
+label:has(>input[type="checkbox"]):not([hidden]){display:flex;align-items:center;min-height:36px;line-height:1.4}
+
+/* Segments, collection tabs and rail share one gliding pill, drawn as ::before of the selected button. */
+.segment,html[data-theme="dark"] .segment{border-radius:999px;padding:3px;background:var(--glassWell);box-shadow:var(--glassWellShade)}
+.segment button,html[data-theme="dark"] .segment button{min-height:36px;border-radius:999px;background:transparent}
+.segment button:not(.sel):hover,html[data-theme="dark"] .segment button:not(.sel):hover{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.segment .sel,html[data-theme="dark"] .segment .sel,.segment .sel:hover,html[data-theme="dark"] .segment .sel:hover{background:transparent;box-shadow:none;border-radius:999px;color:inherit}
+.glassCollectionTabs{grid-template-columns:auto auto auto;gap:2px;padding:4px;background:var(--glassWell)}
+.glassCollectionTabs .glassCollectionTab,html[data-theme="dark"] .glassCollectionTabs .glassCollectionTab{padding:9px 2px;background:transparent;font-size:clamp(9.5px,2.85vw,14px);letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal}
+#body .glassCollectionYears button{border-radius:999px;min-height:36px}
+#body .glassCollectionYears button.selected,html[data-theme="dark"] #body .glassCollectionYears button.selected{background:var(--tint);border-color:transparent;box-shadow:var(--tintShade)}
+.appRail button{border-radius:15px}
+.appRail button.active,html[data-theme="dark"] .appRail button.active,.appRail button.active:hover,html[data-theme="dark"] .appRail button.active:hover{background:transparent}
+:is(.segment button,.glassCollectionTab,.appRail .railBtn){position:relative;z-index:1}
+:is(.segment .sel,.glassCollectionTab.selected,.appRail .railBtn.active){z-index:0;isolation:isolate}
+:is(.segment .sel,.glassCollectionTab.selected,.appRail .railBtn.active)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill);box-shadow:var(--pillShade);transform-origin:0 0;pointer-events:none}
+:is(.glassCollectionTab.selected,.appRail .railBtn.active)::before{background:var(--tint);box-shadow:var(--tintShade)}
+@media(max-width:520px){.segment button{padding:6px 2px}#modalClose,html[data-theme="dark"] #modalClose{width:38px;height:38px}#manage{padding:7px 6px}#series{padding:4px 8px}.appRail button{border-radius:13px}}
+
+.bars i{transform-origin:50% 100%}
+
+/* Motion: short, only transform and opacity on large surfaces. Off when the system asks for less motion. */
+@media(prefers-reduced-motion:no-preference){
+button,select{transition:transform .38s cubic-bezier(.3,1.7,.5,1),box-shadow .2s,color .2s,opacity .2s}
+button:active{transform:scale(.955);transition-duration:.09s}
+:is(.wide,.maint-device-card,.awardMessage,.jobrow):active{transform:scale(.98)}
+input[type="checkbox"]{transition:background-color .28s}
+input[type="checkbox"]::before{transition:transform .36s cubic-bezier(.3,1.35,.5,1),width .2s}
+input[type="checkbox"]:active::before{width:29px}input[type="checkbox"]:checked:active::before{transform:translateX(13px)}
+#modal{transition:opacity .2s,transform .34s var(--ease),display .2s allow-discrete,overlay .2s allow-discrete;opacity:0;transform:scale(.965) translateY(8px)}
+#modal[open]{opacity:1;transform:none}
+#modal:not([open]){pointer-events:none}
+#modal::backdrop{transition:opacity .22s,display .22s allow-discrete,overlay .22s allow-discrete;opacity:0}
+#modal[open]::backdrop{opacity:1}
+#picker{transform-origin:100% 0;transition:opacity .16s,transform .28s var(--ease),display .16s allow-discrete}
+#picker[hidden]{opacity:0;transform:scale(.93) translateY(-6px);pointer-events:none}
+@starting-style{#modal[open]{opacity:0;transform:scale(.965) translateY(8px)}#modal[open]::backdrop{opacity:0}#picker:not([hidden]){opacity:0;transform:scale(.93) translateY(-6px)}}
+:is(#dashboardScreen,#maintenanceScreen):not([hidden]){animation:screenIn .32s var(--ease) backwards}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
 .glassCollectionYears{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.glassCollectionYears button{border-radius:100px;padding:7px 14px;background:rgba(169,196,234,.09);border:1px solid rgba(169,196,234,.16);color:inherit}.glassCollectionYears button.selected{background:rgba(100,164,241,.22);border-color:rgba(175,213,255,.35)}
 .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible}.logo svg{width:32px;height:32px;display:block}
 </style>
@@ -925,6 +1010,46 @@ function renderMaintenance(){
  for(const b of document.querySelectorAll('[data-maint-done]'))b.onclick=async()=>{const r=rows[+b.dataset.maintDone];if(!confirm('Wurde diese Wartung tatsächlich durchgeführt?'))return;b.disabled=true;const epoch=maintenanceEpoch;try{await rpc('maintenanceDone',{SN:r.d.SN,Name:r.t.id});if(epoch===maintenanceEpoch)await maintenanceView()}catch(e){notify(e.message);b.disabled=false}};
 }
 
+// Apple-like motion on top of the existing views. It only watches what the views render and never changes it.
+{
+ const calm=matchMedia('(prefers-reduced-motion:reduce)'),ease='cubic-bezier(.22,.8,.25,1)',spots={};let soft=true,slow=0
+ const can=()=>!calm.matches&&!document.hidden&&!!Element.prototype.animate
+ // Drop the blur for good when a device cannot keep up; movement itself stays.
+ const watch=()=>{if(!soft)return;let n=0;const t0=performance.now(),tick=now=>{n++;if(now-t0<300)requestAnimationFrame(tick);else if((now-t0)/n>30&&++slow>1)soft=false};requestAnimationFrame(tick)}
+ // Let the pill travel from its previous place, slightly stretched and blurred on the way.
+ const glide=(key,box,sel)=>{
+  const el=box?.querySelector(sel);if(!el||!el.offsetWidth){delete spots[key];return false}
+  const to={x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight},from=spots[key];spots[key]={...to,box:box.offsetWidth}
+  if(!from||from.box!==box.offsetWidth||(from.x===to.x&&from.y===to.y))return false
+  if(!can())return true
+  const at=(x,y,w,h)=>'translate('+(x-to.x)+'px,'+(y-to.y)+'px) scale('+w/to.w+','+h/to.h+')',mix=(a,b)=>a+(b-a)*.6,wide=Math.abs(to.x-from.x)>Math.abs(to.y-from.y)
+  const w=mix(from.w,to.w)*(wide?1.16:.96),h=mix(from.h,to.h)*(wide?.92:1.2),mx=mix(from.x+from.w/2,to.x+to.w/2)-w/2,my=mix(from.y+from.h/2,to.y+to.h/2)-h/2
+  const blur=soft?'blur(1.6px)':'none',none=soft?'blur(0px)':'none'
+  try{el.animate([{transform:at(from.x,from.y,from.w,from.h),filter:none},{transform:at(mx,my,w,h),filter:blur,offset:.4},{transform:'none',filter:none}],{duration:380,easing:ease,pseudoElement:'::before'});watch()}catch{}
+  return true
+ }
+ const enter=(els,dx,blur,step=0)=>{if(!can())return;const b=blur&&soft?'blur('+blur+'px)':'none';let i=0;for(const el of els)el.animate([{opacity:0,transform:'translateX('+dx+'px)',filter:b},{opacity:1,transform:'none',filter:b==='none'?b:'blur(0px)'}],{duration:300,delay:Math.min(i++*step,160),easing:ease,fill:'backwards'})}
+ const grow=()=>{if(can())[...document.querySelectorAll('#graph .bars i')].forEach((el,i)=>el.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:420,delay:Math.min(i*12,200),easing:ease,fill:'backwards'}))}
+ // Overview: react to a new range, printer or unit, not to the regular refresh.
+ let view='',far=0
+ new MutationObserver(()=>{
+  glide('period',$('period'),'.sel');const next=[period,shift,$('filter').value].join('|');if(next===view)return
+  const p=period*1000+shift,dir=p<far?-1:1,first=!view;far=p;view=next;if(first)return
+  enter(['length','weight','duration','count','success'].map($),10*dir,3,18);grow()
+ }).observe($('period'),{childList:true})
+ document.addEventListener('change',e=>{if(e.target.id==='chartMode')queueMicrotask(grow)})
+ new MutationObserver(()=>glide('rail',document.querySelector('.appRail'),'.railBtn.active')).observe(document.querySelector('.railItems'),{subtree:true,attributes:true,attributeFilter:['class']})
+ glide('rail',document.querySelector('.appRail'),'.railBtn.active')
+ // Dialog pages: forward slides in from the right, back from the left. Same page rendered again stays still.
+ let page='',depth=0
+ new MutationObserver(()=>{
+  const open=$('modal').open,title=$('title').textContent,d=$('modalClose').title==='Zurück'?1:0,was=page,back=d<depth;page=open?title:'';depth=d
+  const moved=glide('tabs',$('body').querySelector('.glassCollectionTabs'),'.selected'),parts=[...$('body').children].filter(x=>x.localName!=='nav'&&!x.classList.contains('yearSelector'))
+  if(!open||!was)return
+  if(was!==title)enter([$('body')],back?-18:18,3);else if(moved)enter(parts.slice(0,6),0,0,20)
+ }).observe($('body'),{childList:true})
+ $('modal').addEventListener('close',()=>{page='';depth=0;delete spots.tabs})
+}
 
 function yearStats(jobs,year){const selected=jobs.filter(j=>j.Plausibility!=='excluded'&&['FINISH','FAILED'].includes(j.State)&&j.Last>0&&new Date(j.Last*1000).getFullYear()===year),ok=selected.filter(j=>j.State==='FINISH'),measured=ok.filter(j=>j.Parts?.length);
  return {count:ok.length,measured:measured.length,grams:total(ok,'Grams'),meters:total(ok,'Meters'),hours:ok.reduce((a,j)=>a+Math.max(0,printTime(j)),0)/3600,longest:ok.reduce((a,j)=>Math.max(a,j.Seconds||0),0)/3600,printers:new Set(ok.map(j=>j.SN)).size}
