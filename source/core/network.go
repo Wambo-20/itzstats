@@ -31,7 +31,8 @@ type Watch struct {
 	fetching      string
 	attempt       int
 	seen, flushed int64
-	confirmed     bool // Status seit dem letzten Verbindungsaufbau gemeldet
+	reported      string // letzter Druckerstatus seit dem Verbindungsaufbau
+	startSeen     string // Auftrag mit beobachtetem Beginn, Fortschritt noch nicht gemeldet
 }
 
 var mu sync.Mutex
@@ -261,17 +262,21 @@ func (w *Watch) record(b []byte, code string) {
 	if !w.s.Online {
 		event(w.d.Name + " · Status empfangen")
 	}
+	contact := now()-w.seen <= 150
 	w.seen = now()
 	w.s.Link = "Status empfangen"
 	w.s.Online = true
 	p := *msg.Print
 	j := &w.job
+	// The printer was idle a moment ago: this start is observed, even if
+	// P1 and A1 omit an unchanged progress of 0 from the first message.
+	startObserved := contact && w.reported != "" && !active(w.reported) && active(p.State) && (p.Progress == nil || *p.Progress <= 2)
 	if p.State != "" {
-		w.confirmed = true
+		w.reported = p.State
 	}
 	// P1 and A1 report changed fields only. During a pause that can be nothing
 	// but temperatures: contact exists, so time continues in the known state.
-	if w.confirmed && active(j.State) && p == (Packet{}) && now()-j.Last <= 150 {
+	if active(w.reported) && active(j.State) && p == (Packet{}) && now()-j.Last <= 150 {
 		p.State = j.State
 	}
 	// A delta for a different task must not be merged into the preceding job.
@@ -290,7 +295,11 @@ func (w *Watch) record(b []byte, code string) {
 		j.Partial = true
 		save("jobs", j.ID, j)
 	}
+	if now()-j.Last > 150 {
+		w.startSeen = ""
+	}
 	before := j.State
+	prevID := j.ID
 	prevFile := j.File
 	prevName := j.Name
 	prevPlate := j.Plate
@@ -298,6 +307,20 @@ func (w *Watch) record(b []byte, code string) {
 	prevRemaining := j.Remaining
 	if !j.step(p, w.d.SN, now()) {
 		return
+	}
+	if j.ID != prevID {
+		w.startSeen = ""
+		if startObserved && p.Progress == nil {
+			w.startSeen = j.ID
+		} else if startObserved {
+			j.Partial = false
+		}
+	} else if w.startSeen == j.ID && p.Progress != nil {
+		// The first reported progress confirms or refutes the observed start.
+		if *p.Progress <= 2 {
+			j.Partial = false
+		}
+		w.startSeen = ""
 	}
 	if before == j.State && j.Last-w.flushed < 15 && j.File == prevFile && prevName == j.Name && prevPlate == j.Plate && prevTask == j.Task && prevNozzle == j.Nozzle && prevMD5 == j.MD5 && prevRemaining == j.Remaining {
 		return
@@ -418,7 +441,7 @@ func start(d Device, code string) {
 			default:
 			}
 			mu.Lock()
-			w.confirmed = false
+			w.reported = ""
 			mu.Unlock()
 			c, _, e := connect(d, code, func(_ mqtt.Client, m mqtt.Message) { w.record(m.Payload(), code) })
 			if e == nil {
