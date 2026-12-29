@@ -1478,9 +1478,10 @@ function backupView(){
  }
 }
 // END backup
+let updateRetry=0;
 async function maybePlatformUpdate(){
  if(state.androidHub)return;
- try{const x=await rpc('platformUpdate');const b=$('platformUpdateNotice');if(!b)return;b.textContent='Version '+x.Latest+' verfügbar';b.style.display=x.Available?'':'none'}catch{}
+ try{const x=await rpc('platformUpdate');const b=$('platformUpdateNotice');if(!b)return;b.textContent='Version '+x.Latest+' verfügbar';b.style.display=x.Available?'':'none'}catch{clearTimeout(updateRetry);updateRetry=setTimeout(maybePlatformUpdate,10*60*1000)}
 }
 async function platformUpdateView(){
  modal('Softwareupdate','<p>Prüfe veröffentlichte Version …</p>');

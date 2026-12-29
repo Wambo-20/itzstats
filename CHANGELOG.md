@@ -8,6 +8,8 @@
 - Die Auswahl „Ton der Meldungen“ entfällt: Buddy spricht überall denselben leicht sarkastischen Ton, auch wenn vorher „Sachlich“ oder „Ab 18“ gewählt war.
 - Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Sprüche, Bewegung und je eine eigene Anzeigedauer für Oberfläche und Ecke.
 - Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
+- Solange ein Drucker arbeitet, dreht sich die Filamentspule ruhig mit und ihr loses Ende schwingt sanft. „Bewegung reduzieren“ im Betriebssystem schaltet das ab.
+- Schlägt die automatische Updateprüfung auf NAS, Raspberry Pi oder Home Assistant fehl, versucht itzStats es nach zehn Minuten erneut statt erst nach zwölf Stunden.
 
 ## 0.7.0
 
