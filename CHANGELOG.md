@@ -8,6 +8,7 @@
 - Die Auswahl „Ton der Meldungen“ entfällt: Buddy spricht überall denselben leicht sarkastischen Ton, auch wenn vorher „Sachlich“ oder „Ab 18“ gewählt war.
 - Neues Menü „Buddy“ in den Einstellungen: Sprechblase in der Oberfläche und Buddy unten in der Ecke getrennt abschalten, Meldungen zu Medaillen, Druckserie, Monatsherausforderung und Wartung einzeln ein- und ausschalten, dazu Sprüche, Bewegung und je eine eigene Anzeigedauer für Oberfläche und Ecke.
 - Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
+- Bei der Erfolgsquote auf der Startseite steht kein Zusatz „nicht gewertet“ mehr. Die Berechnung bleibt gleich.
 
 ## 0.7.0
 
