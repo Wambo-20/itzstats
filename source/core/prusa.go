@@ -238,16 +238,7 @@ func (w *Watch) prusaLoop(key string) {
 		// Never label an unobserved, terminal job as completed. After gaps or a changed job ID, keep the old job unknown.
 		gap := lastSeen == 0 || t-lastSeen > 15
 		wasActive := active(j.State)
-		// BUSY during the same job is a short interruption, not its end.
-		if wasActive && strings.EqualFold(st.Printer.State, "BUSY") && p.Task != "" && p.Task == j.Task && t-j.Last <= gapLimit {
-			lastSeen = t
-			mu.Unlock()
-			if !w.prusaWait(3) {
-				return
-			}
-			continue
-		}
-		if wasActive && ((p.Task != "" && p.Task != j.Task) || p.State == "UNKNOWN" || (!active(p.State) && gap && !((p.State == "FINISH" || p.State == "FAILED") && p.Task != "" && p.Task == j.Task)) || (gap && p.Progress != nil && *p.Progress+5 < j.Progress)) {
+		if wasActive && ((p.Task != "" && p.Task != j.Task) || p.State == "UNKNOWN" || (!active(p.State) && gap) || (gap && p.Progress != nil && *p.Progress+5 < j.Progress)) {
 			j.State = "UNKNOWN"
 			j.Partial = true
 			j.Note = "PrusaLink · Ende nicht eindeutig beobachtet"
@@ -255,6 +246,10 @@ func (w *Watch) prusaLoop(key string) {
 		}
 		if valid && (active(p.State) || active(j.State)) {
 			oldID := j.ID
+			if active(j.State) && gap {
+				j.Partial = true
+				j.Last = t
+			}
 			if j.step(p, w.d.SN, t) {
 				if oldID != j.ID {
 					j.Note = "PrusaLink · Materialdaten noch offen"
@@ -263,8 +258,7 @@ func (w *Watch) prusaLoop(key string) {
 						j.Partial = true
 					}
 				}
-				// step already measures gaps within a continuing print.
-				if gap && oldID != j.ID {
+				if lastSeen == 0 || t-lastSeen > 15 {
 					j.Partial = true
 				}
 				if p.State == "FINISH" {

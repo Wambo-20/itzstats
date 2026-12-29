@@ -31,9 +31,6 @@ var personalPrintQuotes = []string{
 
 func validPersonalLabel(s string) bool { return s == "test" || s == "intentional" }
 func setPersonalPrintMark(id, label string) (string, error) {
-	if label == "finished" || label == "unfinished" {
-		return "", confirmPrintEnd(id, label == "finished")
-	}
 	if id == "" || len(id) > 32768 || label != "" && !validPersonalLabel(label) {
 		return "", fmt.Errorf("Ungültige Kennzeichnung")
 	}

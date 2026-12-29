@@ -135,10 +135,10 @@ func collections(jobs []Job, t time.Time) []Collection {
 				}
 			}
 			vals[3]++
-			if countedSeconds(j) > 0 {
-				vals[4] += float64(countedSeconds(j)) / 3600
-				// Records count observed seconds only, see supplementCountsForRecords.
-				if j.Plausibility!="review" {vals[5] = max(vals[5], float64(recordSeconds(j))/3600)}
+			if j.Seconds > 0 {
+				vals[4] += float64(j.Seconds) / 3600
+				// Count only recorded running seconds; unobserved gaps are not added.
+				if j.Plausibility!="review" {vals[5] = max(vals[5], float64(j.Seconds)/3600)}
 			}
 			for i := range c.Categories {
 				for k := range c.Categories[i].Pins {

@@ -107,14 +107,6 @@
         "mode": 420,
         "kind": "core"
       },
-      "gap_time.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "gap_time_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
       "go.mod": {
         "mode": 420,
         "kind": "core"
@@ -579,14 +571,6 @@
         "kind": "core"
       },
       "file_check_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "gap_time.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "gap_time_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1081,14 +1065,6 @@
         "kind": "core"
       },
       "file_check_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "gap_time.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "gap_time_test.go": {
         "mode": 420,
         "kind": "core"
       },

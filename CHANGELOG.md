@@ -3,11 +3,7 @@
 ## 0.7.0
 
 - Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.
-- Lücken in der Erfassung: Die Plausibilitätsprüfung ergänzt fehlende Druckzeit automatisch, höchstens bis zur Slicerzeit der passenden Druckdatei. Gemessene Zeit bleibt unverändert, ergänzte Zeit ist im Verlauf gekennzeichnet. Gesehene Pausen werden nicht ergänzt. Gilt auch für ältere Drucke mit eindeutiger Druckdatei.
-- Ergänzte Zeit zählt für die Druckzeit und deren Medaillen, nicht für Marathon, Monats-Pins und zeitgenaue Pins.
-- Kurze Aussetzer teilen einen Druck nicht mehr. Bei Funkstille während eines Bambu-Drucks wird der Status neu angefragt.
-- Wurde das Druckende nicht gesehen, lässt sich der Druck im Verlauf als fertig bestätigen und die Bestätigung zurücknehmen.
-- Pin-IDs und vorhandene Aufzeichnungen bleiben unverändert. Vorhandene Installationen finden das Update über den bisherigen Weg.
+- Funktionen, Statistiken, Pin-IDs und Druckeranbindungen bleiben unverändert. Vorhandene Installationen finden das Update über den bisherigen Weg.
 - Optionale Synchronisierung mit itzStats Online: Hersteller und Druckprofil lassen sich zusätzlich freigeben. Die Freigabe ist ausgeschaltet, bis sie bewusst aktiviert wird.
 - Die Monatsansicht der Übersicht zeigt einen Balken für jeden Tag statt Abschnitte von sieben Tagen.
 - Auf schmalen Bildschirmen verdeckt die Filamentspule den Pfeil zum nächsten Zeitraum nicht mehr.

@@ -55,9 +55,6 @@ func checkedJobs(jobs []Job,t time.Time) []Job {
   j.NozzlePlan=nozzleSizes(j.NozzlePlan)
   j.setFileNozzle(j.Parts)
   j.Plausibility,j.PlausibilityReason,j.RankCandidate=assessPrint(*j,t)
-  j.SupplementSeconds=0
-  if j.Plausibility!="excluded"&&j.Plausibility!="review" {j.SupplementSeconds=supplementSeconds(*j)}
-  if j.SupplementSeconds>0 {j.PlausibilityReason="Zeitlücke erkannt; fehlende Druckzeit aus der Druckdatei ergänzt"}
   if j.State=="FINISH"||j.State=="FAILED" {order=append(order,i)}
  }
  score:=func(j Job)int {
@@ -86,7 +83,7 @@ func checkedJobs(jobs []Job,t time.Time) []Job {
   }
   dup:=false
   for _,k:=range keys {if seen[k] {dup=true}}
-  if dup {j.Plausibility="excluded";j.SupplementSeconds=0;j.PlausibilityReason="Doppelt erfasster Druckauftrag";j.RankCandidate=false;continue}
+  if dup {j.Plausibility="excluded";j.PlausibilityReason="Doppelt erfasster Druckauftrag";j.RankCandidate=false;continue}
   for _,k:=range keys {seen[k]=true}
  }
  // Short 100% fragments next to a confirmed finish are not new prints.

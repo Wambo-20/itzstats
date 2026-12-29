@@ -32,10 +32,6 @@ type Material struct {
 	ID     string  `xml:"id,attr"`
 }
 type Job struct {
- Tracked bool `json:",omitempty"` // Lücken und Pausen getrennt erfasst (ab 0.7.0)
- GapFrom, GapSeconds, GapProven, GapOpen int64 `json:",omitempty"`
- SupplementSeconds int64 `json:",omitempty"` // nur berechnet, siehe gap_time.go
- EndConfirmed bool `json:",omitempty"`
  Imported bool `json:",omitempty"`
  MakerWorld *MakerWorldMetadata `json:",omitempty"`
  LossProgress int `json:",omitempty"`
@@ -115,11 +111,10 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
 		if !active(p.State) {
 			return false
 		}
-		*j = Job{Tracked: true, SN: sn, ID: fmt.Sprintf("%013d-%s", now, sn), Name: "Druckauftrag", Start: now, Last: now, Partial: p.Progress == nil || *p.Progress > 0}
+		*j = Job{SN: sn, ID: fmt.Sprintf("%013d-%s", now, sn), Name: "Druckauftrag", Start: now, Last: now, Partial: p.Progress == nil || *p.Progress > 0}
 	}
-	if now-j.Last > gapLimit {
+	if now-j.Last > 150 {
 		j.Partial = true
-		j.noteGap(p, now)
 	} else if now > j.Last && j.State == "RUNNING" {
 		j.Seconds += now - j.Last
 	} else if now > j.Last && j.State == "PREPARE" {
@@ -146,7 +141,7 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
  j.Nozzle=mergeNozzles(j.Nozzle,n)
  j.NozzleConflict=j.NozzlePlan!=""&&j.Nozzle!=j.NozzlePlan
  }
-	if (active(p.State) || p.State == "FINISH") && p.Remaining != nil && *p.Remaining >= 0 && *p.Remaining < 20160 {
+	if p.Remaining != nil && *p.Remaining >= 0 && *p.Remaining < 20160 {
 		j.Remaining = *p.Remaining
 		j.RemainingAt = now
 	}
@@ -241,5 +236,4 @@ func latest(sn string) Job {
 	})
 	return j
 }
-var clock = time.Now // in Tests ersetzbar
-func now() int64 { return clock().Unix() }
+func now() int64 { return time.Now().Unix() }

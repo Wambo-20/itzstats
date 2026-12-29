@@ -129,7 +129,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 		key := j.SN + "\x00" + name
 		when := time.Unix(j.Last, 0).In(now.Location())
 		// Only fully observed, chronologically consistent timing can earn precision pins.
-		timed := recordTimed(j) && j.Start > 0 && j.Last >= j.Start && recordSeconds(j) > 0 && recordSeconds(j) <= j.Last-j.Start+120 && j.Plausibility != "review" && j.Plausibility != "excluded"
+		timed := !j.Partial && j.Start > 0 && j.Last >= j.Start && j.Seconds > 0 && j.Seconds <= j.Last-j.Start+120 && j.Plausibility != "review" && j.Plausibility != "excluded"
 		if j.SN != "" && j.Start > 0 && j.Start <= j.Last && (active(j.State) || j.State == "FINISH" || j.State == "FAILED") {
 			if prev := lastSuccess[j.SN]; prev > 0 && j.Start >= prev && j.Start-prev <= 300 {
 				unlock(17, j.Start)
@@ -140,7 +140,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 		if j.State == "FAILED" {
 			blackRun = 0
 			unlock(5, j.Last)
-			if timed && recordSeconds(j) >= 3*3600 {
+			if timed && j.Seconds >= 3*3600 {
 				unlock(16, j.Last)
 			}
 			if when.Weekday() == time.Monday {
@@ -191,7 +191,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 			if knownWeight && grams > 0 && grams < 1 {
 				unlock(12, j.Last)
 			}
-			if timed && recordSeconds(j) < 600 {
+			if timed && j.Seconds < 600 {
 				unlock(13, j.Last)
 			}
 			if name != "" && name != "druckauftrag" && j.SN != "" {
@@ -206,7 +206,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 			if j.Start > 0 && !j.Partial && time.Unix(j.Start, 0).In(now.Location()).Year() < when.Year() {
 				unlock(15, j.Last)
 			}
-			if timed && recordSeconds(j)/60 == 71 {
+			if timed && j.Seconds/60 == 71 {
 				unlock(19, j.Last)
 			}
 			if onlyBlack {
