@@ -88,6 +88,7 @@ html[data-theme="dark"] .appRail button.active{background:#263e60;color:#a4ccff}
 .showcaseIntro strong{font-size:34px;letter-spacing:-.05em}
 .showcaseIntro .tiny{margin:0}
 .showcaseGroup{border-top:1px solid var(--line);padding:18px 0}
+.showcaseGroup h3{margin:0}.showcaseGroup .tiny{margin:3px 0 0}
 .showcaseGroup .pinGrid{margin-top:10px}
 .showcaseEmpty{padding:24px;text-align:center;border:1px solid var(--line);border-radius:16px}
 .showcaseEmpty p{color:var(--muted)}
@@ -357,11 +358,22 @@ async function showcase(){
  const epoch=modalEpoch;
  try{const c=await rpc('achievements');if(epoch!==modalEpoch||!$('modal').open)return;pinCollections=c;renderShowcase()}catch(e){if(epoch===modalEpoch)modal('Medaillenvitrine','<p>'+esc(e.message)+'</p>')}
 }
+// Groups earned pins by origin. Locked pins, secret ones in particular, never enter the showcase.
+function showcaseGroups(collections){
+ const pick=(c,wanted)=>c.Categories.flatMap((g,gi)=>wanted(g)?g.Pins.map((p,i)=>({year:c.Year,g,gi,p,i})).filter(x=>x.p.Date>0):[]).sort((a,b)=>b.p.Date-a.p.Date);
+ const isSecret=g=>g.Key==='secret',group=(cs,title,note,wanted)=>cs.map(c=>({title:title(c),note,items:pick(c,wanted)}));
+ return [
+  ...group(collections.filter(c=>c.Year>0),c=>'Jahreskollektion '+c.Year,'Meilensteine aus einem Kalenderjahr',()=>true),
+  ...group(collections.filter(c=>c.Year<0),()=>'Herausforderungen','Monats-Pins und Jahresmeister',()=>true),
+  ...group(collections.filter(c=>c.Year===0),()=>'Lebenswerk','Meilensteine über alle Jahre',g=>!isSecret(g)),
+  ...group(collections.filter(c=>c.Year===0),()=>'Geheime Pins','Überraschungen, die du selbst entdeckt hast',isSecret)
+ ].filter(x=>x.items.length);
+}
 function renderShowcase(restore=false){
- showcaseItems=[];const groups=pinCollections.map(c=>({c,items:c.Categories.flatMap((g,gi)=>g.Pins.map((p,i)=>({year:c.Year,g,gi,p,i})).filter(x=>x.p.Date>0)).sort((a,b)=>b.p.Date-a.p.Date)})).filter(x=>x.items.length);
+ showcaseItems=[];const groups=showcaseGroups(pinCollections);
  const n=groups.reduce((a,x)=>a+x.items.length,0);
- const content=groups.map(({c,items})=>'<section class="showcaseGroup"><h3>'+esc(c.Year===-2027?'Monatliche Herausforderungen':c.Year?'Jahreskollektion '+c.Year:'Lebenswerk')+' <small>'+items.length+' gesammelt</small></h3><div class="pinGrid">'+items.map(x=>{const idx=showcaseItems.push(x)-1;return '<button class="pinCell" onclick="openShowcasePin('+idx+')">'+pinArt(x.g,x.i,x.p)+'<b>'+esc(pinLabel(x.g,x.p))+'</b><small>'+esc(x.g.Title)+'</small><small>'+esc(pinDate(x.p))+'</small></button>'}).join('')+'</div></section>').join('');
- modal('Medaillenvitrine','<div class="showcaseIntro"><div><strong>'+n+'</strong><p class="tiny">Gesammelte Medaillen</p></div><button class="plain" onclick="trophy()">Alle Medaillen ansehen ›</button></div>'+(n?content:'<div class="showcaseEmpty"><h3>Deine Vitrine ist noch leer</h3><p>Erreichte Meilensteine erscheinen hier automatisch.</p><button class="blue" onclick="trophy()">Medaillen entdecken</button></div>')+'<p class="tiny">Jahreskollektionen und Lebenswerk werden getrennt ausgestellt.</p>');
+ const content=groups.map(({title,note,items})=>'<section class="showcaseGroup"><h3>'+esc(title)+' <small>'+items.length+' gesammelt</small></h3><p class="tiny">'+esc(note)+'</p><div class="pinGrid">'+items.map(x=>{const idx=showcaseItems.push(x)-1;return '<button class="pinCell" onclick="openShowcasePin('+idx+')">'+pinArt(x.g,x.i,x.p)+'<b>'+esc(pinLabel(x.g,x.p))+'</b><small>'+esc(x.g.Title)+'</small><small>'+esc(pinDate(x.p))+'</small></button>'}).join('')+'</div></section>').join('');
+ modal('Medaillenvitrine','<div class="showcaseIntro"><div><strong>'+n+'</strong><p class="tiny">Gesammelte Medaillen</p></div><button class="plain" onclick="trophy()">Alle Medaillen ansehen ›</button></div>'+(n?content:'<div class="showcaseEmpty"><h3>Deine Vitrine ist noch leer</h3><p>Erreichte Meilensteine erscheinen hier automatisch.</p><button class="blue" onclick="trophy()">Medaillen entdecken</button></div>'));
  $('modal').classList.add('collection');if(restore)$('body').scrollTop=showcaseScroll;loadPinSheets().catch(e=>notify(e.message));
 }
 function openShowcasePin(i){const x=showcaseItems[i];if(!x)return;showcaseScroll=$('body').scrollTop;selectedCollection=x.year;pinDetails(x.gi,x.i,()=>renderShowcase(true),'Vitrine')}
