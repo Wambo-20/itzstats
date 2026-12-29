@@ -19,3 +19,23 @@ for(const module of ['windows','homeassistant','nas']){
  assert.ok(html.includes('Diagnose exportieren'));
  console.log(module+' diagnostic privacy and fields OK');
 }
+// The showcase lists earned pins by origin and never reveals locked secret pins.
+for(const module of ['windows','homeassistant','nas']){
+ const html=fs.readFileSync(new URL('./'+module+'/index.html',import.meta.url),'utf8');
+ const block=html.match(/function showcaseGroups\(collections\)\{[\s\S]*?\n\}/);
+ assert.ok(block,module+' showcase groups absent');
+ const groups=new Function(block[0]+'\nreturn showcaseGroups')();
+ const pin=(Name,Date)=>({Name,Date});
+ const all=[
+  {Year:2028,Categories:[{Key:'prints',Pins:[pin('y28',5)]}]},
+  {Year:2027,Categories:[{Key:'prints',Pins:[pin('y27',2),pin('open',0)]}]},
+  {Year:-2027,Categories:[{Key:'monthly',Pins:[pin('jan',3),pin('champion',4)]}]},
+  {Year:0,Categories:[{Key:'prints',Pins:[pin('life',2)]},{Key:'secret',Pins:[pin('LOCKED',0),pin('found',6)]}]}
+ ];
+ const found=groups(all);
+ assert.deepEqual(found.map(x=>[x.title,x.items.map(i=>i.p.Name)]),[['Jahreskollektion 2028',['y28']],['Jahreskollektion 2027',['y27']],['Herausforderungen',['champion','jan']],['Lebenswerk',['life']],['Geheime Pins',['found']]]);
+ for(const {year,gi,i,p} of found.flatMap(x=>x.items))assert.equal(all.find(c=>c.Year===year).Categories[gi].Pins[i],p);
+ all[3].Categories[1].Pins=[pin('LOCKED',0)];
+ assert.ok(!groups(all).some(x=>x.title==='Geheime Pins'),module+' shows an empty secret group');
+ console.log(module+' showcase groups OK');
+}
