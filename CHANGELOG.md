@@ -10,6 +10,7 @@
 - Die Filamentspule ist neu gezeichnet, schärfer, und ihr loses Ende führt zum Filamentverbrauch.
 - Solange ein Drucker arbeitet, dreht sich die Filamentspule ruhig mit und ihr loses Ende schwingt sanft. „Bewegung reduzieren“ im Betriebssystem schaltet das ab.
 - Schlägt die automatische Updateprüfung auf NAS, Raspberry Pi oder Home Assistant fehl, versucht itzStats es nach zehn Minuten erneut statt erst nach zwölf Stunden.
+- Bei der Erfolgsquote auf der Startseite steht kein Zusatz „nicht gewertet“ mehr. Die Berechnung bleibt gleich.
 
 ## 0.7.0
 

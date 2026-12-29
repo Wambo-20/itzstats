@@ -74,7 +74,7 @@ uiPrefs.BuddyStill=false;Buddies.sync();state=keep;
  historyView();markPersonalPrint(1);
  assert($('title').textContent==='Sei ehrlich …','confirmation');
  $('markTest').click();for(let i=0;i<8;i++)await Promise.resolve();
- assert(markCalls===1&&$('success').textContent==='100 %'&&$('successNote').textContent==='1 nicht gewertet','personal ratio');
+ assert(markCalls===1&&$('success').textContent==='100 %'&&!document.querySelector('.stats').textContent.includes('nicht gewertet'),'personal ratio without a note');
  assert(serverJob.State==='FAILED'&&serverJob.Seconds===10,'raw data remains');
  assert(!$('buddyComment').hidden,'comment visible');$('buddyComment').querySelector('button').click();assert($('buddyComment').hidden,'comment x');
  assert(getComputedStyle($('buddyLauncher')).backgroundColor==='rgba(0, 0, 0, 0)','no permanent background');
