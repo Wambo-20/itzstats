@@ -1,6 +1,8 @@
-import tempfile, unittest
+import importlib.util, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 import stage as s
+
+REPO = s.REPO
 
 class StageTests(unittest.TestCase):
     def test_all_platforms_share_core_and_version(self):
@@ -48,6 +50,32 @@ class StageTests(unittest.TestCase):
         self.assertGreater(codes[0], 8)
         with self.assertRaises(ValueError):
             s.stage("/nonexistent/x", "0.7.0-beta1")
+
+    def test_consecutive_releases_update_every_link(self):
+        spec = importlib.util.spec_from_file_location("publish", REPO / "release/publish.py")
+        publish = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publish)
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            files = subprocess.run(["git", "ls-files", "README.md", "CHANGELOG.md", "release", "updates", "itzstats", "nas",
+                                    "downloads/SHA256.txt", ".github/workflows/build.yml"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split("\n")
+            for name in filter(None, files):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(REPO / name, root / name)
+            for version in ("99.0.0", "99.0.1"):
+                (root / "release/version.txt").write_text(version + "\n")
+                log = root / "CHANGELOG.md"
+                log.write_text(f"## {version}\n\n- Test\n\n" + log.read_text(encoding="utf-8"), encoding="utf-8")
+                dist = Path(d) / version
+                for kind, names in publish.names(version).items():
+                    (dist / kind).mkdir(parents=True)
+                    for name in names:
+                        (dist / kind / name).write_text(name)
+                publish.apply(root, dist)
+            readme = (root / "README.md").read_text(encoding="utf-8")
+            self.assertEqual(readme.count("99.0.0"), 2)  # nur noch der Archivlink
+            self.assertIn("/hub-v99.0.1-beta.1/itzStats-Hub-99.0.1-", readme)
+            self.assertIn("/android-hub-v99.0.1-beta1/itzStats-Hub-99.0.1-beta1.apk", readme)
 
 if __name__ == "__main__":
     unittest.main()

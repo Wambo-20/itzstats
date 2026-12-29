@@ -71,9 +71,10 @@ def update_readme(root, v, old):
         (f"**Aktuelle Beta: {old['desktop']}**", f"**Aktuelle Beta: {v}**"),
     ]
     p = root / "README.md"
-    text = p.read_text(encoding="utf-8")
+    text = original = p.read_text(encoding="utf-8")
     for a, b in swaps:
-        if a not in text:
+        # Seit der gemeinsamen Versionsnummer trifft eine frühere Ersetzung schon andere Links mit.
+        if a not in original:
             sys.exit(f"README.md: '{a}' nicht gefunden")
         text = text.replace(a, b)
     # Bisherige Windows-Version in das Archiv übernehmen.
