@@ -19,6 +19,26 @@
         "mode": 420,
         "kind": "core"
       },
+      "backup_file.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_file_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_http.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_http_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_key.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "bambu_recovery.go": {
         "mode": 420,
         "kind": "core"
@@ -79,17 +99,13 @@
         "mode": 420,
         "kind": "adapter"
       },
+      "discovery_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
       "events.go": {
         "mode": 420,
         "kind": "core"
-      },
-      "export_transfer.go": {
-        "mode": 420,
-        "kind": "adapter"
-      },
-      "export_transfer_test.go": {
-        "mode": 420,
-        "kind": "adapter"
       },
       "exporter/main_windows.go": {
         "mode": 420,
@@ -183,14 +199,6 @@
         "mode": 420,
         "kind": "core"
       },
-      "migration.go": {
-        "mode": 420,
-        "kind": "adapter"
-      },
-      "migration_test.go": {
-        "mode": 420,
-        "kind": "adapter"
-      },
       "moonraker.go": {
         "mode": 420,
         "kind": "core"
@@ -228,6 +236,10 @@
         "kind": "core"
       },
       "online_sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pause_contact_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -431,6 +443,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "spool.jpg": {
         "mode": 420,
         "kind": "core"
@@ -473,7 +493,7 @@
       },
       "transfer_format.go": {
         "mode": 420,
-        "kind": "adapter"
+        "kind": "core"
       },
       "ui_settings.go": {
         "mode": 420,
@@ -490,18 +510,6 @@
       "update_test.go": {
         "mode": 420,
         "kind": "core"
-      },
-      "pause_contact_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence_test.go": {
-        "mode": 420,
-        "kind": "core"
       }
     },
     "nas": {
@@ -514,6 +522,30 @@
         "kind": "core"
       },
       "awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_brands.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "backup_file.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_file_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_http.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_http_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_key.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -699,6 +731,10 @@
         "kind": "core"
       },
       "online_sync_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pause_contact_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -904,6 +940,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "spool.jpg": {
         "mode": 420,
         "kind": "core"
@@ -946,6 +990,10 @@
         "mode": 420,
         "kind": "core"
       },
+      "transfer_format.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "ui_settings.go": {
         "mode": 420,
         "kind": "core"
@@ -959,18 +1007,6 @@
         "kind": "core"
       },
       "update_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "pause_contact_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence_test.go": {
         "mode": 420,
         "kind": "core"
       }
@@ -1001,6 +1037,26 @@
         "kind": "adapter"
       },
       "awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_desktop.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "backup_desktop_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "backup_file.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_file_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "backup_key.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1236,6 +1292,10 @@
         "mode": 420,
         "kind": "core"
       },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "personal_mark.go": {
         "mode": 420,
         "kind": "core"
@@ -1440,6 +1500,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "silence.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "silence_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "source_mode.go": {
         "mode": 420,
         "kind": "adapter"
@@ -1484,6 +1552,10 @@
         "mode": 420,
         "kind": "core"
       },
+      "transfer_format.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "transfer_windows.go": {
         "mode": 420,
         "kind": "adapter"
@@ -1508,18 +1580,6 @@
       "version_resource.py": {
         "mode": 420,
         "kind": "adapter"
-      },
-      "pause_contact_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "silence_test.go": {
-        "mode": 420,
-        "kind": "core"
       }
     }
   }

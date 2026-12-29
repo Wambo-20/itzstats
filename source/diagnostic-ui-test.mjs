@@ -17,6 +17,8 @@ for(const module of ['windows','homeassistant','nas']){
  for(const secret of ['SERIAL_PRIVATE_123','192.168.10.11','PRIVATE_API_KEY','PRIVATE_PIN','PRIVATE_FILE_PIN','PRIVATE_DEVICE_NAME','PRIVATE_TOKEN','PRIVATE_USER','PRIVATE_PROFILE','PRIVATE_PASS','a'.repeat(32)])assert.ok(!json.includes(secret),module+' exported '+secret);
  assert.equal(make({...job,File:'/usb/REGULA~5.BGC'},device,'HA','0.6.13','',null).job.file,'usb/REGULA~5.BGC');
  assert.ok(html.includes('Diagnose exportieren'));
+ assert.ok(html.includes('onclick="backupView()">Backup</button>')&&html.includes('id="restoreCheck"'),module+' backup absent');
+ for(const old of ['migrationView','exportView()','statisticsImportView'])assert.ok(!html.includes(old),module+' still offers '+old);
  console.log(module+' diagnostic privacy and fields OK');
 }
 // The showcase lists earned pins by origin and never reveals locked secret pins.

@@ -13,7 +13,7 @@ Im Druckermenü unter Netzwerk / PrusaLink die lokale IP-Adresse und den API-Sch
 
 Normaler Text-G-Code und BGCODE mit unterstützten Metadaten werden ausgewertet. PrusaLink muss die zum aktuellen Auftrag gehörende Datei zum Download bereitstellen. Dateien bis 64 MiB mit passenden Filamentwerten werden unterstützt. itzStats berücksichtigt die USB-Dateiliste, kurze Dateinamen (FAT), lange Anzeigenamen und direkte Downloadpfade. Abgeschlossene Drucke ohne Verbrauchsdaten können unter Druckverlauf → Datei erneut prüfen nachträglich ergänzt werden, wenn die ursprüngliche Datei noch vorhanden und anhand von Name, Dateizeit und Slicerzeit eindeutig zugeordnet werden kann.
 
-Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit wird nur während der Beobachtung erfasst. Der ältere Windows-Transfer-Helfer ist für Bambu-Drucker gedacht. Windows im Servermodus verwendet die Statistik der Home-Assistant-App; lokales Windows sowie NAS unterstützen Prusa ebenfalls in der aktuellen Beta.
+Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit wird nur während der Beobachtung erfasst. Windows im Servermodus verwendet die Statistik der Home-Assistant-App; lokales Windows sowie NAS unterstützen Prusa ebenfalls in der aktuellen Beta.
 
 ## Moonraker / Klipper (Beta)
 
@@ -25,9 +25,9 @@ Die Repository-App ist eine getrennte Installation. Ein identischer Name bedeute
 
 1. Vollständiges Home-Assistant-Backup der **alten** itzStats-App anlegen. Nicht deinstallieren.
 2. Die alte lokale App ggf. mit dem lokalen Umzugspaket auf 0.4.0-ha-beta1 aktualisieren (über Samba, Dateien ersetzen, keine Deinstallation).
-3. Möglichst alle Drucke fertigstellen und keine weiteren starten. In der alten App Einstellungen → Daten sichern / Umzug öffnen. Verschlüsselte Sicherung erstellen, Schlüssel getrennt vom Download aufbewahren. Download auf dem PC prüfen.
+3. Möglichst alle Drucke fertigstellen und keine weiteren starten. In der alten App Einstellungen → Daten sichern / Umzug öffnen (ab 0.7.0: Einstellungen → Backup). Verschlüsselte Sicherung erstellen, Schlüssel getrennt vom Download aufbewahren. Download auf dem PC prüfen.
 4. Alte lokale App stoppen und Autostart deaktivieren. Altes Datenverzeichnis behalten. Erst jetzt die Repository-App installieren bzw. starten. Keine doppelte Erfassung.
-5. In der neuen App Einstellungen → Daten übernehmen öffnen. Transferdatei und Schlüssel eingeben, Transfer prüfen. Drucker- und Auftragsanzahl kontrollieren, danach übernehmen.
+5. In der neuen App Einstellungen → Backup öffnen. Bei „Backup wiederherstellen“ die Transferdatei auswählen, den Schlüssel als Passwort eingeben und die Datei prüfen. Drucker- und Auftragsanzahl kontrollieren, danach übernehmen.
 6. Verlauf, Drucker, Medaillen und Meldungen kontrollieren. Die App übernimmt die einschlägigen Datenbanktabellen, inklusive Druckerzugängen, Cache-Metadaten und Erinnerungseinstellungen. Die Datenbanken werden nicht zusammengemischt. Vorhandene Zieldaten werden nur nach ausdrücklicher Bestätigung ersetzt.
 7. Wenn Windows verbunden war: alten Port 8766 an der alten App deaktivieren, an der neuen aktivieren, App neu starten. In der neuen App Einstellungen → Windows verbinden: neuen Verbindungsschlüssel kopieren, in Windows erneut koppeln. Der TLS-Schlüssel wird absichtlich nicht exportiert.
 8. Falls Buddy-Automation verwendet wurde, die bestehende notify_webhook_id in die Konfiguration der neuen App übertragen. HA-Optionen und Netzwerkports werden nicht exportiert.
@@ -44,7 +44,7 @@ In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / N
 
 Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen erfolgen in der Serveroberfläche.
 
-Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Hinweise zum Umzug und zur Datensicherung beachten.
+Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Unter Einstellungen → Backup lässt sich zusätzlich eine passwortgeschützte Datei mit allen Daten speichern und auf jedem itzStats wiederherstellen, auch für den Umzug von oder zu Windows, macOS, Linux, NAS, Raspberry Pi oder Android. Vor dem Wiederherstellen legt die App eine Sicherheitskopie im Ordner `Backups` an.
 
 ## Updates
 

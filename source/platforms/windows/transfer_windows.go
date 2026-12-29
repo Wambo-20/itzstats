@@ -12,6 +12,9 @@ func exportStatisticsFile()(string,error){
  dir:=filepath.Join(root,"Transfer");if e=os.MkdirAll(dir,0700);e!=nil{return "",e}
  file,e:=os.CreateTemp(dir,"itzStats-Transfer-"+now.Format("20060102-150405")+"-*.json");if e!=nil{return "",e}
  name:=file.Name();_,e=file.Write(b);ce:=file.Close();if e==nil{e=ce};if e!=nil{os.Remove(name);return "",e}
- shell.NewProc("ShellExecuteW").Call(hwnd,0,uintptr(unsafe.Pointer(ptr(dir))),0,0,1)
+ openFolder(dir)
  return name,nil
+}
+func openFolder(dir string){
+ shell.NewProc("ShellExecuteW").Call(hwnd,0,uintptr(unsafe.Pointer(ptr(dir))),0,0,1)
 }

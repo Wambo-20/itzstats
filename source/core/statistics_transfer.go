@@ -5,7 +5,6 @@ import (
  "fmt"
  "io"
  "math"
- "strings"
  "time"
 
  bolt "go.etcd.io/bbolt"
@@ -81,5 +80,3 @@ func importStatisticsTransfer(v StatisticsTransfer,t time.Time)(TransferResult,e
  })
  return result,err
 }
-func transferSummary(r TransferResult)string{return fmt.Sprintf("%d Aufträge übernommen, %d bereits vorhanden und übersprungen.",r.Added,r.Skipped)}
-func validTransferFilename(name string) bool{return strings.HasSuffix(strings.ToLower(name),".json")}

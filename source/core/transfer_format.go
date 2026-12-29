@@ -3,13 +3,14 @@ package main
 import (
 	"crypto/aes"
 	"crypto/cipher"
-	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
 )
 
+// Umzugsdateien (.itztransfer) bis Version 0.6. Sie werden nur noch gelesen;
+// neue Sicherungen schreibt backup_file.go.
 const transferMagic = "itzStats-transfer-v1\n"
 const transferLimit = 64 << 20
 
@@ -20,7 +21,6 @@ type Transfer struct {
 	Created int64
 	Buckets map[string]map[string]json.RawMessage
 }
-type TransferDevice struct{ Name, IP, SN, Secret, Pin, FilePin string }
 
 func transferGCM(key []byte) (cipher.AEAD, error) {
 	if len(key) != 32 {
@@ -31,30 +31,6 @@ func transferGCM(key []byte) (cipher.AEAD, error) {
 		return nil, e
 	}
 	return cipher.NewGCM(block)
-}
-func encryptTransfer(t Transfer) (data []byte, key string, err error) {
-	k := make([]byte, 32)
-	if _, err = rand.Read(k); err != nil {
-		return
-	}
-	a, err := transferGCM(k)
-	if err != nil {
-		return nil, "", err
-	}
-	n := make([]byte, a.NonceSize())
-	if _, err = rand.Read(n); err != nil {
-		return
-	}
-	p, err := json.Marshal(t)
-	if err != nil {
-		return nil, "", err
-	}
-	data = append([]byte(transferMagic), n...)
-	data = a.Seal(data, n, p, []byte(transferMagic))
-	if len(data) > transferLimit {
-		return nil, "", fmt.Errorf("Export größer als 64 MiB")
-	}
-	return data, hex.EncodeToString(k), nil
 }
 func decryptTransfer(data []byte, key string) (t Transfer, err error) {
 	k, e := hex.DecodeString(strings.TrimSpace(key))

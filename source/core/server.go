@@ -446,55 +446,8 @@ func handler(token string) http.Handler {
 			if e := exportCSV(w); e != nil {
 				log.Print("CSV-Export fehlgeschlagen")
 			}
-		case r.URL.Path == "/transfer-export" && r.Method == "POST":
-			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")), []byte(token)) != 1 {
-				http.Error(w, "Ungültige Sitzung", 403)
-				return
-			}
-			data, key, e := exportTransfer()
-			if e != nil {
-				http.Error(w, e.Error(), 409)
-				return
-			}
-			w.Header().Set("Content-Type", "application/octet-stream")
-			w.Header().Set("Content-Disposition", "attachment; filename=itzStats-Sicherung.itztransfer")
-			w.Header().Set("X-Transfer-Key", key)
-			w.Write(data)
-		case r.URL.Path == "/migrate" && r.Method == "POST":
-			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")), []byte(token)) != 1 {
-				http.Error(w, "Ungültige Sitzung", 403)
-				return
-			}
-			data, e := io.ReadAll(http.MaxBytesReader(w, r.Body, transferLimit))
-			if e != nil {
-				http.Error(w, "Transferdatei nicht lesbar oder zu groß", 400)
-				return
-			}
-			t, e := decryptTransfer(data, r.Header.Get("X-Transfer-Key"))
-			if e != nil {
-				http.Error(w, e.Error(), 400)
-				return
-			}
-			mode := r.Header.Get("X-Transfer-Mode")
-			if mode != "preview" && mode != "apply" {
-				http.Error(w, "Ungültiger Importmodus", 400)
-				return
-			}
-			s, e := migrate(t, mode == "preview", r.Header.Get("X-Transfer-Replace") == "yes")
-			if e != nil {
-				http.Error(w, e.Error(), 409)
-				return
-			}
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			json.NewEncoder(w).Encode(s)
-		case r.URL.Path == "/transfer/import" && r.Method == "POST":
- if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")),[]byte(token))!=1{http.Error(w,"Ungültige Sitzung",403);return}
- if !validTransferFilename(r.Header.Get("X-Transfer-Name")){http.Error(w,"Bitte eine Transferdatei (.json) wählen",400);return}
- now:=time.Now()
- v,e:=readStatisticsTransfer(http.MaxBytesReader(w,r.Body,statisticsTransferLimit),now);if e!=nil{http.Error(w,e.Error(),400);return}
- result,e:=importStatisticsTransfer(v,now);if e!=nil{http.Error(w,"Import konnte nicht gespeichert werden",500);return}
- w.Header().Set("Content-Type","application/json; charset=utf-8");json.NewEncoder(w).Encode(result)
- case r.URL.Path == "/import" && r.Method == "POST":
+		case serveBackup(w, r, token):
+		case r.URL.Path == "/import" && r.Method == "POST":
 			if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-ItzStats-Token")), []byte(token)) != 1 {
 				http.Error(w, "Ungültige Sitzung", 403)
 				return
