@@ -1,7 +1,10 @@
 @echo off
 rem Erzeugt einmalig den dauerhaften Android-Schluessel fuer itzStats. Doppelklick genuegt.
 rem Schluessel und Passwort bleiben auf diesem PC. Das Skript laedt nichts hoch.
+setlocal
 set "ITZ_SELF=%~f0"
+rem Beim Start aus PowerShell 7 wuerden sonst deren unpassende Module geladen.
+set "PSModulePath="
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw -Encoding UTF8 -LiteralPath $env:ITZ_SELF; & ([scriptblock]::Create(($t -split ('#' + 'POWERSHELL#'), 2)[1]))"
 set "ITZ_CODE=%errorlevel%"
 if not "%ITZ_CODE%"=="0" echo Es wurde kein vollstaendiger Schluessel eingerichtet.
