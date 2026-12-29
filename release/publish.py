@@ -50,6 +50,18 @@ def replace_once(path, pattern, new):
         sys.exit(f"{path.name}: {n} statt 1 Versionsangabe")
     path.write_text(text, encoding="utf-8")
 
+def update_notes(root, v):
+    """Schließt den Changelog-Abschnitt ab und übernimmt ihn für den Add-on-Shop."""
+    p = root / "CHANGELOG.md"
+    text = re.sub(rf"^## {re.escape(v)}\b.*$", f"## {v}", p.read_text(encoding="utf-8"), count=1, flags=re.M)
+    p.write_text(text, encoding="utf-8")
+    section = re.search(rf"^## {re.escape(v)}\n(.*?)(?=^## |\Z)", text, re.M | re.S).group(1).strip()
+    addon = root / "itzstats/CHANGELOG.md"
+    addon.write_text(f"## {v}-ha-beta1\n\n{section}\n\n" + addon.read_text(encoding="utf-8"), encoding="utf-8")
+    go = re.search(r"GO_VERSION: '([\d.]+)'", (root / ".github/workflows/build.yml").read_text()).group(1)
+    for folder in ("itzstats", "nas"):
+        replace_once(root / folder / "THIRD-PARTY.md", r"^- Go [\d.]+: .*$", f"- Go {go}: https://github.com/golang/go/tree/go{go}")
+
 def update_readme(root, v, old):
     """Ersetzt nur Downloadlinks und die Angabe der aktuellen Version."""
     swaps = [
@@ -98,6 +110,7 @@ def apply(root, dist):
     apk = files["android"][0]
     write("android.json", {"version": f"{v}-beta1", "artifact": apk.name, "tag": f"android-hub-v{v}-beta1", "sha256": sha(apk)})
     update_readme(root, v, old)
+    update_notes(root, v)
     # Prüfsummendateien unter den Namen, die vorhandene Apps erwarten.
     for kind, name in (("macos", "SHA256-macOS.txt"), ("linux", "SHA256-Linux.txt"), ("hub", "SHA256.txt"), ("android", "SHA256SUMS.txt")):
         (dist / kind / name).write_text("".join(f"{sha(f)}  {f.name}\n" for f in files[kind]))

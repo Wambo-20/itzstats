@@ -14,7 +14,7 @@ This first public source baseline has no private developer maintenance utilities
 
 ## Build
 
-Requires Python 3.9, Go 1.23.6 and network access for the pinned modules. The Windows application requires Microsoft Edge WebView2 Runtime when run.
+Requires Python 3.9, Go 1.26.12 and network access for the pinned modules. The Windows application requires Microsoft Edge WebView2 Runtime when run.
 
 ```sh
 python3 source/check.py              # tests and cross-builds every Go variant
@@ -27,6 +27,8 @@ The staged folder contains `source/homeassistant`, `source/nas` and `source/wind
 cd ../build/source/homeassistant
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.7.0-ha-beta1" -o itzstats-amd64 .
 ```
+
+`go.mod` deliberately stays at `go 1.23.6` while a newer toolchain builds it. Go ties compatibility defaults such as TLS behaviour to that line, and printers with old firmware depend on them. Raise it only together with tests on real printers.
 
 Change shared behaviour in `core/`, never in a staged folder. Version numbers in the sources are the placeholder `0.0.0`; staging fills them in.
 
@@ -52,4 +54,4 @@ The project's original app code and bundled original app assets are distributed 
 
 ## Privacy and contributing
 
-itzStats stores print history locally. Windows update checks read a public manifest on GitHub. Optional server synchronization reads from a user-configured local hub. Do not share real printer IPs, serials, API keys, transfer archives, database files or logs containing credentials in issues. Test contributions with sample or mocked data. No community ranking server is included in this repository.
+itzStats stores print history locally. Windows update checks read a public manifest on GitHub. Optional server synchronization reads from a user-configured local hub. Do not share real printer IPs, serials, API keys, transfer archives, database files or logs containing credentials in issues. Test contributions with sample or mocked data. Synchronization with the separate itzStats Online service is optional and off by default; see ../PRIVACY.md. The online server is not part of this repository.
