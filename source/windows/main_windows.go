@@ -307,6 +307,10 @@ var sourceMu sync.Mutex
 
 func request(op string, d Device) (any, error) {
 	switch op {
+ case "onlineStatus","onlineEnable","onlineDisable":
+ if desktopMode!="local"{return nil,fmt.Errorf("Online-Verbindung direkt auf dem erfassenden Hub einrichten.")}
+ return onlineRequest(op,d)
+
 	case "uiSettings":
 		return readUISettings(root)
 	case "uiSettingsSave":
@@ -606,6 +610,7 @@ func main() {
 		}()
 	})
 	if desktopMode == "local" {
+		go monitorOnline(cacheStop)
 		go monitorDailySnapshots(root, cacheStop)
 		go cacheLoop(root, cacheStop)
 		go profileBackfillLoop(cacheStop)

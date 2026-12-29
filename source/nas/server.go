@@ -155,6 +155,9 @@ func first(s string) string {
 }
 func request(op string, d Device) (_ any, requestErr error) {
 	switch op {
+ case "onlineStatus","onlineEnable","onlineDisable":
+ return onlineRequest(op,d)
+
  case "personalMark":
  return setPersonalPrintMark(d.Name,d.Secret)
 	case "platformUpdate":
@@ -522,6 +525,7 @@ func main() {
 	}
 	stop := make(chan struct{})
 	defer close(stop)
+	go monitorOnline(stop)
 	go monitorDailySnapshots(root, stop)
 	go cacheLoop(root, stop)
 		go profileBackfillLoop(stop)

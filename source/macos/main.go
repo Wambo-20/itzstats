@@ -157,6 +157,10 @@ var sourceMu sync.Mutex
 
 func request(op string, d Device) (any, error) {
 	switch op {
+ case "onlineStatus","onlineEnable","onlineDisable":
+ if desktopMode!="local"{return nil,fmt.Errorf("Online-Verbindung direkt auf dem erfassenden Hub einrichten.")}
+ return onlineRequest(op,d)
+
 	case "uiSettings":
 		return readUISettings(root)
 	case "uiSettingsSave":
@@ -387,7 +391,7 @@ func run() error {
  html:=strings.NewReplacer("ARTDATA",base64.StdEncoding.EncodeToString(art),"BUDDYDATA",base64.StdEncoding.EncodeToString(buddyArt),"SESSIONKEY",secret).Replace(page)
  send(map[string]any{"kind":"html","text":html})
  if desktopMode=="local" {
-  go monitorDailySnapshots(root,stop);go cacheLoop(root,stop);go profileBackfillLoop(stop)
+  go monitorOnline(stop);go monitorDailySnapshots(root,stop);go cacheLoop(root,stop);go profileBackfillLoop(stop)
   for _,d:=range rows[Device]("devices"){if code,e:=protect(d.Secret,false);e==nil{start(d,code)}else{alert("Code für "+d.Name+" nicht lesbar.")}}
   go monitorBuddy(stop)
  }else if desktopMode=="server"{go monitorGreenBuddy(stop)}
