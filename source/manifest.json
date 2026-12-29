@@ -490,6 +490,10 @@
       "update_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -947,6 +951,10 @@
         "kind": "core"
       },
       "update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pause_contact_test.go": {
         "mode": 420,
         "kind": "core"
       }
@@ -1484,6 +1492,10 @@
       "version_resource.py": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "pause_contact_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     }
   }

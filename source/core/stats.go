@@ -236,4 +236,5 @@ func latest(sn string) Job {
 	})
 	return j
 }
-func now() int64 { return time.Now().Unix() }
+var clock = time.Now // in Tests ersetzbar
+func now() int64 { return clock().Unix() }

@@ -31,6 +31,7 @@ type Watch struct {
 	fetching      string
 	attempt       int
 	seen, flushed int64
+	confirmed     bool // Status seit dem letzten Verbindungsaufbau gemeldet
 }
 
 var mu sync.Mutex
@@ -265,6 +266,14 @@ func (w *Watch) record(b []byte, code string) {
 	w.s.Online = true
 	p := *msg.Print
 	j := &w.job
+	if p.State != "" {
+		w.confirmed = true
+	}
+	// P1 and A1 report changed fields only. During a pause that can be nothing
+	// but temperatures: contact exists, so time continues in the known state.
+	if w.confirmed && active(j.State) && p == (Packet{}) && now()-j.Last <= 150 {
+		p.State = j.State
+	}
 	// A delta for a different task must not be merged into the preceding job.
 	if active(j.State) && p.State == "" && p.Task != "" && p.Task != "0" && j.Task != "" && j.Task != "0" && p.Task != j.Task {
 		return
@@ -408,6 +417,9 @@ func start(d Device, code string) {
 				return
 			default:
 			}
+			mu.Lock()
+			w.confirmed = false
+			mu.Unlock()
 			c, _, e := connect(d, code, func(_ mqtt.Client, m mqtt.Message) { w.record(m.Payload(), code) })
 			if e == nil {
 				mu.Lock()
