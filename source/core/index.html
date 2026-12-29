@@ -736,8 +736,8 @@ function paint(){
 let spoolFavorite=null,spoolData=null,spoolColor='',spoolStrandKey=''
 const spoolPhoto=new Image(),spoolCanvas=$('spoolCanvas'),spoolStrand=document.createElement('canvas')
 spoolStrand.className='spoolStrand';spoolStrand.setAttribute('aria-hidden','true');spoolCanvas.after(spoolStrand)
-const spoolLayer=document.createElement('canvas')
-// spool.jpg holds four 704x736 panels in double resolution: neutral spool body, filament mask, light and gloss.
+const spoolLayer=document.createElement('canvas'),spoolSign=document.createElement('canvas')
+// spool.jpg holds four 704x736 panels in double resolution: neutral spool body without holes, filament mask with lettering, light and gloss.
 // The filament is lit in its real colour, so light, dark and vivid colours all keep their depth.
 const SPOOL_W=704,SPOOL_H=736,SPOOL_X=368,SPOOL_Y=8
 const spoolLinear=Float32Array.from({length:256},(_,i)=>Math.pow(i/255,2.2))
@@ -786,12 +786,17 @@ function spoolPanels(scale){
 function renderSpoolColor(){
  if(!spoolPhoto.naturalWidth)return
  const scale=Math.max(spoolDetail(),spoolData?.scale||1);if(spoolData?.scale!==scale)spoolData=spoolPanels(scale)
- const {body,mask,light,gloss}=spoolData,rgb=spoolRGB(),out=new ImageData(SPOOL_W*scale,SPOOL_H*scale),d=out.data
+ const {body,mask,light,gloss}=spoolData,rgb=spoolRGB(),signX=748*scale-SPOOL_X*scale,out=new ImageData(SPOOL_W*scale,SPOOL_H*scale),d=out.data
  for(let i=0,n=0;n<mask.length;i+=4,n++){
-  const m=mask[n]/255,l=spoolLinear[light[n]]*1.25,s=spoolLinear[gloss[n]]*.55
+  const m=n%(SPOOL_W*scale)>=signX&&n<200*scale*SPOOL_W*scale&&n>104*scale*SPOOL_W*scale?0:mask[n]/255,l=spoolLinear[light[n]]*1.25,s=spoolLinear[gloss[n]]*.55
   for(let c=0;c<3;c++)d[i+c]=m<.01?body[i+c]:spoolTone(spoolLinear[body[i+c]]*(1-m)+(rgb[c]*l+s)*m)
   d[i+3]=255
  }
+ // The lettering is stored as opacity beside the filament mask, so it can turn with the flange.
+ spoolSign.width=240*scale;spoolSign.height=86*scale
+ const sx=spoolSign.getContext('2d'),sign=sx.createImageData(240*scale,86*scale)
+ for(let y=0;y<86*scale;y++)for(let x=0;x<240*scale;x++){const i=4*(y*240*scale+x);sign.data[i]=sign.data[i+1]=22;sign.data[i+2]=25;sign.data[i+3]=mask[((114-SPOOL_Y)*scale+y)*SPOOL_W*scale+signX+x]}
+ sx.putImageData(sign,0,0)
  spoolLayer.width=1152*scale;spoolLayer.height=768*scale
  const c=spoolLayer.getContext('2d');c.putImageData(out,SPOOL_X*scale,SPOOL_Y*scale)
  c.globalCompositeOperation='destination-in';c.scale(scale,scale);spoolOutline(c)
@@ -811,6 +816,54 @@ function spoolPath(endX,endY){
  return p
 }
 function spoolLine(c,p,dx,dy){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)):c.moveTo(q.x+q.nx*dx,q.y+q.ny*dx+(dy||0)))}
+function spoolNormals(p){for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;p[i].nx=(b.y-a.y)/l;p[i].ny=-(b.x-a.x)/l;if(p[i].nx*.5+p[i].ny*.85>0){p[i].nx*=-1;p[i].ny*=-1}}return p}
+// Turning parts. The front flange has 40 hole positions per ring, 29 of them drilled and the rest taken by the lettering.
+// Each ring is a measured closed curve in the picture, so perspective stays right at every angle.
+const SPOOL_RINGS=[[862.7,105.3,21.5,-1.4,-.8,379,-41.2,165.6,1.8,-1.8],[862.4,123.8,25.2,-1.9,-2.1,379.9,-49.4,196,2.8,-2.6],[862.1,144,29.5,-2.6,-3.4,381.1,-58.1,229.5,3.7,-3.7],[861.1,164.5,34.4,-3.3,-4.2,382.5,-67.2,263.9,4.4,-5.1],[859.8,185.7,39.3,-4,-5.2,384.2,-76.7,299,5.1,-6.7]]
+const SPOOL_EDGE=[[623.1,64],[545.5,94],[509.1,124],[484.2,154],[464.6,184],[448.1,214],[435.5,244],[425.8,274],[419.1,304],[414.6,334],[412.1,364],[412.3,394],[414.8,424],[419.8,454],[426.7,484],[435.8,514],[448.0,544],[462.8,574],[481.2,604],[504.5,634],[537.4,664]]
+const spoolFade=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+function spoolRing(ring,a){
+ const i=Math.max(0,Math.min(3,Math.floor(ring))),f=ring-i,c=Math.cos(a),s=Math.sin(a),c2=Math.cos(2*a),s2=Math.sin(2*a)
+ const at=(r,o)=>r[o]+r[o+1]*c+r[o+2]*s+r[o+3]*c2+r[o+4]*s2,p=SPOOL_RINGS[i],q=SPOOL_RINGS[i+1]
+ return [at(p,0)*(1-f)+at(q,0)*f,at(p,5)*(1-f)+at(q,5)*f]
+}
+function spoolEdge(y){const n=SPOOL_EDGE.length-1,f=Math.max(0,Math.min(n-.001,(y-SPOOL_EDGE[0][1])/30)),i=Math.floor(f);return SPOOL_EDGE[i][0]+(SPOOL_EDGE[i+1][0]-SPOOL_EDGE[i][0])*(f-i)}
+function spoolOn(across,a){const s=Math.sin(a),y=378.5-318*Math.cos(a),l=spoolEdge(y);return [l+across*(868-235*s-l),y]}
+// Fixed small marks on single windings; without them a turning winding would look still.
+const spoolMarks=Array.from({length:42},(_,i)=>{const r=n=>{const v=Math.sin(i*127.1+n*311.7)*43758.5453;return v-Math.floor(v)};return {across:(Math.floor(r(1)*31)+1.5)/33,at:r(2)*2*Math.PI,size:.16+r(3)*.3,light:i%2,force:.6+.4*r(4)}})
+let spoolStill=null
+function spoolTurning(c,angle){
+ // Windings
+ c.save();c.globalCompositeOperation='source-atop';c.lineCap='round';c.beginPath();c.rect(0,0,1152,768);c.ellipse(848.5,380,219,362,0,0,2*Math.PI);c.clip('evenodd')
+ for(const m of spoolMarks){
+  const mid=(m.at+angle)%(2*Math.PI);if(mid<.2||mid>2.95)continue
+  const seen=spoolFade(mid,.2,.6)*(1-spoolFade(mid,2.5,2.95))*m.force
+  for(const part of [1,.5]){c.beginPath();for(let i=0;i<=6;i++){const q=spoolOn(m.across,mid+m.size*part*(i/3-1));i?c.lineTo(...q):c.moveTo(...q)}c.lineWidth=3.4;c.strokeStyle=m.light?'rgba(255,255,255,'+.07*seen+')':'rgba(0,0,0,'+.11*seen+')';c.stroke()}
+ }
+ c.restore()
+ // Holes of the rear flange, visible left of the windings only
+ c.save();c.globalCompositeOperation='source-atop';c.beginPath();c.moveTo(0,0);c.lineTo(820,0);c.lineTo(798,30);c.lineTo(769,45);c.lineTo(752,62);for(const q of SPOOL_EDGE)c.lineTo(q[0]-1.5,q[1]);c.lineTo(600,697);c.lineTo(600,768);c.lineTo(0,768);c.closePath();c.clip()
+ for(let i=0;i<16;i++){
+  const a=(171+22.5*i)*Math.PI/180-angle,x=659+255*Math.cos(a),y=381+340*Math.sin(a);c.globalAlpha=1-(y<380?spoolFade(x,630,690):spoolFade(x,560,600));if(!c.globalAlpha)continue
+  c.fillStyle='#b9bed6';c.beginPath();c.ellipse(x+2,y,6.4,9.6,0,0,7);c.fill()
+  c.fillStyle='#f3f5ff';c.beginPath();c.ellipse(x-.4,y,4.7,8.8,0,0,7);c.fill()
+ }
+ c.restore()
+ // Holes of the front flange: filament behind them, only the outer right ones look past it
+ const dark=spoolRGB().map(v=>spoolTone(v*.075)),grey=[140,143,162]
+ for(let ring=0;ring<5;ring++)for(let i=0;i<29;i++){
+  const [x,y]=spoolRing(ring,(i*9-22.5)*Math.PI/180-angle),right=spoolFade(x,700,1010),open=ring===4?spoolFade(x,925,1020):0
+  const w=[3.3,4.6,5,5.4,5.7][ring],h=[5.3,7.3,7.8,8.3,8.7][ring],slim=1-.3*right
+  if(right>.08){c.fillStyle='#c3c7de';c.beginPath();c.ellipse(x+w*(.12+.2*right),y,w*(1-.05*right),h,0,0,7);c.fill()}
+  c.fillStyle='rgb('+dark.map((v,n)=>Math.round(v+(grey[n]-v)*open)).join()+')';c.beginPath();c.ellipse(x-w*.1*right,y,w*.97*slim,h*.95,0,0,7);c.fill()
+ }
+ // Lettering
+ const at=[[2,-1.95],[1,-1.55],[3,-1.55],[2,-1.15]],from=at.map(q=>spoolRing(q[0],q[1])),to=at.map(q=>spoolRing(q[0],q[1]-angle))
+ const u=[from[3][0]-from[0][0],from[3][1]-from[0][1]],v=[from[2][0]-from[1][0],from[2][1]-from[1][1]],U=[to[3][0]-to[0][0],to[3][1]-to[0][1]],V=[to[2][0]-to[1][0],to[2][1]-to[1][1]],n=u[0]*v[1]-u[1]*v[0]
+ const m=[(U[0]*v[1]-V[0]*u[1])/n,(U[1]*v[1]-V[1]*u[1])/n,(V[0]*u[0]-U[0]*v[0])/n,(V[1]*u[0]-U[1]*v[0])/n],mean=(p,i)=>(p[0][i]+p[1][i]+p[2][i]+p[3][i])/4
+ c.save();c.transform(...m,mean(to,0)-m[0]*mean(from,0)-m[2]*mean(from,1),mean(to,1)-m[1]*mean(from,0)-m[3]*mean(from,1))
+ c.drawImage(spoolStill.sign,748,114,240,86);c.restore()
+}
 function drawSpool(){
  if(!spoolData)return
  const box=spoolCanvas.parentNode,width=spoolCanvas.offsetWidth;if(!width)return
@@ -820,36 +873,76 @@ function drawSpool(){
  const zoom=label.getBoundingClientRect().width/label.offsetWidth||1,k=width/1152,dpr=spoolRatio()
  const gap=Math.max(8,width*.03),endX=(label.offsetLeft-box.offsetLeft+range.getBoundingClientRect().width/zoom+gap)/k,endY=(label.offsetTop+label.offsetHeight/2-box.offsetTop)/k
  const key=[width,dpr,Math.round(endX),Math.round(endY),spoolColor].join();if(key===spoolStrandKey)return;spoolStrandKey=key
- const p=spoolPath(endX,endY),thick=Math.max(7.2,1.5/k)
- for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;p[i].nx=(b.y-a.y)/l;p[i].ny=-(b.x-a.x)/l;if(p[i].nx*.5+p[i].ny*.85>0){p[i].nx*=-1;p[i].ny*=-1}}
+ const p=spoolNormals(spoolPath(endX,endY)),thick=Math.max(7.2,1.5/k)
  // Spool: scale down in halves so that the fine windings stay calm on small screens.
- let source=spoolLayer,w=spoolLayer.width,h=spoolLayer.height;const tw=Math.min(w,Math.round(width*dpr)),th=Math.round(tw*2/3)
- while(w/2>=tw){const half=document.createElement('canvas');half.width=w/=2;half.height=h/=2;const x=half.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(source,0,0,w,h);source=half}
- spoolCanvas.width=tw;spoolCanvas.height=th
- let c=spoolCanvas.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
- c.drawImage(source,0,0,tw,th);c.scale(tw/1152,tw/1152);c.lineCap=c.lineJoin='round'
+ const tw=Math.min(spoolLayer.width,Math.round(width*dpr)),th=Math.round(tw*2/3),layer=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const x=e.getContext('2d');x.imageSmoothingQuality='high';return [e,x]}
+ const shrink=(source,w,h,tw,th)=>{while(w/2>=tw){const [half,x]=layer(w/=2,h/=2);x.drawImage(source,0,0,w,h);source=half}const [e,x]=layer(tw,th);x.drawImage(source,0,0,tw,th);return e}
+ const body=shrink(spoolLayer,spoolLayer.width,spoolLayer.height,tw,th)
+ const sign=shrink(spoolSign,spoolSign.width,spoolSign.height,Math.max(1,Math.round(240*tw/1152)),Math.max(1,Math.round(86*tw/1152)))
  // Soft shadow of the loose end, only where it passes over the spool.
- c.globalCompositeOperation='source-atop'
+ const [shade,s]=layer(tw,th);s.scale(tw/1152,tw/1152);spoolOutline(s);s.globalCompositeOperation='source-in'
+ const [veil,c]=layer(tw,th);c.scale(tw/1152,tw/1152);c.lineCap=c.lineJoin='round'
  const near=p.filter(q=>q.x>360).map(q=>({...q,x:q.x+5+13*q.lift,y:q.y+3+10*q.lift})),rise=near[Math.min(6,near.length-1)]
  const dusk=c.createLinearGradient(0,near[0].y,0,rise.y);dusk.addColorStop(0,'rgba(12,15,26,0)');dusk.addColorStop(1,'rgba(12,15,26,.085)');c.strokeStyle=dusk
  for(const s of [.8,1.3,1.8,2.4,3.1]){c.lineWidth=thick*s;spoolLine(c,near,0);c.stroke()}
- c.globalCompositeOperation='destination-over';spoolShadow(c)
+ s.drawImage(veil,0,0,1152,768)
  // Loose end on its own layer: it may leave the picture but never catches a click.
- const pad=thick*2,left=Math.min(endX,...p.map(q=>q.x))-pad,right=Math.max(...p.map(q=>q.x))+pad,top=Math.min(...p.map(q=>q.y))-pad,bottom=Math.max(...p.map(q=>q.y))+pad
+ const pad=thick*2,left=Math.min(endX,...p.map(q=>q.x))-pad,right=Math.max(...p.map(q=>q.x))+pad,top=Math.min(...p.map(q=>q.y))-pad-SPOOL_WAVE,bottom=Math.max(...p.map(q=>q.y))+pad+SPOOL_WAVE
  spoolStrand.style.cssText='left:'+left*k+'px;top:'+top*k+'px;width:'+(right-left)*k+'px;height:'+(bottom-top)*k+'px'
  spoolStrand.width=Math.ceil((right-left)*k*dpr);spoolStrand.height=Math.ceil((bottom-top)*k*dpr)
- c=spoolStrand.getContext('2d');c.scale(k*dpr,k*dpr);c.translate(-left,-top);c.lineCap=c.lineJoin='round'
- const rgb=spoolRGB(),tone=(l,s)=>'rgb('+rgb.map(v=>spoolTone(v*l+s)).join()+')'
- for(const [size,shift,l,s] of [[1,0,.26,.006],[.8,.07,.5,.012],[.58,.13,.8,.03],[.34,.18,1,.09],[.15,.21,1,.36]]){c.lineWidth=thick*size;c.strokeStyle=tone(l,s);spoolLine(c,p,thick*shift);c.stroke()}
- const fade=Math.min((285-endX)*.6,400/k),erase=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<=8;i++){const t=i/8;g.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}c.fillStyle=g;c.fillRect(left,top,right-left,bottom-top)}
- c.globalCompositeOperation='destination-out'
- erase(endX,0,endX+Math.max(fade,40),0);erase(0,p[0].y,0,p[0].y+110)
+ spoolCanvas.width=tw;spoolCanvas.height=th
+ // Way along the loose end, for the travelling wave
+ let way=0;for(let i=0;i<p.length;i++){if(i)way+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);p[i].way=way}
+ for(const q of p){const u=q.way/way;q.sway=q.x<430?spoolFade(u,.12,.5)*(1-spoolFade(u,.72,1)):0}
+ spoolStill={body,sign,shade,p,thick,k,dpr,endX,left,right,top,bottom,rgb:spoolRGB()}
+ spoolFrame()
 }
+const SPOOL_WAVE=22
+function spoolFrame(){
+ const {body,shade,p,thick,k,dpr,endX,left,right,top,bottom,rgb}=spoolStill,{angle,way,power}=spoolTurn
+ let c=spoolCanvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolCanvas.width,spoolCanvas.height)
+ c.drawImage(body,0,0);const f=spoolCanvas.width/1152;c.scale(f,f);spoolTurning(c,angle)
+ c.setTransform(1,0,0,1,0,0);c.drawImage(shade,0,0);c.scale(f,f);c.globalCompositeOperation='destination-over';spoolShadow(c)
+ const line=power?spoolNormals(p.map(q=>({x:q.x,y:q.y+SPOOL_WAVE*power*q.sway*Math.sin((q.way-way*2.2)*2*Math.PI/760)}))):p
+ c=spoolStrand.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,spoolStrand.width,spoolStrand.height)
+ c.scale(k*dpr,k*dpr);c.translate(-left,-top);c.lineCap=c.lineJoin='round'
+ const tone=(l,s)=>'rgb('+rgb.map(v=>spoolTone(v*l+s)).join()+')'
+ for(const [size,shift,l,s] of [[1,0,.26,.006],[.8,.07,.5,.012],[.58,.13,.8,.03],[.34,.18,1,.09],[.15,.21,1,.36]]){c.lineWidth=thick*size;c.strokeStyle=tone(l,s);spoolLine(c,line,thick*shift);c.stroke()}
+ // Faint gleams travel with the filament while it is drawn off.
+ if(power){c.strokeStyle='#fff';c.lineWidth=thick*.26;for(const [dash,a] of [[84,.13],[34,.15]]){c.globalAlpha=a*power;c.setLineDash([dash,380-dash]);c.lineDashOffset=-(way+(84-dash)/2);spoolLine(c,line,thick*.2);c.stroke()}c.setLineDash([]);c.globalAlpha=1}
+ const fade=Math.min((285-endX)*.6,400/k),erase=(x0,y0,x1,y1,x,y,w,h)=>{const g=c.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<=8;i++){const t=i/8;g.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}c.fillStyle=g;c.fillRect(x,y,w,h)}
+ c.globalCompositeOperation='destination-out'
+ const soft=endX+Math.max(fade,40);erase(endX,0,soft,0,left,top,soft-left,bottom-top)
+ const start=p[0].x-150;erase(0,p[0].y,0,p[0].y+110,start,top,right-start,p[0].y+110-top)
+}
+// The spool turns calmly while a shown printer prints: one turn in 40 seconds, endless and never empty.
+// Afterwards it rolls on until the lettering is upright again. Reduced motion keeps it still.
+const spoolTurn={angle:0,way:0,power:0,last:0,frame:0,wait:40,seen:true},spoolCalm=matchMedia('(prefers-reduced-motion:reduce)'),SPOOL_SPEED=2*Math.PI/40
+function spoolPrinting(){const v=$('filter').value;return !spoolCalm.matches&&(state?.devices||[]).some(d=>d.Online&&d.Printing&&(!v||d.SN===v))}
+function spoolMove(){if(!spoolTurn.frame&&spoolStill&&(spoolTurn.angle||spoolTurn.power||spoolPrinting())){spoolTurn.last=0;spoolTurn.frame=requestAnimationFrame(spoolStep)}}
+function spoolStep(now){
+ const t=spoolTurn;t.frame=0
+ if(spoolCalm.matches){t.angle=t.power=t.way=0;spoolFrame();return}
+ if(document.hidden||!t.seen||!spoolCanvas.offsetWidth)return
+ const since=now-t.last
+ if(t.last&&since<t.wait){t.frame=requestAnimationFrame(spoolStep);return}
+ // Slow devices get fewer pictures instead of a busy page.
+ if(t.last)t.wait=since>t.wait*1.9?Math.min(120,t.wait*1.3):Math.max(40,t.wait*.98)
+ const dt=t.last?Math.min(.25,since/1000):0,on=spoolPrinting(),rest=2*Math.PI-t.angle;t.last=now
+ const goal=on?1:t.angle?Math.max(.04,Math.min(1,rest/.35)):0
+ t.power+=(goal-t.power)*(1-Math.exp(-dt/1.1))
+ const step=SPOOL_SPEED*t.power*dt;t.way+=step*318
+ if(!on&&(t.angle===0||step>=rest||rest<.004)){t.angle=0;if(t.power<.01)t.power=0}else t.angle=(t.angle+step)%(2*Math.PI)
+ if(!$('modal').open)spoolFrame()
+ if(on||t.angle||t.power)t.frame=requestAnimationFrame(spoolStep)
+}
+if(window.IntersectionObserver)new IntersectionObserver(e=>{spoolTurn.seen=e[e.length-1].isIntersecting;spoolMove()}).observe(spoolCanvas.parentNode)
+document.addEventListener('visibilitychange',spoolMove);spoolCalm.addEventListener?.('change',spoolMove)
 spoolPhoto.onload=renderSpoolColor
 if(window.ResizeObserver){const o=new ResizeObserver(()=>drawSpool());o.observe(spoolCanvas.parentNode);o.observe($('length'))}else window.addEventListener('resize',drawSpool)
 spoolPhoto.src=getComputedStyle(document.documentElement).getPropertyValue('--spoolSource').match(/data:image\/jpeg;base64,[a-zA-Z0-9+/=]+/)?.[0]||''
 function spoolUpdate(jobs,ds){
- requestAnimationFrame(drawSpool)
+ requestAnimationFrame(()=>{drawSpool();spoolMove()})
  spoolFavorite=favoriteFilament(jobs)
  const color=spoolFavorite?.color||''
  if(color!==spoolColor){spoolColor=color;renderSpoolColor()}
