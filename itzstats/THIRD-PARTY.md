@@ -2,7 +2,7 @@
 
 Die zugehörigen Lizenztexte befinden sich in LICENSES.txt. Die unmodifizierten Quellen der eingebundenen Komponenten sind unter folgenden URLs in den angegebenen Versionen erhältlich.
 
-- Go 1.23.6: https://github.com/golang/go/tree/go1.23.6
+- Go 1.26.12: https://github.com/golang/go/tree/go1.26.12
 - Eclipse Paho MQTT Go v1.4.3: https://github.com/eclipse/paho.mqtt.golang/tree/v1.4.3
 - Gorilla WebSocket v1.5.0: https://github.com/gorilla/websocket/tree/v1.5.0
 - HashiCorp errwrap v1.0.0: https://github.com/hashicorp/errwrap/tree/v1.0.0

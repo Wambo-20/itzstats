@@ -1,6 +1,6 @@
 # itzStats Versionshistorie
 
-## 0.7.0 (in Vorbereitung)
+## 0.7.0
 
 - Alle Plattformen werden aus einem gemeinsamen Core gebaut und tragen ab jetzt dieselbe Versionsnummer: Windows, macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub.
 - Vorhandene Statistiken, Einstellungen, Pin-IDs und Druckerverbindungen bleiben erhalten. Vorhandene Installationen finden das Update über den bisherigen Weg.
