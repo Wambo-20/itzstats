@@ -215,7 +215,7 @@ func connect(d Device, code string, cb mqtt.MessageHandler) (mqtt.Client, string
 		c.Disconnect(0)
 		return nil, "", fmt.Errorf("Status nicht verfügbar")
 	}
-	c.Publish("device/"+d.SN+"/request", 0, false, `{"pushing":{"sequence_id":"1","command":"pushall"}}`)
+	requestFullStatus(c, d.SN)
 	return c, d.Pin, nil
 }
 func (w *Watch) record(b []byte, code string) {
@@ -433,6 +433,7 @@ func start(d Device, code string) {
 		w.s.Files = "FTPS verbunden · 3MF noch offen"
 	}
 	fleet[d.SN] = w
+	tick := statusTick
 	go func() {
 		for {
 			select {
@@ -446,6 +447,8 @@ func start(d Device, code string) {
 			c, _, e := connect(d, code, func(_ mqtt.Client, m mqtt.Message) { w.record(m.Payload(), code) })
 			if e == nil {
 				mu.Lock()
+				connected := now()
+				fullAt := connected
 				if w.seen == 0 {
 					w.s.Link = "Warte auf Status"
 				}
@@ -455,14 +458,24 @@ func start(d Device, code string) {
 					case <-w.stop:
 						c.Disconnect(100)
 						return
-					case <-time.After(5 * time.Second):
+					case <-time.After(tick):
 					}
 					mu.Lock()
 					if now()-w.seen > 120 {
 						w.s.Online = false
 						w.s.Link = "Warte auf Status"
 					}
+					action := silenceAction(active(w.job.State), now()-max(w.seen, connected), now()-fullAt)
+					if action != "" {
+						fullAt = now()
+					}
 					mu.Unlock()
+					if action == "reconnect" {
+						break
+					}
+					if action == "request" {
+						requestFullStatus(c, d.SN)
+					}
 				}
 				c.Disconnect(0)
 			}
