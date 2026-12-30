@@ -25,6 +25,10 @@ Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats 
 
 Nur mit zusätzlicher Freigabe (ab Version 0.7.0, standardmäßig aus): Hersteller und Filamentprofile. Selbst vergebene Profilnamen können persönliche Angaben enthalten.
 
+Nur mit zusätzlicher Freigabe (ab Version 0.7.5, standardmäßig aus): **laufende Drucke stempeln lassen.** itzStats meldet dann beim Druckbeginn und alle fünf Minuten, dass gerade gedruckt wird. Übertragen werden nur die verfremdeten Kennungen von Auftrag und Drucker. Der Server hält mit seiner eigenen Uhr fest, wann er davon erfahren hat. Damit erfährt er, wann bei dir gedruckt wird. Du kannst das jederzeit wieder ausschalten.
+
+Mit jeder Übertragung wird außerdem die Versionsnummer von itzStats gesendet (ab Version 0.7.5), damit der Server sehr alte Versionen erkennen kann.
+
 Nicht übertragen werden Druckerzugänge, Seriennummern im Klartext, IP-Adressen der Drucker, Auftrags- und Dateinamen im Klartext, Druckdateien und Kamerabilder. Wie bei jeder Internetverbindung sieht der Server die IP-Adresse deines Anschlusses.
 
 Du kannst die Synchronisierung jederzeit unter Einstellungen → itzStats Online stoppen. **Bereits übertragene Daten bleiben dabei online gespeichert.** Den Hub-Schlüssel kannst du in itzStats Online unter Hubs widerrufen.

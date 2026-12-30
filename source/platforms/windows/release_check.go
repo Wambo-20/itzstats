@@ -13,6 +13,9 @@ import (
 )
 
 const desktopVersion = "0.0.0"
+
+func init() { onlineVersion = desktopVersion }
+
 const releaseManifest = "https://raw.githubusercontent.com/Wambo-20/itzstats/main/updates/windows.json"
 const releaseDownloads = "https://github.com/Wambo-20/itzstats#downloads"
 

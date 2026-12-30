@@ -22,11 +22,21 @@ import (
 // Only the actual collecting process uploads. This is disabled until the owner
 // explicitly supplies a scoped Online hub key. No credentials in the UI response.
 const onlineEndpoint = "https://app.itzstats.de/v1/sync"
+const onlineLiveEndpoint = "https://app.itzstats.de/v1/live"
 const onlineBucket = "onlineSync"
 const onlineSentBucket = "onlineSyncSent"
 
 var onlineKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{30,128}$`)
 var onlineMu sync.Mutex
+
+// Set by each platform. The server may refuse outdated versions; this is no proof of origin.
+var onlineVersion string
+
+// Running prints are reported right after the start and then at this interval.
+const onlineLiveEvery = 5 * time.Minute
+
+var onlineLiveSent = map[string]time.Time{}
+var onlineLivePause time.Time
 var onlineLast int64
 var onlineMessage = "Noch keine Übertragung."
 var onlineClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -34,6 +44,7 @@ var onlineClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*
 type onlineSettings struct {
 	Cipher        string
 	ShareProfiles bool
+	ShareLive     bool
 }
 type onlinePart struct {
 	Type    string   `json:"type"`
@@ -214,11 +225,15 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("X-ItzStats-Version", onlineVersion)
 	response, e := onlineClient.Do(req)
 	if e != nil {
 		return fmt.Errorf("Online-Server nicht erreichbar. Lokale Erfassung läuft weiter.")
 	}
 	defer response.Body.Close()
+	if response.StatusCode == http.StatusUpgradeRequired {
+		return errOnlineOutdated
+	}
 	if response.StatusCode != 200 {
 		return fmt.Errorf("Online-Server meldet HTTP %d. Lokale Erfassung läuft weiter.", response.StatusCode)
 	}
@@ -235,6 +250,81 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	}
 	return nil
 }
+
+var errOnlineOutdated = fmt.Errorf("Diese itzStats-Version ist für itzStats Online zu alt. Bitte itzStats aktualisieren. Lokale Erfassung läuft weiter, danach wird alles nachgereicht.")
+
+type onlineLivePrint struct {
+	JobID     string `json:"job_id"`
+	PrinterID string `json:"printer_id"`
+}
+
+// onlineRunning lists prints that are running right now and due for a sign of life.
+// Only the pseudonymous identifiers leave the device. The server uses its own clock.
+func onlineRunning(jobs []Job, key string, sent map[string]time.Time, t time.Time) []onlineLivePrint {
+	out := []onlineLivePrint{}
+	running := map[string]bool{}
+	for _, j := range jobs {
+		if !active(j.State) || j.ID == "" || j.SN == "" || j.Start <= 0 || j.Last < t.Unix()-600 {
+			continue
+		}
+		id := onlineUUID(key, "job", j.SN+"\x00"+j.ID)
+		running[id] = true
+		if last, ok := sent[id]; ok && t.Sub(last) < onlineLiveEvery-5*time.Second {
+			continue
+		}
+		if len(out) < 200 {
+			out = append(out, onlineLivePrint{id, onlineUUID(key, "printer", j.SN)})
+		}
+	}
+	for id := range sent {
+		if !running[id] {
+			delete(sent, id)
+		}
+	}
+	return out
+}
+
+func onlineSendLive(ctx context.Context, key string, prints []onlineLivePrint) (int, error) {
+	data, e := json.Marshal(map[string]any{"prints": prints})
+	if e != nil {
+		return 0, e
+	}
+	req, e := http.NewRequestWithContext(ctx, "POST", onlineLiveEndpoint, bytes.NewReader(data))
+	if e != nil {
+		return 0, e
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("X-ItzStats-Version", onlineVersion)
+	response, e := onlineClient.Do(req)
+	if e != nil {
+		return 0, e
+	}
+	defer response.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 8192))
+	return response.StatusCode, nil
+}
+
+// A failed report never holds up the regular synchronisation; it is tried again in the next round.
+func onlineLive(ctx context.Context, key string, jobs []Job, t time.Time) {
+	prints := onlineRunning(jobs, key, onlineLiveSent, t)
+	if len(prints) == 0 || t.Before(onlineLivePause) {
+		return
+	}
+	code, e := onlineSendLive(ctx, key, prints)
+	switch {
+	case e != nil:
+	case code == 200:
+		for _, p := range prints {
+			onlineLiveSent[p.JobID] = t
+		}
+	case code == 404 || code == 405:
+		// The server does not offer this yet.
+		onlineLivePause = t.Add(time.Hour)
+	default:
+		onlineLivePause = t.Add(time.Minute)
+	}
+}
 func onlineRequest(op string, d Device) (any, error) {
 	onlineMu.Lock()
 	defer onlineMu.Unlock()
@@ -243,7 +333,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		return nil, e
 	}
 	status := func() map[string]any {
-		return map[string]any{"enabled": cfg.Cipher != "", "last": onlineLast, "message": onlineMessage, "shareProfiles": cfg.ShareProfiles}
+		return map[string]any{"enabled": cfg.Cipher != "", "last": onlineLast, "message": onlineMessage, "shareProfiles": cfg.ShareProfiles, "shareLive": cfg.ShareLive}
 	}
 	switch op {
 	case "onlineStatus":
@@ -279,6 +369,15 @@ func onlineRequest(op string, d Device) (any, error) {
 			return nil, e
 		}
 		return status(), nil
+	case "onlineLive":
+		if cfg.Cipher == "" {
+			return nil, fmt.Errorf("Zuerst Online koppeln.")
+		}
+		cfg.ShareLive = d.Secret == "yes"
+		if e = save(onlineBucket, "settings", cfg); e != nil {
+			return nil, e
+		}
+		return status(), nil
 	case "onlineDisable":
 		if e = save(onlineBucket, "settings", nil); e != nil {
 			return nil, e
@@ -302,6 +401,10 @@ func onlineCycle(ctx context.Context) {
 		onlineMessage = "Online-Schlüssel nicht lesbar."
 		return
 	}
+	jobs := withPersonalMarks(rows[Job]("jobs"))
+	if cfg.ShareLive {
+		onlineLive(ctx, key, jobs, time.Now())
+	}
 	// Local data stays untouched; only final records are exported.
 	// Keep excluded final records as well so late plausibility decisions can be recalculated server-side.
 	shareProfiles := false
@@ -311,7 +414,6 @@ func onlineCycle(ctx context.Context) {
 			return
 		}
 	}
-	jobs := withPersonalMarks(rows[Job]("jobs"))
 	now := time.Now()
 	batch := []onlineJob{}
 	hashes := map[string]string{}
