@@ -261,7 +261,7 @@ Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch u
 
 ## Medaillen teilen (ab 0.5.2)
 
-Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine freigeschaltete Medaille öffnen und „Story teilen“ auswählen. Die Vorschau zeigt einen von vier zufälligen Sprüchen; „Anderen Spruch anzeigen“ wechselt die Variante. Als PNG im Format 1080 × 1920 speichern. Die Bilder enthalten keine Druckernamen oder Zugangsdaten und werden nicht automatisch veröffentlicht.
+Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine freigeschaltete Medaille öffnen und „Story teilen“ auswählen. Die Vorschau zeigt einen von vier zufälligen Sprüchen; „Anderen Spruch anzeigen“ wechselt die Variante. Unter dem Bild stehen zehn Farbverläufe zur Wahl, der erste passt sich der Farbe der Medaille an. itzStats merkt sich die Auswahl. Als PNG im Format 1080 × 1920 speichern. Die Bilder enthalten keine Druckernamen oder Zugangsdaten und werden nicht automatisch veröffentlicht.
 
 ## Downloads
 

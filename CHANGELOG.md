@@ -1,5 +1,10 @@
 # itzStats Versionshistorie
 
+## Nächstes Update
+
+- Medaillen teilen: Das Story-Bild ist neu gestaltet, mit zehn Farbverläufen zur Auswahl. Der erste passt sich der Farbe der Medaille an, itzStats merkt sich die Auswahl.
+- Das Logo im Story-Bild ist einfarbig und auf jedem Hintergrund gut zu sehen. Alles sitzt mittig und in dem Bereich, den Instagram nicht mit eigenen Knöpfen verdeckt.
+
 ## 0.7.4
 
 **Sicherheitsupdate: Bitte alle Geräte aktualisieren, vor allem NAS, Raspberry Pi Hub und Android.**
