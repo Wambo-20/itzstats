@@ -126,12 +126,12 @@ func TestOnlineLiveAndOutdated(t *testing.T) {
 		onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = oldClient, oldSent, oldPause, oldVersion
 	}()
 	reply := &onlineReply{code: 200}
-	onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = &http.Client{Transport: reply}, map[string]onlineBeat{}, time.Time{}, "0.7.5"
+	onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = &http.Client{Transport: reply}, map[string]onlineBeat{}, time.Time{}, "0.8.0"
 	key, at := strings.Repeat("x", 43), time.Unix(1700000000, 0)
 	jobs := []Job{{ID: "a", SN: "p", State: "RUNNING", Start: at.Unix() - 60, Last: at.Unix()}}
 	onlineLive(context.Background(), key, jobs, at)
 	onlineLive(context.Background(), key, jobs, at.Add(time.Minute))
-	if len(reply.seen) != 1 || reply.seen[0].URL.String() != onlineLiveEndpoint || reply.seen[0].Header.Get("X-ItzStats-Version") != "0.7.5" {
+	if len(reply.seen) != 1 || reply.seen[0].URL.String() != onlineLiveEndpoint || reply.seen[0].Header.Get("X-ItzStats-Version") != "0.8.0" {
 		t.Fatal("start must be reported exactly once", len(reply.seen))
 	}
 	// A server without this function is asked again only after an hour.

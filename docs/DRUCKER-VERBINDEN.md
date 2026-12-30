@@ -115,7 +115,7 @@ Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch u
 | Windows kann Drucker nicht verwalten | Im Servermodus den Drucker auf Home Assistant oder NAS verwalten. |
 | Drucke fehlen nach Standby | Die Windows-App kann im echten Standby oder bei ausgeschaltetem PC nicht live erfassen. Für 24/7 den Serverbetrieb nutzen. |
 
-Wenn du weiterhin Probleme hast, [melde dich auf GitHub](https://github.com/Wambo-20/itzstats/issues). Nenne Druckermodell, Firmware, itzStats-Version, Betriebsart (Windows lokal, NAS oder Home Assistant) und die genaue Fehlermeldung. Screenshots bitte ohne IP, Seriennummer, Zugangscode, API-Schlüssel oder Verbindungsschlüssel.
+Wenn du weiterhin Probleme hast, nutze ab Version 0.8.0 **Einstellungen → Problem melden**: itzStats legt die nötigen Angaben selbst dazu. Oder [melde dich auf GitHub](https://github.com/Wambo-20/itzstats/issues). Nenne Druckermodell, Firmware, itzStats-Version, Betriebsart (Windows lokal, NAS oder Home Assistant) und die genaue Fehlermeldung. Screenshots bitte ohne IP, Seriennummer, Zugangscode, API-Schlüssel oder Verbindungsschlüssel.
 
 ## Weitere Informationen
 

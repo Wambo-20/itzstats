@@ -1,15 +1,32 @@
 # itzStats Versionshistorie
 
-## Nächstes Update
+## 0.8.0
 
-- Medaillen teilen: Das Story-Bild ist neu gestaltet, mit zehn Farbverläufen zur Auswahl. Der erste passt sich der Farbe der Medaille an, itzStats merkt sich die Auswahl.
-- Das Logo im Story-Bild ist einfarbig und auf jedem Hintergrund gut zu sehen. Alles sitzt mittig und in dem Bereich, den Instagram nicht mit eigenen Knöpfen verdeckt.
-- Medaillen teilen: Dein Name steht jetzt groß auf dem Bild, itzStats etwas kleiner darunter.
+**Medaillen und Jahresrückblick**
+
 - **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen, mit Druckzeit, Filament, stärkstem Monat, Drucktagen, Farben, Medaillen und einer Zusammenfassung auf einem Bild. Einzeln oder alle auf einmal speichern, bunt gemischt oder in einem Farbverlauf deiner Wahl.
-- **NAS und Hub:** Die Passwortsperre ist strenger. Nach drei verschiedenen falschen Passwörtern ist die Anmeldung von diesem Gerät eine Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde. Die Seite zeigt, wie lange es noch dauert. Andere Geräte und die Aufzeichnung der Drucke sind nicht betroffen.
+- Medaillen teilen: Das Story-Bild ist neu gestaltet, mit zehn Farbverläufen zur Auswahl. Der erste passt sich der Farbe der Medaille an, itzStats merkt sich die Auswahl.
+- Medaillen teilen: Dein Name steht jetzt groß auf dem Bild, itzStats etwas kleiner darunter.
+- Das Logo im Story-Bild ist einfarbig und auf jedem Hintergrund gut zu sehen. Alles sitzt mittig und in dem Bereich, den Instagram nicht mit eigenen Knöpfen verdeckt.
+
+**Home Assistant**
+
+- itzStats lässt sich jetzt von allen Benutzern deines Home Assistant öffnen. Administratoren verwalten alles wie bisher, alle anderen können nur ansehen. IP-Adressen und Seriennummern sehen sie nicht.
+- Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig. Ist er älter, können vorübergehend alle nur ansehen, auch Administratoren. Die Aufzeichnung der Drucke läuft dabei weiter. Bitte vor dem Update nachsehen: in Home Assistant unter Einstellungen → Info.
+
+**itzStats Online (optional)**
+
+- Fertige Drucke kommen wenige Sekunden nach dem Ende an. Gibt es nichts Neues, meldet sich itzStats nur noch etwa alle fünf Minuten statt alle 30 Sekunden.
+- Drucke mit unklarem Ende oder Lücke werden jetzt auch übertragen. Sie zählen zu Hause schon immer bei Anzahl und Druckzeit, online fehlten sie.
+- Neu und ausgeschaltet, bis du es einschaltest: „Laufende Drucke live melden“. Dann zählt die Druckzeit online schon während des Drucks mit. Was dabei übertragen wird, steht in der Datenschutzerklärung.
+- Mit jeder Übertragung wird die Versionsnummer von itzStats gesendet.
+
+**Drucker, Sicherheit und Hilfe**
+
 - Creality: Die Verbindung bleibt bestehen, auch wenn der Drucker gerade nichts zu tun hat. Vorher konnte itzStats im Leerlauf immer wieder kurz „offline“ anzeigen. Kurze Unterbrechungen werden still überbrückt.
 - Creality: Weil der Drucker kein Gewicht meldet, zeigen Verbrauchsdiagramm, Druckverlauf und Details jetzt Meter statt leerer Werte.
 - Moonraker / Klipper (Mainsail, Fluidd): Die Druckzeit läuft jetzt schon während des Drucks mit und nicht erst nach dem Ende.
+- **NAS und Hub:** Die Passwortsperre ist strenger. Nach drei verschiedenen falschen Passwörtern ist die Anmeldung von diesem Gerät eine Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde. Die Seite zeigt, wie lange es noch dauert. Andere Geräte und die Aufzeichnung der Drucke sind nicht betroffen.
 - Neu unter Einstellungen: „Problem melden“. itzStats stellt Druckermodell, Version, Plattform und Verbindungsstatus zusammen, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren.
 
 ## 0.7.4

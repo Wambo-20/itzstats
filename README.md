@@ -106,7 +106,17 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
-- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.8.0
+
+- **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen und Teilen, mit Druckzeit, Filament, stärkstem Monat, Farben, Medaillen und einer Zusammenfassung.
+- **Medaillen teilen:** neu gestaltetes Story-Bild mit zehn Farbverläufen zur Auswahl und deinem Namen groß im Bild.
+- **Home Assistant für alle Benutzer:** Wer kein Administrator ist, kann itzStats jetzt öffnen, aber nur ansehen. Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig, siehe [Dokumentation](itzstats/DOCS.md#zugriff-für-andere-benutzer).
+- **itzStats Online (optional):** Fertige Drucke kommen wenige Sekunden nach dem Ende an, auch solche mit unklarem Ende. Auf Wunsch zählen laufende Drucke live mit; das ist ausgeschaltet, bis du es einschaltest.
+- **Problem melden:** neu unter Einstellungen, mit allen nötigen Angaben und ohne Zugangsdaten.
+- **Creality und Klipper:** stabilere Verbindung im Leerlauf, Verbrauch in Metern, Druckzeit schon während des Drucks.
+- **NAS und Hub:** Die Sperre nach falschen Passwörtern wird mit jedem Fehlversuch länger.
 
 ## Neu in 0.7.4
 
