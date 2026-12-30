@@ -623,7 +623,7 @@ function buildJobDiagnostic(j,d,platform,version,clientVersion,lastAttempt){
  };
 }
 // Plain text for a forum or chat. It never contains names, files, addresses or codes.
-function buildProblemReport({problem='',model='',device=null,job=null,devices=[],system='',labels={}}){
+function buildProblemReport({problem='',model='',device=null,job=null,devices=[],system='',labels={},online=null,now=Date.now()/1000}){
  const d=device||{},clean=(v,n)=>devices.concat(d).reduce((t,x)=>diagnosticText(t,x,n),String(v??'')).replace(/\s+/g,' ').trim();
  const lines=['itzStats Problembericht','Problem: '+(clean(problem,1500)||'(bitte beschreiben)')];
  if(device){
@@ -633,6 +633,8 @@ function buildProblemReport({problem='',model='',device=null,job=null,devices=[]
   if(d.Files)lines.push('Druckdateien: '+clean(d.Files,300));
   if(job)lines.push('Letzter Druck: '+(labels[job.State]||clean(job.State,30)||'unbekannt')+(job.Progress>0&&job.State!=='FINISH'?' bei '+Math.round(job.Progress)+' %':'')+' · Druckzeit '+Math.round((job.Seconds||0)/60)+' min'+(job.Partial?' · unvollständig erfasst':''));
  }
+ const ago=t=>{const m=Math.max(0,Math.round((now-t)/60));return m<120?'vor '+m+' min':m<2880?'vor '+Math.round(m/60)+' h':'vor '+Math.round(m/1440)+' Tagen'};
+ if(online?.enabled)lines.push('itzStats Online: '+(online.last>0?'letzter Abgleich '+ago(online.last):'noch kein Abgleich')+(online.late?' · überfällig':'')+(online.error?' · letzter Fehler'+(online.errorAt>0?' '+ago(online.errorAt):'')+': '+clean(online.error,200):''));
  lines.push('itzStats: '+clean(system,160),'Eingerichtete Drucker: '+devices.length);
  return lines.join('\n');
 }
@@ -672,7 +674,8 @@ async function problemView(){
  modal('Problem melden','<p>Beschreibe kurz, was nicht klappt. itzStats legt Modell, Version und Verbindungsstatus dazu.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Kontakt für Rückfragen (freiwillig)<input id="problemContact" maxlength="120" placeholder="zum Beispiel dein Name in der Community"></label><label>Das wird gesendet<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Gesendet wird erst, wenn du auf „Senden“ tippst, verschlüsselt an itzStats Online. Ein Konto brauchst du nicht. Ist itzStats Online verbunden, steht dein Konto dabei.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemSend">Senden</button><button class="wide" id="problemCopy">Text kopieren</button>',settings);
  const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
  const device=()=>select&&select.value!==''?ds[+select.value]:null;
- const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status})};
+ const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status,online})};
+ let online=null;
  const typed=()=>{note.textContent='';update()};
  let models={};
  const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
@@ -697,6 +700,7 @@ async function problemView(){
   if(!complete())return;
   note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
  };
+ rpc('onlineStatus').then(x=>{online=x;if(report.isConnected)update()}).catch(()=>{});
  // Bambu printers name their own model; an older server simply leaves it empty.
  try{models=(await rpc('maintenanceState')).Models||{};if(model?.isConnected&&!model.value)choose()}catch(_){}
 }
