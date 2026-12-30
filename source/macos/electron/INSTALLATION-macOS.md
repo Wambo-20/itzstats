@@ -42,3 +42,5 @@ Wenn die Prüfsumme stimmt und die App in **Programme** liegt, kopiere den ganze
 Bricht der Block mit einem Fehler ab, teile die letzten Zeilen im [itzStats-Repository](https://github.com/Wambo-20/itzstats/issues). Wenn itzStats startet, kannst du die App künftig direkt aus **Programme** öffnen oder im Dock behalten. Nach einem Austausch der App kann die Freigabe für die neue Kopie erneut nötig sein.
 
 Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröffentlichte Version und lädt das passende, SHA256-geprüfte ZIP. Die App nach laufenden Drucken beenden und die vorhandene App in Programme durch die neue ersetzen. Die lokale Statistik liegt separat im Benutzerordner.
+
+Zeigt der Mac danach noch das alte Spulensymbol, zieh itzStats aus dem Dock, starte den Mac neu und zieh die App aus **Programme** wieder ins Dock. macOS merkt sich App-Symbole manchmal über ein Update hinaus.

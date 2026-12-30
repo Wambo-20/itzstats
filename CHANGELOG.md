@@ -1,5 +1,9 @@
 # itzStats Versionshistorie
 
+## 0.7.2 (in Vorbereitung)
+
+- macOS: Nach einem Update soll das aktuelle itzStats-Logo als App-Symbol erscheinen und nicht mehr das alte Spulensymbol aus dem Zwischenspeicher des Macs.
+
 ## 0.7.1
 
 - Buddy bewegt sich: Er blinzelt, schaut dem Mauszeiger nach, reagiert auf Antippen und zeigt, ob gerade gedruckt wird, ein Druck fertig oder fehlgeschlagen ist, eine Medaille dazukam oder die Druckserie wackelt. „Bewegung reduzieren“ im Betriebssystem wird beachtet.
