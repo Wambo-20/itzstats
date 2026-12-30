@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -170,4 +173,58 @@ type onlineBody string
 
 func (b onlineBody) RoundTrip(q *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(b))), Header: http.Header{}, Request: q}, nil
+}
+
+// A connection that dies silently must not take the following attempts down with it.
+func TestOnlineSurvivesSilentConnection(t *testing.T) {
+	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "ok") }))
+	s.EnableHTTP2 = true
+	s.StartTLS()
+	defer s.Close()
+	defer s.CloseClientConnections()
+	l, e := net.Listen("tcp", "127.0.0.1:0")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer l.Close()
+	var epoch atomic.Int64
+	go func() {
+		for {
+			a, e := l.Accept()
+			if e != nil {
+				return
+			}
+			b, e := net.Dial("tcp", s.Listener.Addr().String())
+			if e != nil {
+				return
+			}
+			mine := epoch.Load()
+			pipe := func(from, to net.Conn) {
+				buf := make([]byte, 32768)
+				for {
+					n, e := from.Read(buf)
+					if e != nil {
+						to.Close()
+						return
+					}
+					if epoch.Load() == mine {
+						to.Write(buf[:n])
+					}
+				}
+			}
+			go pipe(a, b)
+			go pipe(b, a)
+		}
+	}()
+	transport := onlineTransport()
+	transport.TLSClientConfig = s.Client().Transport.(*http.Transport).TLSClientConfig.Clone()
+	c := &http.Client{Transport: transport, Timeout: 2 * time.Second}
+	for i := 0; i < 3; i++ {
+		r, e := c.Get("https://" + l.Addr().String())
+		if e != nil {
+			t.Fatal(i, e)
+		}
+		r.Body.Close()
+		epoch.Add(1)
+	}
 }

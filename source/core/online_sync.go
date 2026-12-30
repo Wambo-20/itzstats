@@ -58,7 +58,28 @@ var onlineWake = make(chan struct{}, 1)
 var onlineFull atomic.Bool
 var onlineKnownMu sync.Mutex
 var onlineKnown = map[string]string{}
-var onlineClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+// The last success and the last failure survive a restart, so an interrupted synchronisation stays visible.
+type onlineHistory struct {
+	Last    int64
+	Error   string
+	ErrorAt int64
+}
+
+var onlineFailure onlineHistory
+
+// Regular contact is every five minutes, longer silence is worth a hint.
+const onlineLateAfter = 15 * time.Minute
+
+// Each request opens its own connection. A kept HTTP/2 connection that has silently died in a router
+// is otherwise reused for every retry, and all of them time out although the server is reachable.
+func onlineTransport() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.DisableKeepAlives = true
+	return t
+}
+
+var onlineClient = &http.Client{Transport: onlineTransport(), Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 type onlineSettings struct {
 	Cipher        string
@@ -418,15 +439,43 @@ func onlineLive(ctx context.Context, key string, jobs []Job, t time.Time) {
 		onlineLivePause = t.Add(time.Minute)
 	}
 }
+func onlineLoadHistory() {
+	if onlineLast != 0 || onlineFailure.ErrorAt != 0 || db == nil {
+		return
+	}
+	_ = db.View(func(tx *bolt.Tx) error {
+		if b := tx.Bucket([]byte(onlineBucket)); b != nil && b.Get([]byte("history")) != nil {
+			_ = json.Unmarshal(b.Get([]byte("history")), &onlineFailure)
+		}
+		return nil
+	})
+	onlineLast = onlineFailure.Last
+}
+func onlineSaveHistory() {
+	onlineFailure.Last = onlineLast
+	_ = save(onlineBucket, "history", onlineFailure)
+}
+func onlineClearHistory() {
+	onlineLast, onlineFailure = 0, onlineHistory{}
+	_ = save(onlineBucket, "history", nil)
+}
 func onlineRequest(op string, d Device) (any, error) {
+	if op == "onlineSync" {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		onlineCycle(ctx, true)
+		op = "onlineStatus"
+	}
 	onlineMu.Lock()
 	defer onlineMu.Unlock()
 	cfg, e := onlineRead()
 	if e != nil {
 		return nil, e
 	}
+	onlineLoadHistory()
 	status := func() map[string]any {
-		return map[string]any{"enabled": cfg.Cipher != "", "last": onlineLast, "message": onlineMessage, "shareProfiles": cfg.ShareProfiles, "shareLive": cfg.ShareLive}
+		late := cfg.Cipher != "" && onlineLast > 0 && time.Since(time.Unix(onlineLast, 0)) > onlineLateAfter
+		return map[string]any{"late": late, "error": onlineFailure.Error, "errorAt": onlineFailure.ErrorAt, "enabled": cfg.Cipher != "", "last": onlineLast, "message": onlineMessage, "shareProfiles": cfg.ShareProfiles, "shareLive": cfg.ShareLive}
 	}
 	switch op {
 	case "onlineStatus":
@@ -451,7 +500,7 @@ func onlineRequest(op string, d Device) (any, error) {
 			return nil, e
 		}
 		onlineMessage = "Kopplung bestätigt. Synchronisation startet automatisch."
-		onlineLast = 0
+		onlineClearHistory()
 		onlineNudge(true)
 		return status(), nil
 	case "onlineProfiles":
@@ -486,7 +535,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		onlineForgetLive(cfg)
 		cfg = onlineSettings{}
 		onlineMessage = "Online-Synchronisation deaktiviert."
-		onlineLast = 0
+		onlineClearHistory()
 		return status(), nil
 	}
 	return nil, fmt.Errorf("Unbekannte Online-Aktion")
@@ -504,6 +553,23 @@ const (
 func onlineCycle(ctx context.Context, full bool) onlineResult {
 	onlineMu.Lock()
 	defer onlineMu.Unlock()
+	onlineLoadHistory()
+	before := onlineLast
+	onlineLast = 0
+	result := onlineRound(ctx, full)
+	success := onlineLast != 0
+	if !success {
+		onlineLast = before
+	}
+	if result == onlineFailed && ctx.Err() != context.Canceled {
+		onlineFailure.Error, onlineFailure.ErrorAt = onlineMessage, time.Now().Unix()
+		onlineSaveHistory()
+	} else if success {
+		onlineSaveHistory()
+	}
+	return result
+}
+func onlineRound(ctx context.Context, full bool) onlineResult {
 	cfg, e := onlineRead()
 	if e != nil || cfg.Cipher == "" || (!full && !cfg.ShareLive) {
 		return onlineDone
