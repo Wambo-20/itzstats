@@ -305,10 +305,10 @@ body:not(.maintenancePage) #buddyLauncher{width:78px!important;height:84px!impor
 html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradient(160deg,#ffffff24,#ffffff00 45%),var(--bubble);box-shadow:inset 0 1px 0 #ffffff59,inset 0 0 14px #ffffff14,0 10px 30px #0006}.speech .buddyCopy small{color:inherit}
 /* Medals: polished enamel. The light follows the mouse and sweeps across once when a medal is earned or opened. */
 .pinPic{position:relative;isolation:isolate;overflow:visible;background-image:var(--pin);background-size:var(--ps);background-position:var(--pp)}
-.pinYear{position:absolute;left:33%;width:34%;height:12%;background:var(--pin) var(--pp)/200% 1500% no-repeat}
+.pinYear{position:absolute;left:31.25%;width:37.5%;height:15.625%;background:var(--pin) var(--pp)/200% 1500% no-repeat}
 .pinPic::before,.pinPic::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat}
 .pinPic::before{background:linear-gradient(112deg,transparent 42%,#fff5 47%,#fffc 50%,#fff5 53%,transparent 58%) 100% 0/320% 100% no-repeat}
-.pinPic::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#ffffffb8 0,#ffffff5c 16%,#ffffff1f 36%,transparent 58%);transition:opacity .35s}
+.pinPic::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#ffffff30 0,#ffffff1c 22%,#ffffff0a 44%,transparent 66%);transition:opacity .6s}
 .pinPic.lit:not(.locked,.secretLocked)::after{opacity:1}
 @media(prefers-reduced-motion:no-preference){.pinPic.fresh::before,#buddyPin .pinPic::before,.pinDetail .pinPic:not(.locked,.secretLocked)::before{animation:pinShine 1.5s .55s cubic-bezier(.45,.05,.35,1) both}}
 @keyframes pinShine{0%{opacity:0;background-position:100% 0}12%,88%{opacity:1}100%{opacity:0;background-position:0 0}}
@@ -395,7 +395,7 @@ function pinArt(g,i,p){
 }
 const lifetimeCell={streak:0,weight:1,distance:2,prints:3,time:4,marathon:5},firstPinYear=2027,pinYears=15
 // Yearly medals have a free field for their year. The digits are a sprite, silver up to the fourth step and gold above.
-const pinYearTop={streak:78.3,distance:74.2,weight:78.9,prints:77.3,time:78.3,marathon:72.2}
+const pinYearTop={streak:76.4,distance:72.3,weight:77,prints:75.4,time:76.4,marathon:70.3}
 function pinYearCell(p,i){const y=(p.Year||0)-firstPinYear;return y>=0&&y<pinYears?{x:i<4?0:1,y}:null}
 function pinYear(g,p,i){const c=pinYearCell(p,i);return c?'<i class="pinYear" data-art="years" style="top:'+pinYearTop[g.Key]+'%;--pp:'+c.x*100+'% '+c.y*100/(pinYears-1)+'%"></i>':''}
 function pinSheet(g,i,p){return i>=8?'lifetime':(pinYearCell(p,i)?'year-':'')+g.Key}
@@ -522,7 +522,7 @@ function drawStory(canvas,s,name){
  const [sx,sy,sw,sh]=storyCrop(g,i,im)
  ctx.imageSmoothingQuality='high';ctx.drawImage(im,sx,sy,sw,sh,230,400,620,620)
  const cell=pinYearCell(p,i)
- if(cell&&s.years){const w=s.years.naturalWidth/2,h=s.years.naturalHeight/pinYears;ctx.drawImage(s.years,cell.x*w,cell.y*h,w,h,230+620*.33,400+6.2*pinYearTop[g.Key],620*.34,620*.12)}
+ if(cell&&s.years){const w=s.years.naturalWidth/2,h=s.years.naturalHeight/pinYears;ctx.drawImage(s.years,cell.x*w,cell.y*h,w,h,230+620*.3125,400+6.2*pinYearTop[g.Key],620*.375,620*.15625)}
  storyText(ctx,storyNumber(g,p),540,1165,128,750,'#13171d')
  storyText(ctx,storyUnit(g.Key,p.Goal),540,1230,40,500,'#505761')
  ctx.fillStyle=color;ctx.fillRect(507,1300,66,5)
