@@ -42,7 +42,7 @@ func (g *greenLink) hubSession()(string,error){
 }
 func (g *greenLink) hubWrite(op string,d Device)(any,error){
  if !hubWriteAllowed(op){return nil,fmt.Errorf("Aktion nicht erlaubt")}
- if op=="pair" && d.Brand!="" && d.Brand!="bambu" && d.Brand!="prusa"{return nil,fmt.Errorf("Druckermarke vom Hub noch nicht unterstützt")}
+ if op=="pair" && d.Brand!="" && d.Brand!="bambu" && d.Brand!="prusa" && d.Brand!="creality"{return nil,fmt.Errorf("Druckermarke vom Hub noch nicht unterstützt")}
  token,e:=g.hubSession();if e!=nil{return nil,e}
  body,e:=json.Marshal(struct{Op string;Data Device}{op,d});if e!=nil{return nil,e}
  p,e:=g.hubCall("POST","/api",body,token);if e!=nil{return nil,e}

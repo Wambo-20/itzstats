@@ -417,6 +417,10 @@ func (w *Watch) record(b []byte, code string) {
 	}(w.d, *j)
 }
 func start(d Device, code string) {
+	if d.Brand == "creality" {
+		startCreality(d)
+		return
+	}
 	if d.Brand == "moonraker" {
 		startMoon(d, code)
 		return

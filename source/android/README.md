@@ -1,6 +1,6 @@
 # itzStats Android Hub 0.2.2 Beta 4
 
-Eigenständiger Tracker ab Android 8. Bambu und Prusa, lokal gespeicherte Statistik, Vordergrunddienst, optionaler Autostart. Neue Windows-Datenquelle „itzStats Android Hub“.
+Eigenständiger Tracker ab Android 8. Bambu, Prusa und Creality, lokal gespeicherte Statistik, Vordergrunddienst, optionaler Autostart. Neue Windows-Datenquelle „itzStats Android Hub“.
 
 1. Alle früheren Beta-Tracker stoppen (die Daten bleiben erhalten). Beta 4 ist parallel installiert, da der bisherige CI-Debugschlüssel nicht wiederverwendbar ist.
 2. Beta 4 starten und Drucker einrichten.

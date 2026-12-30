@@ -611,7 +611,7 @@ function buildJobDiagnostic(j,d,platform,version,clientVersion,lastAttempt){
  const stamp=v=>typeof v==='number'&&Number.isFinite(v)&&v>0&&v<253402300800?new Date(v*1000).toISOString():null;
  const brand=String(d.Brand||'').toLowerCase();
  const storedAt=stamp(j.LastFileCheckAt);if(storedAt&&lastAttempt?.at&&storedAt>lastAttempt.at)lastAttempt=null;
- const brandName=['bambu','prusa','moonraker','anycubic'].includes(brand)?brand:(String(j.SN||'').startsWith('PRUSA')?'prusa':String(j.SN||'').startsWith('MOON')?'moonraker':d.SN&&!brand?'bambu':'unbekannt');
+ const brandName=['bambu','prusa','moonraker','anycubic','creality'].includes(brand)?brand:(String(j.SN||'').startsWith('PRUSA')?'prusa':String(j.SN||'').startsWith('MOON')?'moonraker':String(j.SN||'').startsWith('CREAL')?'creality':d.SN&&!brand?'bambu':'unbekannt');
  return {schema:'itzstats-job-diagnostic-v1',exportedAt:new Date().toISOString(),
   source:{platform:clean(platform,80),version:clean(version,80),clientVersion:clean(clientVersion,80)},
   printer:{brand:brandName,online:typeof d.Online==='boolean'?d.Online:null,connection:clean(d.Link,500),fileStatus:clean(d.Files,500)},
@@ -923,7 +923,10 @@ function devices(){let list=state.devices.slice();modal('Drucker',list.map((d,i)
  $('scanSubnet').onclick=e=>scan(e.target,'scanSubnet',{IP:$('subnet').value.trim()})
 
 }
-function setup(d,edit=false){if(d.Brand==='moonraker')return setupMoon(d,edit);if(d.Brand==='prusa')return setupPrusa(d,edit);if(!edit&&!d.SN){modal('Drucker hinzufügen','<button class="wide" id="bambuChoose">Bambu Lab</button><button class="wide" id="prusaChoose">Prusa (Beta)</button><button class="wide" id="moonChoose">Moonraker / Klipper (Beta)</button>');$('bambuChoose').onclick=()=>setupBambu(d,false);$('prusaChoose').onclick=()=>setupPrusa(d,false);$('moonChoose').onclick=()=>setupMoon(d,false);return}return setupBambu(d,edit)}
+function setup(d,edit=false){if(d.Brand==='creality')return setupCreality(d,edit);if(d.Brand==='moonraker')return setupMoon(d,edit);if(d.Brand==='prusa')return setupPrusa(d,edit);if(!edit&&!d.SN){modal('Drucker hinzufügen','<button class="wide" id="bambuChoose">Bambu Lab</button><button class="wide" id="prusaChoose">Prusa (Beta)</button><button class="wide" id="crealityChoose">Creality (Beta)</button><button class="wide" id="moonChoose">Moonraker / Klipper (Beta)</button>');$('bambuChoose').onclick=()=>setupBambu(d,false);$('prusaChoose').onclick=()=>setupPrusa(d,false);$('crealityChoose').onclick=()=>setupCreality(d,false);$('moonChoose').onclick=()=>setupMoon(d,false);return}return setupBambu(d,edit)}
+function setupCreality(d,edit=false){modal(edit?'Creality-Verbindung':'Creality hinzufügen','<form id="crealityForm" autocomplete="off"><label>Name<input id="dn" required maxlength="90" value="'+esc(d.Name)+'" placeholder="K2 Combo"></label><label>Lokale IPv4-Adresse<input id="ip" required '+(edit?'readonly':'')+' value="'+esc(d.IP)+'" placeholder="192.168.178.21"></label><p class="tiny">Beta. Mit einem K2 Combo getestet, andere Modelle mit Creality OS (K1, Hi, Ender-3 V3, V3 KE, V3 Plus) sind noch experimentell. Nur Lesezugriff im Heimnetz, kein Cloudkonto und kein Zugangscode nötig. Gib dem Drucker im Router eine feste IP-Adresse: Ändert sie sich, musst du ihn neu hinzufügen. Erfasst werden Druckzeit und Filamentlänge; Gewicht und Material meldet Creality nicht.</p><div class="error" id="err"></div><button id="test" class="blue wide">Verbindung testen und speichern</button></form><button id="back" class="plain">Zurück</button>'+(edit?'<button id="remove" class="plain error">Entfernen</button>':''));$('back').onclick=devices;
+ if(edit)$('remove').onclick=()=>{modal('Drucker entfernen?','<p>Gespeicherte Druckaufträge bleiben erhalten.</p><button id="yes" class="wide">Verbindung entfernen</button>');$('yes').onclick=async()=>{await rpc('remove',{SN:d.SN});await refresh();devices()}}
+ $('crealityForm').onsubmit=async e=>{e.preventDefault();const b=$('test');b.disabled=true;b.textContent='Creality wird geprüft …';try{const msg=await rpc('pair',{Brand:'creality',SN:d.SN||'',Name:$('dn').value.trim(),IP:$('ip').value.trim()});await refresh();if(b.isConnected){devices();notify(msg)}}catch(e){if(b.isConnected){$('err').textContent=e.message;b.disabled=false;b.textContent='Erneut versuchen'}}}}
 function setupPrusa(d,edit=false){modal(edit?'Prusa-Verbindung':'Prusa hinzufügen','<form id="prusaForm" autocomplete="off"><label>Name<input id="dn" required maxlength="90" value="'+esc(d.Name)+'" placeholder="Prusa XL"></label><label>Lokale IPv4-Adresse<input id="ip" required value="'+esc(d.IP)+'" placeholder="192.168.178.21"></label><label>PrusaLink API-Schlüssel<input id="code" type="password" autocomplete="off" required maxlength="128"></label><p class="tiny">XL / CORE ONE · Beta. Netzwerk → PrusaLink am Drucker. Nur lokaler HTTP-Lesezugriff; der API-Schlüssel wird lokal verschlüsselt gespeichert. HTTP im Druckernetz ist nicht verschlüsselt. Kein Zugriff aus dem Internet. Seriennummer wird automatisch gelesen.</p><div class="error" id="err"></div><button id="test" class="blue wide">Verbindung testen und speichern</button></form><button id="back" class="plain">Zurück</button>'+(edit?'<button id="remove" class="plain error">Entfernen</button>':''))
  $('back').onclick=devices
  if(edit)$('remove').onclick=()=>{modal('Drucker entfernen?','<p>Gespeicherte Druckaufträge bleiben erhalten.</p><button id="yes" class="wide">Verbindung entfernen</button>');$('yes').onclick=async()=>{await rpc('remove',{SN:d.SN});await refresh();devices()}}
@@ -981,7 +984,7 @@ function showPersonalComment(text){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
 
-function missingProfile(j){return j.State==='FINISH'&&j.Plausibility!=='excluded'&&!String(j.SN||'').startsWith('MOON')&&!String(j.Note||'').startsWith('Manuell')&&(j.Parts||[]).some(p=>!p.Profile&&(p.Grams>0||p.Meters>0))}
+function missingProfile(j){return j.State==='FINISH'&&j.Plausibility!=='excluded'&&!String(j.SN||'').startsWith('MOON')&&!String(j.SN||'').startsWith('CREAL')&&!String(j.Note||'').startsWith('Manuell')&&(j.Parts||[]).some(p=>!p.Profile&&(p.Grams>0||p.Meters>0))}
 function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.State==='FINISH'&&j.PersonalLabel==='test'?'<small class="personalTag">Testdruck</small>':personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min Druckzeit erfasst '+(j.PreparationSeconds>0?'· '+fmt(j.PreparationSeconds/60)+' min Vorbereitung ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+(j.State==='FINISH'?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
 
 function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
@@ -1047,7 +1050,7 @@ async function syncView(){
 
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
 function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
-let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,BuddySaid:null,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
 function validBuddySeconds(value){return [0,10,20,60].includes(Number(value))?Number(value):0}
 function buddyDurationOptions(){return [[0,'Bis zum Wegklicken (Standard)'],[10,'10 Sekunden'],[20,'20 Sekunden'],[60,'60 Sekunden']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddySeconds===value?'selected':'')+'>'+label+'</option>').join('')}
 // Speech bubble in the app: 0 is the short default, -1 stays until it is closed.
@@ -1064,7 +1067,7 @@ function saveUIPrefs(){
  return uiSaveQueue
 }
 async function initUIPrefs(){
- try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),BuddySaid:p.BuddySaid||[],Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
  catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
  finally{uiReady=true;applyTheme();applyRail();Buddies.sync()}
 }
@@ -1322,14 +1325,21 @@ const Buddies=(()=>{
   if(!on.length&&off&&ds.length>off)out.push((off===1?'Ein Drucker ist':off+' Drucker sind')+' offline. '+(off===1?'Der hat’s gut.':'Die haben’s gut.'))
   if(state.cur>=7)out.push(state.cur+' Tage am Stück. Andere nennen das Hobby, ich nenn das Hilferuf.')
   return out}
+ // Remembers the last remarks beyond a restart, so that he does not open with the same one again.
+ // Desktop windows have no localStorage; there the list is kept with the settings of this computer.
+ const local=(()=>{try{localStorage.setItem('itzstats.buddy.test','1');localStorage.removeItem('itzstats.buddy.test');return true}catch{return false}})()
+ const code=t=>{let h=7;for(const c of t.replace(/\d+/g,'#'))h=(h*31+c.codePointAt(0))%1000000007;return h}
  let said=[],jokeTimer=0
+ const heard=()=>{try{const v=local?JSON.parse(localStorage.getItem('itzstats.buddy.said')||'[]'):uiPrefs.BuddySaid;if(Array.isArray(v))said=v.filter(Number.isInteger)}catch{}return said}
+ const remember=t=>{said=[...heard().filter(x=>x!==code(t)),code(t)].slice(-60);try{if(local)localStorage.setItem('itzstats.buddy.said',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said;saveUIPrefs()}}catch{}}
+ // Unheard remarks first; after that only from the half that was said longest ago.
+ const choose=list=>{const old=heard(),fresh=list.filter(x=>!old.includes(code(x))),pool=fresh.length?fresh:[...list].sort((a,b)=>old.indexOf(code(a))-old.indexOf(code(b))).slice(0,Math.ceil(list.length/2));return pool[Math.floor(Math.random()*pool.length)]}
  const mark=v=>{try{if(v)localStorage.setItem('itzstats.buddy.joke',v);return +localStorage.getItem('itzstats.buddy.joke')||0}catch{return 0}}
  const home=()=>!document.hidden&&!document.body.classList.contains('maintenancePage')&&!$('modal').open&&$('picker').hidden
  const joke=()=>{
   if(!$('buddy').hidden||!$('buddyComment').hidden)return false
   const d=new Date(),hour=d.getHours(),f=feeling(),day=f==='ruhig'||f==='druckt'?[...(hour<5?quips.nacht:hour>5&&hour<10?quips.morgen:[]),...(d.getDay()===5?quips.freitag:d.getDay()===1?quips.montag:[]),...more()]:[]
-  let pool=[...quips[f],...day].filter(x=>!said.includes(x));if(!pool.length){said=[];pool=quips[f]}
-  const text=pool[Math.floor(Math.random()*pool.length)];said.push(text);if(said.length>30)said.shift()
+  const text=choose([...quips[f],...day]);remember(text)
   showPersonalComment(text);top.talk();mark(Date.now());return true
  }
  // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.

@@ -34,5 +34,5 @@ Lokale IP und Verbindungsschlüssel eingeben, Port 8766 aktivieren.
 Schlüssel nicht weitergeben, Port nicht im Internet freigeben.
 Es gibt keine automatische Zusammenführung verschiedener Datenbanken.
 
-PRUSALINK UND MOONRAKER / KLIPPER sind experimentell.
+PRUSALINK, CREALITY UND MOONRAKER / KLIPPER sind experimentell.
 Bei Prusa zunächst Text-G-Code statt BGCODE verwenden.

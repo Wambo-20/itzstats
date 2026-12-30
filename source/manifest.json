@@ -83,6 +83,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "creality.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "daily_backup.go": {
         "mode": 420,
         "kind": "core"
@@ -630,6 +638,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "creality.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "daily_backup.go": {
         "mode": 420,
         "kind": "core"
@@ -670,6 +686,14 @@
         "mode": 420,
         "kind": "overlay",
         "overlay": "overlays/nas/index.html.json"
+      },
+      "login_guard.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "login_guard_test.go": {
+        "mode": 420,
+        "kind": "adapter"
       },
       "maintenance.go": {
         "mode": 420,
@@ -1185,6 +1209,14 @@
         "kind": "core"
       },
       "core_snapshot_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_test.go": {
         "mode": 420,
         "kind": "core"
       },

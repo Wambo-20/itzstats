@@ -34,7 +34,7 @@ var backupContentLimit int64 = 256 << 20
 var backupBuckets = []string{"devices", "jobs", "trash", "slicerCache", "reminderPrefs", "reminderSent", "notificationState", "maintenance", personalMarkBucket}
 
 // Hersteller, die diese Plattform erfassen kann. Adapter dürfen kürzen.
-var backupBrands = map[string]bool{"": true, "bambu": true, "prusa": true, "moonraker": true}
+var backupBrands = map[string]bool{"": true, "bambu": true, "prusa": true, "moonraker": true, "creality": true}
 
 // Server setzen hier die Sperre ihrer Druckerverwaltung ein.
 var backupGuard sync.Locker = &sync.Mutex{}
@@ -95,6 +95,8 @@ func validBackupDevice(key string, raw []byte) bool {
 		return len(d.Secret) == 8
 	case "prusa":
 		return strings.HasPrefix(d.SN, "PRUSA") && d.HardwareSerial != "" && len(d.Secret) >= 4 && len(d.Secret) <= 128
+	case "creality":
+		return strings.HasPrefix(d.SN, "CREAL") && d.Secret == crealityNoKey
 	case "moonraker":
 		p, e := strconv.Atoi(d.Port)
 		return strings.HasPrefix(d.SN, "MOON") && d.HardwareSerial != "" && d.HistorySince > 0 && len(d.Secret) > 0 && len(d.Secret) <= 256 && e == nil && p > 0 && p <= 65535

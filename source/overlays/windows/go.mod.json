@@ -1,31 +1,31 @@
 [
   {
     "old": [
-      "go 1.23.6\n",
-      "\n",
       "require (\n",
-      "\tgithub.com/eclipse/paho.mqtt.golang v1.4.3 // indirect\n",
-      "\tgithub.com/gorilla/websocket v1.5.0 // indirect\n",
+      "\tgithub.com/eclipse/paho.mqtt.golang v1.5.2 // indirect\n",
+      "\tgithub.com/gorilla/websocket v1.5.3 // indirect\n",
       "\tgithub.com/hashicorp/errwrap v1.0.0 // indirect\n",
       "\tgithub.com/hashicorp/go-multierror v1.1.1 // indirect\n",
       "\tgithub.com/jlaffaye/ftp v0.2.0 // indirect\n",
       "\tgo.etcd.io/bbolt v1.3.11 // indirect\n",
-      "\tgolang.org/x/net v0.8.0 // indirect\n"
+      "\tgolang.org/x/net v0.65.0 // indirect\n",
+      "\tgolang.org/x/sync v0.25.0 // indirect\n",
+      "\tgolang.org/x/sys v0.51.0 // indirect\n"
     ],
     "new": [
-      "go 1.23.6\n",
-      "\n",
       "require (\n",
-      "\tgithub.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e\n",
-      "\tgithub.com/eclipse/paho.mqtt.golang v1.4.3 // indirect\n",
-      "\tgithub.com/gorilla/websocket v1.5.0 // indirect\n",
+      "\tgithub.com/eclipse/paho.mqtt.golang v1.5.2 // indirect\n",
+      "\tgithub.com/gorilla/websocket v1.5.3 // indirect\n",
       "\tgithub.com/hashicorp/errwrap v1.0.0 // indirect\n",
       "\tgithub.com/hashicorp/go-multierror v1.1.1 // indirect\n",
       "\tgithub.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808 // indirect\n",
       "\tgithub.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1 // indirect\n",
       "\tgithub.com/jlaffaye/ftp v0.2.0 // indirect\n",
+      "\tgithub.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e\n",
       "\tgo.etcd.io/bbolt v1.3.11 // indirect\n",
-      "\tgolang.org/x/net v0.8.0 // indirect\n"
+      "\tgolang.org/x/net v0.65.0 // indirect\n",
+      "\tgolang.org/x/sync v0.25.0 // indirect\n",
+      "\tgolang.org/x/sys v0.51.0 // indirect\n"
     ]
   }
 ]

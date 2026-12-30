@@ -4,7 +4,7 @@ import "strings"
 
 // Only compare real file identities (not merely a task ID reused by a reprint).
 func sameBambuFile(a,b Job) bool {
- if a.SN=="" || a.SN!=b.SN || strings.HasPrefix(a.SN,"PRUSA") || strings.HasPrefix(a.SN,"MOON") {return false}
+ if a.SN=="" || a.SN!=b.SN || strings.HasPrefix(a.SN,"PRUSA") || strings.HasPrefix(a.SN,"MOON") || strings.HasPrefix(a.SN,"CREAL") {return false}
  if a.Plate!="" && b.Plate!="" && a.Plate!=b.Plate {return false}
  if validMD5(a.MD5)&&validMD5(b.MD5)&&!strings.EqualFold(a.MD5,b.MD5){return false}
  if a.File!="" && b.File!="" {return strings.EqualFold(a.File,b.File)}

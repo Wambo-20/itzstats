@@ -356,7 +356,7 @@ func cacheLoop(root string, stop <-chan struct{}) {
 		scanCache(dirs, seen)
 		entries := rows[CacheEntry]("slicerCache")
 		for _, previous := range rows[Job]("jobs") {
-   if strings.HasPrefix(previous.SN,"PRUSA")||strings.HasPrefix(previous.SN,"MOON"){continue}
+   if strings.HasPrefix(previous.SN,"PRUSA")||strings.HasPrefix(previous.SN,"MOON")||strings.HasPrefix(previous.SN,"CREAL"){continue}
 			if strings.HasPrefix(previous.SN, "MOON") || strings.HasPrefix(previous.SN, "PRUSA") {
 				continue
 			}

@@ -52,6 +52,9 @@ func enqueueDesktopBuddy(title,msg string) { ui.Eval(fmt.Sprintf("showBuddy(%s,%
 func routePersonalBuddyComment(msg string) { ui.Eval(fmt.Sprintf("showPersonalComment(%s)",encode(msg))) }
 
 func pair(d Device) (string, error) {
+	if d.Brand == "creality" {
+		return pairCreality(d)
+	}
 	if d.Brand == "prusa" {
 		return pairPrusa(d)
 	}
@@ -259,6 +262,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
 		if strings.HasPrefix(j.SN, "PRUSA") {return true,retryPrusaJob(j)}
+		if strings.HasPrefix(j.SN, "CREAL") {return nil, fmt.Errorf("Creality meldet nur die Filamentlänge während des Drucks. Nachträglich lässt sich nichts ergänzen.")}
 		if strings.HasPrefix(j.SN, "MOON") {
 			return nil, fmt.Errorf("Materialdaten für diesen Drucker werden über seine API erfasst.")
 		}
