@@ -3,6 +3,7 @@
 ## 0.7.2 (in Vorbereitung)
 
 - macOS: Nach einem Update soll das aktuelle itzStats-Logo als App-Symbol erscheinen und nicht mehr das alte Spulensymbol aus dem Zwischenspeicher des Macs. Beim Start setzt itzStats sein Symbol im Dock zusätzlich selbst.
+- macOS: Der Download öffnet jetzt das übliche Installationsfenster. itzStats-Symbol auf „Programme“ ziehen, fertig.
 
 ## 0.7.1
 

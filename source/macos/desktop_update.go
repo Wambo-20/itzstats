@@ -127,6 +127,14 @@ func selectDesktopRelease(r io.Reader, current, goos, arch string) (desktopUpdat
 			continue
 		}
 		_, asset, checksum, _ := desktopPlatform(goos, arch, m[2])
+		// Auf dem Mac das Installationsfenster (DMG) laden; ältere Releases haben nur das ZIP.
+		if dmg := strings.TrimSuffix(asset, ".zip") + ".dmg"; goos == "darwin" {
+			for _, a := range rel.Assets {
+				if a.Name == dmg {
+					asset = dmg
+				}
+			}
+		}
 		found, hasChecksum := false, false
 		digest := ""
 		for _, a := range rel.Assets {

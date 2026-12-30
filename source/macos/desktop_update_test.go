@@ -28,6 +28,15 @@ func TestDesktopSelectArchitecture(t *testing.T) {
 		t.Fatalf("%+v %v", got, e)
 	}
 }
+func TestDesktopPrefersDMG(t *testing.T) {
+	data := `[{"tag_name":"macos-v0.7.2-beta.1","assets":[{"name":"itzStats-0.7.2-macOS-Intel.zip"},{"name":"itzStats-0.7.2-macOS-Intel.dmg"},{"name":"itzStats-0.7.2-macOS-AppleSilicon.zip"},{"name":"SHA256-macOS.txt"}]}]`
+	for arch, want := range map[string]string{"amd64": "itzStats-0.7.2-macOS-Intel.dmg", "arm64": "itzStats-0.7.2-macOS-AppleSilicon.zip"} {
+		got, e := selectDesktopRelease(strings.NewReader(data), "0.7.1", "darwin", arch)
+		if e != nil || got.Asset != want {
+			t.Fatalf("%+v %v", got, e)
+		}
+	}
+}
 func TestDesktopChecksum(t *testing.T) {
 	data := []byte("test")
 	h := sha256.Sum256(data)
