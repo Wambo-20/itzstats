@@ -110,7 +110,9 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 ## Neu in 0.7.4
 
+- **Sicherheitsupdate:** Bitte alle Geräte aktualisieren, vor allem NAS, Raspberry Pi Hub und Android. NAS und Hub bremsen falsche Passwörter, die Android-App schützt gespeicherte Zugänge besser, und die Netzwerk-Bausteine sind auf aktuellem Stand.
 - **Creality (Beta):** Creality-Drucker lassen sich direkt in itzStats einrichten, auf allen Plattformen und nur mit der IP-Adresse. Getestet mit dem K2 Combo, andere Modelle sind experimentell. Mehr dazu unter [Creality](#creality-beta).
+- **Buddy:** Er wechselt seine Sprüche ab, auch nach einem Neustart.
 
 ## Neu in 0.7.3
 
