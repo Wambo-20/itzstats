@@ -6,6 +6,7 @@
 - Das Logo im Story-Bild ist einfarbig und auf jedem Hintergrund gut zu sehen. Alles sitzt mittig und in dem Bereich, den Instagram nicht mit eigenen Knöpfen verdeckt.
 - Medaillen teilen: Dein Name steht jetzt groß auf dem Bild, itzStats etwas kleiner darunter.
 - **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen, mit Druckzeit, Filament, stärkstem Monat, Drucktagen, Farben, Medaillen und einer Zusammenfassung auf einem Bild. Einzeln oder alle auf einmal speichern, bunt gemischt oder in einem Farbverlauf deiner Wahl.
+- **NAS und Hub:** Die Passwortsperre ist strenger. Nach drei verschiedenen falschen Passwörtern ist die Anmeldung von diesem Gerät eine Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde. Die Seite zeigt, wie lange es noch dauert. Andere Geräte und die Aufzeichnung der Drucke sind nicht betroffen.
 
 ## 0.7.4
 
