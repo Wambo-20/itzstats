@@ -248,22 +248,20 @@ jobs:
     timeout-minutes: 30
     env:
       VERSION: ${{ needs.stage.outputs.version }}
-    strategy:
-      fail-fast: false
-      matrix:
-        label: [AppleSilicon, Intel]
     steps:
       - uses: actions/download-artifact@v4
         with: {name: staged-source}
       - uses: actions/download-artifact@v4
-        with: {name: 'mac-app-${{ matrix.label }}', path: mac-app}
+        with: {pattern: mac-app-*, path: mac-app, merge-multiple: true}
       - run: tar -xzf build.tar.gz
       - name: Sign app and build ZIP and DMG
         run: |
-          name="itzStats-$VERSION-macOS-${{ matrix.label }}"
-          build/source/macos/dmg/finish.sh "mac-app/$name.zip" mac-dist "$name"
+          set -euo pipefail
+          for label in AppleSilicon Intel; do
+            name="itzStats-$VERSION-macOS-$label"
+            build/source/macos/dmg/finish.sh "mac-app/$name.zip" mac-dist "$name"
+          done
       - name: Install from DMG and start
-        if: matrix.label == 'AppleSilicon'
         run: |
           set -euo pipefail
           hdiutil attach "mac-dist/itzStats-$VERSION-macOS-AppleSilicon.dmg" -nobrowse -mountpoint "$RUNNER_TEMP/dmg"
@@ -273,27 +271,9 @@ jobs:
           pgrep -f /Applications/itzStats.app/Contents/Resources/itzstats-core
           osascript -e 'quit app "itzStats"' || true
           hdiutil detach "$RUNNER_TEMP/dmg" || true
-      # Bilder zur Sichtprüfung, hell und dunkel; ein Fehler hier stoppt den Bau nicht.
-      - name: Screenshot installer window
-        if: matrix.label == 'AppleSilicon'
-        continue-on-error: true
-        run: |
-          mkdir -p shots
-          for mode in hell dunkel; do
-            if [ "$mode" = dunkel ]; then osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; fi
-            open "mac-dist/itzStats-$VERSION-macOS-AppleSilicon.dmg"
-            sleep 12
-            screencapture -x "shots/$mode.png"
-            hdiutil detach /Volumes/itzStats -force
-            sleep 3
-          done
-      - uses: actions/upload-artifact@v4
-        if: matrix.label == 'AppleSilicon'
-        continue-on-error: true
-        with: {name: mac-screenshots, path: shots/}
       - uses: actions/upload-artifact@v4
         with:
-          name: pkg-macos-${{ matrix.label }}
+          name: pkg-macos
           path: mac-dist/
           if-no-files-found: error
 
