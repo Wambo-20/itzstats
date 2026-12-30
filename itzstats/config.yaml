@@ -1,5 +1,5 @@
 name: "itzStats"
-version: "0.7.4-ha-beta1"
+version: "0.8.0-ha-beta1"
 slug: "itzstats"
 description: "Lokale 3D-Druckstatistik mit Medaillen und Druckserien"
 arch:
@@ -14,7 +14,7 @@ ingress_port: 8099
 ingress_stream: true
 panel_title: "itzStats"
 panel_icon: "mdi:printer-3d"
-panel_admin: true
+panel_admin: false
 options:
   notify_webhook_id: ""
 schema:
