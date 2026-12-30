@@ -306,11 +306,11 @@ html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradi
 /* Medals: polished enamel. The light follows the mouse and sweeps across once when a medal is earned or opened. */
 .pinPic{position:relative;isolation:isolate;overflow:visible;background-image:var(--pin);background-size:var(--ps);background-position:var(--pp)}
 .pinYear{position:absolute;left:31.25%;width:37.5%;height:15.625%;background:var(--pin) var(--pp)/200% 1500% no-repeat}
-.pinPic::before,.pinPic::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat}
+.pinPic::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
 .pinPic::before{background:linear-gradient(112deg,transparent 42%,#fff5 47%,#fffc 50%,#fff5 53%,transparent 58%) 100% 0/320% 100% no-repeat}
-.pinPic::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#ffffff30 0,#ffffff1c 22%,#ffffff0a 44%,transparent 66%);transition:opacity .6s}
-.pinPic.lit:not(.locked,.secretLocked)::after{opacity:1}
-@media(prefers-reduced-motion:no-preference){.pinPic.fresh::before,#buddyPin .pinPic::before,.pinDetail .pinPic:not(.locked,.secretLocked)::before{animation:pinShine 1.5s .55s cubic-bezier(.45,.05,.35,1) both}}
+/* The glow stays inside the medal and only moves and fades, so nothing is painted again. */
+.pinGlow{position:absolute;left:18%;top:18%;width:64%;height:64%;z-index:1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#ffffff2b,#ffffff17 40%,#fff0);opacity:0;transition:opacity .5s;will-change:transform,opacity}.pinGlow.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){.pinPic.fresh::before,#buddyPin .pinPic::before,.pinDetail .pinPic:not(.locked,.secretLocked)::before{mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;animation:pinShine 1.5s .55s cubic-bezier(.45,.05,.35,1) both}}
 @keyframes pinShine{0%{opacity:0;background-position:100% 0}12%,88%{opacity:1}100%{opacity:0;background-position:0 0}}
 @media(prefers-reduced-transparency:reduce){.speech{--bubble:#f4f8ff}html[data-theme="dark"] .speech{--bubble:#2b3a50}}
 /* Grouped settings: rounded groups, hairlines between the rows, switches on the right. */
@@ -400,12 +400,13 @@ function pinYearCell(p,i){const y=(p.Year||0)-firstPinYear;return y>=0&&y<pinYea
 function pinYear(g,p,i){const c=pinYearCell(p,i);return c?'<i class="pinYear" data-art="years" style="top:'+pinYearTop[g.Key]+'%;--pp:'+c.x*100+'% '+c.y*100/(pinYears-1)+'%"></i>':''}
 function pinSheet(g,i,p){return i>=8?'lifetime':(pinYearCell(p,i)?'year-':'')+g.Key}
 async function loadPinSheets(){let keys=[...new Set([...document.querySelectorAll('.pinPic,.pinYear')].map(e=>e.dataset.art))];await Promise.all(keys.map(async k=>{if(!pinSheets[k])pinSheets[k]=await rpc('pinArt',{Name:k});for(let el of document.querySelectorAll('.pinPic,.pinYear'))if(el.dataset.art===k)el.style.setProperty('--pin','url('+pinSheets[k]+')')}))}
-// The mouse is the lamp: each medal glints on the side that faces it.
-{let at=null,frame=0,last=0
- // Thirty steps a second and whole percents: medals far away barely change and are not painted again.
- const light=now=>{if(now-last<30){frame=requestAnimationFrame(light);return}frame=0;last=now;for(const el of document.querySelectorAll('.pinPic')){const b=el.getBoundingClientRect(),on=at&&b.width&&b.bottom>0&&b.top<innerHeight;el.classList.toggle('lit',!!on);if(!on)continue
-  const x=at.x-b.left-b.width/2,y=at.y-b.top-b.height/2,d=Math.hypot(x,y,b.width*.55),spot=[50+46*x/d,50+46*y/d].map(v=>Math.round(v/2)*2);if(el.spot===spot+'')continue
-  el.spot=spot+'';el.style.setProperty('--lx',spot[0]+'%');el.style.setProperty('--ly',spot[1]+'%')}}
+// The mouse is the lamp: only the medals close to it carry a glow, which leans towards the mouse.
+{let at=null,frame=0;const glows=new Map()
+ const light=()=>{frame=0;const near=[]
+  if(at)for(const el of document.querySelectorAll('.pinPic:not(.locked,.secretLocked)')){const b=el.getBoundingClientRect(),x=at.x-b.left-b.width/2,y=at.y-b.top-b.height/2;if(b.width&&Math.hypot(x,y)<b.width*1.3)near.push([el,x,y,b.width])}
+  for(const [el,glow] of glows)if(!el.isConnected)glows.delete(el);else if(!near.some(n=>n[0]===el))glow.classList.remove('on')
+  for(const [el,x,y,w] of near){let glow=glows.get(el);if(!glow?.isConnected){glow=document.createElement('i');glow.className='pinGlow';el.append(glow);glows.set(el,glow);glow.offsetWidth}
+   const d=Math.hypot(x,y,w*.55),k=w*.2/d;glow.style.transform='translate('+(x*k).toFixed(1)+'px,'+(y*k).toFixed(1)+'px)';glow.classList.add('on')}}
  const move=p=>{at=p;if(!frame)frame=requestAnimationFrame(light)}
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(document.querySelector('.pinPic')))move({x:e.clientX,y:e.clientY})},{passive:true})
  addEventListener('scroll',()=>{if(at)move(at)},{passive:true,capture:true})
