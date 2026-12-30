@@ -435,6 +435,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "problem_report.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "problem_report_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "profile_backfill.go": {
         "mode": 420,
         "kind": "core"
@@ -979,6 +987,14 @@
         "kind": "core"
       },
       "plausibility_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "problem_report.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "problem_report_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1573,6 +1589,14 @@
         "kind": "core"
       },
       "plausibility_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "problem_report.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "problem_report_test.go": {
         "mode": 420,
         "kind": "core"
       },

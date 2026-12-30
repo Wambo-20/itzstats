@@ -145,6 +145,8 @@ func first(s string) string {
 }
 func request(op string, d Device) (_ any, requestErr error) {
 	switch op {
+ case "problemSend":
+ return problemSend(d,serverVersion)
  case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles":
  return onlineRequest(op,d)
 

@@ -5,7 +5,7 @@
 - Creality: Die Verbindung bleibt bestehen, auch wenn der Drucker gerade nichts zu tun hat. Vorher konnte itzStats im Leerlauf immer wieder kurz „offline“ anzeigen. Kurze Unterbrechungen werden still überbrückt.
 - Creality: Weil der Drucker kein Gewicht meldet, zeigen Verbrauchsdiagramm, Druckverlauf und Details jetzt Meter statt leerer Werte.
 - Moonraker / Klipper (Mainsail, Fluidd): Die Druckzeit läuft jetzt schon während des Drucks mit und nicht erst nach dem Ende.
-- Neu unter Einstellungen: „Problem melden“. itzStats stellt Druckermodell, Version, Plattform und Verbindungsstatus zu einem Text zum Kopieren zusammen, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Verschickt wird dabei nichts.
+- Neu unter Einstellungen: „Problem melden“. itzStats stellt Druckermodell, Version, Plattform und Verbindungsstatus zusammen, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren.
 
 ## 0.7.4
 

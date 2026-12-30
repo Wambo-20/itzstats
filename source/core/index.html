@@ -659,6 +659,8 @@ function problemSystem(){
  const app='Windows lokal',own=clientVersion||(sourceMode==='local'?version:'Version unbekannt');
  return sourceMode==='local'?app+' '+own:app.split(' ')[0]+'-App '+own+(sourceMode==='server'?', verbunden mit '+platform+' '+version:', keine Datenquelle');
 }
+// crypto.randomUUID is missing on plain HTTP pages.
+function problemNumber(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}
 async function copyFrom(el){
  el.focus();el.select();el.setSelectionRange(0,el.value.length);
  // execCommand also works without HTTPS and inside Home Assistant.
@@ -667,7 +669,7 @@ async function copyFrom(el){
 }
 async function problemView(){
  const ds=state.devices||[];
- modal('Problem melden','<p>itzStats stellt alles zusammen, was für die Hilfe wichtig ist. Kopiere den Text und füge ihn dort ein, wo du das Problem meldest.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Das wird kopiert<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. itzStats verschickt nichts selbst.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemCopy">Text kopieren</button>',settings);
+ modal('Problem melden','<p>Beschreibe kurz, was nicht klappt. itzStats legt Modell, Version und Verbindungsstatus dazu.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Kontakt für Rückfragen (freiwillig)<input id="problemContact" maxlength="120" placeholder="zum Beispiel dein Name in der Community"></label><label>Das wird gesendet<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Gesendet wird erst, wenn du auf „Senden“ tippst, verschlüsselt an itzStats Online. Ein Konto brauchst du nicht. Ist itzStats Online verbunden, steht dein Konto dabei.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemSend">Senden</button><button class="wide" id="problemCopy">Text kopieren</button>',settings);
  const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
  const device=()=>select&&select.value!==''?ds[+select.value]:null;
  const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status})};
@@ -675,10 +677,24 @@ async function problemView(){
  const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
  if(select){select.onchange=choose;model.oninput=update}
  text.oninput=update;choose();
+ const complete=()=>{
+  if(device()&&!model.value.trim()){note.textContent='Bitte noch das Druckermodell eintragen.';model.focus();return false}
+  if(!text.value.trim()){note.textContent='Bitte noch kurz beschreiben, was passiert.';text.focus();return false}
+  update();return true;
+ };
+ // The same content keeps its number, so trying again never creates a second report.
+ let sentText='',id='';
+ $('problemSend').onclick=async e=>{
+  if(!complete())return;
+  const button=e.currentTarget,contact=$('problemContact').value.trim(),content=report.value+'\n'+contact;
+  if(content!==sentText){sentText=content;id=problemNumber()}
+  button.disabled=true;note.textContent='Wird gesendet …';
+  try{await rpc('problemSend',{Secret:JSON.stringify({id,problem:text.value.trim(),report:report.value,contact})});if(note.isConnected)modal('Danke!','<p>Deine Meldung ist angekommen.</p><button class="wide primary" onclick="closeModal()">Fertig</button>')}
+  catch(err){note.textContent=err.message;button.disabled=false}
+ };
  $('problemCopy').onclick=async()=>{
-  if(device()&&!model.value.trim()){note.textContent='Bitte noch das Druckermodell eintragen.';model.focus();return}
-  if(!text.value.trim()){note.textContent='Bitte noch kurz beschreiben, was passiert.';text.focus();return}
-  update();note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
+  if(!complete())return;
+  note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
  };
  // Bambu printers name their own model; an older server simply leaves it empty.
  try{models=(await rpc('maintenanceState')).Models||{};if(model?.isConnected&&!model.value)choose()}catch(_){}
