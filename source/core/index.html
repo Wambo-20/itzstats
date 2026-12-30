@@ -673,10 +673,11 @@ async function problemView(){
  const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
  const device=()=>select&&select.value!==''?ds[+select.value]:null;
  const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status})};
+ const typed=()=>{note.textContent='';update()};
  let models={};
  const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
- if(select){select.onchange=choose;model.oninput=update}
- text.oninput=update;choose();
+ if(select){select.onchange=choose;model.oninput=typed}
+ text.oninput=typed;choose();
  const complete=()=>{
   if(device()&&!model.value.trim()){note.textContent='Bitte noch das Druckermodell eintragen.';model.focus();return false}
   if(!text.value.trim()){note.textContent='Bitte noch kurz beschreiben, was passiert.';text.focus();return false}
