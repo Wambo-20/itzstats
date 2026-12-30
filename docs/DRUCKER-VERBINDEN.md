@@ -82,11 +82,13 @@ Keine API-Schlüssel anderer Hersteller ausprobieren. Ist die Moonraker-Historie
 
 ## 5. Anycubic Kobra S1 und andere Anycubic-Drucker
 
-**Noch nicht direkt in itzStats unterstützt.** Der Anycubic-CM-Code ist für die Cloud-Bindung bestimmt und ist weder ein Bambu-Zugangscode noch ein PrusaLink- oder Moonraker-API-Schlüssel.
+itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
 
-Die Original-Firmware des Kobra S1 stellt einen eigenen lokalen LAN-Modus bereit. Die lokale Kommunikation ist anders als bei Bambu, Prusa und gewöhnlichem Moonraker. Sie benötigt deshalb einen eigenen itzStats-Connector. Es gibt bereits Community-Projekte, die die originale Firmware über ihren lokalen MQTT-Dienst anbinden. itzStats hat diesen Zugriff noch nicht implementiert/getestet.
+- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
 
-Wer einen Kobra S1 mit uns testen möchte, meldet sich bitte mit genauer Modellbezeichnung, Firmwareversion und der Information, ob der Drucker unter **Einstellungen → Netzwerk → LAN-Modus** eine lokale WLAN-IP anzeigt. Die offizielle Anycubic-Anleitung erklärt, wie der LAN-Modus genutzt und die Verbindung mit dem Slicer geprüft wird. Beachte: LAN-Modus kann die Anycubic-Cloud-Anbindung deaktivieren. Ändere nichts während eines Drucks. Keine Zugangsdaten veröffentlichen, keine Firmware rooten oder wechseln.
+Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
 
 ## 6. Wenn etwas nicht funktioniert
 
@@ -108,5 +110,3 @@ Wenn du weiterhin Probleme hast, [melde dich auf GitHub](https://github.com/Wamb
 - [Bambu Lab: Netzwerkports (Hersteller)](https://wiki.bambulab.com/en/general/printer-network-ports)
 - [Prusa: PrusaLink und Prusa Connect (Hersteller)](https://help.prusa3d.com/category/prusa-connect-prusalink_1636)
 - [Moonraker: API-Dokumentation](https://moonraker.readthedocs.io/en/latest/web_api/)
-- [Anycubic: Kobra S1 LAN-Verbindung (Hersteller, bebildert)](https://wiki.anycubic.com/pt-br/fdm-3d-printer/kobra-s1/lan-connection-guide)
-- [Anycubic: lokales MQTT-Community-Projekt](https://github.com/chrisfore/anycubic_ha_local)
