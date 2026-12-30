@@ -74,6 +74,8 @@ class StageTests(unittest.TestCase):
                 publish.apply(root, dist)
             readme = (root / "README.md").read_text(encoding="utf-8")
             self.assertEqual(readme.count("99.0.0"), 2)  # nur noch der Archivlink
+            for arch in ("AppleSilicon", "Intel"):
+                self.assertIn(f"/macos-v99.0.1-beta.1/itzStats-99.0.1-macOS-{arch}.dmg", readme)
             self.assertIn("/hub-v99.0.1-beta.1/itzStats-Hub-99.0.1-", readme)
             self.assertIn("/android-hub-v99.0.1-beta1/itzStats-Hub-99.0.1-beta1.apk", readme)
 
