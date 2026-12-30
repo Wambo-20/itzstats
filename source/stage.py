@@ -19,7 +19,7 @@ STAMPED = {
     "source/macos/main.go": 1,
     "source/macos/smoke.py": 1,
     "source/macos/Info.plist": 1,
-    "source/macos/electron/package.py": 1,
+    "source/macos/electron/package.py": 2,
     "source/macos/electron/package.json": 1,
     "source/macos/electron/INSTALLATION-macOS.md": 1,
     "source/linux/main.js": 1,

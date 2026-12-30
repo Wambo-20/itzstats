@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def names(v):
     return {
         "windows": [f"itzStats-{v}-Windows-x64.zip", f"itzStats-{v}-Setup-x64.exe"],
-        "macos": [f"itzStats-{v}-macOS-AppleSilicon.zip", f"itzStats-{v}-macOS-Intel.zip"],
+        "macos": [f"itzStats-{v}-macOS-AppleSilicon.zip", f"itzStats-{v}-macOS-Intel.zip",
+                  f"itzStats-{v}-macOS-AppleSilicon.dmg", f"itzStats-{v}-macOS-Intel.dmg"],
         "linux": [f"itzStats-{v}-Linux-amd64.deb", f"itzStats-{v}-Linux-arm64.deb"],
         "hub": [f"itzStats-Hub-{v}-Native.zip"],
         "android": [f"itzStats-Hub-{v}-beta1.apk"],
@@ -77,6 +78,9 @@ def update_readme(root, v, old):
         if a not in original:
             sys.exit(f"README.md: '{a}' nicht gefunden")
         text = text.replace(a, b)
+    # Das ZIP bleibt für Updates vorhandener Installationen; zum Herunterladen gibt es das DMG.
+    for arch in ("AppleSilicon", "Intel"):
+        text = text.replace(f"-{v}-macOS-{arch}.zip", f"-{v}-macOS-{arch}.dmg")
     # Bisherige Windows-Version in das Archiv übernehmen.
     marker = "[Vorherige Version 0.4.1]"
     if marker not in text:

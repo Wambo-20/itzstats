@@ -17,6 +17,8 @@ else {
      return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"}});
    });
    win=new BrowserWindow({width:1000,height:885,minWidth:380,minHeight:480,title:'itzStats',show:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});
+   // Das Dock behält nach Updates teils das alte Symbol; beim Start das aktuelle setzen.
+   const dockIcon=nativeImage.createFromPath(path.join(process.resourcesPath,'itzStats.png'));if(app.dock&&!dockIcon.isEmpty())app.dock.setIcon(dockIcon);
    const trayImage=nativeImage.createFromPath(path.join(process.resourcesPath,'itzStatsTrayTemplate.png'));trayImage.setTemplateImage(true);
    tray=new Tray(trayImage);tray.setToolTip('itzStats');tray.setContextMenu(Menu.buildFromTemplate([{label:'itzStats öffnen',click:()=>{win.show();win.focus();}},{label:'itzStats beenden',click:()=>app.quit()}]));
    win.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
