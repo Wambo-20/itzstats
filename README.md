@@ -6,7 +6,7 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows, macOS und Linux können selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.7.3** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.7.3** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality](#creality-beta) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
@@ -107,6 +107,10 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.7.4
+
+- **Creality (Beta):** Creality-Drucker lassen sich direkt in itzStats einrichten, auf allen Plattformen und nur mit der IP-Adresse. Getestet mit dem K2 Combo, andere Modelle sind experimentell. Mehr dazu unter [Creality](#creality-beta).
 
 ## Neu in 0.7.3
 
@@ -213,7 +217,7 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 - H3C
 - P3C
 
-Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren. PrusaLink wird unter anderem auf XL und CORE ONE L+ erprobt, Moonraker bleibt experimentell (siehe unten).
+Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren. PrusaLink wird unter anderem auf XL und CORE ONE L+ erprobt, Moonraker bleibt experimentell (siehe unten). Von Creality ist der K2 Combo getestet, siehe [Creality](#creality-beta).
 
 ## PrusaLink (Windows / Home Assistant / NAS, Beta)
 
@@ -229,20 +233,19 @@ Druckzeit und Status wurden bereits auf einem Prusa XL erfasst. Beim CORE ONE L+
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. Moonraker wird derzeit nicht im NAS-Collector unterstützt. HTTP nur im privaten Netz, kein Portforwarding.
 
-## Creality (separater Windows-Test)
+## Creality (Beta)
 
-**[itzStats Creality Test 01 für Windows x64 herunterladen (EXE)](https://github.com/Wambo-20/itzstats/raw/refs/heads/creality-windows-test/test-downloads/itzStats-Creality-Test-01-x64.exe)** · [SHA256](https://github.com/Wambo-20/itzstats/blob/creality-windows-test/test-downloads/SHA256.txt) · [Test-Quellcode](https://github.com/Wambo-20/itzstats/tree/creality-windows-test)
+Drucker mit der Originalsoftware von Creality (Creality OS) lassen sich ab 0.7.4 direkt in itzStats einrichten, auf allen Plattformen.
 
-Experimenteller LAN-Tracker für Ender-3 V3, V3 KE, V3 Plus sowie potenziell K1, K2 und Hi mit Creality-OS-Originalfirmware. **Noch keine Modellfreigabe:** automatisierte Tests sind erfolgreich, echte Drucker müssen erst erprobt werden. Der Ender-3 V3 SE ohne Netzwerk-Erweiterung ist nicht direkt erreichbar.
+- **Getestet:** K2 Combo
+- **Experimentell:** K1, Hi, Ender-3 V3, V3 KE, V3 Plus und weitere K2-Modelle. Hier fehlt noch ein Test am echten Drucker.
+- **Nicht möglich:** Ender-3 V3 SE ohne Netzwerk-Erweiterung, weil er im Heimnetz nicht erreichbar ist.
 
-1. Reguläres itzStats vollständig beenden (auch im Infobereich der Taskleiste).
-2. Test-EXE starten. Drucker → Manuell hinzufügen → Creality (TEST).
-3. Einen Namen und die private IPv4-Adresse des Druckers eingeben. Kein Cloudkonto, kein Root, keine Portfreigabe; die lokale IP möglichst per DHCP-Reservierung festhalten.
-4. Kleinen Druck starten, Fortschritt, Dauer, Abschluss und gemeldete Filamentlänge prüfen. Bei Problemen die Druckdiagnose aus dem Druckverlauf sowie Modell und Firmwareversion teilen; keine persönlichen Dateinamen oder Zugangsdaten veröffentlichen.
+1. Gib dem Drucker im Router eine feste IP-Adresse und notiere sie. Ändert sie sich später, musst du den Drucker neu hinzufügen.
+2. In itzStats **Drucker + → Manuell hinzufügen → Creality (Beta)** wählen.
+3. Namen und IP-Adresse eintragen und **Verbindung testen und speichern** drücken. Ein Zugangscode oder Cloudkonto ist nicht nötig, Root auch nicht.
 
-Der Test liest den lokalen WebSocket auf Port 9999 und sendet nur Statusabfragen/Heartbeat. Er steuert den Drucker nicht. Erfasst werden beobachtete Druckaufträge, Fortschritt, Druckzeit und, sofern gemeldet, die Filamentlänge in Metern. Gewicht, Materialprofil und nachträgliche Dateiprüfung werden noch nicht unterstützt. Fehlende Werte werden nicht geschätzt. Drucke während ausgeschaltetem PC fehlen; eine Druckerhistorie wird nicht importiert. Die Testversion zeigt Meter und Kilometer mit maximal zwei Nachkommastellen an.
-
-Die EXE ist noch nicht digital signiert, wird **nicht** über das reguläre Update-System verteilt und speichert getrennt unter `%LOCALAPPDATA%\itzStats-Creality-Test`. Kein Autostart, keine automatischen Updates oder Serverkopplung. Bestehende Statistiken bleiben unverändert. Nach dem Hardwaretest entscheiden wir über die reguläre Integration.
+itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material und Farbe meldet Creality nicht**, diese Werte bleiben leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
 
 ## Anycubic: warum es keine Anbindung gibt
 
@@ -270,7 +273,6 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 
 
-**Experimentell:** [Creality-Test-EXE (separat, keine reguläre Aktualisierung)](#creality-separater-windows-test).
 
 
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.

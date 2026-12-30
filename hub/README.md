@@ -26,7 +26,7 @@ Wenn Imager keine OS-Anpassung anbietet, **nicht flashen**, sondern Imager aktua
 
 ## Drucker und Windows verbinden
 
-1. Im Hub auf **Drucker +** klicken. Bambu Lab oder PrusaLink wählen und Drucker-IP sowie entsprechenden lokalen Zugangscode eingeben. Die Einrichtung entspricht der NAS-Oberfläche.
+1. Im Hub auf **Drucker +** klicken. Bambu Lab, PrusaLink oder Creality wählen und Drucker-IP sowie entsprechenden lokalen Zugangscode eingeben (Creality braucht keinen Code). Die Einrichtung entspricht der NAS-Oberfläche.
 2. Einstellungen > **Windows verbinden**. Verbindungsschlüssel kopieren (geheim halten).
 3. In der bereits installierten Windows-App die Datenquelle **Home Assistant / NAS** auswählen. Private IPv4 des Pi und den Verbindungsschlüssel eingeben.
 

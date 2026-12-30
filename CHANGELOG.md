@@ -1,5 +1,12 @@
 # itzStats Versionshistorie
 
+## 0.7.4
+
+- Creality-Drucker lassen sich jetzt direkt in itzStats einrichten, auf allen Plattformen: Drucker → Manuell hinzufügen → Creality (Beta). Nötig ist nur die IP-Adresse, kein Zugangscode und kein Cloudkonto.
+- Getestet ist der Creality K2 Combo. K1, Hi, Ender-3 V3, V3 KE, V3 Plus und weitere K2-Modelle sind noch experimentell.
+- Erfasst werden Druckzeit, Fortschritt und Filamentlänge. Gewicht, Material und Farbe meldet Creality nicht.
+- Die getrennte Creality-Test-App für Windows entfällt. Drucke aus der Test-App werden nicht automatisch übernommen, der Drucker wird in itzStats neu hinzugefügt.
+
 ## 0.7.3
 
 - Alle Medaillen sind neu gestaltet: polierte Emaille mit Metallrand in einem einheitlichen Stil und mit eigener Form je Kategorie. Die ersten vier Stufen sind silbern, alle höheren golden. Motive, Freischaltregeln und bereits erreichte Medaillen bleiben gleich.

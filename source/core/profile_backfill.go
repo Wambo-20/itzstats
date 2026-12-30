@@ -11,7 +11,7 @@ import (
 
 // Add metadata only. Never replace, redistribute or sum already recorded consumption.
 func profileMissing(j Job) bool {
- if j.ID==""||j.State!="FINISH"||j.Plausibility=="excluded"||strings.HasPrefix(j.Note,"Manuell")||explicitZero(j.Parts)||strings.HasPrefix(j.SN,"MOON"){return false}
+ if j.ID==""||j.State!="FINISH"||j.Plausibility=="excluded"||strings.HasPrefix(j.Note,"Manuell")||explicitZero(j.Parts)||strings.HasPrefix(j.SN,"MOON")||strings.HasPrefix(j.SN,"CREAL"){return false}
  for _,p:=range j.Parts {if p.Profile==""&&(p.Grams>0||p.Meters>0){return true}}
  return false
 }
@@ -80,7 +80,7 @@ func recoverFilamentProfile(j Job,network bool) error {
  var parts []Material;var note string
  if d.Brand=="prusa"||strings.HasPrefix(j.SN,"PRUSA"){
   parts,note,err=prusaHistoricalParts(j);if err!=nil{return err}
- }else if d.Brand=="moonraker"||strings.HasPrefix(j.SN,"MOON") {return fmt.Errorf("Filamentprofile werden von dieser API nicht geliefert")
+ }else if d.Brand=="moonraker"||d.Brand=="creality"||strings.HasPrefix(j.SN,"MOON")||strings.HasPrefix(j.SN,"CREAL") {return fmt.Errorf("Filamentprofile werden von dieser API nicht geliefert")
  }else{
   code,e:=protect(d.Secret,false);if e!=nil{return e}
   parts,note=backfillBambuParts(d,code,j)

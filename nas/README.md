@@ -1,6 +1,6 @@
 # itzStats NAS (Linux amd64)
 
-Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800. Unterstützt Bambu Lab und experimentell PrusaLink (Text-G-Code / BGCODE und USB-Dateizugriff). Die aktuelle Version und Neuerungen stehen in der [Versionshistorie](../CHANGELOG.md). Moonraker ist im NAS-Collector noch nicht unterstützt.
+Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800. Unterstützt Bambu Lab und experimentell PrusaLink (Text-G-Code / BGCODE und USB-Dateizugriff) sowie Creality (K2 Combo getestet, andere Modelle experimentell). Die aktuelle Version und Neuerungen stehen in der [Versionshistorie](../CHANGELOG.md). Moonraker ist im NAS-Collector noch nicht unterstützt.
 
 ## Einmaliger Wechsel vom lokalen TAR-Image
 

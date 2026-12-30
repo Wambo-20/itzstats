@@ -19,6 +19,20 @@ Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. HTTP nur im privaten Netz, kein Portforwarding.
 
+## Creality (Beta)
+
+Drucker mit der Originalsoftware von Creality (Creality OS) lassen sich ab 0.7.4 direkt in itzStats einrichten, auf allen Plattformen.
+
+- **Getestet:** K2 Combo
+- **Experimentell:** K1, Hi, Ender-3 V3, V3 KE, V3 Plus und weitere K2-Modelle. Hier fehlt noch ein Test am echten Drucker.
+- **Nicht möglich:** Ender-3 V3 SE ohne Netzwerk-Erweiterung, weil er im Heimnetz nicht erreichbar ist.
+
+1. Gib dem Drucker im Router eine feste IP-Adresse und notiere sie. Ändert sie sich später, musst du den Drucker neu hinzufügen.
+2. In itzStats **Drucker + → Manuell hinzufügen → Creality (Beta)** wählen.
+3. Namen und IP-Adresse eintragen und **Verbindung testen und speichern** drücken. Ein Zugangscode oder Cloudkonto ist nicht nötig, Root auch nicht.
+
+itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material und Farbe meldet Creality nicht**, diese Werte bleiben leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
+
 ## Anycubic (nicht unterstützt)
 
 itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
