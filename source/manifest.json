@@ -15,14 +15,6 @@
         "mode": 420,
         "kind": "core"
       },
-      "anycubic.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "anycubic_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
       "awards.go": {
         "mode": 420,
         "kind": "core"
@@ -534,14 +526,6 @@
         "kind": "core"
       },
       "achievements_test.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "anycubic.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "anycubic_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1063,14 +1047,6 @@
       "android_pair_test.go": {
         "mode": 420,
         "kind": "adapter"
-      },
-      "anycubic.go": {
-        "mode": 420,
-        "kind": "core"
-      },
-      "anycubic_test.go": {
-        "mode": 420,
-        "kind": "core"
       },
       "app.ico": {
         "mode": 420,
