@@ -98,7 +98,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
 - **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
-- **Jahresrückblick:** persönliche Druckstatistiken für das ausgewählte Jahr.
+- **Jahresrückblick:** dein Druckjahr als Bilderfolge im Story-Format zum Ansehen und Speichern.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
 - **Wartung:** eigene Wartungsübersicht für alle eingerichteten Drucker oder einen einzelnen Drucker, Fortschritt, letzte Wartung, Wartungsverlauf und Erinnerungen. Jedes Bauteil hat seinen eigenen Abstand nach Zeit, Druckstunden oder Filament; für Bambu Lab und weitere Hersteller nach deren Angaben je Modell, sonst allgemeine Empfehlungen.
@@ -106,7 +106,17 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
-- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.8.0
+
+- **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen und Teilen, mit Druckzeit, Filament, stärkstem Monat, Farben, Medaillen und einer Zusammenfassung.
+- **Medaillen teilen:** neu gestaltetes Story-Bild mit zehn Farbverläufen zur Auswahl und deinem Namen groß im Bild.
+- **Home Assistant für alle Benutzer:** Wer kein Administrator ist, kann itzStats jetzt öffnen, aber nur ansehen. Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig, siehe [Dokumentation](itzstats/DOCS.md#zugriff-für-andere-benutzer).
+- **itzStats Online (optional):** Fertige Drucke kommen wenige Sekunden nach dem Ende an, auch solche mit unklarem Ende. Neu sind „Jetzt synchronisieren“ und ein Hinweis, wenn der Abgleich ausbleibt. Auf Wunsch zählen laufende Drucke live mit; das ist ausgeschaltet, bis du es einschaltest.
+- **Problem melden:** neu unter Einstellungen, mit allen nötigen Angaben und ohne Zugangsdaten.
+- **Creality und Klipper:** stabilere Verbindung im Leerlauf, Verbrauch in Metern, Druckzeit schon während des Drucks.
+- **NAS und Hub:** Die Sperre nach falschen Passwörtern wird mit jedem Fehlversuch länger.
 
 ## Neu in 0.7.4
 
@@ -261,7 +271,7 @@ Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch u
 
 ## Medaillen teilen (ab 0.5.2)
 
-Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine freigeschaltete Medaille öffnen und „Story teilen“ auswählen. Die Vorschau zeigt einen von vier zufälligen Sprüchen; „Anderen Spruch anzeigen“ wechselt die Variante. Als PNG im Format 1080 × 1920 speichern. Die Bilder enthalten keine Druckernamen oder Zugangsdaten und werden nicht automatisch veröffentlicht.
+Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine freigeschaltete Medaille öffnen und „Story teilen“ auswählen. Die Vorschau zeigt einen von vier zufälligen Sprüchen; „Anderen Spruch anzeigen“ wechselt die Variante. Unter dem Bild stehen zehn Farbverläufe zur Wahl, der erste passt sich der Farbe der Medaille an. itzStats merkt sich die Auswahl. Als PNG im Format 1080 × 1920 speichern. Die Bilder enthalten keine Druckernamen oder Zugangsdaten und werden nicht automatisch veröffentlicht.
 
 ## Downloads
 

@@ -8,7 +8,8 @@ itzStats erfasst lokal Druckerstatus, Auftragsnamen, Druckzeit, verfügbare Mate
 - Updateprüfung auf macOS, Linux, Home Assistant, NAS, Raspberry Pi Hub und Android Hub: Auch diese Varianten fragen öffentliche Versionsangaben bei GitHub ab, die NAS-Variante bei einem verfügbaren Update zusätzlich bei der GitHub Container Registry. Dabei fallen die üblichen Verbindungsdaten an, etwa die IP-Adresse. Druckdaten werden nicht übertragen.
 - Windows-Updateprüfung: Die App fragt beim Start und alle zwölf Stunden eine öffentliche Versionsdatei bei GitHub ab. Dabei erhält GitHub die üblichen Verbindungsdaten (z. B. IP-Adresse). Druckstatistik, Druckerzugänge und persönliche Auftragsinformationen werden bei dieser Anfrage nicht übertragen. Bei einer ausdrücklich bestätigten Installation lädt die App das versionierte Programmpaket ebenfalls von GitHub, prüft dessen SHA256-Prüfsumme und ersetzt nur die EXE. Die Statistik bleibt am bisherigen Speicherort. Es gilt die [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - Home Assistant: Ein optional eingerichteter Webhook kann Meldungen über Home Assistant weitergeben. Die Zustellung hängt von dessen Benachrichtigungseinstellungen ab.
-- Story-Export: Der freiwillige Benutzername wird auf dem jeweiligen PC oder Server separat gespeichert. Ein PNG wird ausschließlich lokal aus der ausgewählten freigeschalteten Medaille, dem Benutzernamen, dem Spruch und dem Freischaltdatum erstellt. Keine automatische Veröffentlichung oder Social-Media-Anmeldung.
+- Problem melden: Nur wenn du unter Einstellungen → Problem melden auf „Senden“ tippst, überträgt itzStats deine Beschreibung, den angezeigten Text (Druckermodell, Version, Plattform, Verbindungsstatus, Ergebnis und Druckzeit des letzten Drucks, Anzahl der Drucker und, falls itzStats Online verbunden ist, Zeitpunkt des letzten Abgleichs und letzter Fehler dabei) und deinen freiwilligen Kontakt verschlüsselt an `app.itzstats.de`. Ist itzStats Online verbunden, wird die Meldung deinem Konto zugeordnet. Der Server sieht dabei wie immer die IP-Adresse deines Anschlusses. Beim Kopieren wird nichts übertragen.
+- Story-Export: Der freiwillige Benutzername wird auf dem jeweiligen PC oder Server separat gespeichert. Ein PNG wird ausschließlich lokal aus der ausgewählten freigeschalteten Medaille, dem Benutzernamen, dem Spruch und dem Freischaltdatum erstellt. Der Jahresrückblick entsteht ebenso lokal aus deinen Druckzahlen, den verdienten Medaillen und dem Benutzernamen. Keine automatische Veröffentlichung oder Social-Media-Anmeldung.
 - Benutzerkonten gehören nicht zur lokalen App. Sie gibt es nur beim getrennten, optionalen Dienst itzStats Online.
 
 ## Optional: Synchronisierung mit itzStats Online
@@ -17,13 +18,19 @@ Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats 
 
 Übertragen werden je Auftrag:
 
-- Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen oder fehlgeschlagen) und Fortschritt
+- Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen, fehlgeschlagen oder Ende unklar) und Fortschritt
 - Material, Farbe, Gramm und Meter
 - Angaben zur Auswertung: unvollständige Erfassung, Import, abgelehnte Datei, manuell ergänztes Material, geplante Zeit und Menge, eigene Kennzeichnung (zum Beispiel Testdruck) und ob es ein Prusa-Drucker ist
 - Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Hub-Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
 - Bei MakerWorld-Modellen die öffentliche Modell-ID und die ID der Person, die das Modell entworfen hat, im Klartext
 
 Nur mit zusätzlicher Freigabe (ab Version 0.7.0, standardmäßig aus): Hersteller und Filamentprofile. Selbst vergebene Profilnamen können persönliche Angaben enthalten.
+
+Nur mit zusätzlicher Freigabe (ab Version 0.8.0, standardmäßig aus): **laufende Drucke live melden.** itzStats meldet dann, wenn ein Druck beginnt, pausiert oder weiterläuft, und sonst alle fünf Minuten, dass er noch läuft. Übertragen werden die verfremdeten Kennungen von Auftrag und Drucker, der Beginn, der Zustand (druckt, pausiert, bereitet vor, meldet sich nicht) und die bisherige Druckzeit. Der Server erfährt damit, wann bei dir gedruckt wird. Er nutzt das, um dir die Druckzeit live anzuzeigen und den Druck in Ranglisten als belegt zu werten. Live sehen kannst das nur du in deinem Konto. Schaltest du es aus, löscht der Server die laufenden Drucke sofort. Ist er dabei nicht erreichbar, verschwinden sie dort nach spätestens fünf Tagen von selbst.
+
+Fertige Drucke werden wenige Sekunden nach dem Ende übertragen. Gibt es nichts Neues, meldet sich itzStats etwa alle fünf Minuten beim Server (ab Version 0.8.0, davor alle 30 Sekunden).
+
+Mit jeder Übertragung wird außerdem die Versionsnummer von itzStats gesendet (ab Version 0.8.0), damit der Server sehr alte Versionen erkennen kann.
 
 Nicht übertragen werden Druckerzugänge, Seriennummern im Klartext, IP-Adressen der Drucker, Auftrags- und Dateinamen im Klartext, Druckdateien und Kamerabilder. Wie bei jeder Internetverbindung sieht der Server die IP-Adresse deines Anschlusses.
 

@@ -58,6 +58,20 @@ Die Repository-App ist eine getrennte Installation. Ein identischer Name bedeute
 
 Beim Fehler neue App stoppen und alte App wieder starten (ggf. Port 8766 zurücksetzen). Das geht nur verlustfrei für die Statistik vor dem Umzug; später neu erfasste Aufträge werden nicht automatisch zurückübertragen. Erst nach erfolgreichem Test alte App und Transferdatei nach eigenem Ermessen aufräumen. Transferdatei samt Schlüssel ist vertraulich, niemals auf GitHub ablegen.
 
+## Zugriff für andere Benutzer
+
+Ab Version 0.8.0 können alle Benutzer deines Home Assistant itzStats öffnen, nicht nur Administratoren.
+
+- **Administratoren** verwalten alles wie bisher.
+- **Alle anderen** können nur ansehen: Statistik, Druckverlauf, Medaillen, Wartungsstand und Meldungen. Drucker, Wartung, Backup, Export, Import und Verbindungsschlüssel sind gesperrt. IP-Adressen und Seriennummern werden nicht angezeigt. Namen von Druckern und Druckdateien sind sichtbar.
+- Darstellung, Buddy und der Name für Storys gelten bei ihnen nur im eigenen Browser.
+
+itzStats fragt bei jeder Aktion ab, ob Home Assistant dich als Administrator meldet. Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig (nachsehen in Home Assistant unter Einstellungen → Info). Ist er älter oder nicht erreichbar, gilt für alle nur ansehen, bis er aktualisiert ist. Die Erfassung der Drucke läuft dabei weiter.
+
+## Problem melden
+
+Unter Einstellungen → Problem melden (ab Version 0.8.0) beschreibst du kurz, was nicht klappt. itzStats legt Druckermodell, Version, Plattform und Verbindungsstatus dazu, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Du siehst vorher genau, was gesendet wird. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren. In Home Assistant können das nur Administratoren.
+
 ## Windows
 
 In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und itz1-Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Windows bleibt im Server-Modus lesend.
@@ -72,7 +86,7 @@ Die Filamentspule zeigt den Verbrauch im gewählten Zeitraum und dreht sich, sol
 
 Über die Seitennavigation gelangst du zu Wartung, Medaillen, Vitrine, Jahresrückblick und Meldungen. In der Wartung kannst du alle eingerichteten Drucker ansehen oder einen einzelnen auswählen und erledigte Aufgaben bestätigen. Bei unbekannter Wartungshistorie wird kein Wartungsstand erfunden. „Ab heute zählen“ setzt für alle Aufgaben ohne Stand den heutigen Tag als Beginn. Jedes Bauteil hat seinen eigenen Abstand; das Modell von Bambu-Lab-Druckern erkennt itzStats selbst. Für unbekannte Modelle gelten allgemeine Empfehlungen.
 
-Medaillen der Jahreskollektion tragen das Jahr, Monatsherausforderungen den Monat und das Jahr. Die ersten vier Stufen einer Reihe sind silbern, die höheren golden. Ein Tippen auf eine Medaille zeigt sie groß mit ihrer Freischaltregel.
+Medaillen der Jahreskollektion tragen das Jahr, Monatsherausforderungen den Monat und das Jahr. Die ersten vier Stufen einer Reihe sind silbern, die höheren golden. Ein Tippen auf eine Medaille zeigt sie groß mit ihrer Freischaltregel. Über „Story teilen“ entsteht daraus ein Bild im Format 1080 × 1920 mit einem von zehn Farbverläufen als Hintergrund. Der Jahresrückblick zeigt dein Druckjahr als Folge solcher Bilder: Rechts oder links ins Bild tippen blättert, speichern lassen sie sich einzeln oder alle auf einmal.
 
 Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen erfolgen in der Serveroberfläche.
 

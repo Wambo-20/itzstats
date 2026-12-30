@@ -194,3 +194,53 @@ func TestCrealityBackupDevice(t *testing.T) {
 		t.Fatal("Creality fehlt im Backup")
 	}
 }
+
+// An idle printer may send only heartbeats and temperatures. That must not count
+// as a lost connection.
+func TestCrealityIdleKeepsConnection(t *testing.T) {
+	installation(t, "neu")
+	var connections atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, e := (&websocket.Upgrader{}).Upgrade(w, r, nil)
+		if e != nil {
+			return
+		}
+		defer c.Close()
+		connections.Add(1)
+		go func() {
+			for {
+				if _, _, e := c.ReadMessage(); e != nil {
+					return
+				}
+			}
+		}()
+		c.WriteMessage(websocket.TextMessage, []byte(`{"state":0,"printFileName":""}`))
+		for {
+			time.Sleep(100 * time.Millisecond)
+			if c.WriteMessage(websocket.TextMessage, []byte(`{"nozzleTemp":"25.1"}`)) != nil {
+				return
+			}
+			if c.WriteMessage(websocket.TextMessage, []byte(`{"ModeCode":"heart_beat"}`)) != nil {
+				return
+			}
+		}
+	}))
+	defer srv.Close()
+	oldHost, oldSilence := crealityHost, crealitySilence
+	crealityHost = func(string) string { return strings.TrimPrefix(srv.URL, "http://") }
+	crealitySilence = 600 * time.Millisecond
+	d := Device{Name: "K2 Combo", IP: "192.168.178.51", SN: "CREAL0123456789abcdef013", Brand: "creality"}
+	startCreality(d)
+	time.Sleep(4 * time.Second)
+	mu.Lock()
+	w := fleet[d.SN]
+	online := w.s.Online
+	delete(fleet, d.SN)
+	mu.Unlock()
+	close(w.stop)
+	time.Sleep(300 * time.Millisecond)
+	crealityHost, crealitySilence = oldHost, oldSilence
+	if n := connections.Load(); n != 1 || !online {
+		t.Fatalf("Verbindung im Leerlauf getrennt: %d Verbindungen, online=%v", n, online)
+	}
+}

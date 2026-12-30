@@ -90,9 +90,12 @@ func maintenanceRequest(op string, d Device) (any,error) {
  maintenanceMu.Lock()
  defer maintenanceMu.Unlock()
  if op == "maintenanceState" {
-  entries:=[]maintenanceEntry{}
-  for _,d:=range rows[Device]("devices"){entries=append(entries,maintenanceEntryFor(d.SN))}
-  return map[string]any{"Catalog":json.RawMessage(maintenanceCatalog),"Entries":entries},nil
+  entries,models:=[]maintenanceEntry{},map[string]string{}
+  for _,d:=range rows[Device]("devices"){
+   entries=append(entries,maintenanceEntryFor(d.SN))
+   if d.Brand=="" { if m:=bambuModel(d.SN);m!="" { models[d.SN]=m } }
+  }
+  return map[string]any{"Catalog":json.RawMessage(maintenanceCatalog),"Entries":entries,"Models":models},nil
  }
  if !maintenanceDevice(d.SN) { return nil,fmt.Errorf("Drucker nicht eingerichtet") }
  e := maintenanceEntryFor(d.SN)

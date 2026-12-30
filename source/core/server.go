@@ -145,7 +145,9 @@ func first(s string) string {
 }
 func request(op string, d Device) (_ any, requestErr error) {
 	switch op {
- case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles":
+ case "problemSend":
+ return problemSend(d,serverVersion)
+ case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles","onlineLive","onlineSync":
  return onlineRequest(op,d)
 
  case "personalMark":
@@ -541,7 +543,7 @@ func main() {
 	if addr == "" {
 		addr = "0.0.0.0:8099"
 	}
-	server := &http.Server{Addr: addr, Handler: handler(hex.EncodeToString(b[:])), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
+	server := &http.Server{Addr: addr, Handler: ingressHandler(hex.EncodeToString(b[:])), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 	log.Print("itzStats Home Assistant bereit: ", addr)
 	log.Fatal(server.ListenAndServe())
 }

@@ -67,3 +67,11 @@ func TestBuddyMutedKinds(t *testing.T){
  if all.buddyMuted("Buddy · Testbenachrichtigung")||all.buddyMuted("itzStats · Update verfügbar"){t.Fatal("test and update messages must stay")}
  if _,e:=writeUISettings(t.TempDir(),`{"Theme":"system","BuddyMute":["other"]}`);e==nil{t.Fatal("unknown kind accepted")}
 }
+
+func TestStoryBackgroundSetting(t *testing.T){
+ dir:=t.TempDir()
+ if _,e:=writeUISettings(dir,`{"Theme":"system","StoryLook":"lagune","RecapLook":"gold"}`);e!=nil{t.Fatal(e)}
+ got,e:=readUISettings(dir);if e!=nil||got.StoryLook!="lagune"||got.RecapLook!="gold"{t.Fatal(got,e)}
+ if _,e:=writeUISettings(dir,`{"Theme":"system","RecapLook":"<b>"}`);e==nil{t.Fatal("invalid background accepted")}
+ if _,e:=writeUISettings(dir,`{"Theme":"system","StoryLook":"<b>"}`);e==nil{t.Fatal("invalid background accepted")}
+}
