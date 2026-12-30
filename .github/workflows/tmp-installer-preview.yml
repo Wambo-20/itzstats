@@ -1,0 +1,27 @@
+name: Temporary installer preview
+on:
+  push:
+    branches: [claude/project-thread-p9k00a]
+    paths: ['.github/workflows/tmp-installer-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          curl -fsSLo app.zip https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/itzStats-0.7.1-macOS-AppleSilicon.zip
+          source/macos/dmg/finish.sh app.zip out itzStats
+          for mode in hell dunkel; do
+            if [ "$mode" = dunkel ]; then osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; fi
+            open out/itzStats.dmg
+            sleep 10
+            screencapture -x "$mode.png"
+            sips -s format jpeg -s formatOptions 70 -Z 1600 "$mode.png" --out "$mode.jpg" >/dev/null
+            echo "BILD-$mode-START"; base64 -i "$mode.jpg" -b 180; echo "BILD-$mode-ENDE"
+            hdiutil detach /Volumes/itzStats -force
+            sleep 2
+          done
