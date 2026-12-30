@@ -7,6 +7,10 @@
 - Medaillen teilen: Dein Name steht jetzt groß auf dem Bild, itzStats etwas kleiner darunter.
 - **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen, mit Druckzeit, Filament, stärkstem Monat, Drucktagen, Farben, Medaillen und einer Zusammenfassung auf einem Bild. Einzeln oder alle auf einmal speichern, bunt gemischt oder in einem Farbverlauf deiner Wahl.
 - **NAS und Hub:** Die Passwortsperre ist strenger. Nach drei verschiedenen falschen Passwörtern ist die Anmeldung von diesem Gerät eine Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde. Die Seite zeigt, wie lange es noch dauert. Andere Geräte und die Aufzeichnung der Drucke sind nicht betroffen.
+- Creality: Die Verbindung bleibt bestehen, auch wenn der Drucker gerade nichts zu tun hat. Vorher konnte itzStats im Leerlauf immer wieder kurz „offline“ anzeigen. Kurze Unterbrechungen werden still überbrückt.
+- Creality: Weil der Drucker kein Gewicht meldet, zeigen Verbrauchsdiagramm, Druckverlauf und Details jetzt Meter statt leerer Werte.
+- Moonraker / Klipper (Mainsail, Fluidd): Die Druckzeit läuft jetzt schon während des Drucks mit und nicht erst nach dem Ende.
+- Neu unter Einstellungen: „Problem melden“. itzStats stellt Druckermodell, Version, Plattform und Verbindungsstatus zusammen, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren.
 
 ## 0.7.4
 

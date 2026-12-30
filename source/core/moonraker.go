@@ -14,7 +14,10 @@ const moonNoKey = "itzstats:moonraker:no-key"
 type moonStatus struct {
 	Result struct {
 		Status struct {
-			Print    struct{ State, Filename string } `json:"print_stats"`
+			Print    struct {
+				State, Filename string
+				Duration        float64 `json:"print_duration"`
+			} `json:"print_stats"`
 			SD       struct{ Progress float64 }       `json:"virtual_sdcard"`
 			Webhooks struct{ State string }           `json:"webhooks"`
 		}
@@ -171,6 +174,10 @@ func moonJob(d Device, h moonHistory, st moonStatus, current int64) (Job, bool) 
 		if st.Result.Status.Print.State == "paused" && h.Filename == st.Result.Status.Print.Filename {
 			j.State = "PAUSE"
 		}
+		// The history stores the duration only when the job ends; until then it is 0.
+		if live := st.Result.Status.Print; h.Filename == live.Filename && (live.State == "printing" || live.State == "paused") && moonFinite(live.Duration, 365*86400) && int64(live.Duration) > j.Seconds {
+			j.Seconds = int64(live.Duration)
+		}
 		if h.Filename == st.Result.Status.Print.Filename && moonFinite(st.Result.Status.SD.Progress, 1) {
 			j.Progress = int(st.Result.Status.SD.Progress * 100)
 		}
@@ -309,6 +316,11 @@ func (w *Watch) moonLoop(key string) {
 					old := readJob(j.ID)
 					if old.ID != "" && !active(old.State) {
 						continue
+					}
+					// Some firmware resets its counters before the history entry is
+					// closed. Keep the time already observed for this same job.
+					if old.Seconds > j.Seconds {
+						j.Seconds = old.Seconds
 					}
 					if old.ID == "" || string(encode(old)) != string(encode(j)) {
 						if save("jobs", j.ID, j) != nil {

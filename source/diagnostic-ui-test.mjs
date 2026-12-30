@@ -19,6 +19,13 @@ for(const module of ['windows','homeassistant','nas']){
  assert.ok(html.includes('Diagnose exportieren'));
  assert.ok(html.includes('onclick="backupView()">Backup</button>')&&html.includes('id="restoreCheck"'),module+' backup absent');
  for(const old of ['migrationView','exportView()','statisticsImportView'])assert.ok(!html.includes(old),module+' still offers '+old);
+ const problem=new Function(block[1]+'\nreturn buildProblemReport')();
+ const other={SN:'OTHER_SERIAL_9',IP:'drucker.PRIVATE.lan',Name:'PRIVATE_DEVICE_NAME'};
+ const text=problem({problem:'Bricht ab\nseit gestern, IP 192.168.10.11, drucker.PRIVATE.lan',model:'P1S',device,job:{...job,State:'PAUSE',Progress:41.6,Seconds:600},devices:[device,other],system:'NAS 0.8.0',labels:{PAUSE:'Pausiert'}});
+ for(const part of ['Problem: Bricht ab seit gestern','Drucker: P1S (Bambu Lab)','nicht verbunden','Pausiert bei 42 % · Druckzeit 10 min','itzStats: NAS 0.8.0','Eingerichtete Drucker: 2'])assert.ok(text.includes(part),module+' problem report lacks '+part+'\n'+text);
+ for(const secret of ['PRIVATE','192.168.10.11','OTHER_SERIAL_9','Assembly','Körper12'])assert.ok(!text.includes(secret),module+' problem report exposes '+secret);
+ assert.ok(!problem({problem:'x',devices:[],system:'NAS 0.8.0'}).includes('\nDrucker: '),module+' problem report invents a printer');
+ assert.ok(html.includes('onclick="problemView()">Problem melden</button>'),module+' problem button absent');
  console.log(module+' diagnostic privacy and fields OK');
 }
 // The showcase lists earned pins by origin and never reveals locked secret pins.

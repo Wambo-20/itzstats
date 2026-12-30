@@ -102,3 +102,19 @@ func TestMaintenanceByFilament(t *testing.T) {
 		t.Fatalf("cutter after 3 kg: %v", got)
 	}
 }
+
+func TestMaintenanceStateNamesModels(t *testing.T) {
+	maintenanceTestDB(t)
+	for _, d := range []Device{{Name: "Werkstatt", SN: "01P00TEST000001"}, {Name: "K2", SN: "CREAL-1", Brand: "creality"}} {
+		if err := save("devices", d.SN, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v, err := maintenanceRequest("maintenanceState", Device{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := v.(map[string]any)["Models"].(map[string]string); len(m) != 1 || m["01P00TEST000001"] != "P1S" {
+		t.Fatalf("unexpected models: %v", m)
+	}
+}

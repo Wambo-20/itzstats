@@ -324,6 +324,7 @@ html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradi
 .setRow b{display:block;font-weight:500;font-size:15px}.setRow small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--muted)}.setRow input[type="checkbox"]{margin:0}.setRow select{width:auto;max-width:58%;min-height:36px;margin:0}.setRow:has(select) span{flex:none}.setRow select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.setRow button:disabled,button.setRow:disabled{opacity:.45}.setRow:has(input:disabled){opacity:.5}.setRow i{font-style:normal;font-size:20px;color:var(--muted)}button.setRow b{color:var(--blue)}button.setRow:has(i) b{color:inherit}.setGroup.off .setRow{opacity:.5;cursor:default}
 button.setRow:active{transform:none!important;background:#7e9fd422!important}
 .speech.beside{transform-origin:100% 32px}.speech.below{transform-origin:var(--tail,50%) 0}@media(prefers-reduced-motion:no-preference){#buddy.speech,#buddyComment.speech{animation:speak .34s cubic-bezier(.3,1.5,.5,1)}}@keyframes speak{from{opacity:0;transform:scale(.72)}}
+#problemDevice{display:block;width:100%;margin-top:7px}textarea{display:block;width:100%;margin-top:7px;font:inherit;color:inherit;background:#ffffffb0;border:1px solid var(--line);border-radius:16px;padding:11px 14px;resize:vertical}html[data-theme="dark"] textarea{background:#242d3b}textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .glassCollectionYears{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.glassCollectionYears button{border-radius:100px;padding:7px 14px;background:rgba(169,196,234,.09);border:1px solid rgba(169,196,234,.16);color:inherit}.glassCollectionYears button.selected{background:rgba(100,164,241,.22);border-color:rgba(175,213,255,.35)}
 .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible}.logo svg{width:32px;height:32px;display:block}
 </style>
@@ -351,7 +352,7 @@ const fmt=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d}),len=n=>n>
 function total(jobs,key){return jobs.reduce((n,j)=>n+(j.State==='FINISH'&&j.Plausibility!=='excluded'?(j.Parts||[]).reduce((a,p)=>a+p[key],0):0),0)}
 const status={RUNNING:'Druckt',PREPARE:'Vorbereitung',PAUSE:'Pausiert',FINISH:'Fertig',FAILED:'Fehler / Abbruch',IDLE:'Ende unklar',UNKNOWN:'Lücke',SLICING:'Slicing'}
 const date=j=>new Date(j.Start*1000)
-let shift=0,mode='g'
+let shift=0,mode='g',autoMode='g'
 function toggleList(){ $('picker').hidden=!$('picker').hidden }
 function light(d){return '<i class="dot '+(d.Online?(d.Printing?'blueDot':'live'):'off')+'"></i>'}
 function flame(){
@@ -664,6 +665,20 @@ function buildJobDiagnostic(j,d,platform,version,clientVersion,lastAttempt){
   fileChecks:{automatic:clean(j.Note),cache:clean(j.CacheNote),lastManualAt:lastAttempt?.at||stamp(j.LastFileCheckAt),lastManual:clean(lastAttempt?.message||j.LastFileCheckNote)}
  };
 }
+// Plain text for a forum or chat. It never contains names, files, addresses or codes.
+function buildProblemReport({problem='',model='',device=null,job=null,devices=[],system='',labels={}}){
+ const d=device||{},clean=(v,n)=>devices.concat(d).reduce((t,x)=>diagnosticText(t,x,n),String(v??'')).replace(/\s+/g,' ').trim();
+ const lines=['itzStats Problembericht','Problem: '+(clean(problem,1500)||'(bitte beschreiben)')];
+ if(device){
+  const brand={'':'Bambu Lab',bambu:'Bambu Lab',prusa:'Prusa',moonraker:'Moonraker / Klipper',creality:'Creality'}[String(d.Brand||'').toLowerCase()]||'Marke unbekannt';
+  lines.push('Drucker: '+(clean(model,80)||'Modell nicht angegeben')+' ('+brand+')');
+  lines.push('Verbindung: '+(d.Online?'verbunden':'nicht verbunden')+(d.Link?' · '+clean(d.Link,300):''));
+  if(d.Files)lines.push('Druckdateien: '+clean(d.Files,300));
+  if(job)lines.push('Letzter Druck: '+(labels[job.State]||clean(job.State,30)||'unbekannt')+(job.Progress>0&&job.State!=='FINISH'?' bei '+Math.round(job.Progress)+' %':'')+' · Druckzeit '+Math.round((job.Seconds||0)/60)+' min'+(job.Partial?' · unvollständig erfasst':''));
+ }
+ lines.push('itzStats: '+clean(system,160),'Eingerichtete Drucker: '+devices.length);
+ return lines.join('\n');
+}
 // END job-diagnostic
 const diagnosticAttempts=new Map();
 function rememberDiagnosticAttempt(id,message){
@@ -681,11 +696,60 @@ async function fix(i){
  const el=$('result'),button=$('diagnosticRetry');button.disabled=true;button.onclick=()=>exportJobDiagnostic(j.ID,j)
  try{await rpc('retry',{Name:j.ID});rememberDiagnosticAttempt(j.ID,'Dateiprüfung abgeschlossen');await refresh();if(el.isConnected)historyView()}catch(e){rememberDiagnosticAttempt(j.ID,e.message);if(el.isConnected)el.textContent=e.message}finally{if(button.isConnected)button.disabled=false}
 }
+function problemSystem(){
+ const platform=state.androidHub?'Android Hub':state.platform||'Server',version=state.version||'Version unbekannt';
+ if(typeof sourceMode==='undefined')return platform+' '+version;
+ const app='Windows lokal',own=clientVersion||(sourceMode==='local'?version:'Version unbekannt');
+ return sourceMode==='local'?app+' '+own:app.split(' ')[0]+'-App '+own+(sourceMode==='server'?', verbunden mit '+platform+' '+version:', keine Datenquelle');
+}
+// crypto.randomUUID is missing on plain HTTP pages.
+function problemNumber(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}
+async function copyFrom(el){
+ el.focus();el.select();el.setSelectionRange(0,el.value.length);
+ // execCommand also works without HTTPS and inside Home Assistant.
+ try{if(document.execCommand('copy'))return true}catch(_){}
+ try{await navigator.clipboard.writeText(el.value);return true}catch(_){return false}
+}
+async function problemView(){
+ const ds=state.devices||[];
+ modal('Problem melden','<p>Beschreibe kurz, was nicht klappt. itzStats legt Modell, Version und Verbindungsstatus dazu.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Kontakt für Rückfragen (freiwillig)<input id="problemContact" maxlength="120" placeholder="zum Beispiel dein Name in der Community"></label><label>Das wird gesendet<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Gesendet wird erst, wenn du auf „Senden“ tippst, verschlüsselt an itzStats Online. Ein Konto brauchst du nicht. Ist itzStats Online verbunden, steht dein Konto dabei.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemSend">Senden</button><button class="wide" id="problemCopy">Text kopieren</button>',settings);
+ const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
+ const device=()=>select&&select.value!==''?ds[+select.value]:null;
+ const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status})};
+ const typed=()=>{note.textContent='';update()};
+ let models={};
+ const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
+ if(select){select.onchange=choose;model.oninput=typed}
+ text.oninput=typed;choose();
+ const complete=()=>{
+  if(device()&&!model.value.trim()){note.textContent='Bitte noch das Druckermodell eintragen.';model.focus();return false}
+  if(!text.value.trim()){note.textContent='Bitte noch kurz beschreiben, was passiert.';text.focus();return false}
+  update();return true;
+ };
+ // The same content keeps its number, so trying again never creates a second report.
+ let sentText='',id='';
+ $('problemSend').onclick=async e=>{
+  if(!complete())return;
+  const button=e.currentTarget,contact=$('problemContact').value.trim(),content=report.value+'\n'+contact;
+  if(content!==sentText){sentText=content;id=problemNumber()}
+  button.disabled=true;note.textContent='Wird gesendet …';
+  try{await rpc('problemSend',{Secret:JSON.stringify({id,problem:text.value.trim(),report:report.value,contact})});if(note.isConnected)modal('Danke!','<p>Deine Meldung ist angekommen.</p><button class="wide primary" onclick="closeModal()">Fertig</button>')}
+  catch(err){note.textContent=err.message;button.disabled=false}
+ };
+ $('problemCopy').onclick=async()=>{
+  if(!complete())return;
+  note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
+ };
+ // Bambu printers name their own model; an older server simply leaves it empty.
+ try{models=(await rpc('maintenanceState')).Models||{};if(model?.isConnected&&!model.value)choose()}catch(_){}
+}
+// Gewicht, ersatzweise die Länge, wenn der Drucker kein Gewicht meldet.
+function amount(jobs,n=1){return total(jobs,'Grams')?mass(total(jobs,'Grams')/n):len(total(jobs,'Meters')/n)}
 function breakdown(){
  const jobs=shown.filter(j=>j.State==='FINISH'&&j.Plausibility!=='excluded'),n=jobs.length
  let secs=jobs.map(j=>j.Seconds),valid=jobs.filter(j=>j.Parts?.length),ds=state.devices
- let fields=[['Erfolgreich',n],['Fehler oder Abbruch',shown.filter(j=>j.State==='FAILED'&&!personalLabel(j)).length],['Testdrucke',shown.filter(j=>personalLabel(j)==='test').length],['Bewusste Abbrüche',shown.filter(j=>personalLabel(j)==='intentional').length],['Ohne Verbrauchsdaten',n-valid.length],['Längster erfasster Druck',n?fmt(Math.max(...secs)/60)+' min':'–'],['Ø pro Druck mit Daten',mass(total(valid,'Grams')/(valid.length||1))]]
- modal('Details im Zeitraum',fields.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'<p><b>Nach Drucker</b></p>'+[...new Set(shown.map(j=>j.SN))].map(sn=>{let a=shown.filter(j=>j.SN===sn);return '<div class="row"><div>'+esc(ds.find(d=>d.SN===sn)?.Name||sn)+'<small>'+a.length+' Aufträge</small></div><b>'+mass(total(a,'Grams'))+'</b></div>'}).join(''))
+ let fields=[['Erfolgreich',n],['Fehler oder Abbruch',shown.filter(j=>j.State==='FAILED'&&!personalLabel(j)).length],['Testdrucke',shown.filter(j=>personalLabel(j)==='test').length],['Bewusste Abbrüche',shown.filter(j=>personalLabel(j)==='intentional').length],['Ohne Verbrauchsdaten',n-valid.length],['Längster erfasster Druck',n?fmt(Math.max(...secs)/60)+' min':'–'],['Ø pro Druck mit Daten',amount(valid,valid.length||1)]]
+ modal('Details im Zeitraum',fields.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'<p><b>Nach Drucker</b></p>'+[...new Set(shown.map(j=>j.SN))].map(sn=>{let a=shown.filter(j=>j.SN===sn);return '<div class="row"><div>'+esc(ds.find(d=>d.SN===sn)?.Name||sn)+'<small>'+a.length+' Aufträge</small></div><b>'+amount(a)+'</b></div>'}).join(''))
 }
 
 function move(delta){shift=Math.min(0,shift+delta);paint()}
@@ -719,6 +783,8 @@ function paint(){
  if(period===0){labels=['Mo','Di','Mi','Do','Fr','Sa','So'];idx=d=>(d.getDay()+6)%7;name='Tag'}
  if(period===1){labels=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>(i+1)+'.');idx=d=>d.getDate()-1;name='Tag'}
  if(period===3&&counted.some(j=>date(j).getFullYear()!==today.getFullYear())){labels=[...new Set(counted.map(j=>date(j).getFullYear()))].sort();idx=d=>labels.indexOf(d.getFullYear());name='Jahr'}
+ // Creality meldet nur die Länge: ohne Gewicht zeigt das Diagramm Meter, bis jemand selbst wählt.
+ if(mode===autoMode)mode=autoMode=!total(counted,'Grams')&&total(counted,'Meters')?'m':'g'
  let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}
  let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})
  let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)
@@ -1028,7 +1094,7 @@ function showPersonalComment(text){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
 
 function missingProfile(j){return j.State==='FINISH'&&j.Plausibility!=='excluded'&&!String(j.SN||'').startsWith('MOON')&&!String(j.SN||'').startsWith('CREAL')&&!String(j.Note||'').startsWith('Manuell')&&(j.Parts||[]).some(p=>!p.Profile&&(p.Grams>0||p.Meters>0))}
-function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.State==='FINISH'&&j.PersonalLabel==='test'?'<small class="personalTag">Testdruck</small>':personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?mass(total([j],'Grams')):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min Druckzeit erfasst '+(j.PreparationSeconds>0?'· '+fmt(j.PreparationSeconds/60)+' min Vorbereitung ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+(j.State==='FINISH'?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
+function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+date(j).toLocaleString('de-DE')+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.State==='FINISH'&&j.PersonalLabel==='test'?'<small class="personalTag">Testdruck</small>':personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?amount([j]):j.Progress+' %')+'</small></div></summary><p class="tiny">'+fmt(j.Seconds/60)+' min Druckzeit erfasst '+(j.PreparationSeconds>0?'· '+fmt(j.PreparationSeconds/60)+' min Vorbereitung ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(j.Note)+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(j.CacheNote)+(j.CachePlan?' · Plan '+fmt(j.CachePlan/60)+' min':''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+(j.State==='FINISH'?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
 
 function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
 function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}
@@ -1643,7 +1709,7 @@ async function onlineSettings(){
   else {$('onlineConnect').onclick=async()=>{if(!$('onlineConsent').checked){alert('Bitte die optionale Übertragung bestätigen.');return}const key=$('onlineKey').value;$('onlineConnect').disabled=true;try{await rpc('onlineEnable',{Secret:key});$('onlineKey').value='';onlineSettings()}catch(e){alert(e.message);$('onlineConnect').disabled=false}}}
  }catch(e){modal('itzStats Online','<p>'+esc(e.message)+'</p>',settings)}
 }
-function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
+function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><button class="wide" onclick="problemView()">Problem melden</button><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
 initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,12*60*60*1000);
 setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script></html>
