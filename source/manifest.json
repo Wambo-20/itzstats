@@ -687,6 +687,14 @@
         "kind": "overlay",
         "overlay": "overlays/nas/index.html.json"
       },
+      "login_guard.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "login_guard_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
       "maintenance.go": {
         "mode": 420,
         "kind": "overlay",

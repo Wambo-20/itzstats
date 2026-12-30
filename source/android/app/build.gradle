@@ -16,15 +16,22 @@ android {
         versionName releaseVersion + '-beta1'
     }
     signingConfigs {
-        // Ohne eigenen Schlüssel (lokale Tests) gilt der wechselnde Debug-Schlüssel.
         if (keystorePath) {
-            debug {
+            release {
                 storeFile file(keystorePath)
                 storeType 'PKCS12'
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('ANDROID_KEY_ALIAS')
                 keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
             }
+        }
+    }
+    buildTypes {
+        // Ausgeliefert wird nur diese Variante. Ohne Schlüssel bleibt sie unsigniert.
+        release {
+            debuggable false
+            minifyEnabled false
+            if (keystorePath) signingConfig signingConfigs.release
         }
     }
     packaging {

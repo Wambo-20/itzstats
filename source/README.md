@@ -28,7 +28,7 @@ cd ../build/source/homeassistant
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=0.7.0-ha-beta1" -o itzstats-amd64 .
 ```
 
-`go.mod` deliberately stays at `go 1.23.6` while a newer toolchain builds it. Go ties compatibility defaults such as TLS behaviour to that line, and printers with old firmware depend on them. Raise it only together with tests on real printers.
+`go.mod` sets `godebug default=go1.23` on purpose. Go ties compatibility defaults such as TLS behaviour to that line, and printers with old firmware depend on them. Raise it only together with tests on real printers.
 
 Change shared behaviour in `core/`, never in a staged folder. Version numbers in the sources are the placeholder `0.0.0`; staging fills them in.
 

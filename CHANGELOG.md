@@ -7,6 +7,9 @@
 - Erfasst werden Druckzeit, Fortschritt und Filamentlänge. Gewicht, Material und Farbe meldet Creality nicht.
 - Die getrennte Creality-Test-App für Windows entfällt. Drucke aus der Test-App werden nicht automatisch übernommen, der Drucker wird in itzStats neu hinzugefügt.
 - Buddy wechselt seine Sprüche ab: Er merkt sich auch nach einem Neustart, was er zuletzt gesagt hat, und beginnt nicht mehr mit demselben Spruch.
+- NAS und Hub bremsen falsche Passwörter: Nach zehn verschiedenen falschen Passwörtern in einer Minute muss das Gerät eine Minute warten.
+- Die Android-App wird jetzt als fertige Version statt als Entwicklerversion gebaut. Das Update geht wie gewohnt über die vorhandene App.
+- Netzwerk-Bausteine auf aktuelle Versionen gebracht. Für ältere Drucker-Firmware bleiben die Verbindungsregeln gleich.
 
 ## 0.7.3
 
