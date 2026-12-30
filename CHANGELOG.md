@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.7.3 (in Vorbereitung)
+
+- Alle Medaillen sind neu gestaltet: polierte Emaille mit Metallrand in einem einheitlichen Stil und mit eigener Form je Kategorie. Die ersten vier Stufen sind silbern, alle höheren golden. Motive, Freischaltregeln und bereits erreichte Medaillen bleiben gleich.
+- In die Medaillen der Jahreskollektion ist jetzt das Jahr eingelassen, in die Monatsherausforderungen Monat und Jahr. So lassen sich die Sammlungen verschiedener Jahre unterscheiden.
+- Beim Freischalten und Öffnen einer Medaille huscht einmal Licht darüber, am PC folgt ein schwacher Schein der Maus. „Bewegung reduzieren“ im Betriebssystem schaltet das Lichthuschen ab.
+
 ## 0.7.2
 
 - Wartung: Jedes Bauteil hat jetzt seinen eigenen Abstand, zum Beispiel Lüfter jede Woche, Spindeln alle drei Monate und das Filamentmesser nach verbrauchtem Filament. Für Drucker von Bambu Lab gelten die Angaben des Herstellers für das jeweilige Modell; itzStats erkennt das Modell selbst.
