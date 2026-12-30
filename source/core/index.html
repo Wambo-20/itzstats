@@ -1050,7 +1050,7 @@ async function syncView(){
 
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
 function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
-let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,BuddySaid:null,Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
 function validBuddySeconds(value){return [0,10,20,60].includes(Number(value))?Number(value):0}
 function buddyDurationOptions(){return [[0,'Bis zum Wegklicken (Standard)'],[10,'10 Sekunden'],[20,'20 Sekunden'],[60,'60 Sekunden']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddySeconds===value?'selected':'')+'>'+label+'</option>').join('')}
 // Speech bubble in the app: 0 is the short default, -1 stays until it is closed.
@@ -1067,7 +1067,7 @@ function saveUIPrefs(){
  return uiSaveQueue
 }
 async function initUIPrefs(){
- try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),BuddySaid:p.BuddySaid||[],Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
  catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
  finally{uiReady=true;applyTheme();applyRail();Buddies.sync()}
 }
@@ -1325,14 +1325,21 @@ const Buddies=(()=>{
   if(!on.length&&off&&ds.length>off)out.push((off===1?'Ein Drucker ist':off+' Drucker sind')+' offline. '+(off===1?'Der hat’s gut.':'Die haben’s gut.'))
   if(state.cur>=7)out.push(state.cur+' Tage am Stück. Andere nennen das Hobby, ich nenn das Hilferuf.')
   return out}
+ // Remembers the last remarks beyond a restart, so that he does not open with the same one again.
+ // Desktop windows have no localStorage; there the list is kept with the settings of this computer.
+ const local=(()=>{try{localStorage.setItem('itzstats.buddy.test','1');localStorage.removeItem('itzstats.buddy.test');return true}catch{return false}})()
+ const code=t=>{let h=7;for(const c of t.replace(/\d+/g,'#'))h=(h*31+c.codePointAt(0))%1000000007;return h}
  let said=[],jokeTimer=0
+ const heard=()=>{try{const v=local?JSON.parse(localStorage.getItem('itzstats.buddy.said')||'[]'):uiPrefs.BuddySaid;if(Array.isArray(v))said=v.filter(Number.isInteger)}catch{}return said}
+ const remember=t=>{said=[...heard().filter(x=>x!==code(t)),code(t)].slice(-60);try{if(local)localStorage.setItem('itzstats.buddy.said',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said;saveUIPrefs()}}catch{}}
+ // Unheard remarks first; after that only from the half that was said longest ago.
+ const choose=list=>{const old=heard(),fresh=list.filter(x=>!old.includes(code(x))),pool=fresh.length?fresh:[...list].sort((a,b)=>old.indexOf(code(a))-old.indexOf(code(b))).slice(0,Math.ceil(list.length/2));return pool[Math.floor(Math.random()*pool.length)]}
  const mark=v=>{try{if(v)localStorage.setItem('itzstats.buddy.joke',v);return +localStorage.getItem('itzstats.buddy.joke')||0}catch{return 0}}
  const home=()=>!document.hidden&&!document.body.classList.contains('maintenancePage')&&!$('modal').open&&$('picker').hidden
  const joke=()=>{
   if(!$('buddy').hidden||!$('buddyComment').hidden)return false
   const d=new Date(),hour=d.getHours(),f=feeling(),day=f==='ruhig'||f==='druckt'?[...(hour<5?quips.nacht:hour>5&&hour<10?quips.morgen:[]),...(d.getDay()===5?quips.freitag:d.getDay()===1?quips.montag:[]),...more()]:[]
-  let pool=[...quips[f],...day].filter(x=>!said.includes(x));if(!pool.length){said=[];pool=quips[f]}
-  const text=pool[Math.floor(Math.random()*pool.length)];said.push(text);if(said.length>30)said.shift()
+  const text=choose([...quips[f],...day]);remember(text)
   showPersonalComment(text);top.talk();mark(Date.now());return true
  }
  // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.

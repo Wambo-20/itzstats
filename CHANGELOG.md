@@ -6,6 +6,7 @@
 - Getestet ist der Creality K2 Combo. K1, Hi, Ender-3 V3, V3 KE, V3 Plus und weitere K2-Modelle sind noch experimentell.
 - Erfasst werden Druckzeit, Fortschritt und Filamentlänge. Gewicht, Material und Farbe meldet Creality nicht.
 - Die getrennte Creality-Test-App für Windows entfällt. Drucke aus der Test-App werden nicht automatisch übernommen, der Drucker wird in itzStats neu hinzugefügt.
+- Buddy wechselt seine Sprüche ab: Er merkt sich auch nach einem Neustart, was er zuletzt gesagt hat, und beginnt nicht mehr mit demselben Spruch.
 
 ## 0.7.3
 

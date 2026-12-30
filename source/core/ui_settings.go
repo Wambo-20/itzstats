@@ -18,6 +18,7 @@ type uiSettings struct {
  DesktopBuddyOff bool
  BuddySeconds int `json:",omitempty"`
  BuddyAppSeconds int `json:",omitempty"` // speech bubble; 0 = short default, -1 = until closed
+ BuddySaid []int `json:",omitempty"` // last remarks, desktop windows only
  BuddyStill bool `json:",omitempty"`
  BuddyQuiet bool `json:",omitempty"`
  BuddyMute []string `json:",omitempty"`
@@ -33,7 +34,8 @@ func validBubbleSeconds(seconds int)bool{return seconds==-1||seconds==0||seconds
 func validUISettings(v uiSettings) bool {
  if !validBuddySeconds(v.BuddySeconds)||!validBubbleSeconds(v.BuddyAppSeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
- if len(v.BuddyMute)>4{return false}
+ if len(v.BuddyMute)>4||len(v.BuddySaid)>60{return false}
+ for _,n:=range v.BuddySaid{if n<0||n>=1000000007{return false}}
  for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"{return false}}
  for _,keys:=range [][]string{v.Read,v.Dismissed}{
   if len(keys)>180{return false}
