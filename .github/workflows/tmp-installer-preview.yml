@@ -1,0 +1,31 @@
+name: Temporary installer preview
+on:
+  push:
+    branches: [claude/project-thread-p9k00a]
+    paths: ['.github/workflows/tmp-installer-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          curl -fsSLo app.zip https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/itzStats-0.7.1-macOS-AppleSilicon.zip
+          curl -fsSLo intel.zip https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/itzStats-0.7.1-macOS-Intel.zip
+          unzip -q app.zip -d alt; mkdir -p alt/itzStats.app/Contents/Resources; cp source/branding/itzStats.icns alt/itzStats.app/Contents/Resources/; (cd alt; zip -qry ../neu.zip .)
+          unzip -q intel.zip -d alt2; cp source/branding/itzStats.icns alt2/itzStats.app/Contents/Resources/; (cd alt2; zip -qry ../neu2.zip .)
+          source/macos/dmg/finish.sh neu2.zip out intel
+          source/macos/dmg/finish.sh neu.zip out itzStats
+          for mode in hell dunkel; do
+            if [ "$mode" = dunkel ]; then osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; fi
+            open out/itzStats.dmg
+            sleep 10
+            screencapture -x "$mode.png"
+            sips -s format jpeg -s formatOptions 70 -Z 1600 "$mode.png" --out "$mode.jpg" >/dev/null
+            echo "BILD-$mode-START"; base64 -i "$mode.jpg" -b 180; echo "BILD-$mode-ENDE"
+            hdiutil detach /Volumes/itzStats -force
+            sleep 2
+          done

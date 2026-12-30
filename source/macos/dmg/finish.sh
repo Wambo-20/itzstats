@@ -12,6 +12,10 @@ ditto -x -k "$source_zip" "$work/app"
 app="$work/app/itzStats.app"
 
 # Von innen nach außen, sonst meldet macOS die App als beschädigt.
+# Die Intel-Fassung von Electron kommt ganz ohne Signaturen, daher zuerst jede einzelne Programmdatei.
+find "$app/Contents/Frameworks" -type f | while IFS= read -r binary; do
+  case "$(file -b "$binary")" in *Mach-O*) codesign --force --sign - "$binary" ;; esac
+done
 for framework in "Electron Framework" ReactiveObjC Mantle Squirrel; do
   codesign --force --sign - "$app/Contents/Frameworks/$framework.framework/Versions/Current"
 done
