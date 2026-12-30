@@ -430,7 +430,7 @@
       "\tif addr == \"\" {\n",
       "\t\taddr = \"0.0.0.0:8099\"\n",
       "\t}\n",
-      "\tserver := &http.Server{Addr: addr, Handler: handler(hex.EncodeToString(b[:])), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}\n",
+      "\tserver := &http.Server{Addr: addr, Handler: ingressHandler(hex.EncodeToString(b[:])), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 90 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}\n",
       "\tlog.Print(\"itzStats Home Assistant bereit: \", addr)\n",
       "\tlog.Fatal(server.ListenAndServe())\n",
       "}\n",
