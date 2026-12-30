@@ -1,1 +1,1 @@
-e9ffe4a5e849cf1470670c605de25ca0ddde6edc4dce95a8ad28d64277caab83  itzstats-amd64
+149fdb201ad681f1f27b9fbdf39ea3ee2c869643358d8baea5d2de2cf7e6b33f  itzstats-amd64

@@ -6,19 +6,19 @@ Deine 3D-Druckstatistik. Lokal. Rund um die Uhr.
 
 itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den verfügbaren geschätzten Filamentverbrauch. Druckserien, Medaillen und Jahreskollektionen machen aus den Zahlen eine persönliche Sammlung. Windows, macOS und Linux können selbst aufzeichnen oder die Daten einer dauerhaft laufenden Home-Assistant- bzw. NAS-Installation oder eines eigenständigen Raspberry-Pi- oder Android-Hubs anzeigen. Ein altes Android-Handy kann die Drucke auch bei ausgeschaltetem PC im Heimnetz erfassen.
 
-**Aktuelle Beta: 0.7.1** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
+**Aktuelle Beta: 0.7.2** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality-Test](#creality-separater-windows-test) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
 **Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
 
 ## Linux (Beta)
 
-**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.1-beta.1/itzStats-0.7.1-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.1-beta.1/itzStats-0.7.1-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.1-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
+**[Linux amd64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.2-beta.1/itzStats-0.7.2-Linux-amd64.deb)** · **[Linux arm64 (.deb)](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.2-beta.1/itzStats-0.7.2-Linux-arm64.deb)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/linux-v0.7.2-beta.1/SHA256-Linux.txt) · [Installationsanleitung](source/linux/INSTALLATION.md)
 
 Eigenständige Desktop-App für Debian, Ubuntu und Linux Mint (64 Bit) mit lokalem Tracker, Hub-Verbindung, Medaillen und Buddy. Native Desktop-Benachrichtigungen bei minimiertem Fenster, keine separate animierte Desktop-Figur. Installation über die Paketverwaltung, Start aus dem Anwendungsmenü. Die App muss für lokale Erfassung geöffnet bleiben; Schließen beendet den Tracker. Mit NAS, Home Assistant oder Hub läuft der Tracker unabhängig vom Desktop weiter. Updateprüfung in der App mit SHA256-geprüftem DEB-Download, Installation über die Paketverwaltung; noch nicht auf echten Linux-Desktops und Druckern abschließend getestet.
 
 ## macOS (Beta)
 
-**[Apple Silicon (M-Serie)](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/itzStats-0.7.1-macOS-AppleSilicon.zip)** · **[Intel-Mac](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/itzStats-0.7.1-macOS-Intel.zip)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.1-beta.1/SHA256-macOS.txt)
+**[Apple Silicon (M-Serie)](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.2-beta.1/itzStats-0.7.2-macOS-AppleSilicon.dmg)** · **[Intel-Mac](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.2-beta.1/itzStats-0.7.2-macOS-Intel.dmg)** · [SHA256-Prüfsummen](https://github.com/Wambo-20/itzstats/releases/download/macos-v0.7.2-beta.1/SHA256-macOS.txt)
 
 Datenquelle auswählen: dieser Mac, Android Hub per QR, Raspberry Pi Hub, Home Assistant oder NAS. Lokal erfasst die App nur bei laufendem, wachem Mac. Der Hub arbeitet unabhängig davon.
 
@@ -26,13 +26,13 @@ Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforde
 
 ### Installation auf dem Mac
 
-1. Lade das passende ZIP oben herunter. Unter ** → Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
-2. Entpacke das ZIP per Doppelklick. Zieh **itzStats.app** im Finder aus „Downloads“ in **Programme**. Wenn du bereits eine ältere Kopie in „Programme“ hast, beende sie zuerst und wähle beim Kopieren **Ersetzen**.
+1. Lade die passende Datei oben herunter. Unter ** → Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
+2. Öffne die Datei per Doppelklick und zieh das itzStats-Symbol im Fenster auf den Ordner **Programme**. Hast du schon eine ältere Version, beende sie vorher und wähle **Ersetzen**. Bis Version 0.7.1 ist es ein ZIP: entpacken und **itzStats.app** im Finder in **Programme** ziehen.
 3. Starte itzStats aus **Programme**. Falls macOS eine Sicherheitsmeldung zeigt, schließe sie und prüfe unter **Systemeinstellungen → Datenschutz & Sicherheit**, ob **Dennoch öffnen** für itzStats angeboten wird.
 
 ### Wenn macOS „itzStats ist beschädigt“ meldet
 
-Die Beta ist nicht von Apple notarisiert. Bei einem früheren ZIP war außerdem die Signatur des Electron-Pakets fehlerhaft. Verwende den folgenden Weg nur für das ZIP aus dem [offiziellen itzStats-Release](https://github.com/Wambo-20/itzstats/releases/tag/macos-v0.7.1-beta.1). Vergleiche vorher die SHA256-Prüfsumme des ZIPs mit der Datei `SHA256-macOS.txt` im Release. Tippe dazu `shasum -a 256` mit einem Leerzeichen dahinter ins Terminal, zieh das ZIP ins Fenster und drücke Enter.
+Die Beta ist nicht von Apple notarisiert. Bei einem früheren ZIP war außerdem die Signatur des Electron-Pakets fehlerhaft. Verwende den folgenden Weg nur für den Download aus dem [offiziellen itzStats-Release](https://github.com/Wambo-20/itzstats/releases/tag/macos-v0.7.2-beta.1). Vergleiche vorher die SHA256-Prüfsumme der Datei mit der Datei `SHA256-macOS.txt` im Release. Tippe dazu `shasum -a 256` mit einem Leerzeichen dahinter ins Terminal, zieh die Datei ins Fenster und drücke Enter.
 
 Wenn die Prüfsumme stimmt und die App in **Programme** liegt, kopiere den ganzen Block ins Terminal. Er signiert die App und ihre Komponenten lokal neu, prüft die Signatur und entfernt erst danach die Download-Quarantäne für diese Kopie. Er benötigt kein `sudo`.
 
@@ -67,7 +67,7 @@ Wenn die Prüfsumme stimmt und die App in **Programme** liegt, kopiere den ganze
 
 Bricht der Block mit einem Fehler ab, teile die letzten Zeilen im [itzStats-Repository](https://github.com/Wambo-20/itzstats/issues). Wenn itzStats startet, kannst du die App künftig direkt aus **Programme** öffnen oder im Dock behalten. Nach einem Austausch der App kann die Freigabe für die neue Kopie erneut nötig sein.
 
-Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröffentlichte Version und lädt das passende, SHA256-geprüfte ZIP. Die App nach laufenden Drucken beenden und die vorhandene App in Programme durch die neue ersetzen. Die lokale Statistik liegt separat im Benutzerordner.
+Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröffentlichte Version und lädt das passende, SHA256-geprüfte Paket. Die App nach laufenden Drucken beenden und die vorhandene App in Programme durch die neue ersetzen. Die lokale Statistik liegt separat im Benutzerordner.
 
 **Browser und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Android Hub stellt seine Weboberfläche nur lokal am Android-Gerät bereit; die macOS-App nutzt stattdessen die sichere Hub-Verbindung.
 
@@ -75,10 +75,10 @@ Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröff
 
 **itzStats Hub für den Raspberry Pi (Beta)**. Ein eigener kleiner Statistikserver ohne Home Assistant, ohne dauerhaft laufenden PC und ohne Cloudkonto. Zugriff im Heimnetz über die Weboberfläche am Handy oder PC sowie die Windows-App.
 
-- **[Native Installation und Update (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.7.1-beta.1/itzStats-Hub-0.7.1-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.7.1-beta.1/SHA256.txt)
+- **[Native Installation und Update (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.7.2-beta.1/itzStats-Hub-0.7.2-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.7.2-beta.1/SHA256.txt)
 - **[Fertiges SD-Karten-Image (ZIP, ca. 700 MB)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip)** für Raspberry Pi Zero W und vorgesehen für Zero 2 W.
 - [Ausführliche Anleitung, Quellcode und Hinweise zur Sicherheit](https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub)
-- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.7.1-beta.1)
+- [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.7.2-beta.1)
 
 **Update ohne erneutes Flashen:** Erst laufende Drucke abschließen und Daten sichern. Das native ZIP herunterladen, die SHA256-Prüfsumme prüfen, entpacken und auf dem Pi aus dem entpackten Ordner `sudo bash update.sh` ausführen. Die Datenbank und Kopplung bleiben erhalten. Die Updateprüfung ist in den Hub-Einstellungen integriert. Das bestehende SD-Image 0.1.0 dient weiterhin zur Ersteinrichtung; anschließend auf die aktuelle Version aktualisieren. Die neue Beta wurde automatisiert, aber noch nicht auf echter Pi-Hardware getestet.
 
@@ -101,12 +101,18 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Jahresrückblick:** persönliche Druckstatistiken für das ausgewählte Jahr.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
-- **Wartung:** eigene Wartungsübersicht für alle eingerichteten Drucker oder einen einzelnen Drucker, Fortschritt, letzte Wartung, Wartungsverlauf und Erinnerungen. Modellabhängige Empfehlungen, allgemeine FDM-Prüfempfehlungen als Rückfalloption.
+- **Wartung:** eigene Wartungsübersicht für alle eingerichteten Drucker oder einen einzelnen Drucker, Fortschritt, letzte Wartung, Wartungsverlauf und Erinnerungen. Jedes Bauteil hat seinen eigenen Abstand nach Zeit, Druckstunden oder Filament; für Bambu Lab und weitere Hersteller nach deren Angaben je Modell, sonst allgemeine Empfehlungen.
 - **Testdrucke:** Fehler oder bewusst abgebrochene Aufträge für die persönliche Erfolgsquote kennzeichnen. Ursprünglicher Druckstatus und Druckzeit bleiben erhalten.
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.7.2
+
+- **Wartung je Bauteil:** Lüfter, Spindeln, Filamentmesser und alle anderen Teile haben jetzt eigene Abstände nach Zeit, Druckstunden oder Filament, bei Bambu Lab passend zum Modell.
+- **Neue Wartungsansicht:** Fälliges steht oben, jede Zeile zeigt, wie viel noch bleibt. „Ab heute zählen“ richtet einen Drucker auf einmal ein.
+- **macOS:** Der Download öffnet das übliche Installationsfenster zum Ziehen auf „Programme“, und das aktuelle Logo erscheint auch im Dock.
 
 ## Neu in 0.7.1
 
@@ -244,9 +250,9 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 ### Windows (64 Bit)
 
-**[itzStats Beta für Windows herunterladen](downloads/itzStats-0.7.1-Windows-x64.zip?raw=true)**
+**[itzStats Beta für Windows herunterladen](downloads/itzStats-0.7.2-Windows-x64.zip?raw=true)**
 
-**[Windows-Installer herunterladen](downloads/itzStats-0.7.1-Setup-x64.exe?raw=true)**
+**[Windows-Installer herunterladen](downloads/itzStats-0.7.2-Setup-x64.exe?raw=true)**
 
 
 
@@ -257,7 +263,7 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
 
-[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Version 0.6.14](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true) · [Version 0.6.15](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true) · [Version 0.6.16](downloads/itzStats-0.6.16-Windows-x64.zip?raw=true) · [Version 0.6.17](downloads/itzStats-0.6.17-Windows-x64.zip?raw=true) · [Version 0.6.18](downloads/itzStats-0.6.18-Windows-x64.zip?raw=true) · [Version 0.6.19](downloads/itzStats-0.6.19-Windows-x64.zip?raw=true) · [Version 0.6.20](downloads/itzStats-0.6.20-Windows-x64.zip?raw=true) · [Version 0.7.0](downloads/itzStats-0.7.0-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
+[Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Version 0.6.14](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true) · [Version 0.6.15](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true) · [Version 0.6.16](downloads/itzStats-0.6.16-Windows-x64.zip?raw=true) · [Version 0.6.17](downloads/itzStats-0.6.17-Windows-x64.zip?raw=true) · [Version 0.6.18](downloads/itzStats-0.6.18-Windows-x64.zip?raw=true) · [Version 0.6.19](downloads/itzStats-0.6.19-Windows-x64.zip?raw=true) · [Version 0.6.20](downloads/itzStats-0.6.20-Windows-x64.zip?raw=true) · [Version 0.7.0](downloads/itzStats-0.7.0-Windows-x64.zip?raw=true) · [Version 0.7.1](downloads/itzStats-0.7.1-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
 
 Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig entpacken und `itzStats.exe` starten. Die Datenquelle kann der PC selbst, Home Assistant, NAS / Docker, der Raspberry Pi Hub oder der Android Hub sein. Eine bereits laufende ältere itzStats-App zuerst vollständig beenden. Bestehende Datenbanken nicht löschen.
 
@@ -267,7 +273,7 @@ Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital 
 
 ### Android Hub (Beta)
 
-**[itzStats Android Hub herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.7.1-beta1/itzStats-Hub-0.7.1-beta1.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.7.1-beta1/SHA256SUMS.txt) · [Vorherige Beta 6](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk) · [Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
+**[itzStats Android Hub herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.7.2-beta1/itzStats-Hub-0.7.2-beta1.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.7.2-beta1/SHA256SUMS.txt) · [Vorherige Beta 6](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk) · [Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
 
 Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 

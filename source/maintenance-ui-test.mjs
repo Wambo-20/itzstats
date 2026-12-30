@@ -18,8 +18,8 @@ for(const [platform,mode,theme,width,height] of [
 ]){
  const html=readFileSync(join(root,platform,'index.html'),'utf8');
  const catalog=JSON.parse(readFileSync(join(root,platform,'maintenance.go'),'utf8').match(/const maintenanceCatalog = `([^\x60]+)`/)[1]);
- const data={Catalog:catalog,Entries:[{SN:'one',Profile:'generic-fdm',Marks:{guides:{At:now-86400*100,Seconds:0},belts:{At:now-86400*60,Seconds:3600*80},fans:{At:now-86400*10,Seconds:3600*230}}},{SN:'two',Profile:'generic-fdm',Marks:{}}]};
- const fixtures={devices:[{SN:'one',Name:'X1 Carbon',Online:true},{SN:'two',Name:'A1 links',Online:true},{SN:'three',Name:'P3C',Online:false}],jobs:[{SN:'one',Seconds:3600*260},{SN:'two',Seconds:3600*24}]};
+ const data={Catalog:catalog,Entries:[{SN:'one',Profile:'generic-fdm',Marks:{guides:{At:now-86400*100,Seconds:0},belts:{At:now-86400*60,Seconds:3600*80},fans:{At:now-86400*10,Seconds:3600*230}}},{SN:'two',Profile:'bambu-a1',Marks:{fans:{At:now-86400*3,Seconds:0},rails:{At:now-86400*12,Seconds:0},z_screw:{At:now-86400*70,Seconds:0},cutter:{At:now-86400*20,Seconds:0}}},{SN:'three',Profile:'bambu-p3c',Marks:{}}]};
+ const fixtures={devices:[{SN:'one',Name:'X1 Carbon',Online:true},{SN:'two',Name:'A1 links',Online:true},{SN:'three',Name:'P3C',Online:false}],jobs:[{SN:'one',Seconds:3600*260},{SN:'two',State:'FINISH',Last:now-86400,Seconds:3600*24,Parts:[{Type:'PLA',Grams:2100}]}]};
  const fixture=`
  (async()=>{
  const assert=(x,m)=>{if(!x)throw Error(m)};
@@ -127,7 +127,10 @@ uiPrefs.BuddyStill=false;Buddies.sync();state=keep;
  assert(document.querySelector('[data-nav="maintenance"]').classList.contains('active'),'maintenance remains active');
  assert(document.querySelector('.maint-back').getAttribute('aria-label')==='Zur Übersicht','back label in all view');
  $('maintenancePrinter').value='two';$('maintenancePrinter').dispatchEvent(new Event('change'));
- assert($('maintenancePrinter').value==='two'&&document.querySelectorAll('.maint-item').length===5,'dropdown selection');
+ assert($('maintenancePrinter').value==='two'&&document.querySelectorAll('.maint-item').length===8,'dropdown selection');
+ const texts=[...document.querySelectorAll('.maint-item')].map(x=>x.querySelector('b').textContent+'|'+x.querySelector('small').textContent+'|'+(x.querySelector('.maint-state')?.textContent||''));
+ assert(texts.includes('Filamentmesser prüfen|alle 3 kg Filament|noch 0,9 kg')&&texts.includes('Lüfter reinigen|jede Woche|noch 4 Tage')&&texts.includes('Riemen nachspannen|Wenn der Drucker es meldet|'),'each part has its own interval: '+texts.join('; '));
+ const before=saved;$('maintStart').click();for(let i=0;i<20;i++)await Promise.resolve();assert(saved===before+3,'start counting for every part without a date');
  document.querySelector('.maint-back').click();
  assert($('maintenancePrinter').value==='','dropdown selection also returns to all printers');
  document.querySelector('.maint-back').click();

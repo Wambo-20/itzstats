@@ -35,9 +35,6 @@
   },
   {
     "old": [
-      ".maint-item details p,.maint-item details ul{margin:9px 0;line-height:1.5}\n",
-      ".maint-foot{margin:14px 0 4px;line-height:1.5}\n",
-      "@media(max-width:680px){#modal.maintenance{padding:18px 15px}.maint-top{align-items:stretch;flex-direction:column}.maint-hero{padding:16px;gap:12px}.maint-hero-icon{flex-basis:60px;height:60px;border-radius:12px}.maint-hero-icon svg{width:44px;height:44px}.maint-row{grid-template-columns:25px minmax(0,1fr) auto;gap:8px;padding:12px}.maint-row .maint-last{grid-column:2}.maint-row button{grid-column:3}.maint-item details{padding-left:45px}.maint-row .maint-chip{font-size:11px}}\n",
       "\n",
       "/* Web layouts should use the available iframe width, not desktop window dimensions. */\n",
       "@media(min-width:1050px){\n",
@@ -52,15 +49,12 @@
       " .bars{height:clamp(143px,23vh,320px);margin-bottom:34px}.bars i{max-width:86px}.bars span{font-size:clamp(12px,.9vw,16px)}\n",
       " .chart h3{font-size:clamp(19px,1.5vw,28px)}.appRail .railItems{gap:7px}\n",
       "}\n",
-      "@media(max-width:520px){main{padding:16px 12px}.segment{min-width:0;width:100%}.segment button{font-size:12px}.spoolLive{max-width:145px}.maint-row{grid-template-columns:22px minmax(0,1fr)}.maint-row .maint-chip,.maint-row .maint-last,.maint-row button{grid-column:2}.maint-item details{padding-left:42px}}\n",
+      "@media(max-width:520px){main{padding:16px 12px}.segment{min-width:0;width:100%}.segment button{font-size:12px}.spoolLive{max-width:145px}}\n",
       "/* Dedicated maintenance screen, shared by desktop, HA and NAS. */\n",
       "#maintenanceScreen[hidden],body.maintenancePage #dashboardScreen{display:none!important}\n",
       "body.maintenancePage main{max-width:1450px;padding:24px clamp(18px,3vw,48px) 36px}\n"
     ],
     "new": [
-      ".maint-item details p,.maint-item details ul{margin:9px 0;line-height:1.5}\n",
-      ".maint-foot{margin:14px 0 4px;line-height:1.5}\n",
-      "@media(max-width:680px){#modal.maintenance{padding:18px 15px}.maint-top{align-items:stretch;flex-direction:column}.maint-hero{padding:16px;gap:12px}.maint-hero-icon{flex-basis:60px;height:60px;border-radius:12px}.maint-hero-icon svg{width:44px;height:44px}.maint-row{grid-template-columns:25px minmax(0,1fr) auto;gap:8px;padding:12px}.maint-row .maint-last{grid-column:2}.maint-row button{grid-column:3}.maint-item details{padding-left:45px}.maint-row .maint-chip{font-size:11px}}\n",
       "/* Dedicated maintenance screen, shared by desktop, HA and NAS. */\n",
       "#maintenanceScreen[hidden],body.maintenancePage #dashboardScreen{display:none!important}\n",
       "body.maintenancePage main{max-width:1450px;padding:24px clamp(18px,3vw,48px) 36px}\n"
@@ -477,22 +471,10 @@
   },
   {
     "old": [
-      "function maintTaskRow(r,readonly,i){const {t,mark,kind,progress,seconds}=r,pct=progress===null?null:Math.round(progress*100);return '<section class=\"maint-item\"><div class=\"maint-row '+(readonly?'readonly':'')+'\"><span class=\"maint-icon\">'+maintIcon(t.label.de)+'</span><div><div class=\"maint-title\">'+esc(t.label.de)+'</div><small>'+esc(maintenanceInterval(t.trigger))+'</small><div class=\"maint-progress\"><div class=\"maint-track\"><i style=\"width:'+(pct===null?0:Math.min(100,pct))+'%\"></i></div><span>'+(pct===null?'Keine Basis':pct+' %')+'</span></div></div>'+maintChip(r)+'<div class=\"maint-last\"><small>Letzte Wartung</small><span>'+(mark?esc(new Date(mark.At*1000).toLocaleDateString('de-DE')):'Unbekannt')+'</span></div>'+(!readonly?'<button class=\"'+(kind==='late'||kind==='unknown'?'blue':'')+'\" data-maint-done=\"'+i+'\">✓ Als erledigt markieren</button>':'')+'</div><details><summary>Hinweise &amp; Anleitung</summary>'+(mark?'<p>'+fmt(Math.max(0,seconds-mark.Seconds)/3600,1)+' h seit Bestätigung erfasst</p>':'<p>Bestätige die durchgeführte Wartung, um das Intervall zu erfassen.</p>')+(t.note?.de?'<p>'+esc(t.note.de)+'</p>':'')+(t.checks?.de?'<ul>'+t.checks.de.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(t.source?'<p><a href=\"'+esc(t.source)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Herstelleranleitung öffnen</a></p>':'')+'</details></section>'}\n",
-      "function renderMaintenance(){\n",
-      " if(!$('maintenanceScreen')||$('maintenanceScreen').hidden||!maintenanceData)return;\n",
-      " const ds=state.devices||[],now=new Date(),readonly=typeof sourceMode!=='undefined'&&sourceMode==='server';\n",
-      " if(maintenancePrinter&&!ds.some(d=>d.SN===maintenancePrinter))maintenancePrinter='';\n",
-      " const all=!maintenancePrinter,groups=ds.filter(d=>all||d.SN===maintenancePrinter).map(d=>maintenanceRows(d,now)),rows=groups.flatMap(g=>g.rows),next=maintNext(rows),[late,soon,unknown,ok]=maintCounts(rows);\n",
-      " const heading=next?(next.kind==='unknown'?'Wartungsstand erfassen':next.t.label.de):'Keine Wartungsaufgaben';\n"
+      " const ds=state.devices||[],now=new Date(),readonly=typeof sourceMode!=='undefined'&&sourceMode==='server';\n"
     ],
     "new": [
-      "function maintTaskRow(r,readonly,i){const {t,mark,kind,progress,seconds}=r,pct=progress===null?null:Math.round(progress*100);return '<section class=\"maint-item\"><div class=\"maint-row '+(readonly?'readonly':'')+'\"><span class=\"maint-icon\">'+maintIcon(t.label.de)+'</span><div><div class=\"maint-title\">'+esc(t.label.de)+'</div><small>'+esc(maintenanceInterval(t.trigger))+'</small><div class=\"maint-progress\"><div class=\"maint-track\"><i style=\"width:'+(pct===null?0:Math.min(100,pct))+'%\"></i></div><span>'+(pct===null?'Keine Basis':pct+' %')+'</span></div></div>'+maintChip(r)+'<div class=\"maint-last\"><small>Letzte Wartung</small><span>'+(mark?esc(new Date(mark.At*1000).toLocaleDateString('de-DE')):'Unbekannt')+'</span></div>'+(!readonly?'<button class=\"'+(kind==='late'||kind==='unknown'?'blue':'')+'\" data-maint-done=\"'+i+'\">✓ Als erledigt markieren</button>':'')+'</div><details><summary>Hinweise &amp; Anleitung</summary>'+(mark?'<p>'+fmt(Math.max(0,seconds-mark.Seconds)/3600,1)+' h seit Bestätigung erfasst</p>':'<p>Bestätige die durchgeführte Wartung, um das Intervall zu erfassen.</p>')+(t.note?.de?'<p>'+esc(t.note.de)+'</p>':'')+(t.checks?.de?'<ul>'+t.checks.de.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(t.source?'<p><a href=\"'+esc(t.source)+'\" target=\"_blank\" rel=\"noopener noreferrer\">Herstelleranleitung öffnen</a></p>':'')+'</details></section>'}\n",
-      "function renderMaintenance(){\n",
-      " if(!$('maintenanceScreen')||$('maintenanceScreen').hidden||!maintenanceData)return;\n",
-      " const ds=state.devices||[],now=new Date(),readonly=!canManage();\n",
-      " if(maintenancePrinter&&!ds.some(d=>d.SN===maintenancePrinter))maintenancePrinter='';\n",
-      " const all=!maintenancePrinter,groups=ds.filter(d=>all||d.SN===maintenancePrinter).map(d=>maintenanceRows(d,now)),rows=groups.flatMap(g=>g.rows),next=maintNext(rows),[late,soon,unknown,ok]=maintCounts(rows);\n",
-      " const heading=next?(next.kind==='unknown'?'Wartungsstand erfassen':next.t.label.de):'Keine Wartungsaufgaben';\n"
+      " const ds=state.devices||[],now=new Date(),readonly=!canManage();\n"
     ]
   },
   {
