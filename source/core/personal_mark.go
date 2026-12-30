@@ -59,6 +59,9 @@ func setPersonalPrintMark(id, label string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if changed {
+		onlineNudge(true)
+	}
 	if !changed || label == "" {
 		return "", nil
 	}

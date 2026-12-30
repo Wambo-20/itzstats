@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
@@ -32,13 +33,28 @@ var onlineMu sync.Mutex
 // Set by each platform. The server may refuse outdated versions; this is no proof of origin.
 var onlineVersion string
 
-// Running prints are reported right after the start and then at this interval.
+// Running prints are reported when they start, pause or resume and then at this interval.
 const onlineLiveEvery = 5 * time.Minute
 
-var onlineLiveSent = map[string]time.Time{}
+// Finished prints wake the synchronisation. Without news the server is only contacted at this interval.
+const onlineIdleEvery = 5 * time.Minute
+const onlineTick = 30 * time.Second
+const onlineSettle = 3 * time.Second
+const onlineGap = 10 * time.Second
+
+type onlineBeat struct {
+	at    time.Time
+	state string
+}
+
+var onlineLiveSent = map[string]onlineBeat{}
 var onlineLivePause time.Time
 var onlineLast int64
 var onlineMessage = "Noch keine Übertragung."
+var onlineWake = make(chan struct{}, 1)
+var onlineFull atomic.Bool
+var onlineKnownMu sync.Mutex
+var onlineKnown = map[string]string{}
 var onlineClient = &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 type onlineSettings struct {
@@ -83,6 +99,35 @@ type onlineJob struct {
 	Meters     *float64     `json:"meters"`
 	Materials  []onlinePart `json:"materials"`
 	Facts      *onlineFacts `json:"facts,omitempty"`
+}
+
+// onlineNudge wakes the synchronisation. With full unset only running prints are looked at,
+// so without consent the start of a print does not cause any contact with the server.
+func onlineNudge(full bool) {
+	if full {
+		onlineFull.Store(true)
+	}
+	select {
+	case onlineWake <- struct{}{}:
+	default:
+	}
+}
+
+// onlineNotice is called after every stored job. Telemetry of a running print changes nothing here;
+// a new state or a new or corrected final record wakes the synchronisation.
+func onlineNotice(j Job, data []byte) {
+	seen := j.State
+	if !active(j.State) {
+		sum := sha256.Sum256(data)
+		seen = string(sum[:])
+	}
+	onlineKnownMu.Lock()
+	changed := onlineKnown[j.ID] != seen
+	onlineKnown[j.ID] = seen
+	onlineKnownMu.Unlock()
+	if changed {
+		onlineNudge(j.State == "FINISH" || j.State == "FAILED")
+	}
 }
 
 func onlineDigest(key, domain, value string) []byte {
@@ -254,13 +299,32 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 var errOnlineOutdated = fmt.Errorf("Diese itzStats-Version ist für itzStats Online zu alt. Bitte itzStats aktualisieren. Lokale Erfassung läuft weiter, danach wird alles nachgereicht.")
 
 type onlineLivePrint struct {
-	JobID     string `json:"job_id"`
-	PrinterID string `json:"printer_id"`
+	JobID     string    `json:"job_id"`
+	PrinterID string    `json:"printer_id"`
+	State     string    `json:"state"`
+	StartedAt time.Time `json:"started_at"`
+	Seconds   int64     `json:"seconds"`
 }
 
-// onlineRunning lists prints that are running right now and due for a sign of life.
-// Only the pseudonymous identifiers leave the device. The server uses its own clock.
-func onlineRunning(jobs []Job, key string, sent map[string]time.Time, t time.Time) []onlineLivePrint {
+// onlineRunState follows Job.step: only a printer that is printing and reporting adds print time.
+func onlineRunState(j Job, t time.Time) (string, int64) {
+	silent := t.Unix() - j.Last
+	state, seconds := "paused", j.Seconds
+	switch {
+	case silent > 150:
+		state = "silent"
+	case j.State == "RUNNING":
+		state = "running"
+		seconds += max(0, silent)
+	case j.State != "PAUSE":
+		state = "preparing"
+	}
+	return state, max(0, min(seconds, 31*86400))
+}
+
+// onlineRunning lists prints that are running right now and changed their state or are due for a sign of life.
+// Only the pseudonymous identifiers, the state and the print time leave the device. The server uses its own clock.
+func onlineRunning(jobs []Job, key string, sent map[string]onlineBeat, t time.Time) []onlineLivePrint {
 	out := []onlineLivePrint{}
 	running := map[string]bool{}
 	for _, j := range jobs {
@@ -269,11 +333,12 @@ func onlineRunning(jobs []Job, key string, sent map[string]time.Time, t time.Tim
 		}
 		id := onlineUUID(key, "job", j.SN+"\x00"+j.ID)
 		running[id] = true
-		if last, ok := sent[id]; ok && t.Sub(last) < onlineLiveEvery-5*time.Second {
+		state, seconds := onlineRunState(j, t)
+		if last, ok := sent[id]; ok && last.state == state && t.Sub(last.at) < onlineLiveEvery-5*time.Second {
 			continue
 		}
 		if len(out) < 200 {
-			out = append(out, onlineLivePrint{id, onlineUUID(key, "printer", j.SN)})
+			out = append(out, onlineLivePrint{id, onlineUUID(key, "printer", j.SN), state, time.Unix(j.Start, 0).UTC(), seconds})
 		}
 	}
 	for id := range sent {
@@ -284,12 +349,15 @@ func onlineRunning(jobs []Job, key string, sent map[string]time.Time, t time.Tim
 	return out
 }
 
-func onlineSendLive(ctx context.Context, key string, prints []onlineLivePrint) (int, error) {
+func onlineSendLive(ctx context.Context, key, method string, prints []onlineLivePrint) (int, error) {
 	data, e := json.Marshal(map[string]any{"prints": prints})
 	if e != nil {
 		return 0, e
 	}
-	req, e := http.NewRequestWithContext(ctx, "POST", onlineLiveEndpoint, bytes.NewReader(data))
+	if method == "DELETE" {
+		data = nil
+	}
+	req, e := http.NewRequestWithContext(ctx, method, onlineLiveEndpoint, bytes.NewReader(data))
 	if e != nil {
 		return 0, e
 	}
@@ -305,18 +373,35 @@ func onlineSendLive(ctx context.Context, key string, prints []onlineLivePrint) (
 	return response.StatusCode, nil
 }
 
+// onlineForgetLive removes running prints from the server when the consent is withdrawn.
+// If the server cannot be reached, it drops them by itself after a few days without a sign of life.
+func onlineForgetLive(cfg onlineSettings) {
+	onlineLiveSent = map[string]onlineBeat{}
+	onlineLivePause = time.Time{}
+	if !cfg.ShareLive || cfg.Cipher == "" {
+		return
+	}
+	key, e := protect(cfg.Cipher, false)
+	if e != nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, _ = onlineSendLive(ctx, key, "DELETE", nil)
+}
+
 // A failed report never holds up the regular synchronisation; it is tried again in the next round.
 func onlineLive(ctx context.Context, key string, jobs []Job, t time.Time) {
 	prints := onlineRunning(jobs, key, onlineLiveSent, t)
 	if len(prints) == 0 || t.Before(onlineLivePause) {
 		return
 	}
-	code, e := onlineSendLive(ctx, key, prints)
+	code, e := onlineSendLive(ctx, key, "POST", prints)
 	switch {
 	case e != nil:
 	case code == 200:
 		for _, p := range prints {
-			onlineLiveSent[p.JobID] = t
+			onlineLiveSent[p.JobID] = onlineBeat{t, p.State}
 		}
 	case code == 404 || code == 405:
 		// The server does not offer this yet.
@@ -359,6 +444,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		}
 		onlineMessage = "Kopplung bestätigt. Synchronisation startet automatisch."
 		onlineLast = 0
+		onlineNudge(true)
 		return status(), nil
 	case "onlineProfiles":
 		if cfg.Cipher == "" {
@@ -368,20 +454,28 @@ func onlineRequest(op string, d Device) (any, error) {
 		if e = save(onlineBucket, "settings", cfg); e != nil {
 			return nil, e
 		}
+		onlineNudge(true)
 		return status(), nil
 	case "onlineLive":
 		if cfg.Cipher == "" {
 			return nil, fmt.Errorf("Zuerst Online koppeln.")
 		}
+		before := cfg
 		cfg.ShareLive = d.Secret == "yes"
 		if e = save(onlineBucket, "settings", cfg); e != nil {
 			return nil, e
+		}
+		if cfg.ShareLive {
+			onlineNudge(false)
+		} else {
+			onlineForgetLive(before)
 		}
 		return status(), nil
 	case "onlineDisable":
 		if e = save(onlineBucket, "settings", nil); e != nil {
 			return nil, e
 		}
+		onlineForgetLive(cfg)
 		cfg = onlineSettings{}
 		onlineMessage = "Online-Synchronisation deaktiviert."
 		onlineLast = 0
@@ -389,21 +483,34 @@ func onlineRequest(op string, d Device) (any, error) {
 	}
 	return nil, fmt.Errorf("Unbekannte Online-Aktion")
 }
-func onlineCycle(ctx context.Context) {
+
+type onlineResult int
+
+const (
+	onlineDone   onlineResult = iota // nothing left to do
+	onlineMore                       // a long history is transferred in several rounds
+	onlineFailed                     // try again
+)
+
+// onlineCycle reports running prints that are due and, if full is set, synchronises the final records.
+func onlineCycle(ctx context.Context, full bool) onlineResult {
 	onlineMu.Lock()
 	defer onlineMu.Unlock()
 	cfg, e := onlineRead()
-	if e != nil || cfg.Cipher == "" {
-		return
+	if e != nil || cfg.Cipher == "" || (!full && !cfg.ShareLive) {
+		return onlineDone
 	}
 	key, e := protect(cfg.Cipher, false)
 	if e != nil {
 		onlineMessage = "Online-Schlüssel nicht lesbar."
-		return
+		return onlineFailed
 	}
 	jobs := withPersonalMarks(rows[Job]("jobs"))
 	if cfg.ShareLive {
 		onlineLive(ctx, key, jobs, time.Now())
+	}
+	if !full {
+		return onlineDone
 	}
 	// Local data stays untouched; only final records are exported.
 	// Keep excluded final records as well so late plausibility decisions can be recalculated server-side.
@@ -411,7 +518,7 @@ func onlineCycle(ctx context.Context) {
 	if cfg.ShareProfiles {
 		if e := onlineSend(ctx, key, []onlineJob{}, &shareProfiles); e != nil {
 			onlineMessage = e.Error()
-			return
+			return onlineFailed
 		}
 	}
 	now := time.Now()
@@ -449,7 +556,7 @@ func onlineCycle(ctx context.Context) {
 	}
 	for _, j := range jobs {
 		if ctx.Err() != nil {
-			return
+			return onlineFailed
 		}
 		v, ok := onlineMap(j, key, now, shareProfiles)
 		if !ok {
@@ -474,24 +581,41 @@ func onlineCycle(ctx context.Context) {
 		batch = append(batch, v)
 		hashes[v.JobID] = hash
 		if len(batch) >= 10 && !flush() {
-			return
+			return onlineFailed
 		}
 		if sentCount >= 200 {
 			break
 		}
 	}
 	if !flush() {
-		return
+		return onlineFailed
 	}
 	if sentCount == 0 {
 		if e := onlineSend(ctx, key, []onlineJob{}); e != nil {
 			onlineMessage = e.Error()
-			return
+			return onlineFailed
 		}
 	}
 	onlineLast = time.Now().Unix()
 	onlineMessage = fmt.Sprintf("Synchronisiert: %d neue/geänderte Aufträge.", sentCount)
+	if sentCount >= 200 {
+		return onlineMore
+	}
+	return onlineDone
 }
+
+// onlinePause says how long to wait after a round. Failures are retried ever more slowly,
+// so a server that comes back is not flooded.
+func onlinePause(r onlineResult, failures int) time.Duration {
+	switch r {
+	case onlineMore:
+		return onlineTick
+	case onlineFailed:
+		return min(onlineIdleEvery, onlineTick<<min(max(failures, 1)-1, 8))
+	}
+	return onlineIdleEvery
+}
+
 func monitorOnline(stop <-chan struct{}) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -502,14 +626,39 @@ func monitorOnline(stop <-chan struct{}) {
 		case <-ctx.Done():
 		}
 	}()
-	t := time.NewTicker(30 * time.Second)
+	t := time.NewTicker(onlineTick)
 	defer t.Stop()
+	failures := 0
+	last := time.Now()
+	next := last.Add(onlineTick)
 	for {
 		select {
 		case <-ctx.Done():
 			return
+		case <-onlineWake:
+			// Material often follows a moment after the end of a print, so collect changes briefly.
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(max(onlineSettle, onlineGap-time.Since(last))):
+			}
+			select {
+			case <-onlineWake:
+			default:
+			}
 		case <-t.C:
-			onlineCycle(ctx)
 		}
+		full := onlineFull.Swap(false) || !time.Now().Before(next)
+		result := onlineCycle(ctx, full)
+		if !full {
+			continue
+		}
+		if result == onlineFailed {
+			failures++
+		} else {
+			failures = 0
+		}
+		last = time.Now()
+		next = last.Add(onlinePause(result, failures))
 	}
 }

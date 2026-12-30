@@ -63,10 +63,10 @@ func TestOnlineRunningPrints(t *testing.T) {
 	key := strings.Repeat("x", 43)
 	at := time.Unix(1700000000, 0)
 	job := func(id, state string, silent int64) Job {
-		return Job{ID: id, SN: "printer-secret", Name: "personal-model", State: state, Start: at.Unix() - 4000, Last: at.Unix() - silent}
+		return Job{ID: id, SN: "printer-secret", Name: "personal-model", State: state, Start: at.Unix() - 4000, Seconds: 1000, Last: at.Unix() - silent}
 	}
-	jobs := []Job{job("run", "RUNNING", 10), job("pause", "PAUSE", 60), job("done", "FINISH", 5), job("lost", "RUNNING", 3600)}
-	sent := map[string]time.Time{"gone": at}
+	jobs := []Job{job("private-run", "RUNNING", 10), job("pause", "PAUSE", 60), job("done", "FINISH", 5), job("lost", "RUNNING", 3600)}
+	sent := map[string]onlineBeat{"gone": {at, "running"}}
 	got := onlineRunning(jobs, key, sent, at)
 	if len(got) != 2 || len(sent) != 0 {
 		t.Fatal(got, sent)
@@ -78,20 +78,33 @@ func TestOnlineRunningPrints(t *testing.T) {
 		t.Fatal("running and finished print must share their identity")
 	}
 	b, _ := json.Marshal(got)
-	for _, secret := range []string{"printer-secret", "personal-model", "\"run", key} {
+	for _, secret := range []string{"printer-secret", "personal-model", "private-run", key} {
 		if strings.Contains(string(b), secret) {
 			t.Fatal("private field leaked")
 		}
 	}
+	if got[0].State != "running" || got[1].State != "paused" || got[0].Seconds != 1010 || got[1].Seconds != 1000 || got[0].StartedAt.Unix() != jobs[0].Start {
+		t.Fatal("live print time wrong", got)
+	}
 	for _, p := range got {
-		sent[p.JobID] = at
+		sent[p.JobID] = onlineBeat{at, p.State}
+	}
+	for i := range jobs {
+		jobs[i].Last += 240
 	}
 	if n := len(onlineRunning(jobs, key, sent, at.Add(4*time.Minute))); n != 0 {
 		t.Fatal("reported too often", n)
 	}
-	for i := range jobs {
-		jobs[i].Last += 300
+	// A pause is reported at once, a silent printer no longer counts.
+	jobs[0].State, jobs[0].Last, jobs[1].Last = "PAUSE", at.Unix()+60, at.Unix()+60
+	if got = onlineRunning(jobs, key, sent, at.Add(time.Minute)); len(got) != 1 || got[0].State != "paused" {
+		t.Fatal("pause not reported", got)
 	}
+	jobs[0].State = "RUNNING"
+	if state, seconds := onlineRunState(jobs[0], at.Add(5*time.Minute)); state != "silent" || seconds != 1000 {
+		t.Fatal("silent printer must not count", state, seconds)
+	}
+	jobs[0].Last, jobs[1].Last = at.Unix()+300, at.Unix()+300
 	if n := len(onlineRunning(jobs, key, sent, at.Add(5*time.Minute))); n != 2 {
 		t.Fatal("sign of life missing", n)
 	}
@@ -113,7 +126,7 @@ func TestOnlineLiveAndOutdated(t *testing.T) {
 		onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = oldClient, oldSent, oldPause, oldVersion
 	}()
 	reply := &onlineReply{code: 200}
-	onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = &http.Client{Transport: reply}, map[string]time.Time{}, time.Time{}, "0.7.5"
+	onlineClient, onlineLiveSent, onlineLivePause, onlineVersion = &http.Client{Transport: reply}, map[string]onlineBeat{}, time.Time{}, "0.7.5"
 	key, at := strings.Repeat("x", 43), time.Unix(1700000000, 0)
 	jobs := []Job{{ID: "a", SN: "p", State: "RUNNING", Start: at.Unix() - 60, Last: at.Unix()}}
 	onlineLive(context.Background(), key, jobs, at)
@@ -122,7 +135,7 @@ func TestOnlineLiveAndOutdated(t *testing.T) {
 		t.Fatal("start must be reported exactly once", len(reply.seen))
 	}
 	// A server without this function is asked again only after an hour.
-	reply.code, onlineLiveSent = 404, map[string]time.Time{}
+	reply.code, onlineLiveSent = 404, map[string]onlineBeat{}
 	onlineLive(context.Background(), key, jobs, at)
 	onlineLive(context.Background(), key, jobs, at.Add(5*time.Minute))
 	if len(reply.seen) != 2 || len(onlineLiveSent) != 0 {

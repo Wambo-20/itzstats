@@ -247,6 +247,10 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_live_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_sync.go": {
         "mode": 420,
         "kind": "core"
@@ -791,6 +795,10 @@
         "kind": "core"
       },
       "nozzle_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_live_test.go": {
         "mode": 420,
         "kind": "core"
       },

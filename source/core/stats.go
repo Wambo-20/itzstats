@@ -71,7 +71,7 @@ var db *bolt.DB
 
 func encode(v any) []byte { b, _ := json.Marshal(v); return b }
 func save(bucket, key string, v any) error {
-	return db.Update(func(tx *bolt.Tx) error {
+	e := db.Update(func(tx *bolt.Tx) error {
 		b, e := tx.CreateBucketIfNotExists([]byte(bucket))
 		if e != nil {
 			return e
@@ -81,6 +81,10 @@ func save(bucket, key string, v any) error {
 		}
 		return b.Put([]byte(key), encode(v))
 	})
+	if j, ok := v.(Job); ok && e == nil && bucket == "jobs" {
+		onlineNotice(j, encode(j))
+	}
+	return e
 }
 func rows[T any](bucket string) []T {
 	out := []T{}
