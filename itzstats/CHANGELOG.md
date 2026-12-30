@@ -1,3 +1,20 @@
+## 0.7.4-ha-beta1
+
+**Sicherheitsupdate: Bitte alle Geräte aktualisieren, vor allem NAS, Raspberry Pi Hub und Android.**
+
+- **NAS und Hub:** Falsche Passwörter werden jetzt gebremst. Nach zehn verschiedenen falschen Passwörtern in einer Minute muss das Gerät, von dem sie kamen, eine Minute warten. So lässt sich ein Passwort nicht mehr durch schnelles Ausprobieren erraten.
+- **Android:** Die App wird jetzt als fertige Version statt als Entwicklerversion gebaut. Gespeicherte Zugänge lassen sich dadurch nicht mehr so einfach per Kabel von einem entsperrten Handy auslesen. Das Update geht wie gewohnt über die vorhandene App, Daten und Drucker bleiben erhalten.
+- **Alle Plattformen:** Die Netzwerk-Bausteine sind auf aktuellem Stand. Für ältere Drucker-Firmware bleiben die Verbindungsregeln gleich. Bitte nach dem Update kurz prüfen, ob alle Drucker verbunden sind.
+- **Herstellung:** Die automatische Erstellung der Downloads auf GitHub ist besser gegen fremde Änderungen abgesichert.
+
+**Neu**
+
+- Creality-Drucker lassen sich jetzt direkt in itzStats einrichten, auf allen Plattformen: Drucker → Manuell hinzufügen → Creality (Beta). Nötig ist nur die IP-Adresse, kein Zugangscode und kein Cloudkonto.
+- Getestet ist der Creality K2 Combo. K1, Hi, Ender-3 V3, V3 KE, V3 Plus und weitere K2-Modelle sind noch experimentell.
+- Erfasst werden Druckzeit, Fortschritt und Filamentlänge. Gewicht, Material und Farbe meldet Creality nicht.
+- Die getrennte Creality-Test-App für Windows entfällt. Drucke aus der Test-App werden nicht automatisch übernommen, der Drucker wird in itzStats neu hinzugefügt.
+- Buddy wechselt seine Sprüche ab: Er merkt sich auch nach einem Neustart, was er zuletzt gesagt hat, und beginnt nicht mehr mit demselben Spruch.
+
 ## 0.7.3-ha-beta1
 
 - Alle Medaillen sind neu gestaltet: polierte Emaille mit Metallrand in einem einheitlichen Stil und mit eigener Form je Kategorie. Die ersten vier Stufen sind silbern, alle höheren golden. Motive, Freischaltregeln und bereits erreichte Medaillen bleiben gleich.
