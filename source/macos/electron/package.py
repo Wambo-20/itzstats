@@ -14,7 +14,7 @@ if default.exists():default.unlink()
 # Use the approved artwork with all native Retina icon representations.
 shutil.copyfile(src.parents[1]/'branding'/'itzStats.icns',resources/'itzStats.icns')
 (resources/'electron.icns').unlink(missing_ok=True)
-for filename in ('itzStatsTrayTemplate.png','itzStatsTrayTemplate@2x.png'):
+for filename in ('itzStats.png','itzStatsTrayTemplate.png','itzStatsTrayTemplate@2x.png'):
     shutil.copyfile(src.parents[1]/'branding'/filename,resources/filename)
 p=bundle/'Contents/Info.plist'
 with p.open('rb') as f: info=plistlib.load(f)
