@@ -23,6 +23,9 @@ const crealityNoKey = "itzstats:creality:no-key"
 // Replaced in tests by a simulated printer.
 var crealityHost = func(ip string) string { return ip + ":9999" }
 
+// Status is requested every ten seconds; three missed answers mean a dead link.
+var crealitySilence = 35 * time.Second
+
 type crealityFrame map[string]json.RawMessage
 
 func crealityFields(data []byte) (crealityFrame, bool) {
@@ -272,9 +275,11 @@ func crealityDial(ip string) (*crealitySession, error) {
 	}
 	return s, nil
 }
-func (s *crealitySession) read(deadline time.Time) (crealityFrame, error) {
-	_ = s.c.SetReadDeadline(deadline)
+func (s *crealitySession) read(silence time.Duration) (crealityFrame, error) {
 	for {
+		// Every message proves that the link is alive, including heartbeats and
+		// frames without print fields. An idle printer sends little else.
+		_ = s.c.SetReadDeadline(time.Now().Add(silence))
 		_, b, e := s.c.ReadMessage()
 		if e != nil {
 			return nil, e
@@ -315,9 +320,10 @@ func pairCreality(d Device) (string, error) {
 	}
 	defer s.c.Close()
 	snapshot := crealityFrame{}
-	deadline := time.Now().Add(12 * time.Second)
+	limit := time.AfterFunc(12*time.Second, func() { s.c.Close() })
+	defer limit.Stop()
 	for {
-		f, e := s.read(deadline)
+		f, e := s.read(12 * time.Second)
 		if e != nil {
 			return "", fmt.Errorf("Keine Creality-Drucktelemetrie empfangen")
 		}
@@ -359,6 +365,7 @@ func (w *Watch) crealityLoop() {
 		default:
 		}
 		s, e := crealityDial(w.d.IP)
+		received := false
 		if e == nil {
 			done := make(chan struct{})
 			go func() {
@@ -385,7 +392,7 @@ func (w *Watch) crealityLoop() {
 			}()
 			snapshot := crealityFrame{}
 			for {
-				f, e := s.read(time.Now().Add(25 * time.Second))
+				f, e := s.read(crealitySilence)
 				if e != nil {
 					break
 				}
@@ -401,6 +408,7 @@ func (w *Watch) crealityLoop() {
 					break
 				}
 				w.s.Online = true
+				received = true
 				w.s.Printing = st == 1
 				w.s.Link = "Creality · Status empfangen"
 				if p, ok := snapshot.progress(); ok {
@@ -429,6 +437,14 @@ func (w *Watch) crealityLoop() {
 			}
 			close(done)
 			s.c.Close()
+		}
+		// A dropped session that delivered data is redialled first. Only a failed
+		// attempt shows the printer as offline.
+		if received {
+			if !w.prusaWait(2) {
+				return
+			}
+			continue
 		}
 		w.prusaOffline("Creality · offline · neuer Versuch")
 		if !w.prusaWait(5) {

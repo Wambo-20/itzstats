@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.7.5
+
+- Creality: Die Verbindung bleibt bestehen, auch wenn der Drucker gerade nichts zu tun hat. Vorher konnte itzStats im Leerlauf immer wieder kurz „offline“ anzeigen. Kurze Unterbrechungen werden still überbrückt.
+- Creality: Weil der Drucker kein Gewicht meldet, zeigen Verbrauchsdiagramm, Druckverlauf und Details jetzt Meter statt leerer Werte.
+- Moonraker / Klipper (Mainsail, Fluidd): Die Druckzeit läuft jetzt schon während des Drucks mit und nicht erst nach dem Ende.
+
 ## 0.7.4
 
 **Sicherheitsupdate: Bitte alle Geräte aktualisieren, vor allem NAS, Raspberry Pi Hub und Android.**

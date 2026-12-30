@@ -37,6 +37,21 @@ func TestMoonHistory(t *testing.T) {
 		t.Fatal("imported pre-pair job")
 	}
 }
+func TestMoonLiveDuration(t *testing.T) {
+	d := Device{SN: "MOON0123456789abcdef0123", HistorySince: 1700000000}
+	h := moonHistory{ID: "000002", Filename: "cat.gcode", Status: "in_progress", Start: 1700000000}
+	var st moonStatus
+	if e := json.Unmarshal([]byte(`{"result":{"status":{"print_stats":{"state":"printing","filename":"cat.gcode","print_duration":1234.5}}}}`), &st); e != nil {
+		t.Fatal(e)
+	}
+	if j, ok := moonJob(d, h, st, 1700002000); !ok || j.State != "RUNNING" || j.Seconds != 1234 {
+		t.Fatalf("laufende Druckzeit fehlt: %+v", j)
+	}
+	st.Result.Status.Print.Filename = "dog.gcode"
+	if j, _ := moonJob(d, h, st, 1700002000); j.Seconds != 0 {
+		t.Fatal("Zeit eines anderen Drucks übernommen")
+	}
+}
 func TestMoonAPI(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" || r.Header.Get("X-Api-Key") != "test-key" {

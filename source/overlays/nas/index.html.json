@@ -56,6 +56,8 @@
   },
   {
     "old": [
+      " // Creality meldet nur die Länge: ohne Gewicht zeigt das Diagramm Meter, bis jemand selbst wählt.\n",
+      " if(mode===autoMode)mode=autoMode=!total(counted,'Grams')&&total(counted,'Meters')?'m':'g'\n",
       " let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}\n",
       " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})\n",
       " let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)\n",
@@ -65,6 +67,8 @@
       "}\n"
     ],
     "new": [
+      " // Creality meldet nur die Länge: ohne Gewicht zeigt das Diagramm Meter, bis jemand selbst wählt.\n",
+      " if(mode===autoMode)mode=autoMode=!total(counted,'Grams')&&total(counted,'Meters')?'m':'g'\n",
       " let options={g:'Gramm',m:'Meter',t:'Druckzeit',n:'Aufträge'}\n",
       " let vals=labels.map((_,i)=>{let a=counted.filter(j=>idx(date(j))===i);return mode==='n'?a.length:mode==='t'?a.reduce((s,j)=>s+j.Seconds,0):total(a,mode==='g'?'Grams':'Meters')})\n",
       " let val=v=>mode==='n'?String(v):mode==='t'?fmt(v/60)+' min':mode==='g'?mass(v):len(v)\n",
