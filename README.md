@@ -238,9 +238,15 @@ Der Test liest den lokalen WebSocket auf Port 9999 und sendet nur Statusabfragen
 
 Die EXE ist noch nicht digital signiert, wird **nicht** über das reguläre Update-System verteilt und speichert getrennt unter `%LOCALAPPDATA%\itzStats-Creality-Test`. Kein Autostart, keine automatischen Updates oder Serverkopplung. Bestehende Statistiken bleiben unverändert. Nach dem Hardwaretest entscheiden wir über die reguläre Integration.
 
-## Anycubic (noch nicht unterstützt)
+## Anycubic: warum es keine Anbindung gibt
 
-Der Kobra S1 besitzt einen herstellerspezifischen lokalen LAN-Modus. Er lässt sich aktuell nicht als Bambu, Prusa oder Moonraker in itzStats eintragen. Wir prüfen einen eigenen lokalen Anycubic-Connector. Tester mit Kobra S1 sind willkommen; bitte Modell und Firmwareversion über die [Issues](https://github.com/Wambo-20/itzstats/issues) mitteilen. Keine Zugangsdaten veröffentlichen. [Details in der Verbindungsanleitung](docs/DRUCKER-VERBINDEN.md#5-anycubic-kobra-s1-und-andere-anycubic-drucker).
+itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
+
+- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
+
+Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
 
 ## Medaillen teilen (ab 0.5.2)
 

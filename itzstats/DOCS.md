@@ -19,6 +19,16 @@ Fehlende Materialdaten werden als unbekannt angezeigt, nicht als Null. Druckzeit
 
 Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. HTTP nur im privaten Netz, kein Portforwarding.
 
+## Anycubic (nicht unterstützt)
+
+itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
+
+- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
+
+Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
+
 ## Umzug aus der lokalen itzStats-App
 
 Die Repository-App ist eine getrennte Installation. Ein identischer Name bedeutet nicht, dass die alte Datenbank automatisch übernommen wird.
