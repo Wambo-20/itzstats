@@ -39,8 +39,24 @@ func TestCollectionsAnnualLifetime(t *testing.T) {
 			t.Fatal(g.key, e)
 		}
 	}
-	if v, e := pinImage("lifetime"); e != nil || len(v) < 100 {
-		t.Fatal(e)
+	for _, key := range []string{"lifetime", "years", "year-streak", "year-marathon", "secretnew"} {
+		if v, e := pinImage(key); e != nil || len(v) < 100 {
+			t.Fatal(key, e)
+		}
+	}
+	for _, key := range []string{"", "year-", "year-secret", "secret-4", "monthly-14", "../stats"} {
+		if _, e := pinImage(key); e == nil {
+			t.Fatal("unknown sheet served: " + key)
+		}
+	}
+	for _, x := range c {
+		for _, a := range x.Categories {
+			for _, p := range a.Pins {
+				if x.Year > 0 && p.Year != x.Year || x.Year <= 0 && p.Year != 0 {
+					t.Fatal("wrong year on medal", x.Year, a.Key, p.Year)
+				}
+			}
+		}
 	}
 }
 func TestReminderWhenLikelyFinish(t *testing.T) {

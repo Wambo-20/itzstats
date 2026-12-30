@@ -5,11 +5,10 @@ import (
 	"encoding/base64"
 	"fmt"
 	"sort"
- "strings"
 	"time"
 )
 
-//go:embed pins/*.jpg pins/secret*.webp pins/*.png
+//go:embed pins/*.webp
 var pinArt embed.FS
 
 type Pin struct {
@@ -20,6 +19,7 @@ type Pin struct {
  Unit string `json:",omitempty"`
 	Name string `json:",omitempty"`
 	Rule string `json:",omitempty"`
+	Year int `json:",omitempty"` // calendar year of a yearly medal, engraved in its enamel
 }
 type Category struct {
 	Key, Title, Unit string
@@ -45,31 +45,21 @@ var goals = []goalSet{
 }
 
 func pinImage(key string) (string, error) {
-	if strings.HasPrefix(key,"secret-") || strings.HasPrefix(key,"monthly-") {
-  for _, prefix:=range []string{"secret-","monthly-"} { for i:=1;i<=31;i++ {if key==fmt.Sprintf("%s%d",prefix,i) && ((prefix=="secret-"&&i>=23)||(prefix=="monthly-"&&i<=13)){b,e:=pinArt.ReadFile("pins/"+key+".png");if e!=nil{return "",e};return "data:image/png;base64,"+base64.StdEncoding.EncodeToString(b),nil}}};return "",fmt.Errorf("Kategorie unbekannt")
- }
- if key == "secret" || key == "secretnew" {
-		b, e := pinArt.ReadFile("pins/"+key+".webp")
-		if e != nil { return "", e }
-		return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
-	}
-	if key == "lifetime" {
-		b, e := pinArt.ReadFile("pins/lifetime.jpg")
-		if e != nil {
-			return "", e
-		}
-		return "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(b), nil
-	}
+	known := key == "secret" || key == "secretnew" || key == "lifetime" || key == "years"
 	for _, g := range goals {
-		if g.key == key {
-			b, e := pinArt.ReadFile("pins/" + key + ".jpg")
-			if e != nil {
-				return "", e
-			}
-			return "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(b), nil
-		}
+		known = known || key == g.key || key == "year-"+g.key
 	}
-	return "", fmt.Errorf("Kategorie unbekannt")
+	for i := 1; i <= 31; i++ {
+		known = known || (i <= 13 && key == fmt.Sprintf("monthly-%d", i)) || (i >= 23 && key == fmt.Sprintf("secret-%d", i))
+	}
+	if !known {
+		return "", fmt.Errorf("Kategorie unbekannt")
+	}
+	b, e := pinArt.ReadFile("pins/" + key + ".webp")
+	if e != nil {
+		return "", e
+	}
+	return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
 }
 func collections(jobs []Job, t time.Time) []Collection {
  jobs=awardJobs(jobs,t)
@@ -99,7 +89,7 @@ func collections(jobs []Job, t time.Time) []Collection {
 		for _, g := range goals {
 			a := Category{Key: g.key, Title: g.title, Unit: g.unit}
 			for _, n := range g.goals {
-				a.Pins = append(a.Pins, Pin{Goal: n})
+				a.Pins = append(a.Pins, Pin{Goal: n, Year: year})
 			}
 			if year == 0 {
 				a.Pins = append(a.Pins, Pin{Goal: map[string]float64{"streak": 730, "distance": 1000, "weight": 1000, "prints": 10000, "time": 50000, "marathon": 168}[g.key]})

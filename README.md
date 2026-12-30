@@ -97,7 +97,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 ## Was kann itzStats?
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
-- **Medaillen & Druckserien:** Jahreskollektionen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
+- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** persönliche Druckstatistiken für das ausgewählte Jahr.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
@@ -107,6 +107,12 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.7.3
+
+- **Neue Medaillen:** Alle Medaillen sind als polierte Emaille mit Metallrand neu gestaltet, mit eigener Form je Kategorie, in Silber für die ersten vier Stufen und in Gold für die höheren. Motive, Freischaltregeln und erreichte Medaillen bleiben gleich.
+- **Jahr und Monat im Pin:** Die Jahreskollektion trägt das Jahr, die Monatsherausforderungen Monat und Jahr.
+- **Licht:** Beim Freischalten und Öffnen huscht es einmal über die Medaille, am PC folgt der Maus ein schwacher Schein.
 
 ## Neu in 0.7.2
 

@@ -58,6 +58,8 @@ Die Filamentspule zeigt den Verbrauch im gewählten Zeitraum und dreht sich, sol
 
 Über die Seitennavigation gelangst du zu Wartung, Medaillen, Vitrine, Jahresrückblick und Meldungen. In der Wartung kannst du alle eingerichteten Drucker ansehen oder einen einzelnen auswählen und erledigte Aufgaben bestätigen. Bei unbekannter Wartungshistorie wird kein Wartungsstand erfunden. „Ab heute zählen“ setzt für alle Aufgaben ohne Stand den heutigen Tag als Beginn. Jedes Bauteil hat seinen eigenen Abstand; das Modell von Bambu-Lab-Druckern erkennt itzStats selbst. Für unbekannte Modelle gelten allgemeine Empfehlungen.
 
+Medaillen der Jahreskollektion tragen das Jahr, Monatsherausforderungen den Monat und das Jahr. Die ersten vier Stufen einer Reihe sind silbern, die höheren golden. Ein Tippen auf eine Medaille zeigt sie groß mit ihrer Freischaltregel.
+
 Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen erfolgen in der Serveroberfläche.
 
 Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Unter Einstellungen → Backup lässt sich zusätzlich eine passwortgeschützte Datei mit allen Daten speichern und auf jedem itzStats wiederherstellen, auch für den Umzug von oder zu Windows, macOS, Linux, NAS, Raspberry Pi oder Android. Vor dem Wiederherstellen legt die App eine Sicherheitskopie im Ordner `Backups` an.
