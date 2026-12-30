@@ -24,6 +24,7 @@ type uiSettings struct {
  BuddyMute []string `json:",omitempty"`
  BuddyAppOff *bool `json:",omitempty"`
  StoryLook string `json:",omitempty"` // background of shared medal pictures, empty = colour of the medal
+ RecapLook string `json:",omitempty"` // background of the year in pictures, empty = mixed
  Read []string
  Dismissed []string
 }
@@ -36,7 +37,7 @@ func validBubbleSeconds(seconds int)bool{return seconds==-1||seconds==0||seconds
 func validUISettings(v uiSettings) bool {
  if !validBuddySeconds(v.BuddySeconds)||!validBubbleSeconds(v.BuddyAppSeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
- if !uiStoryLook.MatchString(v.StoryLook){return false}
+ if !uiStoryLook.MatchString(v.StoryLook)||!uiStoryLook.MatchString(v.RecapLook){return false}
  if len(v.BuddyMute)>4||len(v.BuddySaid)>60{return false}
  for _,n:=range v.BuddySaid{if n<0||n>=1000000007{return false}}
  for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"{return false}}

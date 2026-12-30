@@ -70,7 +70,8 @@ func TestBuddyMutedKinds(t *testing.T){
 
 func TestStoryBackgroundSetting(t *testing.T){
  dir:=t.TempDir()
- if _,e:=writeUISettings(dir,`{"Theme":"system","StoryLook":"lagune"}`);e!=nil{t.Fatal(e)}
- got,e:=readUISettings(dir);if e!=nil||got.StoryLook!="lagune"{t.Fatal(got,e)}
+ if _,e:=writeUISettings(dir,`{"Theme":"system","StoryLook":"lagune","RecapLook":"gold"}`);e!=nil{t.Fatal(e)}
+ got,e:=readUISettings(dir);if e!=nil||got.StoryLook!="lagune"||got.RecapLook!="gold"{t.Fatal(got,e)}
+ if _,e:=writeUISettings(dir,`{"Theme":"system","RecapLook":"<b>"}`);e==nil{t.Fatal("invalid background accepted")}
  if _,e:=writeUISettings(dir,`{"Theme":"system","StoryLook":"<b>"}`);e==nil{t.Fatal("invalid background accepted")}
 }

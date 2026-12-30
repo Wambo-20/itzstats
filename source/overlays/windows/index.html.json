@@ -485,22 +485,14 @@
   },
   {
     "old": [
-      "  button.disabled=!input.value.trim()\n",
-      " }\n",
-      " input.oninput=draw;sel.onchange=draw;draw();\n",
-      " button.onclick=async()=>{button.disabled=true;input.disabled=true;sel.disabled=true;try{const saved=await rpc('storyNameSave',{Name:input.value});if(!saved)throw Error('Bitte Benutzernamen eingeben.');input.value=saved;draw();button.disabled=true;const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itzStats-Jahresrueckblick-'+recapYear+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);result.textContent='Download gestartet.';}catch(e){result.textContent=e.message}finally{input.disabled=false;sel.disabled=false;button.disabled=!input.value.trim()}}\n",
-      "}\n",
-      "\n",
-      "// BEGIN backup\n"
+      "let recapYear=new Date().getFullYear();\n",
+      "async function recapSave(canvas,file){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'Download gestartet.'}\n",
+      "async function yearReview(){\n"
     ],
     "new": [
-      "  button.disabled=!input.value.trim()\n",
-      " }\n",
-      " input.oninput=draw;sel.onchange=draw;draw();\n",
-      " button.onclick=async()=>{button.disabled=true;input.disabled=true;sel.disabled=true;try{const saved=await rpc('storyNameSave',{Name:input.value});if(!saved)throw Error('Bitte Benutzernamen eingeben.');input.value=saved;draw();button.disabled=true;const path=await rpc('storyExport',{Secret:canvas.toDataURL('image/png')});result.textContent='Gespeichert: '+path;}catch(e){result.textContent=e.message}finally{input.disabled=false;sel.disabled=false;button.disabled=!input.value.trim()}}\n",
-      "}\n",
-      "\n",
-      "// BEGIN backup\n"
+      "let recapYear=new Date().getFullYear();\n",
+      "async function recapSave(canvas){return 'Gespeichert: '+await rpc('storyExport',{Secret:canvas.toDataURL('image/png')})}\n",
+      "async function yearReview(){\n"
     ]
   },
   {
