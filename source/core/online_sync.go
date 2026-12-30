@@ -49,6 +49,9 @@ type onlineBeat struct {
 
 var onlineLiveSent = map[string]onlineBeat{}
 var onlineLivePause time.Time
+
+// Whether the server takes prints whose end was not observed. Older servers would put them aside as invalid.
+var onlineUnclear bool
 var onlineLast int64
 var onlineMessage = "Noch keine Übertragung."
 var onlineWake = make(chan struct{}, 1)
@@ -126,7 +129,7 @@ func onlineNotice(j Job, data []byte) {
 	onlineKnown[j.ID] = seen
 	onlineKnownMu.Unlock()
 	if changed {
-		onlineNudge(j.State == "FINISH" || j.State == "FAILED")
+		onlineNudge(!active(j.State))
 	}
 }
 
@@ -187,6 +190,9 @@ func onlineMap(j Job, key string, now time.Time, shareProfiles ...bool) (onlineJ
 		out.State = "completed"
 	case "FAILED":
 		out.State = "failed"
+	case "UNKNOWN", "IDLE":
+		// The end was not observed. The local statistics count these prints and their time as well.
+		out.State = "unclear"
 	default:
 		return out, false
 	}
@@ -286,10 +292,12 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 		Accepted         int  `json:"accepted"`
 		Protocol         int  `json:"protocol"`
 		MaterialProfiles bool `json:"material_profiles"`
+		Unclear          bool `json:"unclear"`
 	}
 	if e = json.NewDecoder(io.LimitReader(response.Body, 8192)).Decode(&reply); e != nil || reply.Accepted != len(jobs) || reply.Protocol < 2 {
 		return fmt.Errorf("Unvollständige Online-Bestätigung")
 	}
+	onlineUnclear = reply.Unclear
 	if len(materialProfiles) > 0 && materialProfiles[0] != nil {
 		*materialProfiles[0] = reply.MaterialProfiles
 	}
@@ -525,6 +533,7 @@ func onlineCycle(ctx context.Context, full bool) onlineResult {
 	batch := []onlineJob{}
 	hashes := map[string]string{}
 	sentCount := 0
+	waiting := false
 	flush := func() bool {
 		if len(batch) == 0 {
 			return true
@@ -560,6 +569,10 @@ func onlineCycle(ctx context.Context, full bool) onlineResult {
 		}
 		v, ok := onlineMap(j, key, now, shareProfiles)
 		if !ok {
+			continue
+		}
+		if v.State == "unclear" && !onlineUnclear {
+			waiting = true
 			continue
 		}
 		payload, e := json.Marshal(v)
@@ -598,7 +611,8 @@ func onlineCycle(ctx context.Context, full bool) onlineResult {
 	}
 	onlineLast = time.Now().Unix()
 	onlineMessage = fmt.Sprintf("Synchronisiert: %d neue/geänderte Aufträge.", sentCount)
-	if sentCount >= 200 {
+	// The server has just told that it takes prints with an unclear end: send them in the next round.
+	if sentCount >= 200 || (waiting && onlineUnclear) {
 		return onlineMore
 	}
 	return onlineDone

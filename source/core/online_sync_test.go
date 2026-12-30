@@ -146,3 +146,28 @@ func TestOnlineLiveAndOutdated(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestOnlineUnclearEnd(t *testing.T) {
+	key, at := strings.Repeat("x", 43), time.Unix(1700000000, 0)
+	for state, want := range map[string]string{"UNKNOWN": "unclear", "IDLE": "unclear", "FINISH": "completed", "FAILED": "failed", "PAUSE": "", "PREPARE": "", "": ""} {
+		v, ok := onlineMap(Job{ID: "a", SN: "p", State: state, Start: at.Unix() - 600, Last: at.Unix(), Seconds: 500, Partial: true}, key, at)
+		if ok != (want != "") || v.State != want || (ok && v.Duration != 500) {
+			t.Fatal(state, v.State, ok)
+		}
+	}
+	old := onlineUnclear
+	client := onlineClient
+	defer func() { onlineUnclear, onlineClient = old, client }()
+	for body, want := range map[string]bool{`{"accepted":0,"protocol":2}`: false, `{"accepted":0,"protocol":2,"unclear":true}`: true} {
+		onlineClient = &http.Client{Transport: onlineBody(body)}
+		if e := onlineSend(context.Background(), key, []onlineJob{}); e != nil || onlineUnclear != want {
+			t.Fatal(body, e, onlineUnclear)
+		}
+	}
+}
+
+type onlineBody string
+
+func (b onlineBody) RoundTrip(q *http.Request) (*http.Response, error) {
+	return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(b))), Header: http.Header{}, Request: q}, nil
+}

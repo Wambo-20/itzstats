@@ -17,7 +17,7 @@ Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats 
 
 Übertragen werden je Auftrag:
 
-- Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen oder fehlgeschlagen) und Fortschritt
+- Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen, fehlgeschlagen oder Ende unklar) und Fortschritt
 - Material, Farbe, Gramm und Meter
 - Angaben zur Auswertung: unvollständige Erfassung, Import, abgelehnte Datei, manuell ergänztes Material, geplante Zeit und Menge, eigene Kennzeichnung (zum Beispiel Testdruck) und ob es ein Prusa-Drucker ist
 - Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Hub-Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
