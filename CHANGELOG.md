@@ -1,5 +1,9 @@
 # itzStats Versionshistorie
 
+## Nächstes Update
+
+- **NAS und Hub:** Die Passwortsperre ist strenger. Nach drei verschiedenen falschen Passwörtern ist die Anmeldung von diesem Gerät eine Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde. Die Seite zeigt, wie lange es noch dauert. Andere Geräte und die Aufzeichnung der Drucke sind nicht betroffen.
+
 ## 0.7.4
 
 **Sicherheitsupdate: Bitte alle Geräte aktualisieren, vor allem NAS, Raspberry Pi Hub und Android.**

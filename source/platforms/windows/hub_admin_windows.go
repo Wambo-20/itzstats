@@ -30,6 +30,7 @@ func (g *greenLink) hubCall(method,path string,body []byte,session string)([]byt
  client.Timeout=90*time.Second
  res,e:=client.Do(req);if e!=nil{return nil,fmt.Errorf("Hub nicht erreichbar oder Zertifikat falsch")}
  defer res.Body.Close()
+ if res.StatusCode==http.StatusTooManyRequests{return nil,fmt.Errorf("Zu viele falsche Passwörter. Der Hub sperrt diesen PC noch für kurze Zeit, höchstens eine Stunde.")}
  if res.StatusCode!=http.StatusOK{return nil,fmt.Errorf("Hub verweigert Zugriff (%d). Passwort und Verbindung prüfen.",res.StatusCode)}
  const capBytes=16<<20
  p,e:=io.ReadAll(io.LimitReader(res.Body,capBytes+1));if e!=nil||len(p)>capBytes{return nil,fmt.Errorf("Hub-Antwort nicht lesbar")}

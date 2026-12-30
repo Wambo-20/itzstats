@@ -31,6 +31,9 @@ Kein automatisches Ersetzen laufender Container. Keine Portweiterleitung ins Int
 
 Die Compose-Datei verwenden und ITZSTATS_PASSWORD individuell setzen (mindestens
 14 Zeichen). Anmelden als itzstats. Weboberfläche: http://NAS-IP:8765.
+Nach drei verschiedenen falschen Passwörtern ist das Gerät, von dem sie kamen, eine
+Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde.
+Eine Stunde ohne weiteren Fehler setzt das zurück, ein Neustart des Containers auch.
 Port 8766 ist nur für den verschlüsselten lokalen Nur-Lesezugang.
 Das Docker-Image wird jeweils mit Versions-Tag und dem beweglichen Tag beta
 veröffentlicht. Linux amd64 auf weiteren Geräten (z. B. Steam Deck) ist noch
