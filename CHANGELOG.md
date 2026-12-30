@@ -1,5 +1,9 @@
 # itzStats Versionshistorie
 
+## 0.7.4
+
+- Buddy wechselt seine Sprüche ab: Er merkt sich auch nach einem Neustart, was er zuletzt gesagt hat, und beginnt nicht mehr mit demselben Spruch.
+
 ## 0.7.3
 
 - Alle Medaillen sind neu gestaltet: polierte Emaille mit Metallrand in einem einheitlichen Stil und mit eigener Form je Kategorie. Die ersten vier Stufen sind silbern, alle höheren golden. Motive, Freischaltregeln und bereits erreichte Medaillen bleiben gleich.

@@ -56,7 +56,21 @@ for(const [platform,mode,theme,width,height] of [
  buddyMenu(settings);assert(!$('buddyMoves').checked,'Buddy switch reflects setting');$('buddyKind-streak').click();await uiSaveQueue;assert(sent.at(-1).BuddyMute.join()==='streak','kind saved');$('bubbleDuration').value='60';$('bubbleDuration').onchange({target:$('bubbleDuration')});await uiSaveQueue;assert(sent.at(-1).BuddyAppSeconds===60&&sent.at(-1).BuddySeconds===0,'bubble duration saved on its own');uiPrefs.BuddyAppSeconds=0;
  buddyInApp('Deine Druckserie','Stumm');assert(!buddyWaiting.length,'muted kind stays silent');assert(Buddies.muted('Serie gerettet!')&&!Buddies.muted('Wartung prüfen'),'only the chosen kind');
  $('buddyEnabled').click();assert(!$('buddyKind-care').disabled&&$('buddyDuration').disabled,'bubble still on');$('buddyApp').click();assert($('bubbleDuration').disabled&&Buddies.off()&&$('buddyKind-care').disabled&&$('buddyDuration').disabled,'details off when both places are off');$('buddyApp').click();$('buddyEnabled').click();assert(Buddies.can(),'both places back');$('buddyKind-streak').click();await uiSaveQueue;assert(sent.at(-1).BuddyMute.length===0,'kind back on');rpc=saveRPC;$('modal').close();
-uiPrefs.BuddyStill=false;Buddies.sync();state=keep;
+uiPrefs.BuddyStill=false;Buddies.sync();
+ {// No remark twice before all were heard, and the memory outlives a restart.
+  const old=rpc,kept=[];rpc=async(op,d)=>{if(op==='uiSettingsSave'){kept.push(JSON.parse(d.Secret));return true}return old(op,d)};
+  let stored=true;try{localStorage.removeItem('itzstats.buddy.said')}catch{stored=false}
+  assert(stored===${platform!=='windows'},'storage as in the real app');
+  uiPrefs.BuddySaid=[];state={devices:[],jobs:[{State:'FAILED',Last:Math.floor(Date.now()/1000)}],cur:0};Buddies.feel([]);
+  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[];
+  for(let i=0;i<30;i++)heard.push(say());
+  assert(new Set(heard.slice(0,5)).size===5,'every remark once first');
+  assert(heard.every((x,i)=>!i||x!==heard[i-1])&&heard.every((x,i)=>i<2||x!==heard[i-2]),'never the same again right away: '+heard);
+  await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.said')):kept.at(-1).BuddySaid;
+  assert(memory.length===5&&(stored?!kept.length:kept.length===30),'remarks remembered');
+  hidePersonalComment();rpc=old;uiPrefs.BuddySaid=null;
+ }
+ state=keep;
 
  const testNow=Math.floor(Date.now()/1000);
  state={devices:maintState.devices.map(d=>({...d})),cur:0,best:0,seriesStatus:'lost',jobs:[
@@ -147,6 +161,8 @@ uiPrefs.BuddyStill=false;Buddies.sync();state=keep;
  // Strip network startup only; every actual screen and event handler is unchanged.
  let content=html.replace(/\n(?:checkUpdate\(\);setInterval\(\(\)=>checkUpdate\(false\),60000\);[^\n]*\n)?initUIPrefs\(\)\.then\([\s\S]*?(?=<\/script>)/,'\n'+fixture+'\n');
  if(content===html)throw Error(platform+': startup boundary not found');
+ // The desktop window has no localStorage.
+ if(platform==='windows')content='<script>Object.defineProperty(window,"localStorage",{get(){throw Error("not available")}})</script>'+content;
  const dir=mkdtempSync(join(tmpdir(),'itz-ui-'));
  const file=join(dir,'index.html');writeFileSync(file,content);
  const args=['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--virtual-time-budget=3000','--window-size='+width+','+height,'--user-data-dir='+join(dir,'profile')];
