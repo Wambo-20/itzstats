@@ -108,6 +108,12 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.7.3
+
+- **Neue Medaillen:** Alle Medaillen sind als polierte Emaille mit Metallrand neu gestaltet, mit eigener Form je Kategorie, in Silber für die ersten vier Stufen und in Gold für die höheren. Motive, Freischaltregeln und erreichte Medaillen bleiben gleich.
+- **Jahr und Monat im Pin:** Die Jahreskollektion trägt das Jahr, die Monatsherausforderungen Monat und Jahr.
+- **Licht:** Beim Freischalten und Öffnen huscht es einmal über die Medaille, am PC folgt der Maus ein schwacher Schein.
+
 ## Neu in 0.7.2
 
 - **Wartung je Bauteil:** Lüfter, Spindeln, Filamentmesser und alle anderen Teile haben jetzt eigene Abstände nach Zeit, Druckstunden oder Filament, bei Bambu Lab passend zum Modell.

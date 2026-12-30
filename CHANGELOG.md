@@ -1,6 +1,6 @@
 # itzStats Versionshistorie
 
-## 0.7.3 (in Vorbereitung)
+## 0.7.3
 
 - Alle Medaillen sind neu gestaltet: polierte Emaille mit Metallrand in einem einheitlichen Stil und mit eigener Form je Kategorie. Die ersten vier Stufen sind silbern, alle höheren golden. Motive, Freischaltregeln und bereits erreichte Medaillen bleiben gleich.
 - In die Medaillen der Jahreskollektion ist jetzt das Jahr eingelassen, in die Monatsherausforderungen Monat und Jahr. So lassen sich die Sammlungen verschiedener Jahre unterscheiden.
