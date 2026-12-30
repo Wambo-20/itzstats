@@ -113,7 +113,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Jahresrückblick als Bilderfolge:** Dein Druckjahr zum Durchtippen und Teilen, mit Druckzeit, Filament, stärkstem Monat, Farben, Medaillen und einer Zusammenfassung.
 - **Medaillen teilen:** neu gestaltetes Story-Bild mit zehn Farbverläufen zur Auswahl und deinem Namen groß im Bild.
 - **Home Assistant für alle Benutzer:** Wer kein Administrator ist, kann itzStats jetzt öffnen, aber nur ansehen. Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig, siehe [Dokumentation](itzstats/DOCS.md#zugriff-für-andere-benutzer).
-- **itzStats Online (optional):** Fertige Drucke kommen wenige Sekunden nach dem Ende an, auch solche mit unklarem Ende. Auf Wunsch zählen laufende Drucke live mit; das ist ausgeschaltet, bis du es einschaltest.
+- **itzStats Online (optional):** Fertige Drucke kommen wenige Sekunden nach dem Ende an, auch solche mit unklarem Ende. Neu sind „Jetzt synchronisieren“ und ein Hinweis, wenn der Abgleich ausbleibt. Auf Wunsch zählen laufende Drucke live mit; das ist ausgeschaltet, bis du es einschaltest.
 - **Problem melden:** neu unter Einstellungen, mit allen nötigen Angaben und ohne Zugangsdaten.
 - **Creality und Klipper:** stabilere Verbindung im Leerlauf, Verbrauch in Metern, Druckzeit schon während des Drucks.
 - **NAS und Hub:** Die Sperre nach falschen Passwörtern wird mit jedem Fehlversuch länger.

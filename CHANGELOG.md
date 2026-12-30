@@ -18,6 +18,8 @@
 
 - Fertige Drucke kommen wenige Sekunden nach dem Ende an. Gibt es nichts Neues, meldet sich itzStats nur noch etwa alle fünf Minuten statt alle 30 Sekunden.
 - Drucke mit unklarem Ende oder Lücke werden jetzt auch übertragen. Sie zählen zu Hause schon immer bei Anzahl und Druckzeit, online fehlten sie.
+- Reißt die Verbindung unbemerkt ab, baut itzStats beim nächsten Versuch eine neue auf, statt an der alten hängen zu bleiben.
+- In den Online-Einstellungen gibt es jetzt „Jetzt synchronisieren“, einen Hinweis bei lange ausgebliebenem Abgleich und den letzten Fehler mit Uhrzeit.
 - Neu und ausgeschaltet, bis du es einschaltest: „Laufende Drucke live melden“. Dann zählt die Druckzeit online schon während des Drucks mit. Was dabei übertragen wird, steht in der Datenschutzerklärung.
 - Mit jeder Übertragung wird die Versionsnummer von itzStats gesendet.
 

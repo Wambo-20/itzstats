@@ -216,3 +216,49 @@ func TestOnlineFailuresBackOffAndRecover(t *testing.T) {
 		}
 	})
 }
+
+func TestOnlineHistoryAndManualSync(t *testing.T) {
+	oldDB, oldKey, client, last, failure, message := db, storageKey, onlineClient, onlineLast, onlineFailure, onlineMessage
+	defer func() {
+		db, storageKey, onlineClient, onlineLast, onlineFailure, onlineMessage = oldDB, oldKey, client, last, failure, message
+	}()
+	var e error
+	if db, e = bolt.Open(t.TempDir()+"/x.db", 0600, nil); e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	storageKey, onlineLast, onlineFailure = make([]byte, 32), 0, onlineHistory{}
+	reply := &onlineReply{code: 503}
+	ok := &http.Client{Transport: onlineBody(`{"accepted":0,"protocol":2}`)}
+	ask := func(op, secret string) map[string]any {
+		v, e := onlineRequest(op, Device{Secret: secret})
+		if e != nil {
+			t.Fatal(op, e)
+		}
+		return v.(map[string]any)
+	}
+	onlineClient = ok
+	ask("onlineEnable", strings.Repeat("x", 43))
+	if v := ask("onlineSync", ""); v["last"].(int64) == 0 || v["late"].(bool) || v["errorAt"].(int64) != 0 {
+		t.Fatal(v)
+	}
+	onlineLast -= 3600
+	onlineClient = &http.Client{Transport: reply}
+	v := ask("onlineSync", "")
+	if !v["late"].(bool) || v["errorAt"].(int64) == 0 || !strings.Contains(v["error"].(string), "503") {
+		t.Fatal(v)
+	}
+	// Both survive a restart, and the failure stays visible after the next success.
+	stale := onlineLast
+	onlineLast, onlineFailure = 0, onlineHistory{}
+	if v = ask("onlineStatus", ""); v["last"].(int64) != stale || v["errorAt"].(int64) == 0 {
+		t.Fatal(v)
+	}
+	onlineClient = ok
+	if v = ask("onlineSync", ""); v["late"].(bool) || v["last"].(int64) <= stale || !strings.Contains(v["error"].(string), "503") {
+		t.Fatal(v)
+	}
+	if v = ask("onlineDisable", ""); v["last"].(int64) != 0 || v["errorAt"].(int64) != 0 {
+		t.Fatal(v)
+	}
+}

@@ -312,7 +312,7 @@ func request(op string, d Device) (any, error) {
 	switch op {
  case "problemSend":
  return problemSend(d,desktopVersion)
- case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles","onlineLive":
+ case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles","onlineLive","onlineSync":
  if desktopMode!="local"{return nil,fmt.Errorf("Online-Verbindung direkt auf dem erfassenden Hub einrichten.")}
  return onlineRequest(op,d)
 
