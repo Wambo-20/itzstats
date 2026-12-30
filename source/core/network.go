@@ -216,6 +216,7 @@ func connect(d Device, code string, cb mqtt.MessageHandler) (mqtt.Client, string
 		return nil, "", fmt.Errorf("Status nicht verfügbar")
 	}
 	requestFullStatus(c, d.SN)
+	requestModel(c, d.SN)
 	return c, d.Pin, nil
 }
 func (w *Watch) record(b []byte, code string) {
@@ -252,6 +253,7 @@ func (w *Watch) record(b []byte, code string) {
 		}
 	}
 	if msg.Print == nil {
+		noteBambuModel(w.d.SN, b)
 		return
 	}
 	mu.Lock()

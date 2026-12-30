@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.7.2 (in Vorbereitung)
+
+- Wartung: Jedes Bauteil hat jetzt seinen eigenen Abstand, zum Beispiel Lüfter jede Woche, Spindeln alle drei Monate und das Filamentmesser nach verbrauchtem Filament. Für Drucker von Bambu Lab gelten die Angaben des Herstellers für das jeweilige Modell; itzStats erkennt das Modell selbst.
+- Wartung: neue, kompakte Ansicht. Fälliges steht oben, jede Zeile zeigt, wie viel noch bleibt, und Hinweise öffnen sich beim Antippen. „Ab heute zählen“ richtet alle Aufgaben eines Druckers auf einmal ein.
+- Bereits bestätigte Wartungen bleiben erhalten, soweit es die Aufgabe beim eigenen Modell noch gibt.
+
 ## 0.7.1
 
 - Buddy bewegt sich: Er blinzelt, schaut dem Mauszeiger nach, reagiert auf Antippen und zeigt, ob gerade gedruckt wird, ein Druck fertig oder fehlgeschlagen ist, eine Medaille dazukam oder die Druckserie wackelt. „Bewegung reduzieren“ im Betriebssystem wird beachtet.

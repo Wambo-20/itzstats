@@ -143,6 +143,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "maintenance_bambu.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_bambu_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "makerworld.go": {
         "mode": 420,
         "kind": "core"
@@ -644,6 +652,14 @@
         "mode": 420,
         "kind": "overlay",
         "overlay": "overlays/nas/maintenance_backup_test.go.json"
+      },
+      "maintenance_bambu.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_bambu_test.go": {
+        "mode": 420,
+        "kind": "core"
       },
       "makerworld.go": {
         "mode": 420,
@@ -1192,6 +1208,14 @@
         "kind": "core"
       },
       "maintenance_backup_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_bambu.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "maintenance_bambu_test.go": {
         "mode": 420,
         "kind": "core"
       },
