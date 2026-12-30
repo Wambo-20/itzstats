@@ -1477,6 +1477,29 @@ function backupView(){
  }
 }
 // END backup
+// BEGIN viewer
+// Nur ansehen in Home Assistant. Der Server sperrt alles Weitere selbst; hier verschwinden nur die passenden Knöpfe.
+const viewerMode=document.documentElement.dataset.viewer
+if(viewerMode){
+ const send=rpc,local=(k,v)=>{try{if(v===undefined)return localStorage.getItem('itzstats.viewer.'+k);localStorage.setItem('itzstats.viewer.'+k,v)}catch(e){}return null}
+ // Darstellung und Story-Name gelten nur für diesen Browser.
+ rpc=async(op,d={})=>{
+  if(op==='uiSettings'){try{return JSON.parse(local('ui'))}catch(e){return null}}
+  if(op==='uiSettingsSave'){local('ui',d.Secret);return true}
+  if(op==='storyName')return local('story')||''
+  if(op==='storyNameSave'){const n=String(d.Name||'').trim();local('story',n);return n}
+  if(op==='buddyTest')return 'Na, läuft doch! Dein kleiner Druck-Buddy meldet sich zum Dienst.'
+  if(op==='platformUpdate')return {Available:false}
+  return send(op,d)
+ }
+ const why=viewerMode==='supervisor'?'Home Assistant konnte nicht bestätigen, wer du bist. Bis dahin kann hier niemand etwas ändern. Bitte den Home Assistant Supervisor auf 2026.12.0 oder neuer aktualisieren.':'Du kannst alles ansehen. Drucker, Wartung und Backup verwaltet ein Administrator von Home Assistant.'
+ devices=()=>modal('Drucker',(state.devices.length?state.devices.map(d=>'<div class="row"><div><b>'+light(d)+esc(d.Name)+'</b><small>'+(d.Online?(d.Printing?'Druckt '+d.Progress+' %':'Online'):'Offline')+'</small></div></div>').join(''):'<p>Noch keine Drucker eingerichtet.</p>')+'<p class="tiny">'+why+'</p>')
+ settings=()=>modal('Einstellungen','<p>'+why+'</p><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Diese Einstellungen gelten nur in diesem Browser.</p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>')
+ const draw=paint;paint=()=>{draw();$('manage').textContent=$('manage').textContent.replace(' ＋','')}
+ const css=document.createElement('style');css.textContent='[onclick^="fix("],[onclick^="markPersonalPrint("],[onclick^="exportJobDiagnostic("],[data-maint-done],#maintStart,.empty [onclick="devices()"],.maint-empty button{display:none!important}';document.head.append(css)
+ if(viewerMode==='supervisor')notify(why)
+}
+// END viewer
 let updateRetry=0;
 async function maybePlatformUpdate(){
  if(state.androidHub)return;

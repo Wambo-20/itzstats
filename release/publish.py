@@ -101,6 +101,9 @@ def apply(root, dist):
     for folder, fs in (("itzstats", files["ha"]), ("nas", files["nas"])):
         (root / folder / "SHA256.txt").write_text("".join(f"{sha(f)}  {f.name}\n" for f in fs))
     replace_once(root / "itzstats/config.yaml", r"^version: .*$", f'version: "{v}-ha-beta1"')
+    # Für alle Home-Assistant-Benutzer öffnen: nur zusammen mit einem Programm, das selbst
+    # zwischen Admin und Nur-Ansehen unterscheidet. Home Assistant liest diese Datei direkt aus main.
+    replace_once(root / "itzstats/config.yaml", r"^panel_admin: .*$", "panel_admin: false")
     for n in ("Dockerfile", "Dockerfile.aarch64", "Dockerfile.amd64"):
         replace_once(root / "itzstats" / n, r'io\.hass\.version="[^"]+"', f'io.hass.version="{v}-ha-beta1"')
     (root / "nas/VERSION").write_text(f"{v}-beta1\n")

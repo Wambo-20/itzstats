@@ -554,6 +554,14 @@
       "update_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "viewer.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "viewer_test.go": {
+        "mode": 420,
+        "kind": "adapter"
       }
     },
     "nas": {
