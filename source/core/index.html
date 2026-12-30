@@ -320,6 +320,7 @@ html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradi
 .setRow b{display:block;font-weight:500;font-size:15px}.setRow small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--muted)}.setRow input[type="checkbox"]{margin:0}.setRow select{width:auto;max-width:58%;min-height:36px;margin:0}.setRow:has(select) span{flex:none}.setRow select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}.setRow button:disabled,button.setRow:disabled{opacity:.45}.setRow:has(input:disabled){opacity:.5}.setRow i{font-style:normal;font-size:20px;color:var(--muted)}button.setRow b{color:var(--blue)}button.setRow:has(i) b{color:inherit}.setGroup.off .setRow{opacity:.5;cursor:default}
 button.setRow:active{transform:none!important;background:#7e9fd422!important}
 .speech.beside{transform-origin:100% 32px}.speech.below{transform-origin:var(--tail,50%) 0}@media(prefers-reduced-motion:no-preference){#buddy.speech,#buddyComment.speech{animation:speak .34s cubic-bezier(.3,1.5,.5,1)}}@keyframes speak{from{opacity:0;transform:scale(.72)}}
+#problemDevice{display:block;width:100%;margin-top:7px}textarea{display:block;width:100%;margin-top:7px;font:inherit;color:inherit;background:#ffffffb0;border:1px solid var(--line);border-radius:16px;padding:11px 14px;resize:vertical}html[data-theme="dark"] textarea{background:#242d3b}textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .glassCollectionYears{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.glassCollectionYears button{border-radius:100px;padding:7px 14px;background:rgba(169,196,234,.09);border:1px solid rgba(169,196,234,.16);color:inherit}.glassCollectionYears button.selected{background:rgba(100,164,241,.22);border-color:rgba(175,213,255,.35)}
 .logo{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible}.logo svg{width:32px;height:32px;display:block}
 </style>
@@ -621,6 +622,20 @@ function buildJobDiagnostic(j,d,platform,version,clientVersion,lastAttempt){
   fileChecks:{automatic:clean(j.Note),cache:clean(j.CacheNote),lastManualAt:lastAttempt?.at||stamp(j.LastFileCheckAt),lastManual:clean(lastAttempt?.message||j.LastFileCheckNote)}
  };
 }
+// Plain text for a forum or chat. It never contains names, files, addresses or codes.
+function buildProblemReport({problem='',model='',device=null,job=null,devices=[],system='',labels={}}){
+ const d=device||{},clean=(v,n)=>devices.concat(d).reduce((t,x)=>diagnosticText(t,x,n),String(v??'')).replace(/\s+/g,' ').trim();
+ const lines=['itzStats Problembericht','Problem: '+(clean(problem,1500)||'(bitte beschreiben)')];
+ if(device){
+  const brand={'':'Bambu Lab',bambu:'Bambu Lab',prusa:'Prusa',moonraker:'Moonraker / Klipper',creality:'Creality'}[String(d.Brand||'').toLowerCase()]||'Marke unbekannt';
+  lines.push('Drucker: '+(clean(model,80)||'Modell nicht angegeben')+' ('+brand+')');
+  lines.push('Verbindung: '+(d.Online?'verbunden':'nicht verbunden')+(d.Link?' · '+clean(d.Link,300):''));
+  if(d.Files)lines.push('Druckdateien: '+clean(d.Files,300));
+  if(job)lines.push('Letzter Druck: '+(labels[job.State]||clean(job.State,30)||'unbekannt')+(job.Progress>0&&job.State!=='FINISH'?' bei '+Math.round(job.Progress)+' %':'')+' · Druckzeit '+Math.round((job.Seconds||0)/60)+' min'+(job.Partial?' · unvollständig erfasst':''));
+ }
+ lines.push('itzStats: '+clean(system,160),'Eingerichtete Drucker: '+devices.length);
+ return lines.join('\n');
+}
 // END job-diagnostic
 const diagnosticAttempts=new Map();
 function rememberDiagnosticAttempt(id,message){
@@ -637,6 +652,36 @@ async function fix(i){
  const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p><p class="tiny">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class="wide" id="diagnosticRetry">Diagnose exportieren</button>')
  const el=$('result'),button=$('diagnosticRetry');button.disabled=true;button.onclick=()=>exportJobDiagnostic(j.ID,j)
  try{await rpc('retry',{Name:j.ID});rememberDiagnosticAttempt(j.ID,'Dateiprüfung abgeschlossen');await refresh();if(el.isConnected)historyView()}catch(e){rememberDiagnosticAttempt(j.ID,e.message);if(el.isConnected)el.textContent=e.message}finally{if(button.isConnected)button.disabled=false}
+}
+function problemSystem(){
+ const platform=state.androidHub?'Android Hub':state.platform||'Server',version=state.version||'Version unbekannt';
+ if(typeof sourceMode==='undefined')return platform+' '+version;
+ const app='Windows lokal',own=clientVersion||(sourceMode==='local'?version:'Version unbekannt');
+ return sourceMode==='local'?app+' '+own:app.split(' ')[0]+'-App '+own+(sourceMode==='server'?', verbunden mit '+platform+' '+version:', keine Datenquelle');
+}
+async function copyFrom(el){
+ el.focus();el.select();el.setSelectionRange(0,el.value.length);
+ // execCommand also works without HTTPS and inside Home Assistant.
+ try{if(document.execCommand('copy'))return true}catch(_){}
+ try{await navigator.clipboard.writeText(el.value);return true}catch(_){return false}
+}
+async function problemView(){
+ const ds=state.devices||[];
+ modal('Problem melden','<p>itzStats stellt alles zusammen, was für die Hilfe wichtig ist. Kopiere den Text und füge ihn dort ein, wo du das Problem meldest.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Das wird kopiert<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. itzStats verschickt nichts selbst.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemCopy">Text kopieren</button>',settings);
+ const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
+ const device=()=>select&&select.value!==''?ds[+select.value]:null;
+ const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status})};
+ let models={};
+ const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
+ if(select){select.onchange=choose;model.oninput=update}
+ text.oninput=update;choose();
+ $('problemCopy').onclick=async()=>{
+  if(device()&&!model.value.trim()){note.textContent='Bitte noch das Druckermodell eintragen.';model.focus();return}
+  if(!text.value.trim()){note.textContent='Bitte noch kurz beschreiben, was passiert.';text.focus();return}
+  update();note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
+ };
+ // Bambu printers name their own model; an older server simply leaves it empty.
+ try{models=(await rpc('maintenanceState')).Models||{};if(model?.isConnected&&!model.value)choose()}catch(_){}
 }
 // Gewicht, ersatzweise die Länge, wenn der Drucker kein Gewicht meldet.
 function amount(jobs,n=1){return total(jobs,'Grams')?mass(total(jobs,'Grams')/n):len(total(jobs,'Meters')/n)}
@@ -1499,7 +1544,7 @@ async function onlineSettings(){
   else {$('onlineConnect').onclick=async()=>{if(!$('onlineConsent').checked){alert('Bitte die optionale Übertragung bestätigen.');return}const key=$('onlineKey').value;$('onlineConnect').disabled=true;try{await rpc('onlineEnable',{Secret:key});$('onlineKey').value='';onlineSettings()}catch(e){alert(e.message);$('onlineConnect').disabled=false}}}
  }catch(e){modal('itzStats Online','<p>'+esc(e.message)+'</p>',settings)}
 }
-function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
+function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><button class="wide" onclick="problemView()">Problem melden</button><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
 initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,12*60*60*1000);
 setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script></html>
