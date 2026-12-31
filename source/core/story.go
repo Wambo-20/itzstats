@@ -65,5 +65,8 @@ func storyQuotes() map[string][][]string {
 	}
 	out["secret"] = secretQuotes
  out["monthly"]=monthlyQuotes
+	for _, km := range []int{100, 400, 1230, 2850, 20000} {
+		out["stage"] = append(out["stage"], []string{stageQuote(Pin{Name: stageNames[km]})})
+	}
 	return out
 }

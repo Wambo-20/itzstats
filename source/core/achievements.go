@@ -44,10 +44,31 @@ var goals = []goalSet{
 	{"marathon", "Marathondruck", "h", []float64{6, 12, 24, 36, 48, 72, 96, 120}},
 }
 
+// Stages of the shared journey in itzStats Online, in kilometres.
+var stageNames = map[int]string{100: "Grenze zum Weltraum", 400: "Höhe der Raumstation ISS", 1230: "Einmal den Rhein entlang", 2850: "Die ganze Donau", 20000: "Halb um die Erde"}
+
+// withStages adds the earned stages to the lifetime collection. Without any, nothing hints at them.
+func withStages(list []Collection, pins []Pin) []Collection {
+	if len(pins) == 0 {
+		return list
+	}
+	for i := range list {
+		if list[i].Year == 0 {
+			list[i].Categories = append(list[i].Categories, Category{Key: "stage", Title: "Gemeinsame Reise", Unit: "km", Pins: pins})
+			list[i].Total += len(pins)
+			list[i].Earned += len(pins)
+		}
+	}
+	return list
+}
+
 func pinImage(key string) (string, error) {
 	known := key == "secret" || key == "secretnew" || key == "lifetime" || key == "years"
 	for _, g := range goals {
 		known = known || key == g.key || key == "year-"+g.key
+	}
+	for km := range stageNames {
+		known = known || key == fmt.Sprintf("stage-%d", km)
 	}
 	for i := 1; i <= 31; i++ {
 		known = known || (i <= 13 && key == fmt.Sprintf("monthly-%d", i)) || (i >= 23 && key == fmt.Sprintf("secret-%d", i))

@@ -315,7 +315,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 	case "coreSnapshot":
         return localCoreSnapshot(), nil
 	case "achievements":
-		return collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), nil
+		return withStages(collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), earnedStages()), nil
 	case "reward":
 		return reward(root, d.Name)
 	case "status":
