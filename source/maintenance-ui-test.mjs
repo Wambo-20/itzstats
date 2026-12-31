@@ -62,12 +62,12 @@ uiPrefs.BuddyStill=false;Buddies.sync();
   let stored=true;try{localStorage.removeItem('itzstats.buddy.said')}catch{stored=false}
   assert(stored===${platform!=='windows'},'storage as in the real app');
   uiPrefs.BuddySaid=[];state={devices:[],jobs:[{State:'FAILED',Last:Math.floor(Date.now()/1000)}],cur:0};Buddies.feel([]);
-  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[];
+  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[],count=buddyFitting(Buddies.facts()).length;assert(count>=8,'remarks after a failed print');
   for(let i=0;i<30;i++)heard.push(say());
-  assert(new Set(heard.slice(0,5)).size===5,'every remark once first');
+  assert(new Set(heard.slice(0,count)).size===count,'every remark once first');
   assert(heard.every((x,i)=>!i||x!==heard[i-1])&&heard.every((x,i)=>i<2||x!==heard[i-2]),'never the same again right away: '+heard);
   await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.said')):kept.at(-1).BuddySaid;
-  assert(memory.length===5&&(stored?!kept.length:kept.length===30),'remarks remembered');
+  assert(memory.length===count&&(stored?!kept.length:kept.length===30),'remarks remembered');
   hidePersonalComment();rpc=old;uiPrefs.BuddySaid=null;
  }
  state=keep;

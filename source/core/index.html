@@ -1327,6 +1327,120 @@ function renderMaintenance(){
 
 // Buddy comes alive: his own render stays the body, only eyes and mouth are exchanged. The parts are cut from buddy.png,
 // "plate" covers the original face. Nothing runs between two movements except one timer, which rests while he is not visible.
+// BEGIN buddy-quips
+// What Buddy says and when. Pure functions: everything they need comes in, missing facts exclude the remarks that rely on them.
+// {now (ms), running: null if unknown or [{state,start,seconds,progress,left,planned,types,colors,opened,printer}], complete: false if printers may be missing,
+//  finished: newest first [{ok,start,end,seconds,grams,progress,printer}], printers:{total,online}, prints, streak, streakStatus, medals:[s]}; times in seconds, "left" too.
+const buddyQuips=[
+  // Druck läuft: nach Uhrzeit
+  [2,(c,all)=>c.h>=5&&c.h<10&&all(p=>p.start<c.five),['Guten Morgen. Ich hab durchgearbeitet. Und du?','Er druckt noch. Geh dir ruhig erst mal die Zähne putzen.','Die Nachtschicht lebt noch. Mehr wollte ich nicht versprechen.']],
+  [2,(c,all)=>c.h>=5&&c.h<11&&all(p=>p.start>=c.five&&p.start<c.day+36000),['Noch keinen Kaffee intus, aber der Drucker läuft. Prioritäten.']],
+  [1,(c,all)=>c.wd>0&&c.wd<6&&c.h>=9&&c.h<16&&c.run,['Hier wird gearbeitet. Also, von mir.','Arbeitest du gerade oder beobachtest du mich?','Einer von uns beiden muss ja tagsüber was leisten.']],
+  [2,(c,all)=>c.h>=18&&c.h<22&&all(p=>c.now+p.left<c.next),['Das wird heute noch fertig. Im Gegensatz zu deiner To-do-Liste.']],
+  [2,(c,all)=>c.h>=18&&all(p=>c.now+p.left>=c.next),['Der läuft bis morgen. Du hast also genug Zeit, dir Sorgen zu machen.','Heute Nacht brummt’s. Erklär das mal den Nachbarn.']],
+  [2,(c,all)=>(c.h>=20||c.h<4)&&all(p=>p.left>=7200),['Geh ruhig schlafen. Was soll schon schiefgehen?','Er druckt auch, wenn du nicht hinschaust. Ehrlich. Geh ins Bett.']],
+  [2,(c,all)=>c.h<5&&c.run,['Es ist mitten in der Nacht. Der Drucker hat wenigstens eine Ausrede.','Nur noch wir zwei sind wach. Ich hab wenigstens einen Auftrag.']],
+  [2,(c,all)=>c.h<10&&all(p=>p.start>=c.day&&p.start<c.five),['Einen Druck nach Mitternacht starten. Klingt nach einem durchdachten Plan.']],
+  // Druck läuft: nach Fortschritt
+  [3,(c,all)=>all(p=>p.progress<=5),['Jetzt bloß nicht falsch atmen. Die Haftung ist sensibel.','Die erste Schicht. Der einzige Moment, in dem du wirklich betest.','Noch kannst du abbrechen. Machst du aber nicht.']],
+  [1,(c,all)=>all(p=>p.progress<=25),['Noch keine Spaghetti. Aber der Druck ist ja noch jung.','Brauchst du das Teil wirklich? Egal. Rein damit.','Noch kannst du so tun, als wäre alles geplant.']],
+  [1,(c,all)=>all(p=>p.progress>=25&&p.progress<=75),['Das Infill sieht hinterher keiner. Genau wie deine Mühe.']],
+  [2,(c,all)=>all(p=>p.progress>=48&&p.progress<=52),['Halbzeit. Ab jetzt tut ein Fehldruck richtig weh.','Die Hälfte ist geschafft. Von mir. Nicht von dir.']],
+  [2,(c,all)=>c.moving.length===1&&c.moving[0].progress>=90&&c.moving[0].progress<100,[c=>c.moving[0].progress+' Prozent. Genau jetzt geht normalerweise alles schief.']],
+  [3,(c,all)=>all(p=>p.left>0&&p.left<=600),['Gleich fertig. Hol schon mal den Spachtel und deine Ausreden.','Noch ein paar Minuten. Jetzt lohnt sich das Zuschauen sogar.']],
+  [3,(c,all)=>all(p=>p.progress===99),['99 Prozent. Das letzte dauert traditionell am längsten.']],
+  // Druck läuft: was und wie
+  [2,(c,all)=>all(p=>p.left>43200),['Noch über zwölf Stunden. Such dir ein zweites Hobby. Am besten ein billigeres.']],
+  [1,(c,all)=>all(p=>p.left>3600),['Starr ruhig weiter drauf. Davon wird’s garantiert schneller.','Das dauert noch. Ungeduld hilft nicht, ich hab’s getestet.']],
+  [1,(c,all)=>all(p=>c.now-p.start>10800),['Dein Stromzähler macht gerade mehr Sport als du.']],
+  [2,(c,all)=>all(p=>(p.planned>0?p.planned:p.seconds+p.left)<1800),['Unter einer halben Stunde? Dafür bin ich aufgestanden?']],
+  [2,(c,all)=>all(p=>p.opened>=3),['Schon wieder nachgesehen? Er druckt immer noch.','Kamera auf, Kamera zu, Kamera auf. Hast du keine Serie zum Gucken?']],
+  [3,(c,all)=>c.paused,['Pause. Entweder brauchst du Filament oder ich eine Erklärung.','Ich steh hier rum und warte auf dich. Wie immer.']],
+  [2,(c,all)=>c.complete&&c.total>=2&&c.moving.length>=c.total,['Alle Drucker laufen. Jetzt bloß nicht noch den Backofen einschalten.']],
+  [1,(c,all)=>c.moving.length>2,[c=>c.moving.length+' Drucker gleichzeitig. Das Finanzamt hätte da ein paar Fragen.']],
+  [2,(c,all)=>all(p=>p.types.length>0&&p.types.every(t=>/TPU/i.test(t))),['TPU. Du hast dir also bewusst einen schweren Tag ausgesucht.']],
+  [1,(c,all)=>all(p=>p.types.length>0&&p.types.every(t=>/PETG/i.test(t))),['PETG. Zieht Fäden wie deine Ausreden.']],
+  [2,(c,all)=>all(p=>p.types.length>0&&p.types.every(t=>/^(ABS|ASA)/i.test(t))),['Lüften nicht vergessen. Ich riech zwar nichts, aber du.']],
+  [2,(c,all)=>all(p=>p.colors>=4),['So viele Farben. Ein Teil davon landet im Müll, aber schön wird’s.']],
+  [0,(c,all)=>c.run,['Die Restzeit ist gelogen. Das weißt du, das weiß ich, das weiß der Slicer.','Ich schufte, du guckst zu. Faire Aufteilung.','Bitte nicht am Tisch wackeln. Ja, du bist gemeint.','Klingt komisch? Das klingt immer so. Glaube ich.']],
+  // Druck fertig
+  [4,(c,all)=>c.won&&c.h>=5&&c.h<10&&c.last.end>=c.day&&c.last.start<c.five,['Während du gesabbert hast, hab ich geliefert.','Über Nacht fertig geworden. Wie beim Weihnachtsmann, nur mit Stringing.'],1],
+  [4,(c,all)=>c.won&&c.h<5&&c.age<=600,['Fertig. Um diese Uhrzeit freut sich nur noch der Drucker.'],1],
+  [3,(c,all)=>c.won&&c.age<=600,['Erst abkühlen lassen. Ach, du ziehst schon dran. Klar.','Schnell ein Foto machen, bevor du die Unterseite siehst.'],1],
+  [3,(c,all)=>c.won&&c.age<=3600&&c.last.seconds>43200,['Endlich fertig. Ich hätte gern meine Überstunden bezahlt.','So lange gedruckt, und du schaust nur kurz drüber. Typisch.'],1],
+  [3,(c,all)=>c.won&&c.age<=3600&&c.last.grams>0&&c.last.grams<=5,['Fertig. Verlier es nicht gleich im Teppich.','Im Laden hätte das zwei Euro gekostet. Aber deins hat Charakter.'],1],
+  [3,(c,all)=>c.won&&c.age<=3600&&c.last.grams>=200,['Wieder ein Teil mehr, das du beim nächsten Umzug verfluchst.'],1],
+  [4,(c,all)=>c.won&&c.age<=3600&&c.before&&!c.before.ok,['Geht doch. Den Versuch davor erwähnen wir einfach nie wieder.','Rehabilitiert. Vorerst.'],1],
+  [2,(c,all)=>c.won&&c.age>=10800&&c.age<=86400&&c.bedFree,['Falls der Druck noch auf dem Bett liegt: Ab heute ist Miete fällig.'],1],
+  [2,(c,all)=>c.won&&c.age<=3600,['Fertig. Und jetzt ab in die Kiste zu den anderen absolut notwendigen Teilen.','Hat geklappt. Tu nicht so, als wärst du nicht überrascht.','Fertig. Jetzt musst du nur noch jemanden finden, der das Ding braucht.','Gern geschehen. Ich hab ja nur die ganze Arbeit gemacht.','Viel Spaß beim Stützen-Abknibbeln. Ich schau weg.','Fertig. Sieht fast aus wie auf dem Foto.','Hat geklappt. Und wofür war das jetzt noch mal?'],1],
+  // Fehldruck
+  [4,(c,all)=>c.lost&&c.h>=5&&c.h<10&&c.last.end>=c.day,['Guten Morgen. Setz dich erst mal hin.','Die gute Nachricht: Du durftest schlafen. Die schlechte liegt auf dem Druckbett.'],1],
+  [3,(c,all)=>c.lost&&c.age<=3600&&c.last.progress<=10,['Druckbett gereinigt? Ich frag für einen Freund.','Gleich am Anfang gescheitert. Das nenn ich effizient.','Erste Schicht, letzte Schicht.'],1],
+  [3,(c,all)=>c.lost&&c.age<=3600&&c.last.progress>=90,['So kurz vorm Ziel. Das tut sogar mir weh, und ich bin aus Metall.','Über 90 Prozent geschafft. Rahm es ein, teuer genug war es.'],1],
+  [3,(c,all)=>c.lost&&c.age<=3600&&c.last.grams>=50,['Für die Tonne gedruckt. Aber mit Hingabe.','Kopf hoch. Wenigstens der Mülleimer hat sich gefreut.'],1],
+  [4,(c,all)=>c.lost&&c.age<=3600&&c.done.length>1&&!c.done[1].ok,['Einfach noch mal starten, nichts ändern und hoffen. Wie immer.','Zwei hintereinander. Dann war’s wohl doch nicht das Filament.','Vielleicht änderst du diesmal eine Einstellung. Nur so eine Idee.'],1],
+  [2,(c,all)=>c.lost&&c.age<=3600,['Das ist kein Fehldruck. Das ist moderne Kunst.','Lag bestimmt am Filament. Liegt ja nie an dir.','Ich war’s nicht. Ich bin nur die Düse.','Ich könnte dir jetzt Tipps geben. Aber du hörst ja eh nur auf YouTube.','Falls es Spaghetti sind: Soße musst du selbst machen.','Gib’s zu, du hast die Stützen für übertrieben gehalten.','Fehler gehören dazu. Bei dir halt etwas gründlicher.','Nennen wir es Materialtest.'],1],
+  // Kein Druck läuft
+  [2,(c,all)=>c.quiet&&c.h>=5&&c.h<10,['Erst Kaffee, dann kalibrieren. In der Reihenfolge.','Guten Morgen. Zähne geputzt oder direkt zum Drucker?']],
+  [2,(c,all)=>c.quiet&&c.h<5,['Normale Menschen schlafen jetzt. Schön, dass du da bist.','Um diese Uhrzeit trifft man keine guten Slicer-Entscheidungen.']],
+  [1,(c,all)=>c.idle&&c.h>=12&&c.noneToday,['So still heute. Hat der Drucker Urlaub eingereicht?']],
+  [2,(c,all)=>c.idle&&c.gap>=3&&c.gap<14,['Dein Filament zieht gerade Wasser. Ich wollt’s nur gesagt haben.','Dein Drucker verstaubt. Dafür aber ohne Stringing.','Seit Tagen kein Druck. Hast du jemanden kennengelernt?']],
+  [2,(c,all)=>c.idle&&c.gap>=14,['Ach, dich gibt’s auch noch.','Wochenlang Funkstille. Das Filament hat schon nach dir gefragt.']],
+  [1,(c,all)=>c.idle&&c.total>=2&&c.online===c.total,['Alle Drucker frei. Deine Kreativität offenbar auch.']],
+  [2,(c,all)=>c.idle&&c.total>c.online&&c.online>0,[c=>c.total-c.online===1?'Ein Drucker ist offline. Der hat’s gut.':(c.total-c.online)+' Drucker sind offline. Die haben’s gut.']],
+  [3,(c,all)=>c.idle&&c.total>0&&c.online===0,['Alle Drucker sind aus. Ich führe hier Selbstgespräche.']],
+  [1,(c,all)=>c.quiet&&c.prints>=100,['Aufgeräumt wird nach dem nächsten Druck. Schon klar.','Eigentlich wolltest du nur einen Haken drucken. Und jetzt sieh dich an.']],
+  [0,(c,all)=>c.idle,['Kein Druck aktiv. Ist dir das Filament ausgegangen oder die Ausreden?','Du guckst Statistiken an, statt welche zu produzieren. Kann man machen.','Das Druckbett ist leer. Dein Download-Ordner garantiert nicht.','Ich häng hier nur rum. Buchstäblich.']],
+  [0,(c,all)=>c.quiet,['Irgendwo wartet eine STL seit zwei Jahren auf ihren großen Tag.','Noch ein Benchy löst bestimmt all deine Probleme.','Nur mal kurz gucken, ja? So fängt es immer an.','Noch eine Rolle im Angebot? Klar. Die anderen zwölf sind ja einsam.','Der Drucker war günstig. Das Hobby ist es nicht.','Kaufen wäre billiger gewesen. Aber wo bleibt da der Spaß?','Ich bin eine sprechende Düse. Und trotzdem hast du hier das Problem.']],
+  // Wochentage und Feiertage
+  [2,(c,all)=>c.idle&&c.wd===1&&c.h<12,['Montag. Selbst die Düse wird heute nicht richtig warm.']],
+  [1,(c,all)=>c.wd===1,['Montag. Fünf Tage arbeiten, damit du dir neues Filament leisten kannst.']],
+  [2,(c,all)=>c.quiet&&c.wd===5&&c.h>=14,['Freitag. Zeit für den Druck, der dir das ganze Wochenende versaut.','Freitag. Andere gehen aus. Du gehst Filament trocknen.']],
+  [2,(c,all)=>c.run&&c.wd===5&&c.h>=18,['Freitagabend, und du schaust einer Düse beim Arbeiten zu. Läuft bei dir.']],
+  [1,(c,all)=>c.run&&(c.wd===6||c.wd===0),['Wochenende. Du hast frei, ich nicht. Merk ich mir.']],
+  [2,(c,all)=>c.idle&&(c.wd===6||c.wd===0)&&c.h>=12&&c.noneToday,['Wochenende und kein Druck? Bist du krank?']],
+  [2,(c,all)=>c.idle&&c.wd===0&&c.h>=18&&c.h<22,['Sonntagabend. Für einen kurzen Druck reicht es noch. Für gute Vorsätze nicht.']],
+  [3,(c,all)=>c.run&&c.date==='12-24',['Falls das ein Geschenk wird: Du bist verdammt spät dran.']],
+  [3,(c,all)=>c.date==='12-31'&&c.h>=18,['Andere verballern heute Raketen. Du verballerst Filament.']],
+  [3,(c,all)=>c.date==='1-1',['Neues Jahr, gleiche Düse. Prost.']],
+  [3,(c,all)=>c.run&&c.date==='4-1',['Dein Druck ist fehlgeschlagen. April, April. Puls wieder normal?']],
+  // Medaillen und Druckserie
+  [5,(c,all)=>c.medal,['Eine Medaille! Dein Ego braucht bald ein eigenes Regal.','Verdient hast du sie. Bezahlt auch. In Filament.','Ich bin stolz auf dich. Erzähl’s bloß keinem.','Eine Medaille fürs Plastikschmelzen. Was für eine Zeit, in der wir leben.','Schick. Kannst du dir nur nichts für kaufen. Nicht mal Filament.','Zum Glück ist sie digital. Sonst hättest du sie längst selbst gedruckt.']],
+  [6,(c,all)=>c.medal&&c.medalsToday>1,['Schon wieder eine. Langsam wird’s peinlich für die anderen.']],
+  [3,(c,all)=>c.danger&&c.h>=18,['Deine Serie hängt am seidenen Filament. Nur so als Info.','Heute noch nichts gedruckt. Ich bin nicht nervös. DU bist nervös.','Druck irgendwas. Ich verrat auch keinem, wie sinnlos es ist.','Ein winziger Druck reicht. Klein und sinnlos kannst du doch.','Ohne Druck keine Serie. Und ja, das war jetzt Druck.']],
+  [4,(c,all)=>c.danger&&c.h>=21,['Mitternacht kommt übrigens jeden Tag. Auch heute, du Schlafmütze.','Ich will dich nicht hetzen. Doch, eigentlich schon.']],
+  [1,(c,all)=>c.streak>=7&&c.streakStatus!=='lost',[c=>c.streak+' Tage am Stück. Andere nennen das Hobby, ich nenn das Hilferuf.']]
+]
+function buddyFacts(s){
+ const num=v=>Number.isFinite(v)?v:NaN,now=num(s.now)/1000,d=new Date(s.now),day=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/1000,next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()/1000
+ const running=(s.running||[]).map(p=>({state:p.state,start:num(p.start),seconds:num(p.seconds),progress:num(p.progress),left:num(p.left),planned:num(p.planned),types:p.types||[],colors:num(p.colors),opened:num(p.opened),printer:p.printer??null}))
+ const moving=running.filter(p=>p.state!=='paused'),done=(s.finished||[]).filter(j=>j.end<=now+60).map(j=>({ok:j.ok,start:num(j.start),end:num(j.end),seconds:num(j.seconds),grams:num(j.grams),progress:num(j.progress),printer:j.printer??null})).sort((a,b)=>b.end-a.end)
+ const last=done[0],age=last?Math.max(0,now-last.end):NaN,known=!!s.running,complete=known&&s.complete!==false,none=complete&&!running.length,medals=(s.medals||[]).filter(t=>t<=now+60)
+ const lastDay=last?new Date(last.end*1000):null,recent=age<=3600
+ return {now,day,next,five:new Date(d.getFullYear(),d.getMonth(),d.getDate(),5).getTime()/1000,h:d.getHours(),wd:d.getDay(),date:(d.getMonth()+1)+'-'+d.getDate(),
+  moving,run:moving.length>0,paused:running.length>0&&!moving.length,complete,
+  // "quiet" also covers not knowing; "idle" is certain. Right after a print nobody asks why nothing is running.
+  quiet:!running.length,idle:none&&!recent,noneToday:!!last&&last.end<day,gap:lastDay?Math.round((day-new Date(lastDay.getFullYear(),lastDay.getMonth(),lastDay.getDate()).getTime()/1000)/86400):NaN,
+  done,last,age,won:!!last&&last.ok===true,lost:!!last&&last.ok===false,before:last&&last.printer!==null?done.slice(1).find(j=>j.printer===last.printer):undefined,
+  bedFree:none||complete&&!!last&&last.printer!==null&&running.every(p=>p.printer!==null&&p.printer!==last.printer),
+  total:num(s.printers?.total),online:num(s.printers?.online),prints:num(s.prints),streak:num(s.streak),streakStatus:s.streakStatus||'',danger:s.streakStatus==='pending'&&none&&(!last||last.end<day),
+  medal:medals.some(t=>t>now-300),medalsToday:medals.filter(t=>t>=day).length}
+}
+// All remarks that are true right now: [level, text, about a result]. A fresh medal or a fresh result has the floor to itself.
+function buddyFitting(s){
+ const c=buddyFacts(s),all=f=>c.moving.length>0&&c.moving.every(f),list=[]
+ for(const [level,when,texts,result] of buddyQuips)if(when(c,all))for(const t of texts)list.push([level,typeof t==='function'?t(c):t,result])
+ return c.medal?list.filter(x=>x[0]>=5):c.age<=600?list.filter(x=>x[2]):list
+}
+const buddyCode=t=>{let h=7;for(const x of t.replace(/\d+/g,'#'))h=(h*31+x.codePointAt(0))%1000000007;return h}
+// "said" holds the codes of earlier remarks, oldest first. The most precise unheard remark wins; nothing repeats before all fitting ones had their turn.
+function buddyChoose(s,said=[],random=Math.random){
+ const list=buddyFitting(s),fresh=list.filter(x=>!said.includes(buddyCode(x[1])))
+ if(!list.length)return ''
+ if(!fresh.length)return list.sort((a,b)=>said.lastIndexOf(buddyCode(a[1]))-said.lastIndexOf(buddyCode(b[1])))[0][1]
+ const top=Math.max(...fresh.map(x=>x[0])),pool=fresh.filter(x=>x[0]===top);return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))][1]
+}
+// END buddy-quips
 const Buddies=(()=>{
  const calmQuery=matchMedia('(prefers-reduced-motion:reduce)'),all=new Set;let count=0
  const can=()=>!uiPrefs.BuddyStill&&!calmQuery.matches&&!!Element.prototype.animate
@@ -1424,40 +1538,33 @@ const Buddies=(()=>{
   return 'ruhig'
  }
  const top=make(document.querySelector('#buddyLauncher .buddyMascot')),card=make(document.querySelector('#buddy .buddyMascot'))
- // Dry remarks, only on the overview and never over a message. {n} takes a real number from the current state.
- const quips={
-  ruhig:['Kein Druck aktiv. Ist dir das Filament ausgegangen oder die Ausreden?','Alle Drucker frei. Deine Kreativität offenbar auch.','Du guckst Statistiken an, statt welche zu produzieren. Kann man machen.','Das Druckbett ist leer. Dein Download-Ordner garantiert nicht.','Ich häng hier nur rum. Buchstäblich.','Dein Filament zieht gerade Wasser. Ich wollt’s nur gesagt haben.','Irgendwo wartet eine STL seit zwei Jahren auf ihren großen Tag.','So still heute. Hat der Drucker Urlaub eingereicht?','Na los, druck irgendeinen unnötigen Scheiß. Machst du doch sonst auch.','Noch ein Benchy löst bestimmt all deine Probleme.'],
-  druckt:['Starr ruhig weiter drauf. Davon wird’s garantiert schneller.','Die Restzeit ist gelogen. Das weißt du, das weiß ich, das weiß der Slicer.','Ich schufte, du guckst zu. Faire Aufteilung.','Noch keine Spaghetti. Aber der Druck ist ja noch jung.','Schon wieder nachgesehen? Er druckt immer noch.','Brauchst du das Teil wirklich? Egal. Rein damit.','Dein Stromzähler macht gerade mehr Sport als du.','Bitte nicht am Tisch wackeln. Ja, du bist gemeint.'],
-  fertig:['Fertig. Und jetzt ab in die Kiste zu den anderen absolut notwendigen Teilen.','Hat geklappt. Tu nicht so, als wärst du nicht überrascht.','Fertig. Jetzt musst du nur noch jemanden finden, der das Ding braucht.','Gern geschehen. Ich hab ja nur die ganze Arbeit gemacht.','Viel Spaß beim Stützen-Abknibbeln. Ich schau weg.'],
-  medaille:['Eine Medaille! Dein Ego braucht bald ein eigenes Regal.','Verdient hast du sie. Bezahlt auch. In Filament.','Ich bin stolz auf dich. Erzähl’s bloß keinem.'],
-  fehldruck:['Das ist kein Fehldruck. Das ist moderne Kunst.','Lag bestimmt am Filament. Liegt ja nie an dir.','Für die Tonne gedruckt. Aber mit Hingabe.','Druckbett gereinigt? Ich frag für einen Freund.','Ich war’s nicht. Ich bin nur die Düse.'],
-  streak:['Deine Serie hängt am seidenen Filament. Nur so als Info.','Heute noch nichts gedruckt. Ich bin nicht nervös. DU bist nervös.','Druck irgendwas. Ich verrat auch keinem, wie sinnlos es ist.','Mitternacht kommt übrigens jeden Tag. Auch heute, du Schlafmütze.'],
-  nacht:['Es ist mitten in der Nacht. Der Drucker hat wenigstens eine Ausrede.'],
-  morgen:['Erst Kaffee, dann kalibrieren. In der Reihenfolge.'],
-  freitag:['Freitag. Zeit für den Druck, der dir das ganze Wochenende versaut.'],
-  montag:['Montag. Selbst die Düse wird heute nicht richtig warm.']
- }
- const more=()=>{const ds=state.devices||[],on=ds.filter(d=>d.Online&&d.Printing),off=ds.filter(d=>!d.Online).length,out=[]
-  if(on.length>2)out.push(on.length+' Drucker gleichzeitig. Das Finanzamt hätte da ein paar Fragen.')
-  if(on.length===1&&on[0].Progress>=90&&on[0].Progress<100)out.push(on[0].Progress+' Prozent. Genau jetzt geht normalerweise alles schief.')
-  if(!on.length&&off&&ds.length>off)out.push((off===1?'Ein Drucker ist':off+' Drucker sind')+' offline. '+(off===1?'Der hat’s gut.':'Die haben’s gut.'))
-  if(state.cur>=7)out.push(state.cur+' Tage am Stück. Andere nennen das Hobby, ich nenn das Hilferuf.')
-  return out}
+ // Counts how often the page was opened during the same print, for this browser only.
+ const opens=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('itzstats.buddy.opens')||'{}')||{}}catch{}return v})()
+ let openCount=0,openAt=0
+ const opened=()=>{if(document.hidden||Date.now()-openAt<60000)return;openAt=Date.now();openCount++}
+ opened();document.addEventListener('visibilitychange',opened)
+ const countOpens=jobs=>{const ids=new Set(jobs.map(j=>j.ID));for(const k of Object.keys(opens))if(!ids.has(k))delete opens[k];for(const id of ids)opens[id]=(+opens[id]||0)+openCount||1;openCount=0;try{localStorage.setItem('itzstats.buddy.opens',JSON.stringify(opens))}catch{}}
+ // Everything itzStats knows right now, in the form the remarks need.
+ const facts=()=>{const now=Date.now(),ds=state.devices||[],jobs=(state.jobs||[]).filter(j=>!j.Imported&&j.Plausibility!=='excluded'),live=['RUNNING','PREPARE','SLICING','PAUSE'],latest=new Map()
+  for(const j of state.jobs||[])if(!latest.has(j.SN)||j.Last>latest.get(j.SN).Last)latest.set(j.SN,j)
+  const busy=ds.filter(d=>d.Online).map(d=>{const j=latest.get(d.SN),on=j&&live.includes(j.State);return on||d.Printing?[d,on?j:null]:null}).filter(Boolean);if(busy.length||state.jobs)countOpens(busy.map(x=>x[1]).filter(Boolean))
+  const running=busy.map(([d,j])=>{const parts=(j?.Parts||[]).filter(p=>p.Grams>0||p.Meters>0),left=j&&j.Remaining>0&&j.RemainingAt>0?j.Remaining*60-Math.max(0,now/1000-j.RemainingAt):null
+   return {state:j?.State==='PAUSE'?'paused':'running',start:j?.Start,seconds:j?.Seconds,progress:j?.Progress??d.Progress,left,planned:j?.CachePlan||null,types:parts.map(p=>p.Type||'?'),colors:new Set(parts.map(p=>p.Color).filter(Boolean)).size||null,opened:j?opens[j.ID]:null,printer:d.SN}})
+  const finished=jobs.filter(j=>(j.State==='FINISH'||j.State==='FAILED'&&!j.PersonalLabel)&&j.Last>0).sort((a,b)=>b.Last-a.Last).slice(0,20).map(j=>({ok:j.State==='FINISH',start:j.Start,end:j.Last,seconds:j.Seconds,grams:total([j],'Grams')||(j.LossPlanGrams*j.Progress/100)||null,progress:j.Progress,printer:j.SN}))
+  return {now,running,finished,printers:{total:ds.length,online:ds.filter(d=>d.Online).length},prints:jobs.filter(j=>j.State==='FINISH').length,streak:state.cur,streakStatus:state.seriesStatus,medals:events.filter(n=>medal(n.Title)).map(n=>n.At)}}
  // Remembers the last remarks beyond a restart, so that he does not open with the same one again.
  // Desktop windows have no localStorage; there the list is kept with the settings of this computer.
  const local=(()=>{try{localStorage.setItem('itzstats.buddy.test','1');localStorage.removeItem('itzstats.buddy.test');return true}catch{return false}})()
- const code=t=>{let h=7;for(const c of t.replace(/\d+/g,'#'))h=(h*31+c.codePointAt(0))%1000000007;return h}
+ const code=buddyCode
  let said=[],jokeTimer=0
  const heard=()=>{try{const v=local?JSON.parse(localStorage.getItem('itzstats.buddy.said')||'[]'):uiPrefs.BuddySaid;if(Array.isArray(v))said=v.filter(Number.isInteger)}catch{}return said}
- const remember=t=>{said=[...heard().filter(x=>x!==code(t)),code(t)].slice(-60);try{if(local)localStorage.setItem('itzstats.buddy.said',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said;saveUIPrefs()}}catch{}}
- // Unheard remarks first; after that only from the half that was said longest ago.
- const choose=list=>{const old=heard(),fresh=list.filter(x=>!old.includes(code(x))),pool=fresh.length?fresh:[...list].sort((a,b)=>old.indexOf(code(a))-old.indexOf(code(b))).slice(0,Math.ceil(list.length/2));return pool[Math.floor(Math.random()*pool.length)]}
+ const remember=t=>{said=[...heard().filter(x=>x!==code(t)),code(t)].slice(-200);try{if(local)localStorage.setItem('itzstats.buddy.said',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said;saveUIPrefs()}}catch{}}
  const mark=v=>{try{if(v)localStorage.setItem('itzstats.buddy.joke',v);return +localStorage.getItem('itzstats.buddy.joke')||0}catch{return 0}}
  const home=()=>!document.hidden&&!document.body.classList.contains('maintenancePage')&&!$('modal').open&&$('picker').hidden
  const joke=()=>{
   if(!$('buddy').hidden||!$('buddyComment').hidden)return false
-  const d=new Date(),hour=d.getHours(),f=feeling(),day=f==='ruhig'||f==='druckt'?[...(hour<5?quips.nacht:hour>5&&hour<10?quips.morgen:[]),...(d.getDay()===5?quips.freitag:d.getDay()===1?quips.montag:[]),...more()]:[]
-  const text=choose([...quips[f],...day]);remember(text)
+  const text=buddyChoose(facts(),heard());if(!text)return false
+  remember(text)
   showPersonalComment(text);top.talk();mark(Date.now());return true
  }
  // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.
@@ -1481,7 +1588,7 @@ const Buddies=(()=>{
  $('buddyLauncher').addEventListener('click',()=>top.tap());card.host.parentNode.addEventListener('click',()=>card.tap())
  const kind=t=>t.startsWith('Wartung prüfen')?'care':t.startsWith('Neue Monatsherausforderung')?'challenge':/^(Deine Druckserie|Serie gerettet|Druckserie unterbrochen)/.test(t)?'streak':medal(t)?'medal':''
  // Bubble and corner are separate choices; without a free place a message waits for the overview.
- return {sync,make,off:()=>uiPrefs.BuddyAppOff&&uiPrefs.DesktopBuddyOff,can:()=>!uiPrefs.DesktopBuddyOff||!uiPrefs.BuddyAppOff&&seatable(),muted:t=>uiPrefs.BuddyMute.includes(kind(t)),feel(list){if(list)events=list;top.mood(feeling());buddyNext()},seat,joke,message(title){hidePersonalComment();if(seat($('buddy'))){top.mood(forMessage(title),true);top.talk()}else card.mood(forMessage(title),true)}}
+ return {sync,make,off:()=>uiPrefs.BuddyAppOff&&uiPrefs.DesktopBuddyOff,can:()=>!uiPrefs.DesktopBuddyOff||!uiPrefs.BuddyAppOff&&seatable(),muted:t=>uiPrefs.BuddyMute.includes(kind(t)),feel(list){if(list)events=list;top.mood(feeling());buddyNext()},seat,joke,facts,message(title){hidePersonalComment();if(seat($('buddy'))){top.mood(forMessage(title),true);top.talk()}else card.mood(forMessage(title),true)}}
 })()
 
 // One menu for everything about Buddy, shared by all platforms. "test" lets desktop apps use their own notification.

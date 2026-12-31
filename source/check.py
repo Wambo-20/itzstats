@@ -36,6 +36,7 @@ def main():
             for arch in ("amd64", "arm64"):
                 build(out, temp / f"{platform}-{arch}", goos, arch)
         run(["node", src / "diagnostic-ui-test.mjs"], temp)
+        run(["node", src / "buddy-quips-test.mjs"], temp)
 
 if __name__ == "__main__":
     main()
