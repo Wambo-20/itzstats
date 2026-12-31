@@ -4,6 +4,8 @@ Hier findest du alles, was du für die erste Verbindung brauchst. Du musst kein 
 
 ## 1. Vor dem Start
 
+Ab Version 0.9.0 zeigt itzStats beim Hinzufügen für jede Marke eine Checkliste zum Abhaken. Unter **Drucker** kommst du mit **Checkliste** jederzeit zurück, solange der Filamentverbrauch noch nicht eingerichtet ist.
+
 - Schalte den Drucker ein und verbinde ihn mit deinem Heimnetz.
 - itzStats muss im selben erreichbaren Netzwerk laufen. Bei Windows im lokalen Modus ist das dein PC. Bei Home Assistant oder NAS ist es der Server. Ein Handy im gleichen WLAN allein reicht nicht aus, wenn der Server den Drucker nicht erreichen kann.
 - Ein Gast-WLAN oder eine WLAN-Client-Isolierung kann die Verbindung verhindern.
@@ -92,7 +94,7 @@ Drucker mit der Originalsoftware von Creality (Creality OS) lassen sich ab 0.7.4
 2. In itzStats **Drucker + → Manuell hinzufügen → Creality (Beta)** wählen.
 3. Namen und IP-Adresse eintragen und **Verbindung testen und speichern** drücken. Ein Zugangscode oder Cloudkonto ist nicht nötig, Root auch nicht.
 
-itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material und Farbe meldet Creality nicht**, diese Werte bleiben leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
+itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material, Farbe und Slicerzeit** übernimmt itzStats aus den Angaben zur Druckdatei, wenn der Drucker sie herausgibt (experimentell, mit einem echten Drucker noch nicht geprüft). Fehlt eine Angabe, bleibt sie leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
 
 ## 6. Anycubic Kobra S1 und andere Anycubic-Drucker
 

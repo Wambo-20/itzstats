@@ -30,7 +30,18 @@ Kein automatisches Ersetzen laufender Container. Keine Portweiterleitung ins Int
 ## Neuinstallation
 
 Die Compose-Datei verwenden und ITZSTATS_PASSWORD individuell setzen (mindestens
-14 Zeichen). Anmelden als itzstats. Weboberfläche: http://NAS-IP:8765.
+14 Zeichen). Weboberfläche: http://NAS-IP:8765. Dort erscheint die Anmeldeseite von
+itzStats. Der Benutzername ist itzstats, solange du keinen eigenen festlegst.
+
+**Eigener Benutzername (ab 0.9.0):** ITZSTATS_USER setzen, in der Compose-Datei oder in
+der .env daneben, und den Container neu bereitstellen. In einer älteren Compose-Datei
+die Zeile `ITZSTATS_USER: "deinname"` unter `environment:` ergänzen. Höchstens 64 Zeichen,
+kein Doppelpunkt. Danach gilt itzstats nicht mehr.
+
+„Angemeldet bleiben“ merkt sich dieses Gerät 60 Tage und verlängert sich beim Benutzen.
+Ein neuer Benutzername oder ein neues Passwort meldet alle Geräte ab. Abmelden geht unter
+Einstellungen. Skripte können sich weiter mit Basic Auth anmelden.
+
 Nach drei verschiedenen falschen Passwörtern ist das Gerät, von dem sie kamen, eine
 Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde.
 Eine Stunde ohne weiteren Fehler setzt das zurück, ein Neustart des Containers auch.

@@ -1161,6 +1161,14 @@
       "creality_files_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "login.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "login_test.go": {
+        "mode": 420,
+        "kind": "adapter"
       }
     },
     "windows": {
