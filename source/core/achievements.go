@@ -70,6 +70,9 @@ func pinImage(key string) (string, error) {
 	for km := range stageNames {
 		known = known || key == fmt.Sprintf("stage-%d", km)
 	}
+	for _, a := range specialAwards {
+		known = known || key == fmt.Sprintf("special-%g", a.Goal)
+	}
 	for i := 1; i <= 31; i++ {
 		known = known || (i <= 13 && key == fmt.Sprintf("monthly-%d", i)) || (i >= 23 && key == fmt.Sprintf("secret-%d", i))
 	}
@@ -178,5 +181,5 @@ func collections(jobs []Job, t time.Time) []Collection {
 		}
 		out = append(out, c)
 	}
-	return out
+	return withSpecials(out)
 }

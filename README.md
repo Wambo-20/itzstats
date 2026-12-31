@@ -183,7 +183,7 @@ Korrekturupdate für die Veröffentlichung von 0.6.16. Home Assistant erhält di
 
 ## Neu in 0.6.16
 
-- **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt, exklusiven Pins und einer zusätzlichen Jahresmeister-Medaille für die vollständige Sammlung. Der Buddy meldet neue Herausforderungen einmal im Monat.
+- **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt und exklusiven Pins. Der Buddy meldet neue Herausforderungen einmal im Monat.
 - **30 geheime Medaillen:** Neun neue Motive, Freischaltungen mit MakerWorld-Metadaten bei eindeutig zugeordneten Dateien sowie neue Buddy-Sprüche. Geheime Bedingungen bleiben bis zur Freischaltung verborgen.
 - **Neue Medaillenübersicht:** Drei halbtransparente Glas-Buttons für Herausforderungen, Jahreskollektion und Lebenswerk. Jede Sammlung bleibt für sich, einschließlich der Story-Bilder zum Teilen.
 - **Statistik übertragen:** Du kannst den Druckverlauf aus deinem Windows-PC oder der verbundenen Android-Datenquelle in eine Transferdatei exportieren und auf dem Android Hub, NAS oder in Home Assistant übernehmen. Bereits vorhandene Aufträge werden übersprungen. Seit 0.7.0 ersetzt das gemeinsame Backup diesen Weg.

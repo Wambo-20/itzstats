@@ -136,6 +136,6 @@ func monthlyCollection(jobs []Job,t time.Time) Collection {
  }
  a:=&g.Pins[12];var last int64
  for _,p:=range g.Pins[:12]{if p.Date>0{a.Value++;last=max(last,p.Date)}}
- if a.Value==12{a.Date=last}
+ if a.Value==12{a.Date=last}else{g.Pins=g.Pins[:12]} // the thirteenth is a surprise and stays invisible until then
  for _,p:=range g.Pins{if p.Date>0{c.Earned++}};c.Total=len(g.Pins);c.Categories=[]Category{g};return c
 }

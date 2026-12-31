@@ -391,6 +391,22 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/stage-100.webp": {
         "mode": 420,
         "kind": "core"
@@ -552,6 +568,14 @@
         "kind": "core"
       },
       "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1002,6 +1026,22 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/stage-100.webp": {
         "mode": 420,
         "kind": "core"
@@ -1166,6 +1206,14 @@
         "overlay": "overlays/nas/stats.go.json"
       },
       "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1672,6 +1720,22 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/stage-100.webp": {
         "mode": 420,
         "kind": "core"
@@ -1845,6 +1909,14 @@
         "kind": "core"
       },
       "stats_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
         "mode": 420,
         "kind": "core"
       },

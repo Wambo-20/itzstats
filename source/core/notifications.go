@@ -99,6 +99,9 @@ func awardText(g Category, i int) string {
 	if g.Key == "stage" {
 		return stageQuote(p)
 	}
+	if g.Key == "special" {
+		return specialQuote(p)
+	}
 	if g.Key == "secret" {
 		return secretQuotes[i][rand.Intn(len(secretQuotes[i]))]
 	}
@@ -166,6 +169,10 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 		v := found[k]
 		pin := v.g.Pins[v.i]
 		if v.g.Key=="monthly"{fresh=append(fresh,Notification{"Monatliche Herausforderung · "+pin.Name+" (2027)",awardText(v.g,v.i),t.Unix()});continue}
+		if v.g.Key == "special" {
+			fresh = append(fresh, Notification{"Besondere Auszeichnung · " + pin.Name, awardText(v.g, v.i), t.Unix()})
+			continue
+		}
  if v.g.Key == "secret" {
 			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i), t.Unix()})
 			continue
