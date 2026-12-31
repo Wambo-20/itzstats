@@ -311,9 +311,9 @@ html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradi
 .pinPic{position:relative;isolation:isolate;overflow:visible;background-image:var(--pin);background-size:var(--ps);background-position:var(--pp)}
 .pinYear{position:absolute;left:34%;width:32%;height:13.33%;background:var(--pin) var(--pp)/200% 1500% no-repeat}
 .pinPic::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
-.pinPic::before{background:linear-gradient(112deg,transparent 42%,#fff5 47%,#fffc 50%,#fff5 53%,transparent 58%) 100% 0/320% 100% no-repeat}
-/* The glow stays inside the medal and only moves and fades, so nothing is painted again. */
-.pinGlow{position:absolute;left:18%;top:18%;width:64%;height:64%;z-index:1;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#ffffff2b,#ffffff17 40%,#fff0);opacity:0;transition:opacity .5s;will-change:transform,opacity}.pinGlow.on{opacity:1}
+.pinPic::before{background:linear-gradient(38.5deg,transparent 42%,#fff5 47%,#fffc 50%,#fff5 53%,transparent 58%) 100% 0/320% 100% no-repeat}
+/* The streak keeps to the outline of the medal. Only the inner strip moves and fades, so nothing is painted again. */
+.pinGlow{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;opacity:0;transition:opacity .5s;will-change:opacity}.pinGlow b{position:absolute;inset:-30% 31%;transform:rotate(-51.5deg);background:linear-gradient(90deg,#fff0,#ffffff12 22%,#ffffff33 42%,#ffffff33 50%,#ffffff0f 66%,#ffffff1c 76%,#fff0 88%);will-change:transform}.pinGlow.on{opacity:1}
 @media(prefers-reduced-motion:no-preference){.pinPic.fresh::before,#buddyPin .pinPic::before,.pinDetail .pinPic:not(.locked,.secretLocked)::before{mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;animation:pinShine 1.5s .55s cubic-bezier(.45,.05,.35,1) both}}
 @keyframes pinShine{0%{opacity:0;background-position:100% 0}12%,88%{opacity:1}100%{opacity:0;background-position:0 0}}
 @media(prefers-reduced-transparency:reduce){.speech{--bubble:#f4f8ff}html[data-theme="dark"] .speech{--bubble:#2b3a50}}
@@ -413,13 +413,13 @@ function pinYearCell(p,i){const y=(p.Year||0)-firstPinYear;return y>=0&&y<pinYea
 function pinYear(g,p,i){const c=pinYearCell(p,i);return c?'<i class="pinYear" data-art="years" style="top:'+pinYearTop[g.Key]+'%;--pp:'+c.x*100+'% '+c.y*100/(pinYears-1)+'%"></i>':''}
 function pinSheet(g,i,p){return i>=8?'lifetime':(pinYearCell(p,i)?'year-':'')+g.Key}
 async function loadPinSheets(){let keys=[...new Set([...document.querySelectorAll('.pinPic,.pinYear')].map(e=>e.dataset.art))];await Promise.all(keys.map(async k=>{if(!pinSheets[k])pinSheets[k]=await rpc('pinArt',{Name:k});for(let el of document.querySelectorAll('.pinPic,.pinYear'))if(el.dataset.art===k)el.style.setProperty('--pin','url('+pinSheets[k]+')')}))}
-// The mouse is the lamp: only the medals close to it carry a glow, which leans towards the mouse.
+// The mouse is the lamp: only the medals close to it carry a streak of light, which runs from top left to bottom right and moves across with the mouse.
 {let at=null,frame=0;const glows=new Map()
  const light=()=>{frame=0;const near=[]
   if(at)for(const el of document.querySelectorAll('.pinPic:not(.locked,.secretLocked)')){const b=el.getBoundingClientRect(),x=at.x-b.left-b.width/2,y=at.y-b.top-b.height/2;if(b.width&&Math.hypot(x,y)<b.width*1.3)near.push([el,x,y,b.width])}
   for(const [el,glow] of glows)if(!el.isConnected)glows.delete(el);else if(!near.some(n=>n[0]===el))glow.classList.remove('on')
-  for(const [el,x,y,w] of near){let glow=glows.get(el);if(!glow?.isConnected){glow=document.createElement('i');glow.className='pinGlow';el.append(glow);glows.set(el,glow);glow.offsetWidth}
-   const d=Math.hypot(x,y,w*.55),k=w*.2/d;glow.style.transform='translate('+(x*k).toFixed(1)+'px,'+(y*k).toFixed(1)+'px)';glow.classList.add('on')}}
+  for(const [el,x,y,w] of near){let glow=glows.get(el);if(!glow?.isConnected){glow=document.createElement('i');glow.className='pinGlow';glow.append(document.createElement('b'));el.append(glow);glows.set(el,glow);glow.offsetWidth}
+   const across=x*.6225-y*.7826,way=across*w*.42/Math.hypot(across,w*.5);glow.firstChild.style.transform='translate('+(way*.6225).toFixed(1)+'px,'+(way*-.7826).toFixed(1)+'px) rotate(-51.5deg)';glow.classList.add('on')}}
  const move=p=>{at=p;if(!frame)frame=requestAnimationFrame(light)}
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(document.querySelector('.pinPic')))move({x:e.clientX,y:e.clientY})},{passive:true})
  addEventListener('scroll',()=>{if(at)move(at)},{passive:true,capture:true})
@@ -556,10 +556,16 @@ function storyGround(look,hue){
  z.putImageData(d,0,0);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,1080,1920)
  return c
 }
+// The medal images carry no fixed light, so the shared picture gets its streak here, inside the outline of the medal.
+function storyShine(x,l,t,w,h){
+ const r=Math.max(w,h)/2,a=l+w/2-r,b=t+h/2-r,g=x.createLinearGradient(a+1.1354*r,b+.8294*r,a+1.6086*r,b+.2346*r)
+ for(const [k,c] of [[0,'#ffffff00'],[.22,'#ffffff1f'],[.42,'#ffffff57'],[.5,'#ffffff57'],[.66,'#ffffff1a'],[.76,'#ffffff2e'],[.88,'#ffffff00']])g.addColorStop(k,c)
+ x.save();x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(l,t,w,h);x.restore()
+}
 // Safari cuts a shadow off at the edge of the drawn image, so the medal first goes onto a sheet with a free margin.
 function storyPlate(x,art,cx,cy,r,light){
  const [bx,by,bw,bh]=art.box,k=2*r/Math.max(bw,bh),free=180,mw=Math.ceil(bw*k),mh=Math.ceil(bh*k),plate=storySheet(mw+2*free,mh+2*free),q=plate.getContext('2d'),soft=Math.min(1,r/200)
- q.imageSmoothingQuality='high';q.drawImage(art.c,bx,by,bw,bh,free,free,mw,mh)
+ q.imageSmoothingQuality='high';q.drawImage(art.c,bx,by,bw,bh,free,free,mw,mh);storyShine(q,free,free,mw,mh)
  x.save();x.shadowColor=light?'#1c2a4a45':'#00000066';x.shadowBlur=70*soft;x.shadowOffsetY=30*soft;x.drawImage(plate,cx-mw/2-free,cy-mh/2-free);x.restore()
 }
 // Single-colour logo, equally visible on every background. width is the line width in the 1348 unit drawing.

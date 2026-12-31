@@ -111,6 +111,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 ## Neu in 0.9.1
 
 - **Medaillen der gemeinsamen Reise:** In itzStats Online verdiente Etappenmedaillen erscheinen auch in deiner Vitrine zu Hause.
+- **Glanz, der sich bewegt:** Alle Medaillen haben neue Bilder ohne festen Lichtstreifen. Am PC folgt der Glanz der Maus.
 
 ## Neu in 0.9.0
 

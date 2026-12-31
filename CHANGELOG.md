@@ -3,6 +3,7 @@
 ## 0.9.1
 
 - **Medaillen der gemeinsamen Reise:** Wer in itzStats Online an der gemeinsamen Reise teilnimmt und eine Etappe schafft, bekommt die Medaille jetzt auch hier, mit Meldung, Platz in der Vitrine und Story-Bild. Vorher ist davon nichts zu sehen. Dafür muss itzStats mit itzStats Online verbunden sein. Übertragen wird dadurch nichts Zusätzliches.
+- **Medaillen ohne festen Lichtstreifen:** Der feste Streifen ist aus allen Medaillen verschwunden. Am PC wandert dafür ein feiner Glanzstreifen mit der Maus. Im Story-Bild ist er fest eingezeichnet.
 
 ## 0.9.0
 
