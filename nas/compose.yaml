@@ -5,6 +5,7 @@ services:
     network_mode: host
     restart: unless-stopped
     environment:
+      ITZSTATS_USER: "${ITZSTATS_USER:-itzstats}"
       ITZSTATS_PASSWORD: "${ITZSTATS_PASSWORD:?Eigenes Passwort mit mindestens 14 Zeichen setzen}"
       ITZSTATS_LISTEN: "0.0.0.0:8765"
       TZ: "Europe/Berlin"

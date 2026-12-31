@@ -574,6 +574,22 @@
       "viewer_test.go": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "view_only.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1137,6 +1153,38 @@
       "update_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "login.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "login_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "view_only.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "lan_view.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "lan_view_test.go": {
+        "mode": 420,
+        "kind": "adapter"
       }
     },
     "windows": {
@@ -1760,6 +1808,18 @@
       "version_resource.py": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     }
   }

@@ -69,7 +69,7 @@ Bricht der Block mit einem Fehler ab, teile die letzten Zeilen im [itzStats-Repo
 
 Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröffentlichte Version und lädt das passende, SHA256-geprüfte Paket. Die App nach laufenden Drucken beenden und die vorhandene App in Programme durch die neue ersetzen. Die lokale Statistik liegt separat im Benutzerordner.
 
-**Browser und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Android Hub stellt seine Weboberfläche nur lokal am Android-Gerät bereit; die macOS-App nutzt stattdessen die sichere Hub-Verbindung.
+**Browser und Safari-Web-App:** Bei erreichbarer Hub-Weboberfläche im Heimnetz kannst du Linux per Browser bzw. macOS ab Sonoma 14 per Safari („Ablage → Zum Dock hinzufügen“) nutzen. [Apple-Anleitung](https://support.apple.com/de-de/104996). Beim Android Hub geht das ab 0.9.0 nur zum Ansehen, siehe [Android Hub](#android-hub-beta).
 
 ## Raspberry Pi Hub
 
@@ -107,6 +107,15 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.9.0
+
+- **Checkliste beim Drucker hinzufügen:** Schritt für Schritt bis zum Filamentverbrauch, für jede Marke. Was itzStats selbst erkennt, hakt es selbst ab.
+- **Buddy:** 98 neue Sprüche, die zu Uhrzeit, Fortschritt, Material und Ergebnis passen, und kaum noch Wiederholungen.
+- **NAS / Docker:** eigene Anmeldeseite, „Angemeldet bleiben“ und ein frei wählbarer Benutzername.
+- **Android:** Bilder speichern und teilen. Auf Wunsch zeigt die App deine Statistik auch anderen Geräten im WLAN, nur zum Ansehen und per QR-Code.
+- **Creality (experimentell):** Slicerzeit, Gewicht, Material und Farbe, wenn der Drucker sie herausgibt.
+- **Druckverlauf:** Zeiten wie „1 Std. 12 Min.“ statt „72,9 min“.
 
 ## Neu in 0.8.0
 
@@ -257,7 +266,7 @@ Drucker mit der Originalsoftware von Creality (Creality OS) lassen sich ab 0.7.4
 2. In itzStats **Drucker + → Manuell hinzufügen → Creality (Beta)** wählen.
 3. Namen und IP-Adresse eintragen und **Verbindung testen und speichern** drücken. Ein Zugangscode oder Cloudkonto ist nicht nötig, Root auch nicht.
 
-itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material und Farbe meldet Creality nicht**, diese Werte bleiben leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
+itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker nicht. Erfasst werden Fortschritt, Druckzeit und die gemeldete Filamentlänge. Im Praxistest wich der Verbrauch minimal ab. **Gewicht, Material, Farbe und Slicerzeit** übernimmt itzStats aus den Angaben zur Druckdatei, wenn der Drucker sie herausgibt (experimentell, mit einem echten Drucker noch nicht geprüft). Fehlt eine Angabe, bleibt sie leer. Drucke, die laufen, während itzStats aus ist, fehlen; ältere Drucke werden nicht importiert. Keine Portfreigabe ins Internet einrichten.
 
 ## Anycubic: warum es keine Anbindung gibt
 
@@ -296,7 +305,7 @@ Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig ent
 Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
 
 [SHA256-Prüfsumme](downloads/SHA256.txt)
-
+**Im Browser auf anderen Geräten (ab 0.9.0):** In der App „Auf anderen Geräten im WLAN öffnen“ einschalten und den QR-Code mit dem anderen Gerät scannen. Es sieht die Statistik im Browser, kann nichts ändern und bekommt keine IP-Adressen und Seriennummern. Über „Zum Startbildschirm“ im Browser gibt es ein eigenes Symbol. Der Schalter ist ab Werk aus; Ausschalten sperrt alle Geräte, erneutes Einschalten erzeugt einen neuen Code. Die Verbindung (Port 8767) ist nicht verschlüsselt: nur im eigenen WLAN nutzen, keine Portweiterleitung. Ändert sich die IP-Adresse des Android-Geräts, den Code neu scannen.
 ### Android Hub (Beta)
 
 **[itzStats Android Hub herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.8.0-beta1/itzStats-Hub-0.8.0-beta1.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.8.0-beta1/SHA256SUMS.txt) · [Vorherige Beta 6](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk) · [Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)

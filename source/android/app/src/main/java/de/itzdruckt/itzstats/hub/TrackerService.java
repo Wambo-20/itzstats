@@ -11,6 +11,7 @@ import java.lang.Process;
 public class TrackerService extends Service {
     static final String STOP = "de.itzdruckt.itzstats.hub.STOP";
     static volatile String status = "Tracker gestoppt";
+    private static volatile TrackerService current;
     private volatile boolean running;
     private Process child;
     private Thread worker;
@@ -32,6 +33,7 @@ public class TrackerService extends Service {
         startForeground(1, notification("Tracker wird gestartet"));
         if (!running) {
             running = true;
+            current = this;
             status = "Tracker wird gestartet";
             acquireLocks();
             worker = new Thread(this::supervise, "itzstats-supervisor");
@@ -66,6 +68,11 @@ public class TrackerService extends Service {
             }
         } catch (RuntimeException e) { Log.w("itzStats", "Energiesperren nur teilweise verfügbar"); }
     }
+    // Übernimmt geänderte Einstellungen. Die Überwachung startet den Tracker gleich wieder.
+    static void restartTracker() {
+        TrackerService s = current;
+        if (s != null) synchronized (s) { if (s.child != null) s.child.destroy(); }
+    }
     private void supervise() {
         while (running) {
             Process p = null;
@@ -79,6 +86,8 @@ public class TrackerService extends Service {
                 builder.environment().put("ITZSTATS_LISTEN", "127.0.0.1:8765");
                 builder.environment().put("ITZSTATS_SYNC", "true");
                 builder.environment().put("ITZSTATS_ANDROID", "true");
+                String lanKey = HubPrefs.lanKey(this);
+                if (lanKey != null) builder.environment().put("ITZSTATS_VIEW_KEY", lanKey);
                 builder.environment().put("TZ", java.util.TimeZone.getDefault().getID());
                 synchronized (this) {
                     if (!running) break;
@@ -107,6 +116,7 @@ public class TrackerService extends Service {
     }
     @Override public void onDestroy() {
         running = false;
+        if (current == this) current = null;
         synchronized (this) { if (child != null) child.destroyForcibly(); }
         if (worker != null) worker.interrupt();
         if (multicast != null && multicast.isHeld()) multicast.release();

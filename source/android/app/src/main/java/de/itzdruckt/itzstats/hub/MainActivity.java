@@ -17,7 +17,8 @@ import java.util.concurrent.ExecutorService;
 public class MainActivity extends Activity {
     private static final String HOME = "http://127.0.0.1:8765/";
     private TextView status, address, hint;
-    private Button toggle, pairButton, copyButton;
+    private Button toggle, pairButton, copyButton, lanButton;
+    private Switch lan;
     private WebView web;
     private HubUpdates updates;
     private boolean loaded, resumed;
@@ -73,6 +74,14 @@ public class MainActivity extends Activity {
         actions.addView(pairButton,new LinearLayout.LayoutParams(0,-2,1));actions.addView(copyButton,new LinearLayout.LayoutParams(0,-2,1));bar.addView(actions);
         pairButton.setOnClickListener(v -> new com.google.zxing.integration.android.IntentIntegrator(this).setDesiredBarcodeFormats(com.google.zxing.integration.android.IntentIntegrator.QR_CODE).setPrompt("itzStats QR-Code am PC scannen").setBeepEnabled(false).setBarcodeImageEnabled(false).initiateScan());
         copyButton.setOnClickListener(v -> chooseAccess(null));
+        lan = new Switch(this); lan.setText("Auf anderen Geräten im WLAN öffnen (nur ansehen)");
+        lan.setTextColor(Color.WHITE); lan.setChecked(HubPrefs.lan(this)); bar.addView(lan);
+        lanButton = new Button(this); lanButton.setAllCaps(false); lanButton.setText("QR-Code zeigen"); bar.addView(lanButton);
+        lanButton.setOnClickListener(v -> showLan());
+        lan.setOnCheckedChangeListener((b,v) -> {
+            HubPrefs.setLan(this,v); TrackerService.restartTracker(); refresh();
+            if (v) showLan(); else Toast.makeText(this,"Andere Geräte haben keinen Zugriff mehr",Toast.LENGTH_LONG).show();
+        });
         hint = label("Starte den Tracker und füge deine Drucker im Dashboard hinzu. Das Display darf ausgeschaltet sein.",14);
         hint.setPadding(0,dp(8),0,dp(8)); bar.addView(hint);
         web = new WebView(this); web.setBackgroundColor(0xff0d141e);
@@ -85,6 +94,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(false);
+        web.addJavascriptInterface(new PageFiles(this), "ItzAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler, String host, String realm) {
                 if ("127.0.0.1".equals(host) && "itzStats NAS".equals(realm)) handler.proceed("itzstats", HubPrefs.password(MainActivity.this));
@@ -153,6 +163,7 @@ public class MainActivity extends Activity {
         boolean enabled = HubPrefs.enabled(this);
         toggle.setText(enabled ? "Stoppen" : "Starten");
         pairButton.setEnabled(enabled);copyButton.setEnabled(enabled);
+        lanButton.setVisibility(HubPrefs.lan(this) ? View.VISIBLE : View.GONE); lanButton.setEnabled(enabled);
         String ip = wifiAddress();
         address.setText(ip == null ? "Kein lokales WLAN erkannt" : "Windows-Verbindung: " + ip + ":8766");
         if (!enabled) {
@@ -186,6 +197,24 @@ public class MainActivity extends Activity {
                 }
             });
         });
+    }
+    // Der Code enthält den Zugang zum Ansehen. Jedes Einschalten erzeugt einen neuen.
+    private void showLan() {
+        String ip = wifiAddress(), key = HubPrefs.lanKey(this);
+        if (ip == null || key == null) { Toast.makeText(this,"Verbinde dieses Gerät zuerst mit deinem WLAN",Toast.LENGTH_LONG).show(); return; }
+        final String link = "http://" + ip + ":8767/zugang/" + key;
+        LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(24),dp(16),dp(24),0);
+        try {
+            android.widget.ImageView code = new android.widget.ImageView(this);
+            code.setImageBitmap(new com.journeyapps.barcodescanner.BarcodeEncoder().encodeBitmap(link,com.google.zxing.BarcodeFormat.QR_CODE,720,720));
+            code.setAdjustViewBounds(true); code.setContentDescription("QR-Code zum Öffnen von itzStats");
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(240),dp(240)); size.gravity = Gravity.CENTER_HORIZONTAL; box.addView(code,size);
+        } catch (com.google.zxing.WriterException e) { Toast.makeText(this,"QR-Code nicht verfügbar",Toast.LENGTH_LONG).show(); return; }
+        TextView text = label("Scanne den Code mit der Kamera des anderen Geräts im selben WLAN. Es kann alles ansehen, aber nichts ändern. Über „Zum Startbildschirm“ im Browser bekommst du ein eigenes Symbol.\n\nGib den Code nur Leuten, die deine Statistik sehen dürfen. Ausschalten sperrt alle Geräte wieder. Bekommt dieses Gerät eine neue IP-Adresse, musst du den Code neu scannen.",14);
+        text.setPadding(0,dp(12),0,0); box.addView(text);
+        ScrollView scroll = new ScrollView(this); scroll.addView(box);
+        new android.app.AlertDialog.Builder(this).setTitle("Im WLAN öffnen").setView(scroll).setPositiveButton("Fertig",null)
+            .setNeutralButton("Link teilen",(d,w)->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link),"Link teilen"))).show();
     }
     private void chooseAccess(AndroidPair offer){
         new android.app.AlertDialog.Builder(this).setTitle(offer==null?"Schlüssel kopieren":"PC verbinden")

@@ -54,6 +54,7 @@ jobs:
       - name: Browser tests
         run: |
           node build/source/diagnostic-ui-test.mjs
+          node build/source/buddy-quips-test.mjs
           node build/source/maintenance-ui-test.mjs "$RUNNER_TEMP/maintenance-preview"
       - name: Build Home Assistant, NAS and Hub
         run: |

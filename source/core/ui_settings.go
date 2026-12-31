@@ -38,7 +38,7 @@ func validUISettings(v uiSettings) bool {
  if !validBuddySeconds(v.BuddySeconds)||!validBubbleSeconds(v.BuddyAppSeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
  if !uiStoryLook.MatchString(v.StoryLook)||!uiStoryLook.MatchString(v.RecapLook){return false}
- if len(v.BuddyMute)>4||len(v.BuddySaid)>60{return false}
+ if len(v.BuddyMute)>4||len(v.BuddySaid)>200{return false}
  for _,n:=range v.BuddySaid{if n<0||n>=1000000007{return false}}
  for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"{return false}}
  for _,keys:=range [][]string{v.Read,v.Dismissed}{

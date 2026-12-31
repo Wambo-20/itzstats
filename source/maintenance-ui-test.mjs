@@ -62,13 +62,23 @@ uiPrefs.BuddyStill=false;Buddies.sync();
   let stored=true;try{localStorage.removeItem('itzstats.buddy.said')}catch{stored=false}
   assert(stored===${platform!=='windows'},'storage as in the real app');
   uiPrefs.BuddySaid=[];state={devices:[],jobs:[{State:'FAILED',Last:Math.floor(Date.now()/1000)}],cur:0};Buddies.feel([]);
-  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[];
+  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[],count=buddyFitting(Buddies.facts()).length;assert(count>=8,'remarks after a failed print');
   for(let i=0;i<30;i++)heard.push(say());
-  assert(new Set(heard.slice(0,5)).size===5,'every remark once first');
+  assert(new Set(heard.slice(0,count)).size===count,'every remark once first');
   assert(heard.every((x,i)=>!i||x!==heard[i-1])&&heard.every((x,i)=>i<2||x!==heard[i-2]),'never the same again right away: '+heard);
   await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.said')):kept.at(-1).BuddySaid;
-  assert(memory.length===5&&(stored?!kept.length:kept.length===30),'remarks remembered');
+  assert(memory.length===count&&(stored?!kept.length:kept.length===30),'remarks remembered');
   hidePersonalComment();rpc=old;uiPrefs.BuddySaid=null;
+ }
+ {// Checklist for new printers: ticks what itzStats sees itself, and asks for the rest before connecting.
+  state={devices:[{SN:'x',Name:'P1S',Online:true,Files:'Kein Dateizugriff'},{SN:'y',Name:'P1P',Online:true,Files:''}],jobs:[{SN:'y',State:'FINISH',Parts:[{Grams:5}]},{SN:'x',State:'FINISH',Parts:[]}]};
+  assert(usageHint(state.devices[0]).includes('noch nicht eingerichtet')&&!usageHint(state.devices[1])&&!usageHint({SN:'z',Brand:'creality'}),'hint only where the amount is missing');
+  assert(usageButton(state.jobs[1])&&!usageButton(state.jobs[0]),'way back to the checklist');
+  printerChecklist(state.devices[0],()=>{});const item=id=>document.querySelector('[data-check-item="'+id+'"]');
+  assert(item('net0').checked&&item('net0').disabled&&!item('use2').checked&&item('use2').disabled&&!item('use0').disabled,'own findings ticked');
+  printerChecklist(state.devices[1],()=>{});assert([...document.querySelectorAll('[data-check-item]')].every(x=>x.checked),'all done after the first print');
+  setupBambu({},false);assert(!checksReady()&&$('err').textContent,'open points stop the connection');document.querySelectorAll('[data-check-item]').forEach(x=>x.click());assert(checksReady(),'ready');
+  setupBambu({SN:'x'},true);assert(checksReady()&&!document.querySelector('[data-check-item]'),'no list when editing');$('modal').close();
  }
  state=keep;
 
