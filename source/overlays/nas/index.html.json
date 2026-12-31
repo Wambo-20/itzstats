@@ -39,7 +39,7 @@
       " const j=state.jobs.find(row=>row.ID===id)||fallback;\n",
       " if(!j){notify('Druckauftrag nicht mehr verfügbar.');return}\n",
       " const d=state.devices.find(row=>row.SN===j.SN)||{};\n",
-      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Diagnose-Download gestartet.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
+      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);notify(await saveFile(new Blob([data],{type:'application/json'}),'itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json')||'Diagnose bereit.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
       "}\n",
       "async function fix(i){\n",
       " const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id=\"result\">Lese Druckdatei …</p><p class=\"tiny\">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class=\"wide\" id=\"diagnosticRetry\">Diagnose exportieren</button>')\n"
@@ -48,7 +48,7 @@
       " const j=state.jobs.find(row=>row.ID===id)||fallback;\n",
       " if(!j){notify('Druckauftrag nicht mehr verfügbar.');return}\n",
       " const d=state.devices.find(row=>row.SN===j.SN)||{};\n",
-      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'nas',state.version||'','',diagnosticAttempts.get(id)),null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Diagnose-Download gestartet.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
+      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'nas',state.version||'','',diagnosticAttempts.get(id)),null,2);notify(await saveFile(new Blob([data],{type:'application/json'}),'itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json')||'Diagnose bereit.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
       "}\n",
       "async function fix(i){\n",
       " const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id=\"result\">Lese Druckdatei …</p><p class=\"tiny\">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class=\"wide\" id=\"diagnosticRetry\">Diagnose exportieren</button>')\n"

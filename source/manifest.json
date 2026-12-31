@@ -586,6 +586,10 @@
       "creality_files_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "view_only.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1167,6 +1171,18 @@
         "kind": "adapter"
       },
       "login_test.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "view_only.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "lan_view.go": {
+        "mode": 420,
+        "kind": "adapter"
+      },
+      "lan_view_test.go": {
         "mode": 420,
         "kind": "adapter"
       }

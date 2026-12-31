@@ -1,7 +1,7 @@
 # Einrichtung
 
 1. App starten und in der Seitenleiste öffnen.
-2. Drucker mit lokaler IP, Seriennummer und LAN-Zugangscode hinzufügen. LAN-Only ist nicht generell erforderlich.
+2. Drucker mit lokaler IP, Seriennummer und LAN-Zugangscode hinzufügen. LAN-Only ist nicht generell erforderlich. Ab Version 0.9.0 führt dich dabei eine Checkliste zum Abhaken.
 3. Am Drucker die Option zum Speichern gesendeter Druckdateien aktivieren, sofern verfügbar. Je nach Modell wird eine SD-Karte oder USB-Speicher benötigt. Verbrauchswerte aus 3MF sind Schätzungen; fehlende Daten werden nicht als Null gewertet.
 4. App bei Bedarf automatisch starten lassen. Die Statistik bleibt auf Home Assistant.
 

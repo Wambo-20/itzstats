@@ -605,20 +605,20 @@ async function openStory(gi,i){
  const options=g.Key==='secret'&&p.Goal===4?[]:quotes[g.Key]?.[g.Key==='secret'?(p.Goal<4?p.Goal-1:p.Goal-2):i]||[]
  if(!options.length)throw Error('Für diese Medaille ist kein Spruch vorhanden.')
  const s={c,g,p,art:storyMedal(g,p,i,im,years),options,quote:storyChoose(options)}
- modal('Story teilen','<button class="plain" onclick="closeModal()">‹ Medaille</button>'+storyNameField(name)+'<canvas id="storyCanvas" width="1080" height="1920" aria-label="Vorschau der Story" style="display:block;width:min(100%,290px);height:auto;margin:16px auto;border:1px solid var(--line);border-radius:14px"></canvas><div class="storyLooks" role="group" aria-label="Hintergrund">'+Object.entries(storyLooks).map(([k,[label]])=>'<button type="button" data-look="'+k+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(k===storyLook())+'" style="background:'+storySwatch(k,s.art.hue)+'"></button>').join('')+'</div>'+(options.length>1?'<button class="wide" id="storyReroll">Anderen Spruch anzeigen</button>':'')+'<button class="blue wide" id="storyDownload">Bild speichern · PNG</button><p class="tiny" id="storyResult">1080 × 1920 Pixel · Nur die ausgewählte Medaille und dein Benutzername werden exportiert.</p>',back)
+ modal('Story teilen','<button class="plain" onclick="closeModal()">‹ Medaille</button>'+storyNameField(name)+'<canvas id="storyCanvas" width="1080" height="1920" aria-label="Vorschau der Story" style="display:block;width:min(100%,290px);height:auto;margin:16px auto;border:1px solid var(--line);border-radius:14px"></canvas><div class="storyLooks" role="group" aria-label="Hintergrund">'+Object.entries(storyLooks).map(([k,[label]])=>'<button type="button" data-look="'+k+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(k===storyLook())+'" style="background:'+storySwatch(k,s.art.hue)+'"></button>').join('')+'</div>'+(options.length>1?'<button class="wide" id="storyReroll">Anderen Spruch anzeigen</button>':'')+'<button class="blue wide" id="storyDownload">Bild speichern · PNG</button>'+(canShareImage()?'<button class="wide" id="storyShare">Bild teilen</button>':'')+'<p class="tiny" id="storyResult">1080 × 1920 Pixel · Nur die ausgewählte Medaille und dein Benutzername werden exportiert.</p>',back)
  const input=$('storyNameInput'),canvas=$('storyCanvas'),button=$('storyDownload'),result=$('storyResult')
- function redraw(){const n=input.value.trim();drawStory(canvas,s,n||'Dein Benutzername');button.disabled=!n}
- input.oninput=redraw
+ function redraw(){const n=input.value.trim();drawStory(canvas,s,n||'Dein Benutzername');button.disabled=!n;if($('storyShare'))$('storyShare').disabled=!n}
+ input.oninput=redraw;if($('storyShare'))$('storyShare').onclick=()=>run(true)
  for(const b of $('body').querySelectorAll('[data-look]'))b.onclick=()=>{uiPrefs.StoryLook=b.dataset.look;saveUIPrefs();for(const o of $('body').querySelectorAll('[data-look]'))o.setAttribute('aria-pressed',o===b);redraw()}
  if($('storyReroll'))$('storyReroll').onclick=()=>{s.quote=storyChoose(s.options,s.quote);redraw()}
- button.onclick=async()=>{
+ const run=button.onclick=async share=>{
   button.disabled=true;const original=input.value;input.disabled=true
   if($('storyReroll'))$('storyReroll').disabled=true
   try{
    const saved=await rpc('storyNameSave',{Name:original});if(!saved)throw Error('Bitte gib einen Benutzernamen ein.')
    input.value=saved;drawStory(canvas,s,saved)
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.')
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itzStats-Story-'+(c.Year||'Lebenswerk')+'-'+g.Key+'-'+p.Goal+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);result.textContent='Download gestartet.' 
+   result.textContent=await saveFile(blob,'itzStats-Story-'+(c.Year||'Lebenswerk')+'-'+g.Key+'-'+p.Goal+'.png',share===true)
   }catch(e){result.textContent=e.message}
   finally{input.disabled=false;button.disabled=!input.value.trim();if($('storyReroll'))$('storyReroll').disabled=false}
  }
@@ -697,7 +697,7 @@ async function exportJobDiagnostic(id,fallback=null){
  const j=state.jobs.find(row=>row.ID===id)||fallback;
  if(!j){notify('Druckauftrag nicht mehr verfügbar.');return}
  const d=state.devices.find(row=>row.SN===j.SN)||{};
- try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Diagnose-Download gestartet.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}
+ try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);notify(await saveFile(new Blob([data],{type:'application/json'}),'itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json')||'Diagnose bereit.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}
 }
 async function fix(i){
  const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p><p class="tiny">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class="wide" id="diagnosticRetry">Diagnose exportieren</button>')
@@ -1712,16 +1712,23 @@ const Recap=(()=>{
  return {cards,paint,NAMES}
 })()
 let recapYear=new Date().getFullYear();
-async function recapSave(canvas,file){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'Download gestartet.'}
+// The Android app stores and shares files itself, its web view drops downloads made by the page.
+function canShareImage(){try{return typeof sourceMode==='undefined'&&!!(window.ItzAndroid||navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch{return false}}
+async function saveFile(blob,file,share=false){
+ if(window.ItzAndroid){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('Datei nicht lesbar.'));r.readAsDataURL(blob)});return ItzAndroid.file(data.slice(data.indexOf(',')+1),file,blob.type,share)}
+ if(share){try{await navigator.share({files:[new File([blob],file,{type:blob.type})]});return ''}catch(e){if(e.name==='AbortError')return '';throw Error('Teilen hat nicht geklappt. Speichere das Bild stattdessen.')}}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'Download gestartet.'
+}
+async function recapSave(canvas,file,share){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');return saveFile(blob,file,share)}
 async function yearReview(){
  modal('Jahresrückblick','<p>Deine Jahresdaten werden geladen …</p>',settings);const epoch=modalEpoch;
  const [name,collections]=await Promise.all([rpc('storyName'),rpc('achievements')]);
  if(epoch!==modalEpoch||!$('modal').open)return
  const years=[...new Set([new Date().getFullYear(),...state.jobs.filter(j=>j.Last>0&&j.State==='FINISH').map(j=>new Date(j.Last*1000).getFullYear())])].sort((a,b)=>b-a),look=()=>Object.hasOwn(storyLooks,uiPrefs.RecapLook)?uiPrefs.RecapLook:'auto'
- modal('Jahresrückblick','<label>Kalenderjahr<select id="recapYear" style="width:100%;max-width:100%">'+years.map(y=>'<option>'+y+'</option>').join('')+'</select></label>'+storyNameField(name)+'<div id="recapReel" class="recapReel"><canvas id="recapCanvas" width="1080" height="1920" role="img"></canvas><div class="recapTicks" id="recapTicks" aria-hidden="true"></div><button type="button" id="recapPrev" aria-label="Vorheriges Bild"></button><button type="button" id="recapNext" aria-label="Nächstes Bild"></button></div><div class="storyLooks" role="group" aria-label="Hintergrund">'+Object.entries(storyLooks).map(([k,[label]])=>{const n=k==='auto'?'Bunt gemischt':label;return '<button type="button" data-look="'+k+'" title="'+n+'" aria-label="'+n+'" aria-pressed="'+(k===look())+'" style="background:'+(k==='auto'?'conic-gradient(#2f8dff,#29c5c0,#5cc27a,#ffc35a,#ff9450,#ff6fa8,#a66bff,#2f8dff)':storySwatch(k,[214,70]))+'"></button>'}).join('')+'</div><button class="blue wide" id="recapExport">Dieses Bild speichern · PNG</button><button class="wide" id="recapAll">Alle Bilder speichern</button><p class="tiny" id="recapResult"></p>',settings)
+ modal('Jahresrückblick','<label>Kalenderjahr<select id="recapYear" style="width:100%;max-width:100%">'+years.map(y=>'<option>'+y+'</option>').join('')+'</select></label>'+storyNameField(name)+'<div id="recapReel" class="recapReel"><canvas id="recapCanvas" width="1080" height="1920" role="img"></canvas><div class="recapTicks" id="recapTicks" aria-hidden="true"></div><button type="button" id="recapPrev" aria-label="Vorheriges Bild"></button><button type="button" id="recapNext" aria-label="Nächstes Bild"></button></div><div class="storyLooks" role="group" aria-label="Hintergrund">'+Object.entries(storyLooks).map(([k,[label]])=>{const n=k==='auto'?'Bunt gemischt':label;return '<button type="button" data-look="'+k+'" title="'+n+'" aria-label="'+n+'" aria-pressed="'+(k===look())+'" style="background:'+(k==='auto'?'conic-gradient(#2f8dff,#29c5c0,#5cc27a,#ffc35a,#ff9450,#ff6fa8,#a66bff,#2f8dff)':storySwatch(k,[214,70]))+'"></button>'}).join('')+'</div><button class="blue wide" id="recapExport">Dieses Bild speichern · PNG</button>'+(canShareImage()?'<button class="wide" id="recapShare">Dieses Bild teilen</button>':'')+'<button class="wide" id="recapAll">Alle Bilder speichern</button><p class="tiny" id="recapResult"></p>',settings)
  const sel=$('recapYear'),input=$('storyNameInput'),canvas=$('recapCanvas'),one=$('recapExport'),all=$('recapAll'),result=$('recapResult'),view=modalEpoch,open=()=>view===modalEpoch&&$('modal').open
  let d,list=[],pics=[],at=0,job=0,timer=0,typing=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches,busy=false;sel.value=years.includes(recapYear)?recapYear:years[0]
- const ready=()=>{const ok=!busy&&!!input.value.trim();one.disabled=!ok||!pics[at];all.disabled=!ok||!list.length||pics.filter(Boolean).length<list.length}
+ const ready=()=>{const ok=!busy&&!!input.value.trim();one.disabled=!ok||!pics[at];if($('recapShare'))$('recapShare').disabled=one.disabled;all.disabled=!ok||!list.length||pics.filter(Boolean).length<list.length}
  const show=()=>{
   clearTimeout(timer);if(!open())return;const run=!still&&!busy&&at<list.length-1
   $('recapTicks').innerHTML=list.map((_,i)=>'<i class="'+(i<at?'done':i===at?run?'now run':'now':'')+'"><b></b></i>').join('');canvas.setAttribute('aria-label','Bild '+(at+1)+' von '+list.length+': '+Recap.NAMES[list[at]])
@@ -1739,16 +1746,16 @@ async function yearReview(){
   if(list.length)paint();else{job++;clearTimeout(timer);ready()}
  }
  const move=n=>{const to=at+n;if(busy||to<0||to>=list.length)return;at=to;show()}
- const save=async which=>{
+ const save=async(which,share=false)=>{
   busy=true;clearTimeout(timer);sel.disabled=input.disabled=true;ready()
   try{
    const saved=await rpc('storyNameSave',{Name:input.value});if(!saved)throw Error('Bitte Benutzernamen eingeben.');if(saved!==input.value.trim()){input.value=saved;await paint()}
-   for(const i of which){result.textContent=await recapSave(pics[i],'itzStats-Druckjahr-'+recapYear+'-'+(i+1)+'.png');if(which.length>1)await new Promise(ok=>setTimeout(ok,250))}
+   for(const i of which){result.textContent=await recapSave(pics[i],'itzStats-Druckjahr-'+recapYear+'-'+(i+1)+'.png',share);if(which.length>1)await new Promise(ok=>setTimeout(ok,250))}
    if(which.length>1)result.textContent=which.length+' Bilder gespeichert.'
   }catch(e){result.textContent=e.message}
   finally{busy=false;still=true;sel.disabled=input.disabled=false;if(list.length)show()}
  }
- input.oninput=()=>{clearTimeout(typing);one.disabled=all.disabled=true;typing=setTimeout(()=>{if(list.length&&!busy)paint()},300)};sel.onchange=load;$('recapPrev').onclick=()=>move(-1);$('recapNext').onclick=()=>move(1);one.onclick=()=>save([at]);all.onclick=()=>save([...list.keys()])
+ input.oninput=()=>{clearTimeout(typing);one.disabled=all.disabled=true;typing=setTimeout(()=>{if(list.length&&!busy)paint()},300)};sel.onchange=load;$('recapPrev').onclick=()=>move(-1);$('recapNext').onclick=()=>move(1);one.onclick=()=>save([at]);if($('recapShare'))$('recapShare').onclick=()=>save([at],true);all.onclick=()=>save([...list.keys()])
  for(const b of $('body').querySelectorAll('[data-look]'))b.onclick=()=>{if(busy)return;uiPrefs.RecapLook=b.dataset.look;saveUIPrefs();for(const o of $('body').querySelectorAll('[data-look]'))o.setAttribute('aria-pressed',o===b);if(list.length)paint()}
  load()
 }
@@ -1811,7 +1818,7 @@ function backupView(){
 }
 // END backup
 // BEGIN viewer
-// Nur ansehen in Home Assistant. Der Server sperrt alles Weitere selbst; hier verschwinden nur die passenden Knöpfe.
+// Nur ansehen in Home Assistant oder im WLAN der Android-App. Der Server sperrt alles Weitere selbst; hier verschwinden nur die passenden Knöpfe.
 const viewerMode=document.documentElement.dataset.viewer
 if(viewerMode){
  const send=rpc,local=(k,v)=>{try{if(v===undefined)return localStorage.getItem('itzstats.viewer.'+k);localStorage.setItem('itzstats.viewer.'+k,v)}catch(e){}return null}
@@ -1825,11 +1832,11 @@ if(viewerMode){
   if(op==='platformUpdate')return {Available:false}
   return send(op,d)
  }
- const why=viewerMode==='supervisor'?'Home Assistant konnte nicht bestätigen, wer du bist. Bis dahin kann hier niemand etwas ändern. Bitte den Home Assistant Supervisor auf 2026.12.0 oder neuer aktualisieren.':'Du kannst alles ansehen. Drucker, Wartung und Backup verwaltet ein Administrator von Home Assistant.'
+ const why=viewerMode==='lan'?'Du siehst die Statistik deines itzStats Hubs. Ändern geht nur dort in der App.':viewerMode==='supervisor'?'Home Assistant konnte nicht bestätigen, wer du bist. Bis dahin kann hier niemand etwas ändern. Bitte den Home Assistant Supervisor auf 2026.12.0 oder neuer aktualisieren.':'Du kannst alles ansehen. Drucker, Wartung und Backup verwaltet ein Administrator von Home Assistant.'
  devices=()=>modal('Drucker',(state.devices.length?state.devices.map(d=>'<div class="row"><div><b>'+light(d)+esc(d.Name)+'</b><small>'+(d.Online?(d.Printing?'Druckt '+d.Progress+' %':'Online'):'Offline')+'</small></div></div>').join(''):'<p>Noch keine Drucker eingerichtet.</p>')+'<p class="tiny">'+why+'</p>')
- settings=()=>modal('Einstellungen','<p>'+why+'</p><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Diese Einstellungen gelten nur in diesem Browser.</p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>')
+ settings=()=>modal('Einstellungen','<p>'+why+'</p><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Diese Einstellungen gelten nur in diesem Browser.</p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+(viewerMode==='lan'?' · Hub':' · Home Assistant Beta')+'</p>')
  const draw=paint;paint=()=>{draw();$('manage').textContent=$('manage').textContent.replace(' ＋','')}
- const css=document.createElement('style');css.textContent='[onclick^="fix("],[onclick^="markPersonalPrint("],[onclick^="exportJobDiagnostic("],[data-maint-done],#maintStart,.empty [onclick="devices()"],.maint-empty button{display:none!important}';document.head.append(css)
+ const css=document.createElement('style');css.textContent='[onclick^="fix("],[onclick^="printerChecklist("],[onclick^="markPersonalPrint("],[onclick^="exportJobDiagnostic("],[data-maint-done],#maintStart,.empty [onclick="devices()"],.maint-empty button{display:none!important}';document.head.append(css)
  if(viewerMode==='supervisor')notify(why)
 }
 // END viewer

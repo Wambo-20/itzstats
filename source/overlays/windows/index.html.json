@@ -183,7 +183,7 @@
       "   const saved=await rpc('storyNameSave',{Name:original});if(!saved)throw Error('Bitte gib einen Benutzernamen ein.')\n",
       "   input.value=saved;drawStory(canvas,s,saved)\n",
       "   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.')\n",
-      "   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='itzStats-Story-'+(c.Year||'Lebenswerk')+'-'+g.Key+'-'+p.Goal+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);result.textContent='Download gestartet.' \n",
+      "   result.textContent=await saveFile(blob,'itzStats-Story-'+(c.Year||'Lebenswerk')+'-'+g.Key+'-'+p.Goal+'.png',share===true)\n",
       "  }catch(e){result.textContent=e.message}\n",
       "  finally{input.disabled=false;button.disabled=!input.value.trim();if($('storyReroll'))$('storyReroll').disabled=false}\n",
       " }\n"
@@ -203,7 +203,7 @@
       " const j=state.jobs.find(row=>row.ID===id)||fallback;\n",
       " if(!j){notify('Druckauftrag nicht mehr verfügbar.');return}\n",
       " const d=state.devices.find(row=>row.SN===j.SN)||{};\n",
-      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Diagnose-Download gestartet.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
+      " try{const data=JSON.stringify(buildJobDiagnostic(j,d,state.platform||'homeassistant',state.version||'','',diagnosticAttempts.get(id)),null,2);notify(await saveFile(new Blob([data],{type:'application/json'}),'itzStats-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json')||'Diagnose bereit.');}catch(e){notify('Diagnose konnte nicht gespeichert werden: '+e.message)}\n",
       "}\n",
       "async function fix(i){\n",
       " const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id=\"result\">Lese Druckdatei …</p><p class=\"tiny\">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class=\"wide\" id=\"diagnosticRetry\">Diagnose exportieren</button>')\n"
@@ -490,7 +490,14 @@
   {
     "old": [
       "let recapYear=new Date().getFullYear();\n",
-      "async function recapSave(canvas,file){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'Download gestartet.'}\n",
+      "// The Android app stores and shares files itself, its web view drops downloads made by the page.\n",
+      "function canShareImage(){try{return typeof sourceMode==='undefined'&&!!(window.ItzAndroid||navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]}))}catch{return false}}\n",
+      "async function saveFile(blob,file,share=false){\n",
+      " if(window.ItzAndroid){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('Datei nicht lesbar.'));r.readAsDataURL(blob)});return ItzAndroid.file(data.slice(data.indexOf(',')+1),file,blob.type,share)}\n",
+      " if(share){try{await navigator.share({files:[new File([blob],file,{type:blob.type})]});return ''}catch(e){if(e.name==='AbortError')return '';throw Error('Teilen hat nicht geklappt. Speichere das Bild stattdessen.')}}\n",
+      " const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return 'Download gestartet.'\n",
+      "}\n",
+      "async function recapSave(canvas,file,share){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG konnte nicht erstellt werden.');return saveFile(blob,file,share)}\n",
       "async function yearReview(){\n"
     ],
     "new": [
