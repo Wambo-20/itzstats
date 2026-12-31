@@ -37,7 +37,7 @@ func crealityFields(data []byte) (crealityFrame, bool) {
 	// Some firmware wraps telemetry in params; top-level values take precedence.
 	var wrapped crealityFrame
 	_ = json.Unmarshal(raw["params"], &wrapped)
-	for _, k := range []string{"state", "printFileName", "printProgress", "dProgress", "printJobTime", "printStartTime", "printLeftTime", "usedMaterialLength"} {
+	for _, k := range []string{"state", "printFileName", "printProgress", "dProgress", "printJobTime", "printStartTime", "printLeftTime", "usedMaterialLength", "retGcodeFileInfo", "retGcodeFileInfo2"} {
 		if v, ok := wrapped[k]; ok {
 			result[k] = v
 		}
@@ -267,7 +267,7 @@ func crealityDial(ip string) (*crealitySession, error) {
 	if e != nil {
 		return nil, fmt.Errorf("Creality-Drucker nicht erreichbar. IP-Adresse prüfen und ob der Drucker eingeschaltet ist (Port 9999).")
 	}
-	c.SetReadLimit(1 << 20)
+	c.SetReadLimit(crealityMaxMessage)
 	s := &crealitySession{c: c}
 	if e = s.send(`{"method":"get","params":{"ReqPrinterPara":1}}`); e != nil {
 		c.Close()
@@ -358,6 +358,8 @@ func startCreality(d Device) {
 	go w.crealityLoop()
 }
 func (w *Watch) crealityLoop() {
+	var plan crealityPlan
+	var ask crealityAsk
 	for {
 		select {
 		case <-w.stop:
@@ -397,6 +399,7 @@ func (w *Watch) crealityLoop() {
 					break
 				}
 				t := now()
+				list := f.fileList()
 				crealityMerge(snapshot, f, t)
 				st, valid := snapshot.state()
 				if !valid {
@@ -424,6 +427,17 @@ func (w *Watch) crealityLoop() {
 				}
 				if changed && j.ID == "" && previous != nil {
 					w.job = Job{}
+				}
+				if j.ID != "" {
+					if found, ok := crealityFind(list, j.ID, j.File); ok {
+						plan = found
+					}
+					if j2, ok := plan.apply(j, t); ok {
+						j, changed = j2, true
+					}
+				}
+				if q := ask.next(j, plan, t); q != "" {
+					_ = s.send(q)
 				}
 				if changed && j.ID != "" {
 					if save("jobs", j.ID, j) == nil {

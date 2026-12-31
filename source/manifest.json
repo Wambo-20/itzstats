@@ -578,6 +578,14 @@
       "slicer_time_test.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1143,6 +1151,14 @@
         "kind": "core"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
         "mode": 420,
         "kind": "core"
       }
@@ -1770,6 +1786,14 @@
         "kind": "adapter"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "creality_files_test.go": {
         "mode": 420,
         "kind": "core"
       }

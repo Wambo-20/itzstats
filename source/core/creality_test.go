@@ -152,9 +152,22 @@ func TestCrealitySimulatedPrinter(t *testing.T) {
 			bad <- string(reply)
 		}
 		send(fmt.Sprintf(`{"state":2,"printFileName":"/usr/data/benchy.gcode","printStartTime":%d,"printProgress":100,"printJobTime":95,"usedMaterialLength":3100}`, begin))
-		c.ReadMessage()
+		time.AfterFunc(1500*time.Millisecond, func() { send(`{"printProgress":100}`) })
+		for {
+			_, ask, e := c.ReadMessage()
+			if e != nil {
+				return
+			}
+			// Like a K1: only the combined request is answered.
+			if strings.Contains(string(ask), "reqGcodeList") {
+				send(`{"method":"report","retGcodeFileInfo2":[{"name":"other.gcode","path":"/usr/data/other.gcode","timeCost":60},{"name":"benchy.gcode","path":"/usr/data/benchy.gcode","timeCost":4300,"material":"PLA;PETG","materialColors":"#0FF6A13;#FFFFFF","filamentWeight":"0.00, 9.30"}]}`)
+			}
+		}
 	}))
 	defer srv.Close()
+	oldAsk := crealityAskAfter
+	crealityAskAfter = 1
+	defer func() { crealityAskAfter = oldAsk }()
 	old := crealityHost
 	crealityHost = func(string) string { return strings.TrimPrefix(srv.URL, "http://") }
 	d := Device{Name: "K2 Combo", IP: "192.168.178.50", SN: "CREAL0123456789abcdef012", Brand: "creality"}
@@ -170,12 +183,12 @@ func TestCrealitySimulatedPrinter(t *testing.T) {
 	}()
 	var jobs []Job
 	for i := 0; i < 150; i++ {
-		if jobs = rows[Job]("jobs"); len(jobs) == 1 && jobs[0].State == "FINISH" {
+		if jobs = rows[Job]("jobs"); len(jobs) == 1 && jobs[0].State == "FINISH" && jobs[0].CachePlan > 0 {
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	if len(jobs) != 1 || jobs[0].State != "FINISH" || jobs[0].Name != "benchy.gcode" || jobs[0].Seconds != 95 || jobs[0].Partial || len(jobs[0].Parts) != 1 || jobs[0].Parts[0].Meters != 3.1 || jobs[0].Parts[0].Grams != 0 {
+	if len(jobs) != 1 || jobs[0].State != "FINISH" || jobs[0].Name != "benchy.gcode" || jobs[0].Seconds != 95 || jobs[0].Partial || len(jobs[0].Parts) != 1 || jobs[0].Parts[0].Meters != 3.1 || jobs[0].Parts[0].Grams != 9.3 || jobs[0].Parts[0].Type != "PETG" || jobs[0].Parts[0].Color != "#FFFFFF" || jobs[0].CachePlan != 4300 {
 		t.Fatalf("%+v", jobs)
 	}
 	if profileMissing(jobs[0]) {
