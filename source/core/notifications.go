@@ -13,6 +13,7 @@ type Notification struct {
 	At          int64
 }
 type NotificationState struct {
+	stages []Pin // earned in itzStats Online, set by the caller
 	MaintenanceNotified map[string]int64
 	Seen     map[string]bool
 	Events   []Notification
@@ -95,6 +96,9 @@ func validTone(string) string { return "frech" }
 func awardText(g Category, i int) string {
 	p := g.Pins[i]
  if g.Key=="monthly"{return monthlyQuotes[i][0]}
+	if g.Key == "stage" {
+		return stageQuote(p)
+	}
 	if g.Key == "secret" {
 		return secretQuotes[i][rand.Intn(len(secretQuotes[i]))]
 	}
@@ -105,6 +109,7 @@ func awardText(g Category, i int) string {
 	}
 	return msg
 }
+func stageQuote(p Pin) string { return p.Name + ". Du hast mitgedruckt." }
 func pickText(ss ...string) string { return ss[rand.Intn(len(ss))] }
 func successfulOn(jobs []Job, t time.Time) bool {
  jobs=awardJobs(jobs,t)
@@ -128,7 +133,7 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 	}
 	found := map[string]crossing{}
 	order := []string{}
-	for _, c := range collections(jobs, t) {
+	for _, c := range withStages(collections(jobs, t), s.stages) {
 		for _, g := range c.Categories {
 			for i, pin := range g.Pins {
 				if pin.Date == 0 {

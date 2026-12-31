@@ -27,6 +27,7 @@ func monitorBuddy(stop <-chan struct{}) {
 				s.Resolved = r.Day
 			}
 		}
+		s.stages = earnedStages()
 		fresh := s.advance(withPersonalMarks(jobs), t, p, initial)
 		fresh = append(fresh, maintenanceReminders(&s, jobs, t)...)
 		if err := save("notificationState", "state", s); err != nil {

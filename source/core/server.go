@@ -253,7 +253,7 @@ func request(op string, d Device) (_ any, requestErr error) {
 	case "coreSnapshot":
         return localCoreSnapshot(), nil
 	case "achievements":
-		return collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), nil
+		return withStages(collections(withPersonalMarks(rows[Job]("jobs")), time.Now()), earnedStages()), nil
 	case "status":
 		mu.Lock()
 		defer mu.Unlock()
@@ -370,6 +370,7 @@ func monitorServer(stop <-chan struct{}) {
 			break
 		}
 		now := time.Now()
+		s.stages = earnedStages()
 		fresh := s.advance(withPersonalMarks(jobs), now, p, initial)
 		fresh = append(fresh, maintenanceReminders(&s, jobs, now)...)
 		if e := save("notificationState", "state", s); e != nil {

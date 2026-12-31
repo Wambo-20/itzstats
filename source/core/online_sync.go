@@ -314,11 +314,13 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 		Protocol         int  `json:"protocol"`
 		MaterialProfiles bool `json:"material_profiles"`
 		Unclear          bool `json:"unclear"`
+		Stages           *[]onlineStage `json:"stages"`
 	}
 	if e = json.NewDecoder(io.LimitReader(response.Body, 8192)).Decode(&reply); e != nil || reply.Accepted != len(jobs) || reply.Protocol < 2 {
 		return fmt.Errorf("Unvollständige Online-Bestätigung")
 	}
 	onlineUnclear = reply.Unclear
+	onlineKeepStages(reply.Stages, time.Now())
 	if len(materialProfiles) > 0 && materialProfiles[0] != nil {
 		*materialProfiles[0] = reply.MaterialProfiles
 	}

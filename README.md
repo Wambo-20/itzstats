@@ -108,6 +108,10 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.1
+
+- **Medaillen der gemeinsamen Reise:** In itzStats Online verdiente Etappenmedaillen erscheinen auch in deiner Vitrine zu Hause.
+
 ## Neu in 0.9.0
 
 - **Checkliste beim Drucker hinzufügen:** Schritt für Schritt bis zum Filamentverbrauch, für jede Marke. Was itzStats selbst erkennt, hakt es selbst ab.

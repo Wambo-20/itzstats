@@ -1,5 +1,9 @@
 # itzStats Versionshistorie
 
+## 0.9.1
+
+- **Medaillen der gemeinsamen Reise:** Wer in itzStats Online an der gemeinsamen Reise teilnimmt und eine Etappe schafft, bekommt die Medaille jetzt auch hier, mit Meldung, Platz in der Vitrine und Story-Bild. Vorher ist davon nichts zu sehen. Dafür muss itzStats mit itzStats Online verbunden sein. Übertragen wird dadurch nichts Zusätzliches.
+
 ## 0.9.0
 
 **Drucker einrichten**
