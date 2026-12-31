@@ -166,7 +166,9 @@ func TestCrealitySimulatedPrinter(t *testing.T) {
 	}))
 	defer srv.Close()
 	oldAsk := crealityAskAfter
-	crealityAskAfter = 1
+	// Two seconds: longer than the first connection lasts, shorter than the reconnect takes.
+	// With one second, a clock tick between its two messages used up the answered request.
+	crealityAskAfter = 2
 	defer func() { crealityAskAfter = oldAsk }()
 	old := crealityHost
 	crealityHost = func(string) string { return strings.TrimPrefix(srv.URL, "http://") }
