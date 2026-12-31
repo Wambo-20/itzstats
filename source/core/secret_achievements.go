@@ -26,7 +26,7 @@ var secretDefinitions = []struct{ Name, Rule string }{
 	{"Murphy's Law", "Einen Fehldruck nach mindestens drei erfassten Druckstunden erleben."},
 	{"Schichtwechsel", "Innerhalb von fünf Minuten nach einem erfolgreichen Druck den nächsten auf demselben Drucker starten."},
 	{"Montagsmodell", "Drei Fehldrucke an einem Montag erfassen."},
-	{"Schnapszahl", "Einen erfolgreichen Druck mit einer erfassten Druckzeit von einer Stunde und elf Minuten abschließen. Sekunden sind egal."},
+	{"Schnapszahl", "Einen Druck erfolgreich abschließen, dessen vom Slicer geschätzte Druckzeit eine Stunde und elf Minuten beträgt (1:11:00 bis 1:11:59)."},
 	{"Regenbogen", "Zehn verschiedene Filamentfarben an einem Tag erfolgreich verdrucken."},
 	{"Schwarzmaler", "Zehn erfolgreiche Drucke hintereinander ausschließlich mit schwarzem Filament."},
 	{"Einmal alles", "Mit fünf verschiedenen Materialtypen erfolgreich gedruckt haben."},
@@ -75,6 +75,10 @@ var secretQuotes = [][]string{
 
 // Retired ID 4 remains reserved; existing notification identities never move.
 var secretIDs = []int{1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31}
+
+// Exact times count by the slicer estimate, recorded times are not precise enough for that.
+// Until this day the recorded time counts as well, so that nobody loses a pin already earned.
+var slicerTimeOnly = time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC).Unix()
 
 func secretAwards(jobs []Job, now time.Time) Category {
 	c := Category{Key: "secret", Title: "Geheime Medaillen", Unit: "Pin"}
@@ -206,7 +210,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 			if j.Start > 0 && !j.Partial && time.Unix(j.Start, 0).In(now.Location()).Year() < when.Year() {
 				unlock(15, j.Last)
 			}
-			if timed && j.Seconds/60 == 71 {
+			if j.CachePlan/60 == 71 || (timed && j.Last < slicerTimeOnly && j.Seconds/60 == 71) {
 				unlock(19, j.Last)
 			}
 			if onlyBlack {

@@ -21,7 +21,10 @@ func TestNewSecretPins(t *testing.T) {
 		j.State = "FAILED"
 		jobs = append(jobs, j)
 	}
-	jobs = append(jobs, job("timing", "one", last-7000, 360), job("timing", "next", last-6520, 400), job("exact", "clock", last-500, 71*60+59))
+	jobs = append(jobs, job("timing", "one", last-7000, 360), job("timing", "next", last-6520, 400))
+	exact := job("exact", "clock", last-500, 4400)
+	exact.CachePlan = 71*60 + 59
+	jobs = append(jobs, exact)
 	for i := 0; i < 10; i++ {
 		jobs = append(jobs, job("colors", fmt.Sprint(i), last-40000+int64(i*100), 60, Material{Grams: 1, Meters: 0.3, Color: fmt.Sprintf("#%06x", i+1), Type: []string{"PLA", "PETG", "ASA", "ABS", "TPU"}[i%5]}))
 	}

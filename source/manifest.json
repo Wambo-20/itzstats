@@ -574,6 +574,10 @@
       "viewer_test.go": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1135,6 +1139,10 @@
         "kind": "core"
       },
       "update_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "slicer_time_test.go": {
         "mode": 420,
         "kind": "core"
       }
@@ -1760,6 +1768,10 @@
       "version_resource.py": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     }
   }
