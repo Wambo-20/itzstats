@@ -1,3 +1,33 @@
+## 0.9.0-ha-beta1
+
+**Drucker einrichten**
+
+- Beim Hinzufügen eines Druckers gibt es jetzt für jede Marke eine Checkliste zum Abhaken. Bei Bambu Lab und Prusa führt sie auch zum Filamentverbrauch. Was itzStats selbst erkennt, hakt es selbst ab.
+- Fehlt der Verbrauch noch, steht am Drucker „Filamentverbrauch noch nicht eingerichtet“. Von dort und aus dem Druckverlauf geht es direkt zurück zur Checkliste.
+- **Creality (experimentell):** itzStats fragt den Drucker jetzt nach den Angaben zur Druckdatei. Gibt er sie heraus, erscheinen bei neuen Drucken auch Slicerzeit, Gewicht, Material und Farbe. Mit einem echten Drucker ist das noch nicht geprüft. Fehlt eine Angabe, bleibt alles wie bisher.
+
+**Druckverlauf und Medaillen**
+
+- Zeiten stehen jetzt so da, wie man sie liest: „1 Std. 12 Min.“ statt „72,9 min“. Angefangene Minuten werden abgerundet.
+- Marathondruck: Statt eines Balkens steht dort dein längster Druck. Es zählt ja nur ein Druck am Stück.
+- Geheime Medaille „Schnapszahl“: Es zählt jetzt die Slicerzeit, weil die erfasste Zeit dafür nicht genau genug ist. Für Drucke bis zum 14. Januar 2027 gilt die erfasste Zeit zusätzlich, damit niemand seine Medaille verliert.
+
+**Buddy**
+
+- 98 neue Sprüche. Buddy achtet jetzt auf Uhrzeit, Wochentag, Fortschritt, Restzeit, Material und Ergebnis: Ins Bett schickt er dich nur noch, wenn abends wirklich ein langer Druck läuft.
+- Ein Spruch kommt erst wieder, wenn alle anderen passenden dran waren.
+
+**NAS / Docker und Hub**
+
+- Eigene Anmeldeseite statt des Browserfensters, mit „Angemeldet bleiben“ und „Abmelden“ in den Einstellungen. Die Sperre nach falschen Passwörtern gilt dort genauso. Die bisherige Anmeldung per Basic Auth geht für Skripte weiter.
+- NAS / Docker: Der Benutzername ist mit `ITZSTATS_USER` frei wählbar. Ohne Einstellung bleibt es bei `itzstats`.
+
+**Android**
+
+- Storybilder und Bilder aus dem Jahresrückblick lassen sich wieder speichern. Sie landen in der Galerie im Album itzStats. Bisher meldete die App einen Download, der nie ankam.
+- Neu: Bilder direkt teilen, zum Beispiel mit Instagram oder WhatsApp. Den Knopf gibt es auch im Browser, wenn er das Teilen von Bildern unterstützt.
+- Neu und ausgeschaltet, bis du es einschaltest: „Auf anderen Geräten im WLAN öffnen“. Per QR-Code sehen andere Geräte im selben WLAN deine Statistik. Sie können nichts ändern und sehen keine IP-Adressen und Seriennummern. Ausschalten sperrt sie wieder. Die Verbindung ist nicht verschlüsselt, also nur im eigenen WLAN nutzen und keinen Port ins Internet freigeben.
+
 ## 0.8.0-ha-beta1
 
 **Medaillen und Jahresrückblick**
