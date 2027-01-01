@@ -1,3 +1,12 @@
+## 0.9.3-ha-beta1
+
+- **Teilen am PC und Mac:** „Story teilen“ blieb in den Apps für Windows, macOS und Linux bei „Deine Medaille wird vorbereitet“ stehen, und der Jahresrückblick öffnete sich nicht. Beides funktioniert wieder.
+- **Fehlender Verbrauch bei Bambu Lab:** Findet itzStats die Druckdatei nicht von selbst, gibt es im Druckverlauf jetzt „Datei selbst auswählen“. Oben stehen frühere Drucke desselben Druckers mit ähnlicher Dauer, darunter die Dateien auf dem Drucker. Vor dem Zuordnen siehst du den Verbrauch. Solche Drucke zählen nicht für Ranglisten.
+- **Abgebrochene Drucke zählen beim Verbrauch mit:** Bei Bambu Lab und Prusa rechnet itzStats den geplanten Verbrauch bis zum Abbruch in die Statistik ein. Das ist eine Schätzung, für Medaillen zählt sie nicht. Bei älteren Abbrüchen auf einem Bambu-Drucker holst du den Wert im Druckverlauf mit „Datei erneut prüfen“ nach. Creality- und Klipper-Abbrüche zeigen weiter keinen Verbrauch.
+- **Projekte mit mehreren Platten (Bambu Lab):** itzStats merkt sich die gedruckte Platte jetzt zuverlässiger. Bisher konnte ein anderer Steuerbefehl die Nummer überschreiben, dann fehlte der Verbrauch.
+- **App mit einem Server verbunden:** Damit „Datei selbst auswählen“ dort funktioniert, braucht auch der Server (Home Assistant, NAS oder Hub) diese Version.
+- Mit echten Druckern ist das alles noch nicht geprüft. Rückmeldungen sind willkommen.
+
 ## 0.9.2-ha-beta1
 
 - **Marathondruck im Lebenswerk:** Jede Stufe will jetzt einzeln verdient werden. Ein Druck zählt nur noch für die höchste Stufe, die er erreicht: Ein Druck von 120 Stunden bringt die 120er-Medaille, aber nicht mehr alle kleineren dazu. Das gilt für Drucke ab dem 15. Januar 2027, schon verdiente Medaillen bleiben. In der Jahreskollektion bleibt alles wie bisher.
