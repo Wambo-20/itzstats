@@ -108,6 +108,11 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.2
+
+- **Alle Medaillen auf einen Blick:** Auf der Übersicht und über deiner Sammlung steht jetzt, wie viele Medaillen du insgesamt gesammelt hast.
+- **Marathondruck im Lebenswerk:** Ab dem 15. Januar 2027 zählt ein Druck nur noch für die höchste Stufe, die er erreicht. Schon verdiente Medaillen bleiben.
+
 ## Neu in 0.9.1
 
 - **Medaillen der gemeinsamen Reise:** In itzStats Online verdiente Etappenmedaillen erscheinen auch in deiner Vitrine zu Hause.
