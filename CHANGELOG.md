@@ -1,6 +1,6 @@
 # itzStats Versionshistorie
 
-## Nächstes Update
+## 0.9.3
 
 - **Teilen am PC und Mac:** „Story teilen“ blieb in den Apps für Windows, macOS und Linux bei „Deine Medaille wird vorbereitet“ stehen, und der Jahresrückblick öffnete sich nicht. Beides funktioniert wieder.
 
