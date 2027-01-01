@@ -111,6 +111,9 @@ Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch u
 | Problem | Prüfen |
 | --- | --- |
 | Drucker wird nicht gefunden | Ist er eingeschaltet? Gleicher Netzwerkbereich? Gast-WLAN? Manuell hinzufügen. |
+| „Der Drucker antwortet nicht“ | IP-Adresse am Display vergleichen. Sind itzStats und Drucker im selben WLAN oder Netzwerk? VPN testweise ausschalten, Firewall prüfen. |
+| „Der Zugangscode stimmt nicht“ | Code neu am Display ablesen. Er kann sich ändern, zum Beispiel wenn du ihn am Drucker neu erzeugst. |
+| „Der Drucker hat einen anderen Geräteschlüssel“ | Erst die IP-Adresse vergleichen. Stimmt sie, den Drucker in itzStats entfernen und neu hinzufügen. Die Drucke bleiben erhalten. |
 | Zugriff wird verweigert | Richtiger Hersteller gewählt? Aktueller Code vom Drucker? IP und Seriennummer genau geprüft? |
 | Drucker war verbunden und ist jetzt offline | IP kann sich geändert haben. Im Router ggf. eine feste DHCP-Zuordnung für den Drucker einrichten. |
 | Druckzeit da, Filament fehlt | Geslicte Originaldatei bzw. Speicheroptionen prüfen. Fehlender Verbrauch ist kein Beweis für einen fehlgeschlagenen Druck. |

@@ -115,6 +115,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 ## Neu in 0.9.5
 
 - **Hilfe:** Antworten auf häufige Fragen findest du jetzt unter Einstellungen → Hilfe.
+- **Bambu Lab verbinden:** Klappt es nicht, steht jetzt dabei, woran es liegt und was du prüfen kannst.
 
 ## Neu in 0.9.4
 
