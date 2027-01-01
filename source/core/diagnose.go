@@ -115,28 +115,36 @@ func inventory(c *ftp.ServerConn, j Job) Report {
 	return report
 }
 
-func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
+type media struct {
+	parts []Material
+	note  string
+	pred  int64
+	hash  bool
+}
+
+// loadMedia reads one file. A text instead of a result says why it cannot be used.
+func loadMedia(c *ftp.ServerConn, p string, j Job) (media, string, error) {
 	if !safeFile(p) {
-		return nil, "", fmt.Errorf("Dateiname ungültig")
+		return media{}, "", fmt.Errorf("Dateiname ungültig")
 	}
 	r, err := c.Retr(p)
 	if err != nil {
-		return nil, "", err
+		return media{}, "", err
 	}
 	data, e := io.ReadAll(io.LimitReader(r, (96<<20)+1))
 	ce := r.Close()
 	if len(data) > 96<<20 {
-		return nil, "Datei größer als 96 MiB", nil
+		return media{}, "Datei größer als 96 MiB", nil
 	}
 	if e != nil {
-		return nil, "Übertragung · " + reason(e), nil
+		return media{}, "Übertragung · " + reason(e), nil
 	}
 	if ce != nil {
-		return nil, "Datenkanal · " + reason(ce), nil
+		return media{}, "Datenkanal · " + reason(ce), nil
 	}
 
  hash:=validMD5(j.MD5)&&strings.EqualFold(j.MD5,fmt.Sprintf("%x",md5.Sum(data)))
- if validMD5(j.MD5)&&!hash{return nil,"Datei abgelehnt: Prüfsumme stimmt nicht überein",nil}
+ if validMD5(j.MD5)&&!hash{return media{},"Datei abgelehnt: Prüfsumme stimmt nicht überein",nil}
  var parts []Material;var note string;var pred int64
  if strings.HasSuffix(strings.ToLower(p),".gcode"){
   head:=data[:min(len(data),128<<10)];parts=tagFilament(tagNozzle(header(head),headerNozzles(data)),readFilamentMetadata(bytes.NewReader(data)));pred=headerPlan(head);note="G-Code"
@@ -144,9 +152,15 @@ func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
   c,_:=cacheEntry(data,p,0);pred=cachePrediction(c,j);parts,note=usage(data,j)
  if len(parts)>0&&parts[0].MakerWorld==nil{for _,a:=range c.Plates {if len(a)>0&&a[0].MakerWorld!=nil {parts[0].MakerWorld=a[0].MakerWorld;break}}}
  }
+ return media{parts,note,pred,hash},"",nil
+}
+func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
+ m,why,err:=loadMedia(c,p,j);if err!=nil||why!=""{return nil,why,err}
+ parts,note,pred,hash:=m.parts,m.note,m.pred,m.hash
  if hash && (active(j.State)||j.State=="FAILED") && len(parts)>0 {return parts,withPlan("FTPS · Prüfsumme · Sollverbrauch",pred),nil}
  if why:=filePlanCheck(j,pred,hash);why!=""{return nil,withPlan(why,pred),nil}
  if len(parts)==0{return nil,"Datei ohne Verbrauchswerte",nil}
+ if j.State=="FAILED"{note+=" · Anteil bis zum Abbruch"}
  return parts,withPlan(note,pred),nil
 }
 func extract(d Device, code string, j Job) ([]Material, string, string) {

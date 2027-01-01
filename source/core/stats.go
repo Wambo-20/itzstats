@@ -36,6 +36,7 @@ type Job struct {
  MakerWorld *MakerWorldMetadata `json:",omitempty"`
  LossProgress int `json:",omitempty"`
  LossPlanGrams float64 `json:",omitempty"`
+ LossParts []Material `json:",omitempty"`
  PersonalLabel string `json:",omitempty"`
  PreparationSeconds int64 `json:",omitempty"`
  NozzlePlan string `json:",omitempty"`

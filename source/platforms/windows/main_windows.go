@@ -396,7 +396,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "reminderSave":
+		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -408,11 +408,13 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
  return setPersonalPrintMark(d.Name,d.Secret)
 	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
 		return maintenanceRequest(op, d)
+	case "usageChoices", "usagePreview", "usageAssign":
+		return usageChoice(op, d)
 	case "retry":
 		j := readJob(d.Name)
-		if j.ID!=""&&j.State=="FINISH"{defer func(){recordFileCheck(j.ID,requestErr)}()}
+		if j.ID!=""&&(j.State=="FINISH"||j.State=="FAILED"){defer func(){recordFileCheck(j.ID,requestErr)}()}
         if len(j.Parts)>0 && profileMissing(j) {return true,retryFilamentProfile(j)}
-		if j.ID == "" || j.State != "FINISH" || len(j.Parts) > 0 {
+		if !usageMissing(j) {
 			return nil, fmt.Errorf("Auftrag nicht verfügbar")
 		}
 		if strings.HasPrefix(j.SN, "PRUSA") {return true,retryPrusaJob(j)}
@@ -421,7 +423,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("Materialdaten für diesen Drucker werden über seine API erfasst.")
 		}
 		if a, n := cached(j); len(a) > 0 {
-			return true, amend(j.ID, a, n, false)
+			return true, amendUsage(j.ID, a, n)
 		}
 		mu.Lock()
 		w := fleet[j.SN]
@@ -440,7 +442,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 		if len(parts) == 0 {
 			return nil, fmt.Errorf("%s", note)
 		}
-		return true, amend(j.ID, parts, note, false)
+		return true, amendUsage(j.ID, parts, note)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":

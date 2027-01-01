@@ -134,7 +134,7 @@
       "\t\t\treturn nil, fmt.Errorf(\"Materialdaten für diesen Drucker werden über seine API erfasst.\")\n",
       "\t\t}\n",
       "\t\tif a, n := cached(j); len(a) > 0 {\n",
-      "\t\t\treturn true, amend(j.ID, a, n, false)\n",
+      "\t\t\treturn true, amendUsage(j.ID, a, n)\n",
       "\t\t}\n"
     ],
     "new": [
@@ -143,7 +143,7 @@
       "\t\tif strings.HasPrefix(j.SN, \"PRUSA\") {return true,retryPrusaJob(j)}\n",
       "\t\tif strings.HasPrefix(j.SN, \"CREAL\") {return nil, fmt.Errorf(\"Creality meldet nur die Filamentlänge während des Drucks. Nachträglich lässt sich nichts ergänzen.\")}\n",
       "\t\tif a, n := cached(j); len(a) > 0 {\n",
-      "\t\t\treturn true, amend(j.ID, a, n, false)\n",
+      "\t\t\treturn true, amendUsage(j.ID, a, n)\n",
       "\t\t}\n"
     ]
   },

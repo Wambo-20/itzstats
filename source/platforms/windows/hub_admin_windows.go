@@ -17,7 +17,7 @@ import (
 var hubTokenPattern = regexp.MustCompile(`'X-ItzStats-Token':'([0-9a-f]{64})'`)
 func hubWriteAllowed(op string) bool {
  switch op {
- case "scan","pair","remove","maintenanceDone","maintenanceSelect","personalMark","retry","reminderSave": return true
+ case "scan","pair","remove","maintenanceDone","maintenanceSelect","personalMark","retry","usageChoices","usagePreview","usageAssign","reminderSave": return true
  }
  return false
 }
