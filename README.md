@@ -112,6 +112,12 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.3
+
+- **Teilen am PC und Mac:** „Story teilen“ und der Jahresrückblick funktionieren in den Apps für Windows, macOS und Linux wieder.
+- **Fehlender Verbrauch bei Bambu Lab:** Findet itzStats die Druckdatei nicht, kannst du sie im Druckverlauf selbst auswählen.
+- **Abgebrochene Drucke:** Bei Bambu Lab und Prusa zählt der geschätzte Verbrauch bis zum Abbruch jetzt in der Statistik mit, nicht bei Medaillen.
+
 ## Neu in 0.9.2
 
 - **Alle Medaillen auf einen Blick:** Auf der Übersicht und über deiner Sammlung steht jetzt, wie viele Medaillen du insgesamt gesammelt hast.
@@ -384,16 +390,20 @@ Ja, sofern der Druckauftrag bereits erfasst wurde und seine ursprüngliche gesli
 1. Aktiviere die Speicheroption am Drucker, falls sie bisher ausgeschaltet war.
 2. Sende **dieselbe geslicte Druckdatei mit derselben Druckplatte** aus Bambu Studio erneut an denselben Drucker, ohne einen neuen Druck zu starten. Verwende die Funktion zum Senden bzw. Speichern der Datei.
 3. Öffne in itzStats die Statistik und den **Druckverlauf**. Wähle bei Bedarf **„Nur Drucke ohne Verbrauchsdaten“**.
-4. Klappe den betroffenen abgeschlossenen Auftrag auf und klicke auf **„Datei erneut prüfen“**.
+4. Klappe den betroffenen Auftrag auf und klicke auf **„Datei erneut prüfen“**.
 5. Wenn die passende Datei erkannt wird, ergänzt itzStats die vorhandenen Auftragsdaten. Es wird kein zusätzlicher Druckauftrag angelegt.
 
-**Windows im Servermodus:** Die Dateiprüfung läuft auf Home Assistant oder dem NAS. Starten lässt sie sich dort oder, mit einem Verwaltungsschlüssel, direkt in der Windows-App.
+**Datei selbst auswählen (ab 0.9.3):** Findet itzStats die Datei nicht von selbst, tippe beim betroffenen Auftrag auf **„Datei selbst auswählen“**. Oben stehen frühere Drucke desselben Druckers mit ähnlicher Dauer, darunter die Dateien auf dem Drucker. Vor dem Zuordnen zeigt itzStats den Verbrauch an. Eine ähnliche Dauer ist nur ein Hinweis, wähle deshalb nur, was wirklich gedruckt wurde. Von Hand zugeordnete Drucke zählen nicht für Ranglisten.
+
+**Abgebrochene Drucke:** Bei älteren Abbrüchen ergänzt „Datei erneut prüfen“ den geschätzten Verbrauch bis zum Abbruch, solange die Datei noch vorhanden ist.
+
+**Windows im Servermodus:** Die Dateiprüfung läuft auf Home Assistant oder dem NAS. Starten lässt sie sich dort oder, mit einem Verwaltungsschlüssel, direkt in der Windows-App. Für „Datei selbst auswählen“ brauchen App und Server mindestens 0.9.3.
 
 Verwende keine neu geslicte oder veränderte Datei als Ersatz für den ursprünglichen Auftrag. Die Zuordnung kann scheitern, wenn die Datei nicht eindeutig erkannt wird oder die Verbrauchsdaten fehlen. Nicht nachweisbare Werte werden nicht einfach als tatsächlicher Verbrauch eingetragen.
 
 ### Warum steht in der kleinen Übersicht ein Strich?
 
-Die kompakte Windows-Übersicht zeigt den geschätzten Verbrauch des aktuellen Tages. Gezählt werden abgeschlossene Drucke mit verfügbaren Materialdaten; laufende und abgebrochene Drucke zählen nicht zum Verbrauch. Unter **Statistik öffnen → Gesamt** findest du die bisher erfassten Werte. Die Filter ordnen Drucke derzeit nach ihrem Startdatum ein.
+Die kompakte Windows-Übersicht zeigt den geschätzten Verbrauch des aktuellen Tages. Gezählt werden abgeschlossene Drucke mit verfügbaren Materialdaten und seit 0.9.3 bei Bambu Lab und Prusa auch abgebrochene Drucke, geschätzt bis zum Abbruch. Laufende Drucke zählen noch nicht. Unter **Statistik öffnen → Gesamt** findest du die bisher erfassten Werte. Die Filter ordnen Drucke derzeit nach ihrem Startdatum ein.
 
 Die angezeigten Materialwerte stammen aus den Druckplandaten und sind keine direkte Messung am Extruder.
 

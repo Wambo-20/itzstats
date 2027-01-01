@@ -27,7 +27,7 @@ Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats 
 Übertragen werden je Auftrag:
 
 - Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen, fehlgeschlagen oder Ende unklar) und Fortschritt
-- Material, Farbe, Gramm und Meter
+- Material, Farbe, Gramm und Meter, ab Version 0.9.3 auch der geschätzte Verbrauch abgebrochener Drucke
 - Angaben zur Auswertung: unvollständige Erfassung, Import, abgelehnte Datei, manuell ergänztes Material, geplante Zeit und Menge, eigene Kennzeichnung (zum Beispiel Testdruck) und ob es ein Prusa-Drucker ist
 - Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Hub-Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
 - Bei MakerWorld-Modellen die öffentliche Modell-ID und die ID der Person, die das Modell entworfen hat, im Klartext. Der Server macht daraus beim Empfang eine verfremdete Kennung und speichert nur diese. Nur ob ein Modell von itzdruckt stammt, bleibt für eine Medaille erkennbar.

@@ -6,7 +6,7 @@ func recordFileCheck(id string, err error) {
  mu.Lock()
  defer mu.Unlock()
  j:=readJob(id)
- if j.ID!=id||id==""||j.State!="FINISH"{return}
+ if j.ID!=id||id==""||(j.State!="FINISH"&&j.State!="FAILED"){return}
  note:="Dateiprüfung abgeschlossen"
  if err!=nil{note=err.Error()}
  r:=[]rune(note);if len(r)>1800{note=string(r[:1800])}

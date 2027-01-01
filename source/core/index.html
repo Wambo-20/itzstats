@@ -364,11 +364,20 @@ function closeModal(){if(modalBack){const back=modalBack;modalBack=null;back()}e
 $('modal').addEventListener('cancel',e=>{if(modalBack){e.preventDefault();closeModal()}})
 
 const fmt=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d}),len=n=>n>=1000?fmt(n/1000,2)+' km':n?fmt(n,2)+' m':'–',mass=n=>n>=1000?fmt(n/1000,2)+' kg':n?fmt(n,2)+' g':'–'
-function total(jobs,key){return jobs.reduce((n,j)=>n+(j.State==='FINISH'&&j.Plausibility!=='excluded'?(j.Parts||[]).reduce((a,p)=>a+p[key],0):0),0)}
+function total(jobs,key){return jobs.reduce((n,j)=>n+(j.State==='FINISH'&&j.Plausibility!=='excluded'?(j.Parts||[]).reduce((a,p)=>a+p[key],0):lossParts(j).reduce((a,p)=>a+p[key],0)),0)}
+const isBambu=j=>!/^(PRUSA|MOON|CREAL)/.test(String(j.SN||''))
+// Estimated use until the interruption: slicer plan times progress. Medals, rankings and battles never use it.
+function lossParts(j){
+ if(j.State!=='FAILED'||j.Plausibility==='excluded')return []
+ const done=(j.LossProgress>0?j.LossProgress:j.Progress||0)/100
+ const plan=j.LossParts?.length?j.LossParts:String(j.SN||'').startsWith('PRUSA')&&!String(j.Note||'').includes('Datei abgelehnt')?j.Parts||[]:[]
+ return done>0&&done<=1?plan.map(p=>({...p,Grams:p.Grams*done,Meters:p.Meters*done})):[]
+}
+function jobUsageMissing(j){return j.State==='FINISH'&&!j.Parts?.length||j.State==='FAILED'&&isBambu(j)&&!j.LossParts?.length&&(j.LossProgress||j.Progress)>0}
 // Whole minutes are always rounded down, so that the display never promises more than the medals count.
 const dur=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return s<60?s+' Sek.':(h?h+' Std.':'')+(h&&m?' ':'')+(m?m+' Min.':'')}
 const clock=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'
-const planText=note=>String(note||'').replace(/ · Slicerzeit (\d+) s$/,(_,s)=>' · Vom Slicer geplant: '+dur(+s))
+const planText=note=>String(note||'').replace(/ · Slicerzeit (\d+) s$/,(_,s)=>' · Vom Slicer geplant: '+dur(+s)).replace('PC-Cache ohne sichere Zuordnung','auch keine passende Slicer-Datei').replace('PC-Cache · ','Slicer-Datei · ')
 const longest=h=>h>0?'Längster Druck: '+(Math.floor(h*10+1e-6)/10).toLocaleString('de-DE',{minimumFractionDigits:1})+' h':'Noch kein Druck'
 const status={RUNNING:'Druckt',PREPARE:'Vorbereitung',PAUSE:'Pausiert',FINISH:'Fertig',FAILED:'Fehler / Abbruch',IDLE:'Ende unklar',UNKNOWN:'Lücke',SLICING:'Slicing'}
 const date=j=>new Date(j.Start*1000)
@@ -764,6 +773,44 @@ async function fix(i){
  const j=shown[i];modal('Datei erneut prüfen','<p>'+esc(j.Name)+'</p><p id="result">Lese Druckdatei …</p><p class="tiny">Die Diagnose enthält den Auftrags- und Dateinamen. Vor dem Teilen bitte prüfen.</p><button class="wide" id="diagnosticRetry">Diagnose exportieren</button>')
  const el=$('result'),button=$('diagnosticRetry');button.disabled=true;button.onclick=()=>exportJobDiagnostic(j.ID,j)
  try{await rpc('retry',{Name:j.ID});rememberDiagnosticAttempt(j.ID,'Dateiprüfung abgeschlossen');await refresh();if(el.isConnected)historyView()}catch(e){rememberDiagnosticAttempt(j.ID,e.message);if(el.isConnected)el.textContent=e.message}finally{if(button.isConnected)button.disabled=false}
+}
+// Choosing by hand: earlier prints of the printer first, then every file on it. Nothing is assigned without a confirmation.
+async function chooseUsage(i){
+ const j=shown[i];if(!j)return;
+ modal('Datei selbst auswählen','<p><b>'+esc(j.Name)+'</b><br><span class="tiny">'+clock(date(j))+' · Druckzeit '+dur(j.Seconds)+(j.State==='FAILED'?' · Abbruch bei '+j.Progress+' %':'')+'</span></p><p id="chooseWait">Lese den Drucker …</p><div id="choosePast"></div><div id="chooseFiles"></div>',historyView)
+ const wait=$('chooseWait');let data
+ try{data=await rpc('usageChoices',{Name:j.ID})}catch(e){if(wait.isConnected)wait.textContent=e.message;return}
+ if(!wait.isConnected)return
+ chooseList(j,data)
+}
+function chooseList(j,data){
+ const past=data.Past||[],files=data.Files||[]
+ const back=()=>{modal('Datei selbst auswählen','<p><b>'+esc(j.Name)+'</b></p><p id="chooseWait"></p><div id="choosePast"></div><div id="chooseFiles"></div>',historyView);chooseList(j,data)}
+ $('chooseWait').textContent=data.Note||'';$('chooseWait').hidden=!data.Note
+ $('choosePast').innerHTML=past.length?'<h3 class="setHead">Frühere Drucke mit ähnlicher Dauer</h3>'+past.map((p,k)=>'<button class="wide" data-past="'+k+'">'+esc(p.Name)+'<small style="display:block">'+clock(new Date(p.Start*1000))+' · '+dur(p.Seconds)+' · '+(p.Grams?mass(p.Grams):len(p.Meters))+'</small></button>').join(''):''
+ $('chooseFiles').innerHTML=files.length?'<h3 class="setHead">Dateien auf dem Drucker</h3><input id="chooseSearch" type="search" placeholder="Dateiname suchen" aria-label="Dateiname suchen"><div id="chooseRows"></div>':''
+ document.querySelectorAll('[data-past]').forEach(b=>b.onclick=()=>{const p=past[+b.dataset.past];chooseConfirm(j,'job:'+p.ID,p.Name,'<p>Verbrauch von damals: <b>'+(p.Grams?mass(p.Grams)+' / ':'')+len(p.Meters)+'</b><br>Druckzeit damals: '+dur(p.Seconds)+'</p>',back)})
+ if(!files.length)return
+ const draw=()=>{
+  const q=$('chooseSearch').value.trim().toLowerCase(),hits=files.filter(f=>f.Path.toLowerCase().includes(q)),top=hits.slice(0,40)
+  $('chooseRows').innerHTML=top.map((f,k)=>'<button class="wide" data-file="'+k+'" style="overflow-wrap:anywhere">'+esc(f.Path.split('/').pop())+(f.Time?'<small style="display:block">Gespeichert '+clock(new Date(f.Time*1000))+'</small>':'')+'</button>').join('')+(hits.length>top.length?'<p class="tiny">'+(hits.length-top.length)+' weitere Dateien. Suche nach dem Namen, um sie zu sehen.</p>':hits.length?'':'<p class="tiny">Keine Datei mit diesem Namen.</p>')
+  document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>choosePreview(j,top[+b.dataset.file].Path,back))
+ }
+ $('chooseSearch').oninput=draw;draw()
+}
+async function choosePreview(j,path,back){
+ const name=path.split('/').pop();modal('Datei selbst auswählen','<p style="overflow-wrap:anywhere"><b>'+esc(name)+'</b></p><p id="chooseWait">Lese Datei … Bei großen Dateien dauert das einen Moment.</p>',back)
+ const wait=$('chooseWait')
+ try{
+  const v=await rpc('usagePreview',{Name:j.ID,Secret:path});if(!wait.isConnected)return
+  const sum=k=>v.Parts.reduce((a,p)=>a+p[k],0)
+  chooseConfirm(j,'file:'+path,name,'<p>Geplanter Verbrauch: <b>'+(sum('Grams')?mass(sum('Grams'))+' / ':'')+len(sum('Meters'))+'</b><br>Geplante Druckzeit: '+(v.Plan?dur(v.Plan):'unbekannt')+'</p>'+(v.TimeFits?'':'<p role="alert"><b>'+(v.Plan?'Die geplante Druckzeit passt nicht zu diesem Druck.':'Ohne geplante Druckzeit lässt sich die Datei nicht gegenprüfen.')+'</b></p>'),back)
+ }catch(e){if(wait.isConnected)wait.textContent=e.message}
+}
+function chooseConfirm(j,pick,name,details,back){
+ modal('Datei zuordnen','<p style="overflow-wrap:anywhere"><b>'+esc(name)+'</b></p>'+details+'<p class="tiny">Erfasste Druckzeit: '+dur(j.Seconds)+(j.State==='FAILED'?' · Abbruch bei '+j.Progress+' %, gezählt wird dieser Anteil':'')+'<br>Von Hand zugeordnete Drucke zählen nicht für Ranglisten.</p><p id="chooseError" class="error"></p><button class="wide primary" id="chooseSave">Zuordnen</button>',back)
+ const save=$('chooseSave'),error=$('chooseError')
+ save.onclick=async()=>{save.disabled=true;try{await rpc('usageAssign',{Name:j.ID,Secret:pick});await refresh();notify('Verbrauch zugeordnet.');if(save.isConnected)historyView()}catch(e){if(save.isConnected){error.textContent=e.message;save.disabled=false}}}
 }
 function problemSystem(){
  const platform=state.androidHub?'Android Hub':state.platform||'Server',version=state.version||'Version unbekannt';
@@ -1165,7 +1212,7 @@ function showPersonalComment(text){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pendingPersonalComment)showPersonalComment(pendingPersonalComment)});
 
 function missingProfile(j){return j.State==='FINISH'&&j.Plausibility!=='excluded'&&!String(j.SN||'').startsWith('MOON')&&!String(j.SN||'').startsWith('CREAL')&&!String(j.Note||'').startsWith('Manuell')&&(j.Parts||[]).some(p=>!p.Profile&&(p.Grams>0||p.Meters>0))}
-function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Abbrüche und ausgeschlossene Aufträge zählen nicht zum Verbrauch.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(j.State==="FINISH"&&!j.Parts?.length?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+clock(date(j))+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.State==='FINISH'&&j.PersonalLabel==='test'?'<small class="personalTag">Testdruck</small>':personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?amount([j]):j.Progress+' %')+'</small></div></summary><p class="tiny">Druckzeit: '+dur(j.Seconds)+' '+(j.PreparationSeconds>0?'· Vorbereitung: '+dur(j.PreparationSeconds)+' ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(planText(j.Note))+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length?'<br>'+esc(planText(j.CacheNote))+(j.CachePlan?' · Vom Slicer geplant: '+dur(j.CachePlan):''):'')+(j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((j.State==='FINISH'&&!j.Parts?.length||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+usageButton(j)+(j.State==='FINISH'?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
+function historyView(){modal('Druckverlauf','<p class="tiny">Aktueller Filter · '+shown.filter(j=>j.Plausibility!=='excluded').length+' Aufträge'+(shown.some(j=>j.Plausibility==='excluded')?' · '+shown.filter(j=>j.Plausibility==='excluded').length+' nicht gewertet':'')+'. Aufklappen für Material und Plandaten. Bei Abbrüchen zählt der geschätzte Verbrauch bis zum Abbruch. Ausgeschlossene Aufträge zählen nicht.</p><label><input id="missingOnly" type="checkbox" onchange="filterMissing(this.checked)"> Nur Drucke ohne Verbrauchsdaten</label><label><input id="reviewOnly" type="checkbox" onchange="filterMissing()"> Nur auffällige Drucke</label><div id="history">'+shown.slice().reverse().map((j,i)=>'<details class="historyEntry" data-check="'+esc(j.Plausibility||'')+'" data-missing="'+(jobUsageMissing(j)?"yes":"no")+'"><summary class="row"><div><b>'+esc(j.Name)+'</b><small>'+clock(date(j))+' · '+esc(state.devices.find(d=>d.SN===j.SN)?.Name||j.SN)+'</small></div><div class="right">'+esc(status[j.State]||j.State)+(j.State==='FINISH'&&j.PersonalLabel==='test'?'<small class="personalTag">Testdruck</small>':personalLabel(j)?'<small class="personalTag">'+esc(personalLabelName(j))+' · nicht in Quote</small>':'')+(j.Plausibility==='excluded'?'<small style="color:var(--blue)">Nicht gewertet</small>':j.Plausibility==='review'?'<small style="color:var(--blue)">Prüfhinweis</small>':'')+'<small>'+(j.State==='FINISH'?amount([j]):j.Progress+' %'+(lossParts(j).length?' · ca. '+amount([j]):''))+'</small></div></summary><p class="tiny">Druckzeit: '+dur(j.Seconds)+' '+(j.PreparationSeconds>0?'· Vorbereitung: '+dur(j.PreparationSeconds)+' ':'')+(j.Partial?'· Lücke möglich':'')+' '+('· Düse '+(j.Nozzle?esc(j.Nozzle)+' mm (Drucker)':j.NozzlePlan?esc(j.NozzlePlan)+' mm (Slicer)':'unbekannt')+(j.NozzlePlan&&j.Nozzle&&j.NozzlePlan!==j.Nozzle?' · Slicer '+esc(j.NozzlePlan)+' mm':'')+(j.NozzleConflict?' · Abweichung':'') )+'<br>'+esc(planText(j.Note))+(j.PlausibilityReason?'<br><b>'+esc(j.PlausibilityReason)+'</b>':'')+(j.CacheNote&&!j.Parts?.length&&!j.LossParts?.length?'<br>'+esc(planText(j.CacheNote))+(j.CachePlan?' · Vom Slicer geplant: '+dur(j.CachePlan):''):'')+(j.LossParts?.length?j.LossParts:j.Parts||[]).map(p=>'<br><i class="swatch" style="background:'+(/^#[0-9a-f]{6,8}$/i.test(p.Color)?p.Color:'#ddd')+'"></i> '+esc(materialName(p))+ (materialDetails(p)?' · '+esc(materialDetails(p)):'')+' · Plan '+mass(p.Grams)+' / '+len(p.Meters)).join('')+'</p>'+((jobUsageMissing(j)||missingProfile(j))?'<button class="plain" onclick="fix('+(shown.length-1-i)+')">'+(missingProfile(j)?'Filamentprofil erneut prüfen':'Datei erneut prüfen')+'</button>':'')+(jobUsageMissing(j)&&isBambu(j)?'<button class="plain" onclick="chooseUsage('+(shown.length-1-i)+')">Datei selbst auswählen</button>':'')+usageButton(j)+(j.State==='FINISH'||jobUsageMissing(j)?'<button class="plain" data-diagnostic-id="'+esc(j.ID)+'" title="Auftrags- und Dateinamen enthalten; vor dem Teilen prüfen" onclick="exportJobDiagnostic(this.dataset.diagnosticId)">Diagnose exportieren</button>':'')+personalAction(j,shown.length-1-i)+'</details>').join('')+'</div>')}
 
 function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++){h=BigInt.asUintN(64,(h^BigInt(raw.charCodeAt(i)))*1099511628211n)}return h.toString(16).padStart(16,'0')}
 function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}
@@ -1899,7 +1946,7 @@ if(viewerMode){
  devices=()=>modal('Drucker',(state.devices.length?state.devices.map(d=>'<div class="row"><div><b>'+light(d)+esc(d.Name)+'</b><small>'+(d.Online?(d.Printing?'Druckt '+d.Progress+' %':'Online'):'Offline')+'</small></div></div>').join(''):'<p>Noch keine Drucker eingerichtet.</p>')+'<p class="tiny">'+why+'</p>')
  settings=()=>modal('Einstellungen','<p>'+why+'</p><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Diese Einstellungen gelten nur in diesem Browser.</p><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+(viewerMode==='lan'?' · Hub':' · Home Assistant Beta')+'</p>')
  const draw=paint;paint=()=>{draw();$('manage').textContent=$('manage').textContent.replace(' ＋','')}
- const css=document.createElement('style');css.textContent='[onclick^="fix("],[onclick^="printerChecklist("],[onclick^="markPersonalPrint("],[onclick^="exportJobDiagnostic("],[data-maint-done],#maintStart,.empty [onclick="devices()"],.maint-empty button{display:none!important}';document.head.append(css)
+ const css=document.createElement('style');css.textContent='[onclick^="fix("],[onclick^="chooseUsage("],[onclick^="printerChecklist("],[onclick^="markPersonalPrint("],[onclick^="exportJobDiagnostic("],[data-maint-done],#maintStart,.empty [onclick="devices()"],.maint-empty button{display:none!important}';document.head.append(css)
  if(viewerMode==='supervisor')notify(why)
 }
 // END viewer

@@ -37,11 +37,11 @@ func readStatisticsTransfer(r io.Reader,t time.Time)(StatisticsTransfer,error){
  if v.Kind!=statisticsTransferKind||v.Version!=1||v.Created<=0||len(v.Jobs)>100000{return v,fmt.Errorf("Transferformat oder Version nicht unterstützt")}
  seen:=map[string]bool{}
  for _,j:=range v.Jobs{
-  if j.ID==""||len(j.ID)>32768||j.SN==""||len(j.SN)>1024||!terminalTransferState(j.State)||j.Last<=0||j.Last>t.Add(time.Minute).Unix()||j.Progress<0||j.Progress>100||len(j.Parts)>64||seen[j.ID]{return v,fmt.Errorf("Ungültige oder doppelte Auftragsdaten in Transferdatei")}
+  if j.ID==""||len(j.ID)>32768||j.SN==""||len(j.SN)>1024||!terminalTransferState(j.State)||j.Last<=0||j.Last>t.Add(time.Minute).Unix()||j.Progress<0||j.Progress>100||len(j.Parts)>64||len(j.LossParts)>64||seen[j.ID]{return v,fmt.Errorf("Ungültige oder doppelte Auftragsdaten in Transferdatei")}
   seen[j.ID]=true
   if j.PersonalLabel!=""&&(!validPersonalLabel(j.PersonalLabel)||(j.State=="FINISH"&&j.PersonalLabel!="test")||j.State=="UNKNOWN"){return v,fmt.Errorf("Ungültige Druckkennzeichnung")}
   if j.Start<0||j.Seconds<0||j.Start>j.Last{return v,fmt.Errorf("Ungültige Druckzeit in Transferdatei")}
-  for _,p:=range j.Parts{if p.Grams<0||p.Meters<0||p.Grams>=1e6||p.Meters>=1e6||math.IsNaN(p.Grams)||math.IsNaN(p.Meters)||math.IsInf(p.Grams,0)||math.IsInf(p.Meters,0){return v,fmt.Errorf("Ungültige Materialdaten")}}
+  for _,p:=range append(append([]Material(nil),j.Parts...),j.LossParts...){if p.Grams<0||p.Meters<0||p.Grams>=1e6||p.Meters>=1e6||math.IsNaN(p.Grams)||math.IsNaN(p.Meters)||math.IsInf(p.Grams,0)||math.IsInf(p.Meters,0){return v,fmt.Errorf("Ungültige Materialdaten")}}
  }
  return v,nil
 }

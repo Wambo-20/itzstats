@@ -54,7 +54,7 @@ Der Druckstatus und der Dateizugriff sind zwei verschiedene Dinge. itzStats kann
 - Auf unterstützten Bambu-Modellen die Option **Gesendete Dateien auf externem Speicher speichern** (sinngemäß „Save sent files to external storage“) im Druckermenü suchen und aktivieren, wenn sie verfügbar ist.
 - Bei Modellen mit microSD oder USB-Massenspeicher ein geeignetes, vom Drucker erkanntes Medium einsetzen. Manche Modelle stellen Dateien auch aus ihrem eigenen Cache bereit.
 - Die Änderung wirkt vor allem für nachfolgende Drucke. Einen kleinen neuen Druck starten und vollständig beenden.
-- Im Druckverlauf bei älteren Aufträgen **Datei erneut prüfen** verwenden. Die eindeutige Originaldatei muss noch verfügbar sein. Keine andere Datei mit gleichem Namen zuordnen.
+- Im Druckverlauf bei älteren Aufträgen **Datei erneut prüfen** verwenden. Die eindeutige Originaldatei muss noch verfügbar sein. Findet itzStats sie nicht, hilft **Datei selbst auswählen**: Dort stehen frühere Drucke mit ähnlicher Dauer und die Dateien auf dem Drucker. Nur zuordnen, was wirklich gedruckt wurde.
 
 Wenn die aktuelle Firmware Dateizugriffe verhindert, kann itzStats keine zuverlässigen Verbrauchswerte aus dem Nichts ableiten. Die App kennzeichnet fehlende Daten, statt sie zu erfinden.
 

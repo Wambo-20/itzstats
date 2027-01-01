@@ -60,6 +60,14 @@ func TestSyncIdentityAndReadOnly(t *testing.T) {
 	if call("status", token, "192.168.1.2:1", true) != 200 || call("pair", token, "192.168.1.2:1", true) != 403 || call("personalMark", token, "192.168.1.2:1", true) != 403 || call("syncCode", token, "192.168.1.2:1", true) != 403 || call("status", "bad", "192.168.1.2:1", true) != 401 || call("status", token, "192.168.1.2:1", false) != 403 || call("status", token, "8.8.8.8:1", true) != 403 {
 		t.Fatal("bad access rules")
 	}
+	if call("usageAssign", token, "192.168.1.2:1", true) != 403 {
+		t.Fatal("read key may assign usage")
+	}
+	for _, op := range []string{"usageChoices", "usagePreview", "usageAssign"} {
+		if !syncWriteAllowed(op) {
+			t.Fatal("management key cannot use", op)
+		}
+	}
 	if e = s.rotate(dir); e != nil {
 		t.Fatal(e)
 	}
