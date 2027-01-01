@@ -198,6 +198,10 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 			if j.Seconds > p+tolerance(p) {
 				continue
 			}
+		} else if j.State == "FAILED" {
+			if filePlanCheck(j, p, false) != "" {
+				continue
+			}
 		} else if j.State != "FINISH" || !plausibleTime(j, p) {
  if j.State=="FINISH"{rejected=p}
 			continue
@@ -361,7 +365,7 @@ func cacheLoop(root string, stop <-chan struct{}) {
 			if strings.HasPrefix(previous.SN, "MOON") || strings.HasPrefix(previous.SN, "PRUSA") {
 				continue
 			}
-			if (previous.State=="FAILED"&&previous.LossPlanGrams>0)||(len(previous.Parts) > 0 && previous.NozzlePlan!="" && jobMakerWorld(previous)!=nil) || (!active(previous.State) && previous.State != "FINISH" && previous.State!="FAILED") || now()-previous.Last > 14*86400 {
+			if (previous.State=="FAILED"&&previous.LossPlanGrams>0&&!usageMissing(previous))||(len(previous.Parts) > 0 && previous.NozzlePlan!="" && jobMakerWorld(previous)!=nil) || (!active(previous.State) && previous.State != "FINISH" && previous.State!="FAILED") || now()-previous.Last > 14*86400 {
 				continue
 			}
 			mu.Lock()
@@ -369,6 +373,9 @@ func cacheLoop(root string, stop <-chan struct{}) {
 			if w := fleet[j.SN]; w != nil && w.job.ID == j.ID {
 				j = w.job
 			}
+			if j.State=="FAILED" && usageMissing(j) {
+ if a,n,p:=cacheMatch(j,entries);len(a)>0{j.LossParts,j.Note,j.CachePlan=a,n,p;_ = save("jobs",j.ID,j);if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
+ }
 			if j.ID!="" && j.State=="FAILED" && j.LossPlanGrams==0 {
  if g:=confirmedLossPlan(j,entries);g>0{j.LossPlanGrams=g;_ = save("jobs",j.ID,j);if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
  } else if j.ID!="" && len(j.Parts)>0 && (j.NozzlePlan==""||jobMakerWorld(j)==nil) && j.State=="FINISH" {
@@ -439,6 +446,11 @@ func planFromNote(note string)int64{
 // marks the job as unverified for rankings.
 func filePlanCheck(j Job,pred int64,hash bool)string{
  if active(j.State){return "Druckende abwarten"}
+ if j.State=="FAILED"{
+  if lossDone(j)<=0{return "Abbruch vor dem ersten Fortschritt"}
+  if !hash&&(pred<=0||!plausibleLoss(j,pred)){return "Abbruch · Druckzeit und Fortschritt passen nicht zur Datei"}
+  return ""
+ }
  if j.State!="FINISH"{return "Druck nicht erfolgreich abgeschlossen"}
  if pred<=0{if hash{return ""};return "Datei abgelehnt: Slicerzeit fehlt"}
  if !hash&&!plausibleTime(j,pred){return fmt.Sprintf("Datei abgelehnt: Plan %d min, erfasst %d min; Druckzeit passt nicht",pred/60,j.Seconds/60)}

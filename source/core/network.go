@@ -273,6 +273,10 @@ func (w *Watch) record(b []byte, code string) {
 	w.s.Link = "Status empfangen"
 	w.s.Online = true
 	p := *msg.Print
+	// Other commands use "param" as well, for example a G-code line for the light.
+	if sheet(tokens(p.Plate)) == 0 {
+		p.Plate = ""
+	}
 	j := &w.job
 	// The printer was idle a moment ago: this start is observed, even if
 	// P1 and A1 omit an unchanged progress of 0 from the first message.
@@ -341,7 +345,7 @@ func (w *Watch) record(b []byte, code string) {
 		save("jobs", j.ID, j)
 		return
 	}
-	if len(j.Parts) > 0 || j.File == "" && j.Name == "Druckauftrag" {
+	if len(j.Parts) > 0 || len(j.LossParts) > 0 || j.File == "" && j.Name == "Druckauftrag" {
 		return
 	}
 	if w.fetching != j.ID || ((j.State == "FINISH" || j.State=="FAILED") && before != j.State) {
@@ -399,7 +403,8 @@ func (w *Watch) record(b []byte, code string) {
 				}
 				event(w.d.Name + " · " + note)
 				if x.State!="FINISH" {
- if len(parts)>0&&validMD5(x.MD5)&&strings.Contains(note,"Prüfsumme · Sollverbrauch"){if n:=plannedGrams(parts);n>0{old.LossPlanGrams=n}}
+ if len(parts)>0&&validMD5(x.MD5)&&strings.Contains(note,"Prüfsumme"){if n:=plannedGrams(parts);n>0{old.LossPlanGrams=n}}
+ if x.State=="FAILED"&&old.State=="FAILED"&&len(parts)>0{old.LossParts=parts}
  } else {old.Parts=parts;old.setFileNozzle(parts)}
  if pred:=planFromNote(note);pred>0{old.CachePlan=pred}
 				old.Note = note

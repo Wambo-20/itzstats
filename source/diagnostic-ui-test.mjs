@@ -54,3 +54,13 @@ for(const module of ['windows','homeassistant','nas']){
  assert.ok(!groups(all).some(x=>x.title==='Geheime Pins'),module+' shows an empty secret group');
  console.log(module+' showcase groups OK');
 }
+// The whole page script must parse: a name declared twice leaves the page empty.
+for(const module of ['windows','homeassistant','nas']){
+ const html=fs.readFileSync(new URL('./'+module+'/index.html',import.meta.url),'utf8');
+ for(const script of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(script[1]);
+ const block=html.match(/function lossParts\(j\)\{[\s\S]*?\n\}/);assert.ok(block,module+' loss share absent');
+ const loss=new Function(block[0]+'\nreturn lossParts')(),job={SN:'X',State:'FAILED',Progress:68,LossParts:[{Grams:200,Meters:50}]};
+ assert.equal(Math.round(loss(job)[0].Grams),136);
+ for(const other of [{State:'FINISH'},{Plausibility:'excluded'},{Progress:0},{LossParts:undefined,Parts:job.LossParts}])assert.equal(loss({...job,...other}).length,0,module);
+ console.log(module+' page script and loss share OK');
+}

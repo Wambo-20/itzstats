@@ -238,6 +238,11 @@ func onlineMap(j Job, key string, now time.Time, shareProfiles ...bool) (onlineJ
 	}
 	out.Grams = onlineTotal(out.Materials, true)
 	out.Meters = onlineTotal(out.Materials, false)
+	if j.State == "FAILED" {
+		// Only the totals: the material list stays as it was, battles look at it.
+		g, m := lossAmounts(j)
+		out.Grams, out.Meters = onlineAmount(g), onlineAmount(m)
+	}
 	f := &onlineFacts{Partial: j.Partial, Imported: j.Imported, ExplicitZero: explicitZero(j.Parts), Prusa: strings.HasPrefix(j.SN, "PRUSA"),
 		RejectedFile:   strings.Contains(j.Note, "Datei abgelehnt") || strings.Contains(j.CacheNote, "Datei abgelehnt"),
 		ManualMaterial: strings.Contains(strings.ToLower(j.Note), "manuell"), Progress: max(0, min(100, j.Progress)), LossProgress: max(0, min(100, j.LossProgress))}
