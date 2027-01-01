@@ -22,14 +22,14 @@ itzStats erfasst lokal Druckerstatus, Auftragsnamen, Druckzeit, verfügbare Mate
 
 itzStats Online ist ein eigener Dienst mit eigenen [Nutzungsbedingungen und eigener Datenschutzerklärung](https://app.itzstats.de/rechtstexte). Mitmachen kann man dort ab 18 Jahren, zurzeit nur mit Einladung. itzStats zu Hause braucht es nicht.
 
-Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats Online einen Hub-Schlüssel einträgst und zustimmst. Danach überträgt die Instanz, die deine Drucker erfasst, beendete Aufträge verschlüsselt (HTTPS) an `app.itzstats.de`. Das umfasst auch die **bereits vorhandene Druckhistorie**, nicht nur neue Aufträge.
+Die Synchronisierung ist ausgeschaltet, bis du unter Einstellungen → itzStats Online einen Schlüssel einträgst und zustimmst. Danach überträgt die Instanz, die deine Drucker erfasst, beendete Aufträge verschlüsselt (HTTPS) an `app.itzstats.de`. Das umfasst auch die **bereits vorhandene Druckhistorie**, nicht nur neue Aufträge.
 
 Übertragen werden je Auftrag:
 
 - Beginn, Ende, Druckdauer, Ergebnis (abgeschlossen, fehlgeschlagen oder Ende unklar) und Fortschritt
 - Material, Farbe, Gramm und Meter, ab Version 0.9.3 auch der geschätzte Verbrauch abgebrochener Drucke
 - Angaben zur Auswertung: unvollständige Erfassung, Import, abgelehnte Datei, manuell ergänztes Material, geplante Zeit und Menge, eigene Kennzeichnung (zum Beispiel Testdruck) und ob es ein Prusa-Drucker ist
-- Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Hub-Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
+- Kennungen für Auftrag, Drucker, Modell und Druckaufgabe. Sie werden mit deinem Schlüssel verfremdet (pseudonymisiert). Dadurch sind sie nicht anonym: Alle Aufträge bleiben deinem Konto zugeordnet.
 - Bei MakerWorld-Modellen die öffentliche Modell-ID und die ID der Person, die das Modell entworfen hat, im Klartext. Der Server macht daraus beim Empfang eine verfremdete Kennung und speichert nur diese. Nur ob ein Modell von itzdruckt stammt, bleibt für eine Medaille erkennbar.
 
 Nur mit zusätzlicher Freigabe (ab Version 0.7.0, standardmäßig aus): Hersteller und Filamentprofile. Selbst vergebene Profilnamen können persönliche Angaben enthalten.
@@ -44,7 +44,7 @@ Als Antwort schickt der Server zurück, was er angenommen hat, und ab Version 0.
 
 Nicht übertragen werden Druckerzugänge, Seriennummern im Klartext, IP-Adressen der Drucker, Auftrags- und Dateinamen im Klartext, Druckdateien und Kamerabilder. Wie bei jeder Internetverbindung sieht der Server die IP-Adresse deines Anschlusses.
 
-Du kannst die Synchronisierung jederzeit unter Einstellungen → itzStats Online stoppen. **Bereits übertragene Daten bleiben dabei online gespeichert**, bis du dein Konto dort löschst. Den Hub-Schlüssel kannst du in itzStats Online unter Hubs widerrufen. Deine Daten zu Hause bleiben von beidem unberührt.
+Du kannst die Synchronisierung jederzeit unter Einstellungen → itzStats Online stoppen. **Bereits übertragene Daten bleiben dabei online gespeichert**, bis du dein Konto dort löschst. In itzStats Online kannst du die Verbindung ebenfalls trennen, dann gilt der Schlüssel nicht mehr. Deine Daten zu Hause bleiben von beidem unberührt.
 
 ## Beenden und Entfernen
 

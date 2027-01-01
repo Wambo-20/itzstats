@@ -278,7 +278,7 @@ func onlineMap(j Job, key string, now time.Time, shareProfiles ...bool) (onlineJ
 func onlineRead() (onlineSettings, error) {
 	var cfg onlineSettings
 	if db == nil {
-		return cfg, fmt.Errorf("Nur auf dem lokal erfassenden Hub verfügbar.")
+		return cfg, fmt.Errorf("Verbinde itzStats Online auf dem Gerät, das deine Drucker erfasst.")
 	}
 	err := db.View(func(tx *bolt.Tx) error {
 		b := tx.Bucket([]byte(onlineBucket))
@@ -312,8 +312,16 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	if response.StatusCode == http.StatusUpgradeRequired {
 		return errOnlineOutdated
 	}
-	if response.StatusCode != 200 {
-		return fmt.Errorf("Online-Server meldet HTTP %d. Lokale Erfassung läuft weiter.", response.StatusCode)
+	switch code := response.StatusCode; {
+	case code == http.StatusOK:
+	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		return errOnlineKey
+	case code == http.StatusTooManyRequests:
+		return fmt.Errorf("itzStats Online nimmt gerade nichts mehr an, weil zu viele Anfragen kamen. Versuch es in ein paar Minuten noch mal. Zu Hause wird alles weiter aufgezeichnet.")
+	case code >= 500:
+		return fmt.Errorf("itzStats Online hat gerade eine Störung (HTTP %d). Versuch es später noch mal. Zu Hause wird alles weiter aufgezeichnet.", code)
+	default:
+		return fmt.Errorf("itzStats Online hat die Übertragung nicht angenommen (HTTP %d). Zu Hause wird alles weiter aufgezeichnet.", code)
 	}
 	var reply struct {
 		Accepted         int  `json:"accepted"`
@@ -333,6 +341,7 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	return nil
 }
 
+var errOnlineKey = fmt.Errorf("itzStats Online kennt diesen Schlüssel nicht. Vielleicht wurde er nicht ganz kopiert, oder die Verbindung wurde dort getrennt. Erstelle dort unter „Gerät verbinden“ einen neuen Schlüssel. Zu Hause wird alles weiter aufgezeichnet.")
 var errOnlineOutdated = fmt.Errorf("Diese itzStats-Version ist für itzStats Online zu alt oder kein offizielles Paket. Bitte die aktuelle Version installieren. Lokale Erfassung läuft weiter, danach wird alles nachgereicht.")
 
 type onlineLivePrint struct {
@@ -495,7 +504,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		}
 		key := strings.TrimSpace(d.Secret)
 		if !onlineKeyPattern.MatchString(key) {
-			return nil, fmt.Errorf("Ungültiger Online-Hub-Schlüssel.")
+			return nil, fmt.Errorf("Das ist kein vollständiger Schlüssel. Kopiere ihn in itzStats Online noch mal mit „Kopieren“ und füge ihn hier ein.")
 		}
 		if e = onlineSend(context.Background(), key, []onlineJob{}); e != nil {
 			return nil, e
@@ -508,13 +517,13 @@ func onlineRequest(op string, d Device) (any, error) {
 		if e = save(onlineBucket, "settings", cfg); e != nil {
 			return nil, e
 		}
-		onlineMessage = "Kopplung bestätigt. Synchronisation startet automatisch."
+		onlineMessage = "Verbunden. Deine Drucke werden jetzt automatisch übertragen."
 		onlineClearHistory()
 		onlineNudge(true)
 		return status(), nil
 	case "onlineProfiles":
 		if cfg.Cipher == "" {
-			return nil, fmt.Errorf("Zuerst Online koppeln.")
+			return nil, fmt.Errorf("Verbinde zuerst itzStats Online.")
 		}
 		cfg.ShareProfiles = d.Secret == "yes"
 		if e = save(onlineBucket, "settings", cfg); e != nil {
@@ -524,7 +533,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		return status(), nil
 	case "onlineLive":
 		if cfg.Cipher == "" {
-			return nil, fmt.Errorf("Zuerst Online koppeln.")
+			return nil, fmt.Errorf("Verbinde zuerst itzStats Online.")
 		}
 		before := cfg
 		cfg.ShareLive = d.Secret == "yes"
@@ -543,7 +552,7 @@ func onlineRequest(op string, d Device) (any, error) {
 		}
 		onlineForgetLive(cfg)
 		cfg = onlineSettings{}
-		onlineMessage = "Online-Synchronisation deaktiviert."
+		onlineMessage = "Verbindung getrennt."
 		onlineClearHistory()
 		return status(), nil
 	}

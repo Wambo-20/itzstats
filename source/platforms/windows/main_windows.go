@@ -313,7 +313,7 @@ func request(op string, d Device) (any, error) {
  case "problemSend":
  return problemSend(d,desktopVersion)
  case "onlineStatus","onlineEnable","onlineDisable","onlineProfiles","onlineLive","onlineSync":
- if desktopMode!="local"{return nil,fmt.Errorf("Online-Verbindung direkt auf dem erfassenden Hub einrichten.")}
+ if desktopMode!="local"{return nil,fmt.Errorf("Deine Drucke erfasst ein anderes Gerät. Öffne itzStats dort und verbinde es unter Einstellungen → itzStats Online.")}
  return onlineRequest(op,d)
 
 	case "uiSettings":

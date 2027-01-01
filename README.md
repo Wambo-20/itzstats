@@ -110,7 +110,11 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Plausibilitätsprüfung:** Dateizuordnung anhand von Prüfsummen bzw. eindeutigen Dateinamen, Druckplatte und Zeitvergleich. Auffällige Datensätze bleiben nachvollziehbar; bestätigte Doppelaufzeichnungen werden nicht gewertet.
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
-- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+- **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.9.4
+
+- **Mit itzStats Online verbinden:** Die Anleitung in den Einstellungen erklärt jetzt jeden Schritt, und Fehlermeldungen sagen, was zu tun ist.
 
 ## Neu in 0.9.3
 
@@ -299,6 +303,20 @@ itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch
 - Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
 
 Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
+
+## Mit itzStats Online verbinden
+
+Das ist freiwillig, itzStats zu Hause läuft auch ohne. Du brauchst zwei Dinge: itzStats auf einem Gerät, das deine Drucker erfasst, und ein Konto bei [itzStats Online](https://app.itzstats.de), zurzeit nur mit Einladung und ab 18 Jahren.
+
+1. Öffne `app.itzstats.de` und melde dich an.
+2. Tippe unten auf **ItzStats** und dort auf **Gerät verbinden**.
+3. Tippe dein Gerät an oder gib ihm einen Namen, zum Beispiel „Home Assistant“. Den Namen suchst du dir aus, er hilft dir nur beim Wiedererkennen.
+4. Tippe auf **Schlüssel erstellen** und kopiere den Schlüssel gleich. Er wird nur einmal gezeigt.
+5. Öffne itzStats zu Hause, dann **Einstellungen → itzStats Online**. Füge den Schlüssel ein, schalte darunter die Zustimmung ein und tippe auf **Verbinden** (bis Version 0.9.3 heißt der Knopf „Koppeln“).
+
+**Welches Gerät?** Das, auf dem itzStats deine Drucker erfasst, am besten eines, das immer läuft: Home Assistant, NAS, Raspberry Pi oder ein Android-Handy als Hub. Auch die Apps für Windows, macOS und Linux lassen sich verbinden, sie erfassen aber nur, solange der Computer läuft. Zeigt die App nur die Daten eines anderen Geräts an, gehört der Schlüssel auf dieses Gerät. Erfassen mehrere Geräte dieselben Drucker, verbinde nur eines davon.
+
+**Der Schlüssel wird nicht angenommen?** Meist wurde er nicht ganz kopiert, oder die Verbindung wurde in itzStats Online getrennt. Erstelle dort einen neuen. Was übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
 ## Medaillen teilen (ab 0.5.2)
 

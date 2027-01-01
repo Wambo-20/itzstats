@@ -72,6 +72,20 @@ itzStats fragt bei jeder Aktion ab, ob Home Assistant dich als Administrator mel
 
 Unter Einstellungen → Problem melden (ab Version 0.8.0) beschreibst du kurz, was nicht klappt. itzStats legt Druckermodell, Version, Plattform und Verbindungsstatus dazu, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Du siehst vorher genau, was gesendet wird. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren. In Home Assistant können das nur Administratoren.
 
+## Mit itzStats Online verbinden
+
+Das ist freiwillig, itzStats zu Hause läuft auch ohne. Du brauchst zwei Dinge: itzStats auf einem Gerät, das deine Drucker erfasst, und ein Konto bei [itzStats Online](https://app.itzstats.de), zurzeit nur mit Einladung und ab 18 Jahren.
+
+1. Öffne `app.itzstats.de` und melde dich an.
+2. Tippe unten auf **ItzStats** und dort auf **Gerät verbinden**.
+3. Tippe dein Gerät an oder gib ihm einen Namen, zum Beispiel „Home Assistant“. Den Namen suchst du dir aus, er hilft dir nur beim Wiedererkennen.
+4. Tippe auf **Schlüssel erstellen** und kopiere den Schlüssel gleich. Er wird nur einmal gezeigt.
+5. Öffne itzStats zu Hause, dann **Einstellungen → itzStats Online**. Füge den Schlüssel ein, schalte darunter die Zustimmung ein und tippe auf **Verbinden** (bis Version 0.9.3 heißt der Knopf „Koppeln“).
+
+**Welches Gerät?** Das, auf dem itzStats deine Drucker erfasst, am besten eines, das immer läuft: Home Assistant, NAS, Raspberry Pi oder ein Android-Handy als Hub. Auch die Apps für Windows, macOS und Linux lassen sich verbinden, sie erfassen aber nur, solange der Computer läuft. Zeigt die App nur die Daten eines anderen Geräts an, gehört der Schlüssel auf dieses Gerät. Erfassen mehrere Geräte dieselben Drucker, verbinde nur eines davon.
+
+**Der Schlüssel wird nicht angenommen?** Meist wurde er nicht ganz kopiert, oder die Verbindung wurde in itzStats Online getrennt. Erstelle dort einen neuen. Was übertragen wird, steht unter [Datenschutz](https://github.com/Wambo-20/itzstats/blob/main/PRIVACY.md).
+
 ## Windows
 
 In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Der Leseschlüssel (itz1) erlaubt Windows nur das Ansehen. Sollen Drucker, Wartung und Kennzeichnungen auch aus Windows verwaltet werden, dort zusätzlich einen Verwaltungsschlüssel (itz2) erstellen. Er lässt sich getrennt widerrufen.

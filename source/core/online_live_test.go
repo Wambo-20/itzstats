@@ -217,6 +217,30 @@ func TestOnlineFailuresBackOffAndRecover(t *testing.T) {
 	})
 }
 
+// A wrong key must be explained in plain words and must not be stored.
+func TestOnlineExplainsRefusedKey(t *testing.T) {
+	oldDB, client := db, onlineClient
+	defer func() { db, onlineClient = oldDB, client }()
+	var e error
+	if db, e = bolt.Open(t.TempDir()+"/x.db", 0600, nil); e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	for code, want := range map[int]string{401: "kennt diesen Schlüssel nicht", 403: "kennt diesen Schlüssel nicht", 429: "zu viele Anfragen", 503: "Störung", 422: "nicht angenommen"} {
+		onlineClient = &http.Client{Transport: &onlineReply{code: code}}
+		_, e := onlineRequest("onlineEnable", Device{Secret: strings.Repeat("x", 43)})
+		if e == nil || !strings.Contains(e.Error(), want) {
+			t.Fatal(code, e)
+		}
+		if cfg, e := onlineRead(); e != nil || cfg.Cipher != "" {
+			t.Fatal("refused key was stored", code, e)
+		}
+	}
+	if _, e := onlineRequest("onlineEnable", Device{Secret: "zu kurz"}); e == nil || !strings.Contains(e.Error(), "kein vollständiger Schlüssel") {
+		t.Fatal(e)
+	}
+}
+
 func TestOnlineHistoryAndManualSync(t *testing.T) {
 	oldDB, oldKey, client, last, failure, message := db, storageKey, onlineClient, onlineLast, onlineFailure, onlineMessage
 	defer func() {
