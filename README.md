@@ -112,6 +112,11 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.5
+
+- **Hilfe:** Antworten auf häufige Fragen findest du jetzt unter Einstellungen → Hilfe.
+- **Bambu Lab verbinden:** Klappt es nicht, steht jetzt dabei, woran es liegt und was du prüfen kannst.
+
 ## Neu in 0.9.4
 
 - **Mit itzStats Online verbinden:** Die Anleitung in den Einstellungen erklärt jetzt jeden Schritt, und Fehlermeldungen sagen, was zu tun ist.
@@ -394,6 +399,8 @@ Ist die Desktop-App mit einem Server verbunden, das Backup bitte direkt auf dem 
 Ältere Transferdateien (`.itztransfer` mit Transferschlüssel) und Statistikdateien (`.json`) lassen sich an derselben Stelle einlesen. Backup-Dateien und Passwörter nie veröffentlichen.
 
 ## FAQ
+
+Weitere Antworten stehen auf der [Hilfeseite](https://app.itzstats.de/hilfe), auch ohne Konto lesbar.
 
 ### Warum fehlen die Filamentdaten, obwohl der Druck als fertig angezeigt wird?
 

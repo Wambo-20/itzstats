@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.9.5
+
+- **Hilfe:** Unter Einstellungen → Hilfe öffnet sich jetzt eine Seite mit Antworten auf häufige Fragen, zum Beispiel zum Verbinden oder wenn der Filamentverbrauch fehlt. Sie öffnet sich in deinem Browser und braucht kein Konto.
+- **Links in den Apps:** Auf Mac, Linux und Android ließ sich der Link zu itzStats Online in der Anleitung nicht antippen. Jetzt öffnet er sich im Browser.
+- **Bambu Lab verbinden:** Klappt es nicht, sagt itzStats jetzt, woran es liegt: Der Drucker antwortet nicht, der Zugangscode stimmt nicht oder der Drucker hat einen neuen Geräteschlüssel. Derselbe Grund steht auch beim Drucker und in „Problem melden“.
+
 ## 0.9.4
 
 - **Mit itzStats Online verbinden:** Unter Einstellungen → itzStats Online steht jetzt Schritt für Schritt, wie es geht, mit dem richtigen Weg und einem Vorschlag für den Gerätenamen. Bisher stand dort ein Weg, den es in itzStats Online nicht mehr gibt.

@@ -559,6 +559,15 @@ func onlineRequest(op string, d Device) (any, error) {
 	return nil, fmt.Errorf("Unbekannte Online-Aktion")
 }
 
+// onlinePage knows the only addresses the desktop windows may open in the system browser.
+func onlinePage(name string) (string, error) {
+	switch name {
+	case "", "hilfe", "hilfe#verbinden", "hilfe#verbrauch":
+		return "https://app.itzstats.de/" + name, nil
+	}
+	return "", fmt.Errorf("Unbekannte Seite")
+}
+
 type onlineResult int
 
 const (

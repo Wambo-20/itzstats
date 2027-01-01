@@ -122,7 +122,7 @@ func secure(pin *string) *tls.Config {
 			*pin = key
 		}
 		if *pin != key {
-			return fmt.Errorf("Geräteschlüssel geändert")
+			return errPinChanged
 		}
 		return nil
 	}}
@@ -212,12 +212,12 @@ func connect(d Device, code string, cb mqtt.MessageHandler) (mqtt.Client, string
 	t := c.Connect()
 	if !t.WaitTimeout(12*time.Second) || t.Error() != nil {
 		c.Disconnect(0)
-		return nil, "", fmt.Errorf("MQTT nicht erreichbar. IP, Zugangscode und Gerät prüfen.")
+		return nil, "", explainConnect(t.Error())
 	}
 	t = c.Subscribe("device/"+d.SN+"/report", 0, cb)
 	if !t.WaitTimeout(6*time.Second) || t.Error() != nil {
 		c.Disconnect(0)
-		return nil, "", fmt.Errorf("Status nicht verfügbar")
+		return nil, "", &connectError{"Anmeldung erfolgreich, aber der Drucker gibt keinen Status frei. Prüfe die Seriennummer.", "Status nicht verfügbar"}
 	}
 	requestFullStatus(c, d.SN)
 	requestModel(c, d.SN)
@@ -496,10 +496,10 @@ func start(d Device, code string) {
 			}
 			mu.Lock()
 			w.s.Online = false
-			if w.s.Link != "Offline · neuer Versuch in 30 s" {
+			if !strings.HasPrefix(w.s.Link, offlineLink(nil)) {
 				event(w.d.Name + " · Statusverbindung getrennt")
 			}
-			w.s.Link = "Offline · neuer Versuch in 30 s"
+			w.s.Link = offlineLink(e)
 			mu.Unlock()
 			select {
 			case <-w.stop:

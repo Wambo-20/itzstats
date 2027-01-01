@@ -666,6 +666,14 @@
       "view_only.go": {
         "mode": 420,
         "kind": "core"
+      },
+      "connect_error.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "connect_error_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1337,6 +1345,14 @@
       "lan_view_test.go": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "connect_error.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "connect_error_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "windows": {
@@ -2042,6 +2058,14 @@
         "kind": "core"
       },
       "creality_files_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "connect_error.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "connect_error_test.go": {
         "mode": 420,
         "kind": "core"
       }
