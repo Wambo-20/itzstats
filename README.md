@@ -112,6 +112,7 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 
 - **Alle Medaillen auf einen Blick:** Auf der Übersicht und über deiner Sammlung steht jetzt, wie viele Medaillen du insgesamt gesammelt hast.
 - **Marathondruck im Lebenswerk:** Ab dem 15. Januar 2027 zählt ein Druck nur noch für die höchste Stufe, die er erreicht. Schon verdiente Medaillen bleiben.
+- **Filamentverbrauch bei Bambu Lab:** Druckdateien mit Sonderzeichen im Namen werden zuverlässiger gefunden, vor allem bei Drucken vom Handy.
 
 ## Neu in 0.9.1
 
