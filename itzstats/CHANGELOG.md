@@ -1,3 +1,9 @@
+## 0.9.4-ha-beta1
+
+- **Mit itzStats Online verbinden:** Unter Einstellungen → itzStats Online steht jetzt Schritt für Schritt, wie es geht, mit dem richtigen Weg und einem Vorschlag für den Gerätenamen. Bisher stand dort ein Weg, den es in itzStats Online nicht mehr gibt.
+- **Verständliche Meldungen:** Passt der Schlüssel nicht, steht dort jetzt, was zu tun ist, statt nur „HTTP 401“.
+- Die Knöpfe heißen jetzt „Verbinden“ und „Verbindung trennen“, genau wie in itzStats Online.
+
 ## 0.9.3-ha-beta1
 
 - **Teilen am PC und Mac:** „Story teilen“ blieb in den Apps für Windows, macOS und Linux bei „Deine Medaille wird vorbereitet“ stehen, und der Jahresrückblick öffnete sich nicht. Beides funktioniert wieder.
