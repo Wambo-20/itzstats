@@ -1,12 +1,11 @@
 # itzStats NAS (Linux amd64)
 
-Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800. Unterstützt Bambu Lab und experimentell PrusaLink (Text-G-Code / BGCODE und USB-Dateizugriff) sowie Creality (K2 Combo getestet, andere Modelle experimentell). Die aktuelle Version und Neuerungen stehen in der [Versionshistorie](../CHANGELOG.md). Moonraker ist im NAS-Collector noch nicht unterstützt.
+Beta für Docker auf x86-64 NAS, z. B. Ugreen NASync DXP2800. Unterstützt Bambu Lab und experimentell PrusaLink (Text-G-Code / BGCODE und USB-Dateizugriff) sowie Creality (K2 Combo getestet, andere Modelle experimentell). Die aktuelle Version und Neuerungen stehen in der [Versionshistorie](../CHANGELOG.md). Moonraker gibt es auf dem NAS noch nicht.
 
 ## Einmaliger Wechsel vom lokalen TAR-Image
 
 Erst ein Backup des Datenvolumes erstellen (oder ab 0.7.0 unter Einstellungen → Backup eine Backup-Datei speichern). Laufende Version nicht deinstallieren
-und das Volume niemals löschen. Nachdem das GHCR-Paket öffentlich verfügbar ist,
-im bisherigen Compose-Projekt nur die Image-Zeile auf
+und das Volume niemals löschen. Im bisherigen Compose-Projekt nur die Image-Zeile auf
 `ghcr.io/wambo-20/itzstats-nas:beta` ändern und `pull_policy: never` entfernen.
 Passwort, sonstige Einstellungen und Volume `itzstats_data:/data` beibehalten.
 Image herunterladen und Container neu bereitstellen. Die Daten bleiben im Volume.
@@ -45,7 +44,8 @@ Einstellungen. Skripte können sich weiter mit Basic Auth anmelden.
 Nach drei verschiedenen falschen Passwörtern ist das Gerät, von dem sie kamen, eine
 Minute gesperrt, nach dem nächsten falschen fünf Minuten, danach jeweils eine Stunde.
 Eine Stunde ohne weiteren Fehler setzt das zurück, ein Neustart des Containers auch.
-Port 8766 ist nur für den verschlüsselten lokalen Nur-Lesezugang.
+Port 8766 ist für den verschlüsselten Zugang der Desktop-App im Heimnetz: mit dem
+Leseschlüssel nur zum Ansehen, mit einem eigenen Verwaltungsschlüssel auch zum Verwalten.
 Das Docker-Image wird jeweils mit Versions-Tag und dem beweglichen Tag beta
 veröffentlicht. Linux amd64 auf weiteren Geräten (z. B. Steam Deck) ist noch
 nicht praktisch getestet. Voraussetzung ist eine passende Linux-Container-Laufzeit.

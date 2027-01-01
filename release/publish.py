@@ -22,6 +22,22 @@ def names(v):
         "nas": ["itzstats-amd64"],
     }
 
+# Jeder dieser Baujobs legt den öffentlichen Teil seines Echtheitsnachweises bei (source/core/online_seal.go).
+SEALS = ("android", "linux-amd64", "linux-arm64", "macos-amd64", "macos-arm64", "servers", "windows")
+
+def seals(root, dist, v):
+    """Ergänzt die Liste, an der itzStats Online offizielle Pakete erkennt. Ältere Einträge bleiben gültig."""
+    p = root / "updates/online-keys.json"
+    data = json.loads(p.read_text()) if p.exists() else {"format": 1, "keys": []}
+    for name in SEALS:
+        f = dist / f"seal/seal-{name}/online-key.txt"
+        key = f.read_text().strip() if f.is_file() else ""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", key):
+            sys.exit(f"Echtheitsnachweis fehlt: {name}")
+        if key not in [k["key"] for k in data["keys"]]:
+            data["keys"].append({"key": key, "version": v, "package": name})
+    return p, json.dumps(data, indent=1) + "\n"
+
 def parts(v):
     m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", v)
     if not m:
@@ -95,6 +111,8 @@ def apply(root, dist):
     missing = [str(f) for fs in files.values() for f in fs if not f.is_file() or not f.stat().st_size]
     if missing:
         sys.exit("Es fehlen Pakete, nichts veröffentlicht:\n" + "\n".join(missing))
+    keys, text = seals(root, dist, v)
+    keys.write_text(text)
     for f in files["ha"]:
         shutil.copy(f, root / "itzstats" / f.name)
     shutil.copy(files["nas"][0], root / "nas")

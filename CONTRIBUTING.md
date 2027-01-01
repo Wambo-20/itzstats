@@ -6,6 +6,6 @@ itzStats ist ein Communityprojekt. Fehlerberichte, Druckeradapter, Tests, Übers
 - Veröffentliche keine echten Zugangscodes, API-Schlüssel, Seriennummern, IP-Adressen, Datenbanken, Backup- oder Transferdateien.
 - Verwende möglichst nachgestellte Testdaten. Tests sollen ohne Drucker oder Herstellerkonto laufen.
 - Öffne einen Pull Request mit Beschreibung, Testnachweisen und nachvollziehbaren Änderungen. Änderungen werden vor einer Übernahme geprüft.
-- Beiträge werden unter GPL-3.0-only veröffentlicht. Gib zu übernommener Fremdsoftware die Quelle und Lizenz an.
+- Beiträge werden unter GPL-3.0-only veröffentlicht. Reiche nur ein, was du unter dieser Lizenz weitergeben darfst. Gib zu übernommener Fremdsoftware die Quelle und Lizenz an.
 
-Die offizielle Veröffentlichung und spätere Community-Rankings werden getrennt von fremden Builds verwaltet. Veränderte lokale Statistiken sind technisch möglich; es gibt keine Garantie für Manipulationssicherheit.
+Selbst gebaute und veränderte Fassungen darfst du nutzen und unter der GPL weitergeben. itzStats Online ist ein getrennter Dienst und kann Programme ablehnen, die kein offizielles Paket sind. Veränderte lokale Statistiken sind technisch möglich; es gibt keine Garantie für Manipulationssicherheit.

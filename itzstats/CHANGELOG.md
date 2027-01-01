@@ -135,7 +135,7 @@
 
 ## 0.6.16-ha-beta1
 
-- 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins plus Jahresmeister. Bestehende Pin-IDs bleiben erhalten.
+- 30 geheime Medaillen und neue Monatsherausforderungen 2027: 12 Monats-Pins. Bestehende Pin-IDs bleiben erhalten.
 - Monatliche Aufgaben und Fortschritt getrennt von Jahreskollektion und Lebenswerk. Buddy meldet neue Herausforderungen einmal pro Monat.
 - MakerWorld-Designer und Modell-IDs aus eindeutig zugeordneten 3MF-Druckdateien; Profil-Ersteller bleiben separat. Testdrucke können auch bei erfolgreichen Aufträgen gekennzeichnet werden.
 - Filamentlänge maximal zwei Nachkommastellen; Verbrauchsdaten bleiben unverändert. Unbekannte Materialwerte werden nicht ergänzt oder erfunden.

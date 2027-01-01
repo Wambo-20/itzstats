@@ -10,7 +10,7 @@ All platforms are built from one shared core (see [the published version history
 
 `reference-lock.json` holds the checksums of version 0.6.20 from before the move. `python3 source/stage.py DIR --version 0.6.20 --verify` lists every file that differs from it. It is a historical baseline: once the core changes on purpose, differences are expected.
 
-This first public source baseline has no private developer maintenance utilities. Those utilities were unreachable in the distributed application. Local test paths and personal notes were omitted or anonymized. The existing prebuilt beta packages remain unchanged; new builds from this source are functionally intended to be equivalent, not byte-identical to past downloads. No user databases, printer access codes or connection keys are included.
+No user databases, printer access codes or connection keys are included.
 
 ## Build
 
@@ -34,7 +34,7 @@ Change shared behaviour in `core/`, never in a staged folder. Version numbers in
 
 Existing 3MF and JPG assets are included as build inputs. The optional `medals.py` generator uses trimesh, shapely, matplotlib, mapbox-earcut and manifold3d; no Python dependencies are required for normal Go builds.
 
-Local builds are unsigned.
+Local builds are unsigned. They record everything at home, but carry no proof of origin for itzStats Online (`core/online_seal.go`), so that separate service may refuse them.
 
 ## Release
 
@@ -43,6 +43,8 @@ One version, one run, all platforms:
 1. Raise `release/version.txt` and add a matching section to `CHANGELOG.md`.
 2. Merge. This only builds and tests; it publishes nothing.
 3. Start the workflow "Release all platforms" manually on `main`.
+
+Every release build creates new key pairs with `seal/main.go`. The secret half exists only inside the package, the public half is added to `updates/online-keys.json`, where itzStats Online reads it. Extracting a key from a package is possible, so this is a hurdle and no proof.
 
 The run stops before publishing anything if a test, a build or a package is missing. Installed apps are offered the update once the final commit with the update manifests is on `main`.
 
@@ -54,4 +56,4 @@ The project's original app code and bundled original app assets are distributed 
 
 ## Privacy and contributing
 
-itzStats stores print history locally. Windows update checks read a public manifest on GitHub. Optional server synchronization reads from a user-configured local hub. Do not share real printer IPs, serials, API keys, transfer archives, database files or logs containing credentials in issues. Test contributions with sample or mocked data. Synchronization with the separate itzStats Online service is optional and off by default; see ../PRIVACY.md. The online server is not part of this repository.
+itzStats stores print history locally. Update checks on all platforms read public version information on GitHub. Optional server synchronization reads from a user-configured local hub. Do not share real printer IPs, serials, API keys, transfer archives, database files or logs containing credentials in issues. Test contributions with sample or mocked data. Synchronization with the separate itzStats Online service is optional and off by default; see ../PRIVACY.md. The online server is not part of this repository.

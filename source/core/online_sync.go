@@ -298,6 +298,7 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("X-ItzStats-Version", onlineVersion)
+	onlineSeal(req, key, data)
 	response, e := onlineClient.Do(req)
 	if e != nil {
 		return fmt.Errorf("Online-Server nicht erreichbar. Lokale Erfassung läuft weiter.")
@@ -327,7 +328,7 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 	return nil
 }
 
-var errOnlineOutdated = fmt.Errorf("Diese itzStats-Version ist für itzStats Online zu alt. Bitte itzStats aktualisieren. Lokale Erfassung läuft weiter, danach wird alles nachgereicht.")
+var errOnlineOutdated = fmt.Errorf("Diese itzStats-Version ist für itzStats Online zu alt oder kein offizielles Paket. Bitte die aktuelle Version installieren. Lokale Erfassung läuft weiter, danach wird alles nachgereicht.")
 
 type onlineLivePrint struct {
 	JobID     string    `json:"job_id"`
@@ -395,6 +396,7 @@ func onlineSendLive(ctx context.Context, key, method string, prints []onlineLive
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("X-ItzStats-Version", onlineVersion)
+	onlineSeal(req, key, data)
 	response, e := onlineClient.Do(req)
 	if e != nil {
 		return 0, e

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 	"time"
 )
@@ -146,5 +147,50 @@ func TestMarathonRecordedWithGap(t *testing.T) {
 	}
 	if len(state.advance([]Job{job, failed}, now, prefs, false)) != 0 {
 		t.Fatal("duplicate notifications")
+	}
+}
+
+func TestLifetimeMarathonSingly(t *testing.T) {
+	old := time.Unix(marathonSingly-1, 0).UTC()
+	first := time.Unix(marathonSingly, 0).UTC()
+	earned := func(year int, jobs ...Job) string {
+		out := ""
+		for _, c := range collections(jobs, first.AddDate(0, 1, 0)) {
+			if c.Year != year {
+				continue
+			}
+			for _, g := range c.Categories {
+				if g.Key != "marathon" {
+					continue
+				}
+				for _, p := range g.Pins {
+					if p.Date > 0 {
+						out += fmt.Sprintf("%g ", p.Goal)
+					}
+				}
+			}
+		}
+		return out
+	}
+	job := func(at time.Time, seconds int64) Job { return Job{State: "FINISH", Last: at.Unix(), Seconds: seconds} }
+	const h = 3600
+	for _, x := range []struct {
+		name, lifetime, yearly string
+		jobs                   []Job
+	}{
+		{"one long print", "120 ", "6 12 24 36 48 72 96 120 ", []Job{job(first, 120*h)}},
+		{"own prints", "6 24 120 ", "6 12 24 36 48 72 96 120 ", []Job{job(first, 120*h), job(first.Add(h*1e9), 7*h), job(first.Add(2*h*1e9), 36*h-1)}},
+		{"exact limit", "36 ", "6 12 24 36 ", []Job{job(first, 36*h)}},
+		{"too short", "", "", []Job{job(first, 6*h-1)}},
+		{"top stage is open ended", "168 ", "6 12 24 36 48 72 96 120 ", []Job{job(first, 300*h)}},
+		{"earlier medals stay", "6 12 24 48 ", "6 12 24 36 48 ", []Job{job(old, 30*h), job(first, 50*h)}},
+		{"failed print", "", "", []Job{{State: "FAILED", Last: first.Unix(), Seconds: 50 * h}}},
+	} {
+		if got := earned(0, x.jobs...); got != x.lifetime {
+			t.Errorf("%s, lifetime: %q", x.name, got)
+		}
+		if got := earned(2027, x.jobs...); got != x.yearly {
+			t.Errorf("%s, year: %q", x.name, got)
+		}
 	}
 }

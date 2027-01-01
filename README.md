@@ -8,7 +8,9 @@ itzStats erfasst lokal deine Druckzeit, Druckaufträge, Erfolgsquote und den ver
 
 **Aktuelle Beta: 0.9.1** · [Windows herunterladen](#windows-64-bit) · [macOS herunterladen](#macos-beta) · [Linux herunterladen](#linux-beta) · [Home Assistant installieren](#home-assistant-os-installieren) · [NAS / Docker](#nas-docker-linux-amd64) · [Android Hub](#android-hub-beta) · [Creality](#creality-beta) · [Raspberry Pi Hub](#raspberry-pi-hub) · **[Drucker verbinden](docs/DRUCKER-VERBINDEN.md)** · [Alle Versionsänderungen](CHANGELOG.md)
 
-**Communityprojekt von itzdruckt:** keine offizielle App von Bambu Lab, Prusa, Creality, Klipper oder Home Assistant.
+**Unabhängiges Projekt von itzdruckt:** itzStats ist keine offizielle App der Druckerhersteller oder Plattformen und steht in keiner Verbindung zu ihnen. Bambu Lab, MakerWorld, Prusa, Creality, Anycubic, Snapmaker, Klipper, Moonraker, Home Assistant, Raspberry Pi, Android und andere genannte Namen gehören ihren jeweiligen Inhabern und stehen hier nur, um zu beschreiben, womit itzStats zusammenarbeitet.
+
+**Gut zu wissen:** itzStats zählt und zeigt an. Es überwacht keine Drucker und ersetzt weder deine Aufsicht noch einen Rauchmelder. Verbrauch und Zeiten sind Schätzungen und können unvollständig sein.
 
 ## Linux (Beta)
 
@@ -26,7 +28,7 @@ Die App übernimmt die Statistiklogik, Druckserien, Medaillen, Monatsherausforde
 
 ### Installation auf dem Mac
 
-1. Lade die passende Datei oben herunter. Unter ** → Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
+1. Lade die passende Datei oben herunter. Im Apple-Menü unter **Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
 2. Öffne die Datei per Doppelklick und zieh das itzStats-Symbol im Fenster auf den Ordner **Programme**. Hast du schon eine ältere Version, beende sie vorher und wähle **Ersetzen**. Bis Version 0.7.1 ist es ein ZIP: entpacken und **itzStats.app** im Finder in **Programme** ziehen.
 3. Starte itzStats aus **Programme**. Falls macOS eine Sicherheitsmeldung zeigt, schließe sie und prüfe unter **Systemeinstellungen → Datenschutz & Sicherheit**, ob **Dennoch öffnen** für itzStats angeboten wird.
 
@@ -77,22 +79,24 @@ Unter Einstellungen → Nach Updates suchen prüft itzStats die nächste veröff
 
 - **[Native Installation und Update (ZIP)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.9.1-beta.1/itzStats-Hub-0.9.1-Native.zip)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.9.1-beta.1/SHA256.txt)
 - **[Fertiges SD-Karten-Image (ZIP, ca. 700 MB)](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip)** für Raspberry Pi Zero W und vorgesehen für Zero 2 W.
-- [Ausführliche Anleitung, Quellcode und Hinweise zur Sicherheit](https://github.com/Wambo-20/itzstats/tree/beta/hub-0.1.0/hub)
+- [Ausführliche Anleitung und Hinweise zur Sicherheit](hub/README.md)
 - [Weitere Downloads und Versionshinweise](https://github.com/Wambo-20/itzstats/releases/tag/hub-v0.9.1-beta.1)
 
 **Update ohne erneutes Flashen:** Erst laufende Drucke abschließen und Daten sichern. Das native ZIP herunterladen, die SHA256-Prüfsumme prüfen, entpacken und auf dem Pi aus dem entpackten Ordner `sudo bash update.sh` ausführen. Die Datenbank und Kopplung bleiben erhalten. Die Updateprüfung ist in den Hub-Einstellungen integriert. Das bestehende SD-Image 0.1.0 dient weiterhin zur Ersteinrichtung; anschließend auf die aktuelle Version aktualisieren. Die neue Beta wurde automatisiert, aber noch nicht auf echter Pi-Hardware getestet.
 
 **Kurzinstallation (Windows):** ZIP entpacken, Raspberry Pi Imager 2.x installieren, `itzStats-Hub-Installieren.cmd` starten. Hub-Image auswählen, WLAN (2,4 GHz) und Benutzerkonto konfigurieren und die microSD-Karte schreiben. Achtung: Die Karte wird vollständig gelöscht. Anschließend `Hub-Passwort.html` öffnen und die erzeugte Passwortdatei direkt auf die bootfs-Partition kopieren. Pi starten, die private IPv4-Adresse im Router nachsehen und `https://<IP>:8765` öffnen. Benutzername: itzstats. Zertifikat vor dem Vertrauen gemäß Anleitung prüfen. Keine Internet-Portfreigaben einrichten. Drucker über die Oberfläche hinzufügen.
 
-Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Der Hub kann direkt in der Windows-App als Datenquelle eingerichtet werden. Vorhandene Druckstatistiken werden nicht automatisch übernommen.
+Der **Zero W 1.1** wurde bereits auf echter Hardware gestartet und die Druckersuche, Druckerverbindung sowie der iPhone-Zugriff getestet. Druckerfassung im Dauerbetrieb und mehrere parallele Drucke sind noch nicht abschließend erprobt. Zero 2 W verwendet dasselbe 32-Bit-Image; Hardwaretest steht aus. Der Hub kann direkt in der Windows-App als Datenquelle eingerichtet werden. Vorhandene Druckstatistiken werden nicht automatisch übernommen, lassen sich aber mit einem [Backup](#backup-und-umzug) umziehen.
 
 **Eine Windows-App für alle Datenquellen:** Unter Einstellungen → Datenquelle zwischen diesem PC, Home Assistant, NAS / Docker und itzStats Hub wählen. Auf HA/NAS (ab 0.6.12) unter Einstellungen → Windows verbinden den Leseschlüssel oder separat einen Verwaltungsschlüssel erstellen. Port 8766 muss im privaten Netz erreichbar sein. Beim bestehenden Hub 0.1.0 weiterhin den Verbindungsschlüssel und optional das Hub-Passwort eingeben. Druckerverwaltung, Wartung, Testdruck-Kennzeichnung, Dateiprüfung und Erinnerungen sind mit Verwaltungsfreigabe direkt in Windows möglich. Ein Verwaltungszugang kann auf HA/NAS separat widerrufen oder erneuert werden. Keine automatische Datenmigration zwischen Quellen. Der Pi muss nicht neu geflasht werden.
 
 ## Open Source
 
-itzStats ist ein Communityprojekt unter der [GNU GPLv3](LICENSE). Der bereinigte [Quellcode mit Build-Anleitung](source/README.md) für Windows, Home Assistant und NAS ist öffentlich. [Mitmachen](CONTRIBUTING.md) · [Datenschutz](PRIVACY.md) · [Code signing policy (in Vorbereitung)](CODE_SIGNING.md) · [Sicherheit](SECURITY.md).
+itzStats steht unter der [GNU GPLv3](LICENSE) (GPL-3.0-only). Der [Quellcode mit Build-Anleitung](source/README.md) ist für alle Plattformen öffentlich. [Mitmachen](CONTRIBUTING.md) · [Datenschutz](PRIVACY.md) · [Code signing policy (in Vorbereitung)](CODE_SIGNING.md) · [Sicherheit](SECURITY.md) · [Impressum](https://app.itzstats.de/rechtstexte) · [Kontakt](https://app.itzstats.de/kontakt).
 
-Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffentlichen Quellen werden automatisiert geprüft. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
+Du darfst itzStats selbst bauen und verändern, auch veränderte Fassungen zeichnen zu Hause alles auf. Nur der getrennte Dienst itzStats Online gehört nicht dazu: Sein Server ist nicht öffentlich, und er kann Programme ablehnen, die kein offizielles Paket sind.
+
+Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signatur. Die Android-App ist seit 0.7.0 mit einem dauerhaften Schlüssel signiert. Neue Builds aus den öffentlichen Quellen werden automatisiert geprüft. Die Vorbereitung für eine öffentliche Windows-Signatur läuft; derzeit besteht keine SignPath-Freigabe.
 
 ## Was kann itzStats?
 
@@ -107,6 +111,13 @@ Die Beta-Downloads sind noch nicht digital signiert. Neue Builds aus den öffent
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Hub-Schlüssel einschaltest. Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.9.2
+
+- **Alle Medaillen auf einen Blick:** Auf der Übersicht und über deiner Sammlung steht jetzt, wie viele Medaillen du insgesamt gesammelt hast.
+- **Marathondruck im Lebenswerk:** Ab dem 15. Januar 2027 zählt ein Druck nur noch für die höchste Stufe, die er erreicht. Schon verdiente Medaillen bleiben.
+- **itzStats Online (optional):** Offizielle Pakete weisen sich jetzt beim Server aus. So kann er veränderte Programme leichter erkennen.
+- **Filamentverbrauch bei Bambu Lab:** Druckdateien mit Sonderzeichen im Namen werden zuverlässiger gefunden, vor allem bei Drucken vom Handy.
 
 ## Neu in 0.9.1
 
@@ -183,7 +194,7 @@ Korrekturupdate für die Veröffentlichung von 0.6.16. Home Assistant erhält di
 
 ## Neu in 0.6.16
 
-- **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt, exklusiven Pins und einer zusätzlichen Jahresmeister-Medaille für die vollständige Sammlung. Der Buddy meldet neue Herausforderungen einmal im Monat.
+- **Monatliche Herausforderungen 2027:** Zwölf wechselnde Aufgaben mit Fortschritt und exklusiven Pins. Der Buddy meldet neue Herausforderungen einmal im Monat.
 - **30 geheime Medaillen:** Neun neue Motive, Freischaltungen mit MakerWorld-Metadaten bei eindeutig zugeordneten Dateien sowie neue Buddy-Sprüche. Geheime Bedingungen bleiben bis zur Freischaltung verborgen.
 - **Neue Medaillenübersicht:** Drei halbtransparente Glas-Buttons für Herausforderungen, Jahreskollektion und Lebenswerk. Jede Sammlung bleibt für sich, einschließlich der Story-Bilder zum Teilen.
 - **Statistik übertragen:** Du kannst den Druckverlauf aus deinem Windows-PC oder der verbundenen Android-Datenquelle in eine Transferdatei exportieren und auf dem Android Hub, NAS oder in Home Assistant übernehmen. Bereits vorhandene Aufträge werden übersprungen. Seit 0.7.0 ersetzt das gemeinsame Backup diesen Weg.
@@ -245,9 +256,9 @@ Nach bisherigen Praxistests funktioniert itzStats mit folgenden Bambu Lab Modell
 
 Weitere Bambu Lab Modelle sind noch nicht bestätigt. Die verfügbaren Verbrauchsdaten können je nach Modell, Firmware und Speichereinstellungen variieren. PrusaLink wird unter anderem auf XL und CORE ONE L+ erprobt, Moonraker bleibt experimentell (siehe unten). Von Creality ist der K2 Combo getestet, siehe [Creality](#creality-beta).
 
-## PrusaLink (Windows / Home Assistant / NAS, Beta)
+## PrusaLink (Beta)
 
-Prusa XL und CORE ONE lassen sich experimentell in derselben itzStats-App einrichten: **Drucker → Manuell hinzufügen → Prusa (Beta)**. Benötigt werden die lokale IPv4-Adresse und der PrusaLink-API-Schlüssel, kein Cloudkonto.
+Prusa XL und CORE ONE lassen sich auf allen Plattformen experimentell einrichten: **Drucker → Manuell hinzufügen → Prusa (Beta)**. Benötigt werden die lokale IPv4-Adresse und der PrusaLink-API-Schlüssel, kein Cloudkonto.
 
 Unterstützt werden normaler Text-G-Code und binärer G-Code (.bgcode). itzStats liest Metadaten für Grammmengen, Filamentlänge, Materialtyp, Filamentprofil, Hersteller (falls vorhanden) und Farben, ohne die Werkzeugbewegungen zu dekomprimieren. Unterstützt sind unkomprimierte, Deflate- und Heatshrink-Metadaten sowie der zusätzliche JSON-Slicer-Block in neueren BGCODE-Dateien.
 
@@ -255,9 +266,9 @@ Seit 0.6.7 ist PrusaLink auch im NAS-Container verfügbar. 0.6.8 berücksichtigt
 
 Druckzeit und Status wurden bereits auf einem Prusa XL erfasst. Beim CORE ONE L+ wurden nach dem BGCODE-Update 0.6.15 auch Verbrauchswerte angezeigt. Der USB-Dateidownload und die Materialdatenerfassung benötigen weiterhin Tests auf unterschiedlichen Geräten und Firmwareversionen. Je nach Firmware sind Unterschiede möglich. HTTP nur im privaten Netz, kein Portforwarding.
 
-## Moonraker (Home Assistant / Windows, Beta)
+## Moonraker (Windows, macOS, Linux und Home Assistant, Beta)
 
-Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. Moonraker wird derzeit nicht im NAS-Collector unterstützt. HTTP nur im privaten Netz, kein Portforwarding.
+Moonraker / Klipper (Beta): Snapmaker U1 und andere Drucker mit erreichbarer Moonraker-API und aktivierter Druckhistorie. Drucker → Manuell hinzufügen → Moonraker / Klipper, Name, IPv4, Port (normalerweise 7125) und optional API-Schlüssel. Die App liest die Historie lokal ab Einrichtung; aufgezeichnete Drucke können nach einem Neustart nachgeladen werden. Bereits abgeschlossene ältere Drucke werden nicht importiert. Länge laut Moonraker (ggf. Slicer-Plandaten), Gewicht laut Slicer, soweit vorhanden. Mehrfarbwerte werden als Gesamtsumme angezeigt, keine erfundene Einzelspulenzuordnung. Hardwaretests stehen noch aus; je nach Firmware und Modell können Port, Authentifizierung und Funktionen abweichen. Auf NAS, Raspberry Pi und Android gibt es Moonraker derzeit nicht. HTTP nur im privaten Netz, kein Portforwarding.
 
 ## Creality (Beta)
 
@@ -277,8 +288,8 @@ itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker
 
 itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
 
-- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
-- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Es gibt dort keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- Nach Auskunft von Anycubic darf itzStats die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
 - Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
 
 Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
@@ -295,12 +306,6 @@ Unter Einstellungen → Benutzername für Storys einen Namen speichern. Eine fre
 
 **[Windows-Installer herunterladen](downloads/itzStats-0.9.1-Setup-x64.exe?raw=true)**
 
-
-
-
-
-
-
 Automatische Versionsprüfung beim Start und alle zwölf Stunden im Hintergrund (auch im Infobereich). Manuelle Prüfung unter Einstellungen → Nach Updates suchen. Ab Windows 0.5.1 können künftige Updates direkt in der App heruntergeladen und nach SHA256-Prüfung installiert werden. Bei einer älteren Installation vor 0.5.1 muss eine aktuelle Version zunächst einmalig manuell installiert werden. Neuinstallationen starten standardmäßig mit Windows; vorhandene Autostart-Einstellungen bleiben unverändert. Es werden dafür keine Druckerdaten übertragen.
 
 [Version 0.5.0](downloads/itzStats-0.5.0-Windows-x64.zip?raw=true) · [Version 0.5.1](downloads/itzStats-0.5.1-Windows-x64.zip?raw=true) · [Version 0.5.2](downloads/itzStats-0.5.2-Windows-x64.zip?raw=true) · [Version 0.5.3](downloads/itzStats-0.5.3-Windows-x64.zip?raw=true) · [Version 0.5.4](downloads/itzStats-0.5.4-Windows-x64.zip?raw=true) · [Version 0.6.0](downloads/itzStats-0.6.0-Windows-x64.zip?raw=true) · [Version 0.6.1](downloads/itzStats-0.6.1-Windows-x64.zip?raw=true) · [Version 0.6.2](downloads/itzStats-0.6.2-Windows-x64.zip?raw=true) · [Version 0.6.3](downloads/itzStats-0.6.3-Windows-x64.zip?raw=true) · [Version 0.6.4](downloads/itzStats-0.6.4-Windows-x64.zip?raw=true) · [Version 0.6.5](downloads/itzStats-0.6.5-Windows-x64.zip?raw=true) · [Version 0.6.6](downloads/itzStats-0.6.6-Windows-x64.zip?raw=true) · [Version 0.6.7](downloads/itzStats-0.6.7-Windows-x64.zip?raw=true) · [Version 0.6.8](downloads/itzStats-0.6.8-Windows-x64.zip?raw=true) · [Version 0.6.9](downloads/itzStats-0.6.9-Windows-x64.zip?raw=true) · [Version 0.6.10](downloads/itzStats-0.6.10-Windows-x64.zip?raw=true) · [Version 0.6.12](downloads/itzStats-0.6.12-Windows-x64.zip?raw=true) · [Version 0.6.13](downloads/itzStats-0.6.13-Windows-x64.zip?raw=true) · [Version 0.6.14](downloads/itzStats-0.6.14-Windows-x64.zip?raw=true) · [Version 0.6.15](downloads/itzStats-0.6.15-Windows-x64.zip?raw=true) · [Version 0.6.16](downloads/itzStats-0.6.16-Windows-x64.zip?raw=true) · [Version 0.6.17](downloads/itzStats-0.6.17-Windows-x64.zip?raw=true) · [Version 0.6.18](downloads/itzStats-0.6.18-Windows-x64.zip?raw=true) · [Version 0.6.19](downloads/itzStats-0.6.19-Windows-x64.zip?raw=true) · [Version 0.6.20](downloads/itzStats-0.6.20-Windows-x64.zip?raw=true) · [Version 0.7.0](downloads/itzStats-0.7.0-Windows-x64.zip?raw=true) · [Version 0.7.1](downloads/itzStats-0.7.1-Windows-x64.zip?raw=true) · [Version 0.7.2](downloads/itzStats-0.7.2-Windows-x64.zip?raw=true) · [Version 0.7.3](downloads/itzStats-0.7.3-Windows-x64.zip?raw=true) · [Version 0.7.4](downloads/itzStats-0.7.4-Windows-x64.zip?raw=true) · [Version 0.8.0](downloads/itzStats-0.8.0-Windows-x64.zip?raw=true) · [Version 0.9.0](downloads/itzStats-0.9.0-Windows-x64.zip?raw=true) · [Vorherige Version 0.4.1](downloads/itzStats-0.4.1-Windows-x64.zip?raw=true) · [0.4.0](downloads/itzStats-0.4.0-Windows-x64.zip?raw=true)
@@ -310,18 +315,18 @@ Empfohlen: Den Windows-Installer ausführen. Alternativ das ZIP vollständig ent
 Windows benötigt Microsoft Edge WebView2 Runtime. Diese Beta ist nicht digital signiert; bei einer Sicherheitswarnung Quelle und Prüfsumme prüfen, Schutzfunktionen nicht deaktivieren. Hinweise zur Einrichtung liegen im ZIP.
 
 [SHA256-Prüfsumme](downloads/SHA256.txt)
-**Im Browser auf anderen Geräten (ab 0.9.0):** In der App „Auf anderen Geräten im WLAN öffnen“ einschalten und den QR-Code mit dem anderen Gerät scannen. Es sieht die Statistik im Browser, kann nichts ändern und bekommt keine IP-Adressen und Seriennummern. Über „Zum Startbildschirm“ im Browser gibt es ein eigenes Symbol. Der Schalter ist ab Werk aus; Ausschalten sperrt alle Geräte, erneutes Einschalten erzeugt einen neuen Code. Die Verbindung (Port 8767) ist nicht verschlüsselt: nur im eigenen WLAN nutzen, keine Portweiterleitung. Ändert sich die IP-Adresse des Android-Geräts, den Code neu scannen.
+
 ### Android Hub (Beta)
 
 **[itzStats Android Hub herunterladen (APK)](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.9.1-beta1/itzStats-Hub-0.9.1-beta1.apk)** · [SHA256-Prüfsumme](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.9.1-beta1/SHA256SUMS.txt) · [Vorherige Beta 6](https://github.com/Wambo-20/itzstats/releases/download/android-hub-v0.2.4-beta6/itzStats-Hub-0.2.4-beta6.apk) · [Beta 5](downloads/itzStats-Hub-0.2.3-beta5.apk?raw=true)
 
-Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu- und Prusa-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
+Android 8 oder neuer. Ein altes Android-Handy kann die Druckstatistik von Bambu-, Prusa- und Creality-Druckern im Heimnetz erfassen, während der PC ausgeschaltet ist. Starten, Drucker hinzufügen und optional den Autostart aktivieren.
 
 Unter Windows, macOS oder Linux „itzStats Android Hub“ als Datenquelle auswählen, auf dem Handy „PC koppeln“ tippen, den QR-Code scannen und die Verbindung bestätigen. Bei einer Firewall-Rückfrage nur private Netzwerke zulassen. Alternativ den vollständigen Schlüssel mit der Kopierfunktion verwenden.
 
-**Geplant: direkter Browserzugriff auf den Android Hub.** Die native Desktop-App verbindet sich bereits über die sichere Kopplung; die Android-Weboberfläche ist derzeit nur lokal auf dem Android-Gerät verfügbar. Sobald der Zugriff aus dem Heimnetz unterstützt wird, kann die Oberfläche auch in Safari als Web-App zum Dock hinzugefügt werden.
+**Im Browser auf anderen Geräten (ab 0.9.0):** In der App „Auf anderen Geräten im WLAN öffnen“ einschalten und den QR-Code mit dem anderen Gerät scannen. Es sieht die Statistik im Browser, kann nichts ändern und bekommt keine IP-Adressen und Seriennummern. Über „Zum Startbildschirm“ im Browser gibt es ein eigenes Symbol. Der Schalter ist ab Werk aus; Ausschalten sperrt alle Geräte, erneutes Einschalten erzeugt einen neuen Code. Die Verbindung (Port 8767) ist nicht verschlüsselt: nur im eigenen WLAN nutzen, keine Portweiterleitung. Ändert sich die IP-Adresse des Android-Geräts, den Code neu scannen.
 
-Beta 7 ist eine separate, mit einem Testschlüssel signierte App. Sie enthält eine automatische und manuelle Updateprüfung, SHA256-geprüfte APK-Downloads und übergibt die Installation nach Bestätigung an Android. Für spätere Updates derselben Paket-ID wird ein dauerhaft verwendeter Signaturschlüssel benötigt. Frühere Versionen können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
+Ab Version 0.7.0 ist die App mit einem dauerhaften Schlüssel signiert. Sie prüft automatisch und auf Wunsch von Hand, ob es ein Update gibt, lädt es SHA256-geprüft herunter und übergibt die Installation nach deiner Bestätigung an Android. Ältere Betas mit Testsignatur können installiert bleiben, aber immer nur einen Tracker gleichzeitig starten. Akkusparfunktionen können den Dauerbetrieb je nach Gerätehersteller beeinträchtigen.
 
 **Umzug von einer älteren Android-Beta (ab Version 0.7.0):**
 
@@ -348,7 +353,7 @@ Alternativ manuell:
 
 Home Assistant OS: **Einstellungen → Apps → App installieren → Menü (⋮) → Repositories**. Füge dort `https://github.com/Wambo-20/itzstats` hinzu und installiere **itzStats**. Seitenleiste aktivieren und App starten.
 
-Unterstützt: aarch64 (z. B. Green) und amd64. Die App wird aus einem vorgebauten Programm ohne externen Basisimage-Download lokal als Container erstellt. Keine Cloud und kein Konto nötig. Die Drucker müssen im lokalen Netz erreichbar sein.
+Unterstützt: aarch64 (z. B. Green) und amd64. Die App wird aus einem vorgebauten Programm ohne externen Basisimage-Download lokal als Container erstellt. Cloud und Konto sind nicht nötig. Die Drucker müssen im lokalen Netz erreichbar sein.
 
 Bestehende lokale itzStats-Installationen: **Nicht deinstallieren!** Die Repository-Installation hat einen eigenen Datenbereich. Für den Umzug von der alten lokalen 0.3.9-Version gibt es das [lokale Umzugsupdate](downloads/itzStats-0.4.0-HomeAssistant-Umzugsupdate.zip?raw=true). Nur auf die bisherige lokale App anwenden und die Dokumentation zum Datenumzug beachten.
 
@@ -382,7 +387,7 @@ Ja, sofern der Druckauftrag bereits erfasst wurde und seine ursprüngliche gesli
 4. Klappe den betroffenen abgeschlossenen Auftrag auf und klicke auf **„Datei erneut prüfen“**.
 5. Wenn die passende Datei erkannt wird, ergänzt itzStats die vorhandenen Auftragsdaten. Es wird kein zusätzlicher Druckauftrag angelegt.
 
-**Windows im Servermodus:** Die Dateiprüfung muss in der itzStats-Oberfläche auf Home Assistant oder dem NAS erfolgen. Die Windows-App übernimmt anschließend die aktualisierte Statistik automatisch.
+**Windows im Servermodus:** Die Dateiprüfung läuft auf Home Assistant oder dem NAS. Starten lässt sie sich dort oder, mit einem Verwaltungsschlüssel, direkt in der Windows-App.
 
 Verwende keine neu geslicte oder veränderte Datei als Ersatz für den ursprünglichen Auftrag. Die Zuordnung kann scheitern, wenn die Datei nicht eindeutig erkannt wird oder die Verbrauchsdaten fehlen. Nicht nachweisbare Werte werden nicht einfach als tatsächlicher Verbrauch eingetragen.
 
@@ -394,11 +399,13 @@ Die angezeigten Materialwerte stammen aus den Druckplandaten und sind keine dire
 
 ## Datenschutz
 
-Druckhistorie und Druckerzugänge bleiben lokal. Optionaler verschlüsselter Nur-Lesezugang für die Windows-App im Heimnetz. Port 8766 niemals ins Internet weiterleiten. Zugangscodes, Verbindungsschlüssel, Transferdateien und Drucker-IP-Adressen nicht in Issues veröffentlichen.
+Druckhistorie und Druckerzugänge bleiben bei dir zu Hause. Ausnahmen gibt es nur, wenn du sie selbst auslöst: die optionale Synchronisierung mit itzStats Online überträgt Druckdaten, aber keine Druckerzugänge, und „Problem melden“ überträgt den angezeigten Text. Für die Updateprüfung fragt itzStats GitHub nach der neuesten Version. Alles Weitere steht in der [Datenschutzbeschreibung](PRIVACY.md).
+
+Der Zugang für die Desktop-App im Heimnetz ist verschlüsselt und auf Wunsch nur lesend. Port 8766 niemals ins Internet weiterleiten. Zugangscodes, Verbindungsschlüssel, Transferdateien und Drucker-IP-Adressen nicht in Issues veröffentlichen.
 
 ## Lizenz
 
-itzStats und der öffentlich bereitgestellte eigene Quellcode stehen unter der [GNU GPLv3](LICENSE). Drittanbieter-Lizenzen und Quellen: [LICENSES.txt](itzstats/LICENSES.txt), [THIRD-PARTY.md](itzstats/THIRD-PARTY.md).
+itzStats und der öffentlich bereitgestellte eigene Quellcode stehen unter der [GNU GPLv3](LICENSE) (GPL-3.0-only). Die Software wird kostenlos und wie in der Lizenz beschrieben ohne Gewährleistung bereitgestellt, soweit das Gesetz es zulässt. Die Lizenz umfasst keine Rechte an den Namen und Logos itzStats und itzdruckt als Kennzeichen, siehe [Quellcode](source/README.md#license). Drittanbieter-Lizenzen und Quellen: [LICENSES.txt](itzstats/LICENSES.txt), [THIRD-PARTY.md](itzstats/THIRD-PARTY.md).
 
-Feedback und Fehler bitte als GitHub Issue melden.
+Feedback und Fehler bitte als [GitHub Issue](https://github.com/Wambo-20/itzstats/issues) oder in itzStats unter Einstellungen → Problem melden. Sicherheitslücken bitte vertraulich, siehe [Sicherheit](SECURITY.md).
 

@@ -203,6 +203,14 @@ button.wide{min-height:44px}
 #modalClose,html[data-theme="dark"] #modalClose{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--glassEdge);border-radius:50%;background:var(--glass);box-shadow:var(--glassShade);line-height:1;color:var(--muted)}
 #modalClose:hover,html[data-theme="dark"] #modalClose:hover{background:var(--glassHover);color:var(--blue)}
 #series{min-height:32px;padding:4px 11px}
+#medalCount{min-height:32px;padding:4px 11px;font-size:15px;white-space:nowrap}
+.medalTotal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;margin:4px 0 16px}
+.medalTotal b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.05em}
+.medalTotal strong{display:block;margin-top:5px;font-size:15px;font-weight:600}
+.medalTotal dl{display:flex;gap:22px;margin:0}.medalTotal dl div{display:flex;flex-direction:column-reverse}
+.medalTotal dt{color:var(--muted);font-size:12px}.medalTotal dd{margin:0;font-size:20px;font-weight:650;letter-spacing:-.03em}
+@media(max-width:520px){#medalCount{display:none}.medalTotal dl{width:100%;justify-content:space-between;gap:10px;margin-top:8px}
+.railBtn[data-medals]{flex-direction:column;gap:1px}.railBtn[data-medals]::after{content:attr(data-medals);font-size:10px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}}
 .jobrow,.awardMessage,.pinCell{border-radius:18px}
 .spoolLive,html[data-theme="dark"] .spoolLive,.pinCell,html[data-theme="dark"] .pinCell{background:transparent;box-shadow:none}
 .pinCell:not(:disabled):hover,html[data-theme="dark"] .pinCell:not(:disabled):hover{background:color-mix(in srgb,var(--blue) 9%,transparent)}
@@ -315,6 +323,12 @@ html[data-theme="dark"] :is(#buddy,#buddyComment).speech{background:linear-gradi
 /* The streak keeps to the outline of the medal. Only the inner strip moves and fades, so nothing is painted again. */
 .pinGlow{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;opacity:0;transition:opacity .5s;will-change:opacity}.pinGlow b{position:absolute;inset:-30% 31%;transform:rotate(-51.5deg);background:linear-gradient(90deg,#fff0,#ffffff12 22%,#ffffff33 42%,#ffffff33 50%,#ffffff0f 66%,#ffffff1c 76%,#fff0 88%);will-change:transform}.pinGlow.on{opacity:1}
 @media(prefers-reduced-motion:no-preference){.pinPic.fresh::before,#buddyPin .pinPic::before,.pinDetail .pinPic:not(.locked,.secretLocked)::before{mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;animation:pinShine 1.5s .55s cubic-bezier(.45,.05,.35,1) both}}
+/* Platinum is the only medal that shines by itself. The rays leave out the medal, everything only turns, moves and fades. */
+.pinRays{position:absolute;inset:-26%;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#9cc8ff8c 60%,#9cc8ff00),repeating-conic-gradient(#fff0 0 10deg,#b9d9ffd9 15deg,#fff0 20deg 30deg);-webkit-mask:radial-gradient(closest-side,#0000 57%,#000 62%,#0000);mask:radial-gradient(closest-side,#0000 57%,#000 62%,#0000)}
+.pinStar{position:absolute;z-index:2;left:80%;top:12%;width:18%;height:18%;pointer-events:none;background:#fff;clip-path:polygon(50% 0,55% 45%,100% 50%,55% 55%,50% 100%,45% 55%,0 50%,45% 45%);opacity:0}.pinStar:nth-of-type(3){left:30%;top:30%}.pinStar:nth-of-type(4){left:12%;top:74%}
+@media(prefers-reduced-motion:no-preference){.pinRays{animation:pinTurn 40s linear infinite}.pinStar{animation:pinTwinkle 4.5s ease-in-out infinite}.pinStar:nth-of-type(3){animation-delay:1.4s}.pinStar:nth-of-type(4){animation-delay:2.8s}
+.pinPic.platin::before,#buddyPin .pinPic.platin::before,.pinDetail .pinPic.platin:not(.locked,.secretLocked)::before{mix-blend-mode:color-dodge;-webkit-mask:var(--pin) var(--pp)/var(--ps) no-repeat;mask:var(--pin) var(--pp)/var(--ps) no-repeat;animation:pinShineOn 5s .55s cubic-bezier(.45,.05,.35,1) infinite both}}
+@keyframes pinTurn{to{transform:rotate(1turn)}}@keyframes pinTwinkle{0%,28%,60%,100%{opacity:0;transform:scale(.2)}44%{opacity:1;transform:rotate(45deg)}}@keyframes pinShineOn{0%{opacity:0;background-position:100% 0}4%,30%{opacity:1}34%,100%{opacity:0;background-position:0 0}}
 @keyframes pinShine{0%{opacity:0;background-position:100% 0}12%,88%{opacity:1}100%{opacity:0;background-position:0 0}}
 @media(prefers-reduced-transparency:reduce){.speech{--bubble:#f4f8ff}html[data-theme="dark"] .speech{--bubble:#2b3a50}}
 /* Grouped settings: rounded groups, hairlines between the rows, switches on the right. */
@@ -371,6 +385,7 @@ function lamps(){
  $('picked').innerHTML=(cur?light(cur):'')+esc($('filter').selectedOptions[0]?.textContent)+'　⌄'
  $('picker').innerHTML=Array.from($('filter').options).map((o,i)=>{let d=ds.find(x=>x.SN===o.value);return '<button onclick="pick('+i+')"><span>'+(d?light(d):'')+esc(o.textContent)+'</span><small>'+(d?(d.Online?(d.Printing?'Druckt '+d.Progress+' %':'Online'):'Offline'):'')+'</small></button>'}).join('')
  $('series').innerHTML=flame()+' '+(state.cur||0);$('series').title=flameLabel();$('series').setAttribute('aria-label',flameLabel()+' · '+(state.cur||0)+' Tage Druckserie')
+ updateMedalTotal()
 }
 function pick(i){$('filter').selectedIndex=i;$('picker').hidden=true;paint()}
 document.addEventListener('click',e=>{if(!e.target.closest('#choose'))$('picker').hidden=true})
@@ -396,16 +411,17 @@ function openBuddyMessage(){const title=buddyTarget?buddyTitle:null;hideBuddyOve
 
 // All medal sheets share one square cell per medal and carry their own transparency.
 // These medals have a picture of their own, all others share a sheet.
-function singlePin(g,p){return g.Key==='monthly'||g.Key==='stage'||(g.Key==='secret'&&p.Goal>=23)}
+function singlePin(g,p){return g.Key==='monthly'||g.Key==='stage'||g.Key==='special'||(g.Key==='secret'&&p.Goal>=23)}
 function pinArt(g,i,p){
  const span=(key,cols,rows,idx,cls)=>'<span class="pinPic '+cls+'" data-art="'+key+'" style="--ps:'+cols*100+'% '+rows*100+'%;--pp:'+(cols>1?(idx%cols)*100/(cols-1):0)+'% '+(rows>1?Math.floor(idx/cols)*100/(rows-1):0)+'%">'+pinYear(g,p,i)+'</span>'
  const fresh=p.Date&&Date.now()-p.Date*1000<120000?'fresh':''
  if((g.Key==='monthly'||g.Key==='secret')&&!p.Date)return span('secret',4,3,11,'secretLocked')
- if(singlePin(g,p))return span(g.Key+'-'+p.Goal,1,1,0,fresh)
+ if(singlePin(g,p))return span(g.Key+'-'+p.Goal,1,1,0,fresh+(isPlatin(g,p)?' platin':'')).replace(/<\/span>$/,isPlatin(g,p)?'<i class="pinRays"></i><i class="pinStar"></i><i class="pinStar"></i><i class="pinStar"></i></span>':'</span>')
  if(g.Key==='secret')return p.Goal>=12?span('secretnew',4,3,p.Goal-12,fresh):span('secret',4,3,p.Goal-1,fresh)
  const cls=p.Date?fresh:'locked'
  return i>=8?span('lifetime',3,2,lifetimeCell[g.Key],cls):span(pinSheet(g,i,p),4,2,i,cls)
 }
+const isPlatin=(g,p)=>g.Key==='special'&&p.Goal===1
 const lifetimeCell={streak:0,weight:1,distance:2,prints:3,time:4,marathon:5},firstPinYear=2027,pinYears=15
 // Yearly medals have a free field for their year. The digits are a sprite, silver up to the fourth step and gold above.
 const pinYearTop={streak:77.6,distance:73.5,weight:78.2,prints:73.2,time:77.6,marathon:71.5}
@@ -424,7 +440,7 @@ async function loadPinSheets(){let keys=[...new Set([...document.querySelectorAl
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(document.querySelector('.pinPic')))move({x:e.clientX,y:e.clientY})},{passive:true})
  addEventListener('scroll',()=>{if(at)move(at)},{passive:true,capture:true})
  document.documentElement.addEventListener('mouseleave',()=>move(null))}
-function pinLabel(g,p){if(g.Key==="monthly")return p.Name;return g.Key==="secret"?(p.Date&&p.Name?p.Name:"Geheim"):fmt(p.Goal,0)+' '+g.Unit}
+function pinLabel(g,p){if(g.Key==="monthly"||g.Key==="special")return p.Name;return g.Key==="secret"?(p.Date&&p.Name?p.Name:"Geheim"):fmt(p.Goal,0)+' '+g.Unit}
 function pinDate(p){return p.Date?'Erreicht am '+new Date(p.Date*1000).toLocaleDateString('de-DE'):'Noch nicht erreicht'}
 async function trophy(){
  const req=++pinRequest
@@ -436,6 +452,7 @@ async function trophy(){
 }
 
 const awardRules={
+ special:'Die besonderen Momente deiner Sammlung.',
  stage:'Diese Medaillen gibt es nur für die gemeinsame Reise in itzStats Online. Hier erscheinen sie, sobald du sie dort verdient hast.',
  secret:'Diese Pins gibt es nur im Lebenswerk. Die Bedingungen werden erst nach dem Freischalten verraten.',
  streak:'An aufeinanderfolgenden Kalendertagen mindestens einen Druck erfolgreich abschließen. Mehrere Drucke am selben Tag zählen als ein Tag. Ein fehlender Tag unterbricht die Serie.',
@@ -443,7 +460,8 @@ const awardRules={
  weight:'Das Filamentgewicht aller erfolgreich abgeschlossenen Drucke mit verfügbaren Verbrauchsdaten wird addiert. Abbrüche zählen nicht.',
  prints:'Jeder erfolgreich abgeschlossene Druckauftrag zählt einmal. Abgebrochene und fehlgeschlagene Drucke zählen nicht.',
  time:'Die erfasste Laufzeit aller erfolgreich abgeschlossenen Drucke wird addiert. Pausen und nicht erfasste Zeit werden nicht hinzugerechnet.',
- marathon:'Ein einzelner Druck muss erfolgreich abgeschlossen sein und mindestens die angegebene erfasste Laufzeit erreichen. Mehrere Drucke werden nicht addiert.'
+ marathon:'Ein einzelner Druck muss erfolgreich abgeschlossen sein und mindestens die angegebene erfasste Laufzeit erreichen. Mehrere Drucke werden nicht addiert.',
+ marathonLifetime:'Jede Stufe braucht ihren eigenen Druck. Ein erfolgreicher Druck zählt nur für die höchste Stufe, die er mit seiner erfassten Laufzeit erreicht. In der Jahreskollektion zählen alle Stufen darunter mit.'
 };
 function secretDisplayRule(p){
  const publicRules={
@@ -454,8 +472,30 @@ function secretDisplayRule(p){
  const known=publicRules[p.Goal];
  return known&&known[0]===p.Name?known[1]:(p.Rule||'Geheime Medaille freigeschaltet.');
 }
-const stageGoals=[100,400,1230,2850,20000]
-function pinRule(g,p){if(g.Key==='monthly')return p.Rule;if(g.Key==='stage')return p.Name+'. Gemeinsam habt ihr '+pinLabel(g,p)+' Filament verdruckt, und du warst dabei.';if(g.Key==='secret')return p.Date?secretDisplayRule(p):'Wie du diesen Pin freischaltest, bleibt ein Geheimnis.';const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
+const stageGoals=[100,400,1230,2850,20000],specialGoals=[1,30,60,100]
+// In the lifetime collection a print counts only for the highest marathon stage it reaches.
+function marathonSpan(g,p){const next=g.Pins[g.Pins.indexOf(p)+1];return next?fmt(p.Goal,0)+' bis unter '+fmt(next.Goal,0)+' Stunden':'mindestens '+fmt(p.Goal,0)+' Stunden'}
+function marathonState(g,p){return p.Year||p.Value+1e-9<p.Goal?longest(p.Value):'Fehlt: '+marathonSpan(g,p).replace(' Stunden',' h')}
+function pinRule(g,p){if(g.Key==='marathon'&&!p.Year)return 'Einen einzelnen Druck mit '+marathonSpan(g,p)+' erfasster Laufzeit erfolgreich abschließen. Im Lebenswerk zählt ein Druck nur für die höchste Stufe, die er erreicht. Für Drucke bis zum 14. Januar 2027 gelten auch alle Stufen darunter.';if(g.Key==='monthly'||g.Key==='special')return p.Rule;if(g.Key==='stage')return p.Name+'. Gemeinsam habt ihr '+pinLabel(g,p)+' Filament verdruckt, und du warst dabei.';if(g.Key==='secret')return p.Date?secretDisplayRule(p):'Wie du diesen Pin freischaltest, bleibt ein Geheimnis.';const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
+// Every medal ever earned, over all years and collections: the same number the showcase shows.
+const medalTotal=list=>list.reduce((n,c)=>n+c.Earned,0)
+function showMedalTotal(list){
+ const n=medalTotal(list),text=fmt(n,0),label=text+(n===1?' Medaille':' Medaillen')+' gesammelt'
+ let b=$('medalCount');if(!b){b=document.createElement('button');b.id='medalCount';b.type='button';b.onclick=()=>showcase();$('series').after(b)}
+ b.textContent='🏅 '+text;b.title=label;b.setAttribute('aria-label',label+', Vitrine öffnen')
+ const rail=document.querySelector('.railBtn[data-nav="medals"]');if(rail){rail.dataset.medals=text;rail.setAttribute('aria-label','Medaillen, '+text+' gesammelt')}
+}
+// Asks again only when a print was added or finished, otherwise every ten minutes.
+let medalStamp=''
+async function updateMedalTotal(){
+ const stamp=[state.jobs.length,state.jobs.filter(j=>j.State==='FINISH').length,Math.floor(Date.now()/6e5)].join()
+ if(stamp===medalStamp)return;medalStamp=stamp
+ try{showMedalTotal(await rpc('achievements'))}catch{medalStamp=''}
+}
+function medalSummary(list){
+ const n=medalTotal(list),sum=f=>fmt(medalTotal(list.filter(f)),0),part=(title,f)=>'<div><dt>'+title+'</dt><dd>'+sum(f)+'</dd></div>'
+ return '<div class="medalTotal"><div><b>'+fmt(n,0)+'</b><strong>'+(n===1?'Medaille':'Medaillen')+' gesammelt</strong></div><dl>'+part('Herausforderungen',c=>c.Year<0)+part('Jahreskollektion',c=>c.Year>0)+part('Lebenswerk',c=>c.Year===0)+'</dl></div>'
+}
 let showcaseScroll=0,showcaseItems=[];
 async function showcase(){
  modal('Medaillenvitrine','<p class="tiny">Deine Auszeichnungen werden geladen …</p>');$('modal').classList.add('collection');
@@ -467,9 +507,10 @@ function showcaseGroups(collections){
  const pick=(c,wanted)=>c.Categories.flatMap((g,gi)=>wanted(g)?g.Pins.map((p,i)=>({year:c.Year,g,gi,p,i})).filter(x=>x.p.Date>0):[]).sort((a,b)=>b.p.Date-a.p.Date);
  const isSecret=g=>g.Key==='secret',group=(cs,title,note,wanted)=>cs.map(c=>({title:title(c),note,items:pick(c,wanted)}));
  return [
+  ...group(collections.filter(c=>c.Year===0),()=>'Besondere Auszeichnungen','Die besonderen Momente deiner Sammlung',g=>g.Key==='special'),
   ...group(collections.filter(c=>c.Year>0),c=>'Jahreskollektion '+c.Year,'Meilensteine aus einem Kalenderjahr',()=>true),
-  ...group(collections.filter(c=>c.Year<0),()=>'Herausforderungen','Monats-Pins und Jahresmeister',()=>true),
-  ...group(collections.filter(c=>c.Year===0),()=>'Lebenswerk','Meilensteine über alle Jahre',g=>!isSecret(g)&&g.Key!=='stage'),
+  ...group(collections.filter(c=>c.Year<0),()=>'Herausforderungen','Aus den Monatsherausforderungen',()=>true),
+  ...group(collections.filter(c=>c.Year===0),()=>'Lebenswerk','Meilensteine über alle Jahre',g=>!isSecret(g)&&!['stage','special'].includes(g.Key)),
   ...group(collections.filter(c=>c.Year===0),()=>'Gemeinsame Reise','Zusammen in itzStats Online verdient',g=>g.Key==='stage'),
   ...group(collections.filter(c=>c.Year===0),()=>'Geheime Pins','Überraschungen, die du selbst entdeckt hast',isSecret)
  ].filter(x=>x.items.length);
@@ -494,7 +535,8 @@ function monthlyProgress(p){return fmt(Math.min(p.Value,p.Target),2)+' / '+fmt(p
 function renderPins(restore=false){
  let c=pinCollections.find(x=>x.Year===selectedCollection)||pinCollections[0];if(!c)return
  selectedCollection=c.Year
- modal('Medaillen',collectionTabs(c)+'<div class="yearSelector"><small>'+c.Earned+' von '+c.Total+' Pins</small><button class="plain" onclick="showcase()">Vitrine ›</button>'+'</div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year===-2027?'Januar bis Dezember 2027':c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><p class="awardRule">'+esc(awardRules[g.Key]||'')+'</p><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b>'+(g.Key==='monthly'?'<small>'+esc(p.Rule)+'</small><small>Bis '+new Date(p.End*1000).toLocaleDateString('de-DE')+'</small>':'')+'<small>'+esc(p.Date?pinDate(p):g.Key==='secret'?'Noch geheim':g.Key==='monthly'?monthlyProgress(p):g.Key==='marathon'?longest(p.Value):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date||g.Key==='secret'||g.Key==='marathon'?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/(p.Target||p.Goal)*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
+ showMedalTotal(pinCollections)
+ modal('Medaillen',medalSummary(pinCollections)+collectionTabs(c)+'<div class="yearSelector"><small>'+c.Earned+' von '+c.Total+' Pins</small><button class="plain" onclick="showcase()">Vitrine ›</button>'+'</div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year===-2027?'Januar bis Dezember 2027':c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>[g,gi]).sort((a,b)=>(b[0].Key==='special')-(a[0].Key==='special')).map(([g,gi])=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><p class="awardRule">'+esc(awardRules[g.Key==='marathon'&&!c.Year?'marathonLifetime':g.Key]||'')+'</p><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b>'+(g.Key==='monthly'?'<small>'+esc(p.Rule)+'</small><small>Bis '+new Date(p.End*1000).toLocaleDateString('de-DE')+'</small>':'')+'<small>'+esc(p.Date?pinDate(p):g.Key==='secret'?'Noch geheim':g.Key==='monthly'?monthlyProgress(p):g.Key==='marathon'?marathonState(g,p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date||g.Key==='secret'||g.Key==='marathon'?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/(p.Target||p.Goal)*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
  $('modal').classList.add('collection');if(restore)$('body').scrollTop=collectionScroll;loadPinSheets().catch(e=>notify(e.message))
 }
 // Story cards are rendered locally from the selected, genuinely earned pin.
@@ -507,8 +549,8 @@ function storyCrop(g,i,im){
  const special=i>=8,cols=special?3:4,idx=special?lifetimeCell[g.Key]:i,w=im.naturalWidth/cols,h=im.naturalHeight/2
  return [(idx%cols)*w,Math.floor(idx/cols)*h,w,h]
 }
-function storyUnit(key,goal){return ({monthly:'Monatliche Herausforderung 2027',secret:'Geheime Medaille freigeschaltet',stage:'gemeinsam verdruckt',streak:'in Folge gedruckt',distance:'Filament verdruckt',weight:'Filament verdruckt',prints:goal===1?'erfolgreicher Druck':'erfolgreiche Drucke',time:'Druckzeit gesammelt',marathon:'an einem Stück gedruckt'})[key]||''}
-function storyNumber(g,p){if(g.Key==='secret'||g.Key==='monthly')return p.Name;return fmt(p.Goal,0)+(g.Key==='prints'?'':' '+(g.Key==='streak'&&p.Goal===1?'Tag':g.Unit))}
+function storyUnit(key,goal){return ({monthly:'Monatliche Herausforderung 2027',secret:'Geheime Medaille freigeschaltet',stage:'gemeinsam verdruckt',special:'Besondere Auszeichnung',streak:'in Folge gedruckt',distance:'Filament verdruckt',weight:'Filament verdruckt',prints:goal===1?'erfolgreicher Druck':'erfolgreiche Drucke',time:'Druckzeit gesammelt',marathon:'an einem Stück gedruckt'})[key]||''}
+function storyNumber(g,p){if(['secret','monthly','special'].includes(g.Key))return p.Name;return fmt(p.Goal,0)+(g.Key==='prints'?'':' '+(g.Key==='streak'&&p.Goal===1?'Tag':g.Unit))}
 const storyFont='-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif'
 function storyLine(ctx,text,y,size,weight,color,maxWidth=880){
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color
@@ -562,6 +604,13 @@ function storyShine(x,l,t,w,h){
  for(const [k,c] of [[0,'#ffffff00'],[.22,'#ffffff1f'],[.42,'#ffffff57'],[.5,'#ffffff57'],[.66,'#ffffff1a'],[.76,'#ffffff2e'],[.88,'#ffffff00']])g.addColorStop(k,c)
  x.save();x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(l,t,w,h);x.restore()
 }
+// Platinum shines: soft light and fine rays behind the medal.
+function storyRays(x,cx,cy,light){
+ const c=light?'105,155,235':'222,238,255',glow=(r,a)=>{const g=x.createRadialGradient(cx,cy,180,cx,cy,r);g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(1,'rgba('+c+',0)');return g}
+ x.save();x.fillStyle=glow(430,.5);x.fillRect(cx-430,cy-430,860,860);x.fillStyle=glow(520,.55);x.beginPath()
+ for(let i=0;i<24;i++){const a=i*Math.PI/12+.06,r=i%2?400:520;x.moveTo(cx,cy);x.lineTo(cx+r*Math.cos(a-.022),cy+r*Math.sin(a-.022));x.lineTo(cx+r*Math.cos(a+.022),cy+r*Math.sin(a+.022));x.closePath()}
+ x.fill();x.restore()
+}
 // Safari cuts a shadow off at the edge of the drawn image, so the medal first goes onto a sheet with a free margin.
 function storyPlate(x,art,cx,cy,r,light){
  const [bx,by,bw,bh]=art.box,k=2*r/Math.max(bw,bh),free=180,mw=Math.ceil(bw*k),mh=Math.ceil(bh*k),plate=storySheet(mw+2*free,mh+2*free),q=plate.getContext('2d'),soft=Math.min(1,r/200)
@@ -586,6 +635,7 @@ function drawStory(canvas,s,name){
  // No lone word in the last line: wrap as narrow as possible without needing another line.
  for(let w=740;w>420;w-=20){const t=storyWrap(x,s.quote,w);if(t.length>lines.length)break;lines=t}
  const step=size*1.36,total=2*260+150+66+76+lines.length*step+96+112+50;let y=Math.max(260,915-total/2)
+ if(isPlatin(g,p))storyRays(x,540,y+260,light)
  storyPlate(x,art,540,y+260,260,light)
  const big=storyNumber(g,p);y+=670;storyLine(x,big,y,big.length>9?100:124,700,ink,900)
  y+=66;storyLine(x,storyUnit(g.Key,p.Goal),y,42,500,soft);y+=76+size
@@ -613,7 +663,7 @@ async function openStory(gi,i){
  const im=await storyImage(art)
  let years=null;if(pinYearCell(p,i)){if(!pinSheets.years)pinSheets.years=await rpc('pinArt',{Name:'years'});years=await storyImage(pinSheets.years)}
  if(token!==storyGeneration||!$('modal').open||$('title').textContent!=='Story teilen')return
- const options=g.Key==='secret'&&p.Goal===4?[]:quotes[g.Key]?.[g.Key==='secret'?(p.Goal<4?p.Goal-1:p.Goal-2):g.Key==='stage'?stageGoals.indexOf(p.Goal):i]||[]
+ const options=g.Key==='secret'&&p.Goal===4?[]:quotes[g.Key]?.[g.Key==='secret'?(p.Goal<4?p.Goal-1:p.Goal-2):g.Key==='stage'?stageGoals.indexOf(p.Goal):g.Key==='special'?specialGoals.indexOf(p.Goal):i]||[]
  if(!options.length)throw Error('Für diese Medaille ist kein Spruch vorhanden.')
  const s={c,g,p,art:storyMedal(g,p,i,im,years),options,quote:storyChoose(options)}
  modal('Story teilen','<button class="plain" onclick="closeModal()">‹ Medaille</button>'+storyNameField(name)+'<canvas id="storyCanvas" width="1080" height="1920" aria-label="Vorschau der Story" style="display:block;width:min(100%,290px);height:auto;margin:16px auto;border:1px solid var(--line);border-radius:14px"></canvas><div class="storyLooks" role="group" aria-label="Hintergrund">'+Object.entries(storyLooks).map(([k,[label]])=>'<button type="button" data-look="'+k+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(k===storyLook())+'" style="background:'+storySwatch(k,s.art.hue)+'"></button>').join('')+'</div>'+(options.length>1?'<button class="wide" id="storyReroll">Anderen Spruch anzeigen</button>':'')+'<button class="blue wide" id="storyDownload">Bild speichern · PNG</button>'+(canShareImage()?'<button class="wide" id="storyShare">Bild teilen</button>':'')+'<p class="tiny" id="storyResult">1080 × 1920 Pixel · Nur die ausgewählte Medaille und dein Benutzername werden exportiert.</p>',back)
@@ -641,7 +691,7 @@ function pinDetails(gi,i,from=null,fromLabel='Medaillen'){
  pinReturn=from||(()=>renderPins(true));pinFrom=fromLabel;
  let c=pinCollections.find(x=>x.Year===selectedCollection),g=c.Categories[gi],p=g.Pins[i]
  if(g.Key==='monthly'){modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(p.Name)+'</h2><p class="pinRule">'+esc(p.Rule)+'</p><p>'+esc(monthlyProgress(p))+'</p><small>Bis '+new Date(p.End*1000).toLocaleDateString('de-DE')+'</small><b>'+esc(pinDate(p))+'</b>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message));return}
- if(g.Key==='secret'||g.Key==='stage'){modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><b>'+esc(pinDate(p))+'</b><small>'+(g.Key==='stage'?'itzStats Online':'Lebenswerk')+'</small>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message));return}
+ if(['secret','stage','special'].includes(g.Key)){modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><b>'+esc(pinDate(p))+'</b><small>'+(g.Key==='stage'?'itzStats Online':'Lebenswerk')+'</small>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':'')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message));return}
  modal(g.Title,'<button class="plain" onclick="closeModal()">‹ '+esc(pinFrom)+'</button><div class="pinDetail">'+pinArt(g,i,p)+'<h2>'+esc(pinLabel(g,p))+'</h2><p class="pinRule">'+esc(pinRule(g,p))+'</p><b>'+esc(pinDate(p))+'</b><small>'+(c.Year?'Kollektion '+c.Year:'Lebenswerk')+'</small><p>'+(g.Key==='marathon'?longest(p.Value):'Erfasst: '+fmt(p.Value,2)+' '+esc(g.Unit))+'</p>'+(p.Date?'<button class="blue wide" onclick="openStory('+gi+','+i+')">Story teilen</button>':g.Key==='marathon'?'<p class="tiny">Es zählt nur ein einzelner Druck am Stück.</p>':'<p class="tiny">Noch '+fmt(Math.max(0,p.Goal-p.Value),2)+' '+esc(g.Unit)+' bis zur Freischaltung.</p>')+'</div>',pinReturn);loadPinSheets().catch(e=>notify(e.message))
 }
 // BEGIN job-diagnostic
@@ -1123,6 +1173,8 @@ function readLegacyEvents(name){try{return new Set(JSON.parse(localStorage.getIt
 let notificationItems=[],messageScroll=0,readEvents=readLegacyEvents('itzstats.buddy.read'),dismissedEvents=readLegacyEvents('itzstats.buddy.dismissed'),lastEvents=null;
 function awardReference(title,collections){
  const month=title.match(/^Monatliche Herausforderung · (.+) \(2027\)$/);if(month){const c=collections.find(c=>c.Year===-2027),g=c?.Categories[0],i=g?.Pins.findIndex(p=>p.Date&&p.Name===month[1])??-1;return i<0?null:{year:-2027,gi:0,i,g,p:g.Pins[i]}}
+
+ const special=title.match(/^Besondere Auszeichnung · (.+)$/);if(special){const c=(collections||[]).find(c=>c.Year===0),gi=c?.Categories.findIndex(g=>g.Key==='special')??-1,g=c?.Categories[gi],i=g?.Pins.findIndex(p=>p.Name===special[1])??-1;return i<0?null:{year:0,gi,i,g,p:g.Pins[i]}}
 
  const hidden=title.replace(/ \(\+\d+ Meldungen\)$/, '').match(/^Geheime Medaille · (.+) \(Lebenswerk\)$/);if(hidden){const c=(collections||[]).find(c=>c.Year===0),gi=c?.Categories.findIndex(g=>g.Key==='secret')??-1;if(gi<0)return null;const g=c.Categories[gi],i=g.Pins.findIndex(p=>p.Date&&p.Name===hidden[1]);return i<0?null:{year:0,gi,i,g,p:g.Pins[i]}}
 

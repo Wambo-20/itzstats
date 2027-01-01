@@ -1,7 +1,9 @@
 # Sicherheit
 
-Melde vermutete Sicherheitslücken bitte vertraulich über GitHub Private Vulnerability Reporting, sofern aktiviert, oder kontaktiere den Repository-Inhaber privat. Bitte keine vertraulichen Druckerdaten oder Exploitdetails in öffentlichen Issues posten.
+**Sicherheitslücke gefunden?** Melde sie bitte vertraulich über [GitHub Private Vulnerability Reporting](https://github.com/Wambo-20/itzstats/security/advisories/new). Ohne GitHub-Konto geht es über das [Kontaktformular](https://app.itzstats.de/kontakt) oder per E-Mail an kontakt@itzstats.de. Das gilt auch für itzStats Online. Bitte poste keine Angriffsdetails und keine vertraulichen Druckerdaten in öffentlichen Issues und teste nur mit deinen eigenen Geräten und Konten.
 
-itzStats ist Beta. Nutze Druckerschnittstellen und den Statistikserver ausschließlich im privaten Netzwerk, ohne Portweiterleitung aus dem Internet. Halte Betriebssystem, Drucker und itzStats aktuell. Bestehende Downloads sind nicht mit einem öffentlichen Code-Signing-Zertifikat signiert.
+itzStats ist Beta. Sicherheitskorrekturen gibt es nur für die jeweils neueste Version. Nutze Druckerschnittstellen und den Statistikserver ausschließlich im privaten Netzwerk, ohne Portweiterleitung aus dem Internet. Halte Betriebssystem, Drucker und itzStats aktuell.
 
-Der automatische Update-Check unter Windows fragt eine öffentliche Versionsdatei ab. Installationen erfolgen in den veröffentlichten Betaversionen noch manuell. Lokale Daten sind nicht manipulationssicher. Ein externer Rankingserver existiert noch nicht.
+**Downloads und Updates:** Alle Varianten fragen bei GitHub nach, ob es eine neue Version gibt. Installiert wird nur, wenn du es bestätigst. Die Apps prüfen heruntergeladene Pakete gegen die veröffentlichte SHA256-Prüfsumme. Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signatur, die Android-App ist mit einem dauerhaften Schlüssel signiert.
+
+**Grenzen:** Lokale Daten sind nicht manipulationssicher, sie gehören dir. itzStats Online prüft Drucke auf Plausibilität, und offizielle Pakete weisen sich ab 0.9.2 beim Server aus. Beides erschwert das Schummeln, verhindert es aber nicht sicher.

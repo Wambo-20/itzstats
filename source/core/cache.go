@@ -132,7 +132,8 @@ func sameCacheName(c CacheEntry, j Job) bool {
 			return true
 		}
 	}
-	return false
+	stem := strings.TrimSuffix(c.Name, filepath.Ext(c.Name))
+	return storedTitleRank(copySuffix.ReplaceAllString(stem, ""), j) > 0
 }
 // Extra runtime (preparation, calibration) is more common than a much shorter
 // print. Cap the short-print allowance at half the planned runtime.

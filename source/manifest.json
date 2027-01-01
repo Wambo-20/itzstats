@@ -259,6 +259,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_seal.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_seal_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_sync.go": {
         "mode": 420,
         "kind": "core"
@@ -388,6 +396,22 @@
         "kind": "core"
       },
       "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
         "mode": 420,
         "kind": "core"
       },
@@ -555,6 +579,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "story.go": {
         "mode": 420,
         "kind": "core"
@@ -604,6 +636,10 @@
         "kind": "adapter"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stored_title_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -870,6 +906,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_seal.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_seal_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_sync.go": {
         "mode": 420,
         "kind": "core"
@@ -999,6 +1043,22 @@
         "kind": "core"
       },
       "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
         "mode": 420,
         "kind": "core"
       },
@@ -1169,6 +1229,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "story.go": {
         "mode": 420,
         "kind": "core"
@@ -1211,6 +1279,10 @@
         "kind": "core"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stored_title_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1540,6 +1612,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_seal.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_seal_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_sync.go": {
         "mode": 420,
         "kind": "core"
@@ -1669,6 +1749,22 @@
         "kind": "core"
       },
       "pins/secretnew.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-1.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-30.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/special-60.webp": {
         "mode": 420,
         "kind": "core"
       },
@@ -1848,6 +1944,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "special_awards.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "special_awards_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "story.go": {
         "mode": 420,
         "kind": "core"
@@ -1894,6 +1998,10 @@
         "kind": "adapter"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stored_title_test.go": {
         "mode": 420,
         "kind": "core"
       },

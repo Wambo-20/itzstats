@@ -1,8 +1,8 @@
-# itzStats Hub 0.1.0 Beta 1
+# itzStats Hub für den Raspberry Pi (Beta)
 
-Erste eigenständige Testversion auf Basis von itzStats 0.6.10. Der Hub erfasst deine Drucke rund um die Uhr im Heimnetz, unabhängig von Windows und Home Assistant.
+Der Hub erfasst deine Drucke rund um die Uhr im Heimnetz, unabhängig von Windows und Home Assistant.
 
-**Status:** ARMv6-Testbuild für den Raspberry Pi Zero W 1.1. Dasselbe 32-Bit-Image ist auch für den Zero 2 W vorgesehen. Ein echter Hardwaretest und Langzeittest stehen noch aus.
+**Status:** Auf einem Raspberry Pi Zero W 1.1 wurden Start, Druckersuche, Druckerverbindung und Zugriff vom iPhone mit dem Image 0.1.0 getestet. Ein Langzeittest und ein Test auf dem Zero 2 W stehen noch aus. Das SD-Karten-Image 0.1.0 dient nur der Ersteinrichtung, danach bitte auf die aktuelle Version [aktualisieren](#aktualisierung).
 
 ## Was du brauchst
 
@@ -12,7 +12,7 @@ Erste eigenständige Testversion auf Basis von itzStats 0.6.10. Der Hub erfasst 
 
 ## Das Image installieren (Windows)
 
-1. Das GitHub-Actions-Artefakt **itzStats-Hub-Pi-Image** herunterladen und vollständig entpacken. Es enthält das komprimierte Image, die Imager-Manifestvorlage sowie den Installationshelfer. Imager 2.x installieren.
+1. Das [SD-Karten-Image](https://github.com/Wambo-20/itzstats/releases/download/hub-v0.1.0-beta.1/itzStats-Hub-Pi-Image.zip) herunterladen und vollständig entpacken. Es enthält das komprimierte Image, die Imager-Manifestvorlage sowie den Installationshelfer. Imager 2.x installieren.
 2. `itzStats-Hub-Installieren.cmd` doppelklicken. Der Helfer erstellt eine **lokale** Imager-Manifestdatei, die dem Imager die korrekte WLAN-Anpassungsmethode mitteilt. Er flasht selbst nichts und startet keine Downloads. Falls Imager nicht automatisch startet, die dabei erzeugte Datei `itzStats-Hub.rpi-imager-manifest` mit Raspberry Pi Imager 2.x öffnen.
 3. Deinen Pi auswählen, dann **itzStats Hub 0.1.0 Beta (32 Bit)**. Imager soll die OS-Anpassung anbieten. Hostname `itzstats` (bei mehreren Hubs einen anderen eindeutigen Namen), Benutzername und eigenes Linux-Passwort, Zeitzone und WLAN inklusive WLAN-Land einstellen. SSH muss für den Betrieb nicht aktiviert sein. Die Zugangsdaten bleiben im Imager bzw. auf deiner SD-Karte, nicht bei itzStats.
 4. Die richtige microSD-Karte auswählen. **Sie wird beim Flashen vollständig gelöscht.** Nicht die Windows-Systemplatte auswählen. Imager schreiben und verifizieren lassen.
@@ -28,13 +28,13 @@ Wenn Imager keine OS-Anpassung anbietet, **nicht flashen**, sondern Imager aktua
 
 1. Im Hub auf **Drucker +** klicken. Bambu Lab, PrusaLink oder Creality wählen und Drucker-IP sowie entsprechenden lokalen Zugangscode eingeben (Creality braucht keinen Code). Die Einrichtung entspricht der NAS-Oberfläche.
 2. Einstellungen > **Windows verbinden**. Verbindungsschlüssel kopieren (geheim halten).
-3. In der bereits installierten Windows-App die Datenquelle **Home Assistant / NAS** auswählen. Private IPv4 des Pi und den Verbindungsschlüssel eingeben.
+3. In der Windows-App unter Einstellungen → Datenquelle den **itzStats Hub** auswählen. Private IPv4 des Pi und den Verbindungsschlüssel eingeben.
 
-Der Pi erfasst die Daten; Windows zeigt sie an. In dieser ersten Beta werden Änderungen über die Hub-Weboberfläche vorgenommen. Die bestehende Windows-App unterstützt zunächst nur Lesen über die NAS-Schnittstelle. Automatische Erkennung und remote Schreibzugriff sind noch nicht Bestandteil dieser Beta. Bestehende Windows- oder HA-Daten werden nicht automatisch importiert. Parallele Aufzeichnung derselben Drucker auf zwei Servern vermeiden.
+Der Pi erfasst die Daten; Windows zeigt sie an. Verwalten lässt sich der Hub über seine Weboberfläche oder, wenn du es freigibst, aus der Windows-App. Bestehende Daten werden nicht automatisch übernommen, lassen sich ab 0.7.0 aber mit einem Backup umziehen. Parallele Aufzeichnung derselben Drucker auf zwei Servern vermeiden.
 
 ## Alternative für bereits installiertes Raspberry Pi OS
 
-Das Artefakt **itzStats-Hub-Native** enthält die nativen ARMv6- und ARM64-Builds. Auf einem Raspberry Pi mit Raspberry Pi OS Lite Bookworm oder Trixie (32 bzw. 64 Bit) vollständig entpacken und im Ordner `sudo bash install.sh` ausführen. Beim ersten Mal das Hub-Passwort interaktiv festlegen. Das Skript wählt die richtige Architektur, prüft die Prüfsummen, installiert die systemd-Dienste und richtet den Autostart ein. Vor einem Update Datensicherung erstellen.
+Das native ZIP aus dem [aktuellen Release](../README.md#raspberry-pi-hub) enthält die nativen ARMv6- und ARM64-Builds. Auf einem Raspberry Pi mit Raspberry Pi OS Lite Bookworm oder Trixie (32 bzw. 64 Bit) vollständig entpacken und im Ordner `sudo bash install.sh` ausführen. Beim ersten Mal das Hub-Passwort interaktiv festlegen. Das Skript wählt die richtige Architektur, prüft die Prüfsummen, installiert die systemd-Dienste und richtet den Autostart ein. Vor einem Update Datensicherung erstellen.
 
 ## Speicher & Diagnose
 
@@ -46,13 +46,11 @@ Das Artefakt **itzStats-Hub-Native** enthält die nativen ARMv6- und ARM64-Build
 - Ohne `itzstats-password.txt` startet der Hub absichtlich nicht. Pi sauber herunterfahren und Datei auf bootfs ergänzen, dann neu booten.
 - Bei Zeitabweichungen die Uhrzeit/Zeitzone und Netzwerksynchronisation des Pi prüfen.
 
-Automatische Hub-Updates, Migration und direkter Schreibzugriff aus der Windows-App sind für die nächste Ausbaustufe vorgesehen. Die erste Beta soll den unabhängigen Recorder und die vorhandene Weboberfläche im Praxisbetrieb absichern.
-
 ## Quellen und Lizenz
 
-itzStats ist GPLv3. Der vollständige Quellcode und der Image-Build befinden sich im GitHub-Repository, Verzeichnis `hub/` und `source/` (Core und NAS-Variante). Das Systemimage basiert auf einem unveränderten offiziellen Raspberry Pi OS Lite mit hinzugefügtem itzStats-Dienst. Die genaue Basis inklusive SHA256 und Download-URL steht in `base-image.json`; Hinweise zu OS-Quellen: https://www.raspberrypi.com/software/operating-systems/ und https://www.raspberrypi.com/licensing/ . Die OS-Paketlizenzen befinden sich in `/usr/share/doc` auf dem Pi. itzStats-Lizenzen: `/usr/local/share/doc/itzstats-hub`.
+itzStats steht unter der GNU GPLv3 (GPL-3.0-only). Raspberry Pi ist eine Marke der Raspberry Pi Ltd, itzStats steht in keiner Verbindung zu ihr. Der vollständige Quellcode und der Image-Build befinden sich im GitHub-Repository, Verzeichnis `hub/` und `source/` (Core und NAS-Variante). Das Systemimage basiert auf einem unveränderten offiziellen Raspberry Pi OS Lite mit hinzugefügtem itzStats-Dienst. Die genaue Basis inklusive SHA256 und Download-URL steht in `base-image.json`; Hinweise zu OS-Quellen: https://www.raspberrypi.com/software/operating-systems/ und https://www.raspberrypi.com/licensing/ . Die OS-Paketlizenzen befinden sich in `/usr/share/doc` auf dem Pi. itzStats-Lizenzen: `/usr/local/share/doc/itzstats-hub`.
 
-## Aktualisierung von Hub 0.1.0
+## Aktualisierung
 
 Das native Updatepaket aus dem offiziellen GitHub-Release herunterladen und
 zuerst dessen SHA256-Prüfsumme mit der veröffentlichten Prüfsummendatei abgleichen.
@@ -64,7 +62,3 @@ Die Datenbank, Zugangsdaten, Kopplung und TLS-Identität werden nicht absichtlic
 verändert. Neue Versionen können unter Einstellungen → Nach Updates suchen
 geprüft werden. Diese Aktualisierung ist eine Beta und wurde noch nicht auf
 echter Zero-W-Hardware validiert.
-
-## Änderungen in 0.1.2
-
-Die Medaillen-Reiter haben keinen rechteckigen Außenschatten mehr. Technische Prüfhinweise in Freischaltbeschreibungen wurden entfernt; Freischaltlogik und bereits erreichte Pins bleiben unverändert.
