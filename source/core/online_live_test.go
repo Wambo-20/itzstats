@@ -217,6 +217,17 @@ func TestOnlineFailuresBackOffAndRecover(t *testing.T) {
 	})
 }
 
+func TestOnlyFixedOnlinePagesOpen(t *testing.T) {
+	if p, e := onlinePage("hilfe"); e != nil || p != "https://app.itzstats.de/hilfe" {
+		t.Fatal(p, e)
+	}
+	for _, name := range []string{"../x", "hilfe?x", "@example.com", "file:///etc/passwd"} {
+		if p, e := onlinePage(name); e == nil {
+			t.Fatal("opened", p)
+		}
+	}
+}
+
 // A wrong key must be explained in plain words and must not be stored.
 func TestOnlineExplainsRefusedKey(t *testing.T) {
 	oldDB, client := db, onlineClient

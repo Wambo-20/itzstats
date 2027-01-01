@@ -68,6 +68,10 @@ Ab Version 0.8.0 können alle Benutzer deines Home Assistant itzStats öffnen, n
 
 itzStats fragt bei jeder Aktion ab, ob Home Assistant dich als Administrator meldet. Dafür ist der Home Assistant Supervisor ab 2026.12.0 nötig (nachsehen in Home Assistant unter Einstellungen → Info). Ist er älter oder nicht erreichbar, gilt für alle nur ansehen, bis er aktualisiert ist. Die Erfassung der Drucke läuft dabei weiter.
 
+## Hilfe
+
+Unter Einstellungen → Hilfe (ab Version 0.9.5) öffnet sich die Seite [app.itzstats.de/hilfe](https://app.itzstats.de/hilfe) mit Antworten auf häufige Fragen. Sie ist ohne Konto lesbar. itzStats überträgt dabei keine Druckdaten, dein Browser ruft nur die Seite auf.
+
 ## Problem melden
 
 Unter Einstellungen → Problem melden (ab Version 0.8.0) beschreibst du kurz, was nicht klappt. itzStats legt Druckermodell, Version, Plattform und Verbindungsstatus dazu, ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Du siehst vorher genau, was gesendet wird. Die Meldung lässt sich direkt senden, auch ohne Online-Konto, oder als Text kopieren. In Home Assistant können das nur Administratoren.

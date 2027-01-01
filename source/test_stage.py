@@ -47,6 +47,14 @@ class StageTests(unittest.TestCase):
         for path in ("core/sync.go", "platforms/windows/hub_admin_windows.go"):
             self.assertIn('"retry",' + ops.replace(" ", ""), (s.SOURCE / path).read_text(encoding="utf-8"), path)
 
+    def test_help_opens_in_every_app(self):
+        for p, files in s.load_json("manifest.json")["platforms"].items():
+            page = next(data for path, data, _ in s.platform_files(p, files) if path == "index.html").decode("utf-8")
+            for part in ("function openOnline(", "Hilfe</button>", "onlineLink('hilfe#verbinden'", "onlineLink('hilfe#verbrauch'"):
+                self.assertIn(part, page, p)
+        for path in ("platforms/windows/main_windows.go", "macos/main.go"):
+            self.assertIn('case "openOnline":', (s.SOURCE / path).read_text(encoding="utf-8"), path)
+
     def test_every_source_file_is_assigned(self):
         """Eine neue Datei darf nicht unbemerkt aus allen Paketen fehlen."""
         used = {"core": set(), "platforms": set(), "overlays": set()}

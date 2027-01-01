@@ -100,7 +100,15 @@ public class MainActivity extends Activity {
                 if ("127.0.0.1".equals(host) && "itzStats NAS".equals(realm)) handler.proceed("itzstats", HubPrefs.password(MainActivity.this));
                 else handler.cancel();
             }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !local(r.getUrl()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (local(u)) return false;
+                // Nur itzStats Online öffnet sich im Browser, alles andere bleibt gesperrt.
+                if (r.hasGesture() && "https".equals(u.getScheme()) && "app.itzstats.de".equals(u.getAuthority())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { }
+                }
+                return true;
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 if (!local(r.getUrl())) return new WebResourceResponse("text/plain","utf-8",new java.io.ByteArrayInputStream(new byte[0]));
                 return null;

@@ -316,6 +316,16 @@ func request(op string, d Device) (any, error) {
  if desktopMode!="local"{return nil,fmt.Errorf("Deine Drucke erfasst ein anderes Gerät. Öffne itzStats dort und verbinde es unter Einstellungen → itzStats Online.")}
  return onlineRequest(op,d)
 
+	case "openOnline":
+		page, e := onlinePage(d.Name)
+		if e != nil {
+			return nil, e
+		}
+		r, _, _ := shell.NewProc("ShellExecuteW").Call(hwnd, uintptr(unsafe.Pointer(ptr("open"))), uintptr(unsafe.Pointer(ptr(page))), 0, 0, 1)
+		if r <= 32 {
+			return nil, fmt.Errorf("Browser konnte nicht geöffnet werden. Die Adresse ist %s", page)
+		}
+		return true, nil
 	case "uiSettings":
 		return readUISettings(root)
 	case "uiSettingsSave":
