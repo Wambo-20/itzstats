@@ -34,6 +34,19 @@ class StageTests(unittest.TestCase):
             # Steht nur im Ansichtsmodus des Browsers, den es im Desktop-Fenster nicht gibt.
             self.assertEqual(missing - {"browserBuddySettings"}, set(), p)
 
+    def test_choosing_a_file_works_in_every_app(self):
+        """Der Knopf, die Aktion und die Freigabe für verbundene Apps gehören zusammen."""
+        ops = '"usageChoices", "usagePreview", "usageAssign"'
+        for p, files in s.load_json("manifest.json")["platforms"].items():
+            page = next(data for path, data, _ in s.platform_files(p, files) if path == "index.html").decode("utf-8")
+            self.assertIn('onclick="chooseUsage(', page, p)
+        for path in ("core/server.go", "platforms/windows/main_windows.go", "macos/main.go"):
+            self.assertIn(f"case {ops}:", (s.SOURCE / path).read_text(encoding="utf-8"), path)
+        for path in ("platforms/windows/main_windows.go", "macos/main.go"):
+            self.assertIn(f'"retry", {ops}', (s.SOURCE / path).read_text(encoding="utf-8"), path)
+        for path in ("core/sync.go", "platforms/windows/hub_admin_windows.go"):
+            self.assertIn('"retry",' + ops.replace(" ", ""), (s.SOURCE / path).read_text(encoding="utf-8"), path)
+
     def test_every_source_file_is_assigned(self):
         """Eine neue Datei darf nicht unbemerkt aus allen Paketen fehlen."""
         used = {"core": set(), "platforms": set(), "overlays": set()}

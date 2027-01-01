@@ -152,7 +152,7 @@ func (s *syncState) adminEnabled() bool {
 }
 func syncWriteAllowed(op string) bool {
  switch op {
- case "scan","pair","remove","maintenanceDone","maintenanceSelect","personalMark","retry","reminderSave": return true
+ case "scan","pair","remove","maintenanceDone","maintenanceSelect","personalMark","retry","usageChoices","usagePreview","usageAssign","reminderSave": return true
  }
  return false
 }

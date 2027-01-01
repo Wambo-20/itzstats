@@ -90,6 +90,10 @@ Medaillen der Jahreskollektion tragen das Jahr, Monatsherausforderungen den Mona
 
 Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen sind dort nur mit Verwaltungsschlüssel möglich, sonst in der Serveroberfläche.
 
+Bei abgebrochenen Drucken auf Bambu Lab und Prusa zählt der geschätzte Verbrauch bis zum Abbruch in der Statistik mit: geplanter Verbrauch mal erreichter Fortschritt. Für Medaillen zählt er nicht, und im CSV-Export steht er nicht. Ältere Abbrüche auf Bambu-Druckern lassen sich im Druckverlauf mit „Datei erneut prüfen“ ergänzen. Creality und Klipper zeigen bei Abbrüchen keinen Verbrauch.
+
+Fehlt bei einem Bambu-Druck der Verbrauch, kannst du im Druckverlauf mit „Datei selbst auswählen“ einen früheren Druck desselben Druckers oder eine Datei auf dem Drucker zuordnen. Solche Drucke zählen nicht für Ranglisten. Aus einer verbundenen Windows-, macOS- oder Linux-App geht das mit einem Verwaltungsschlüssel, App und Server brauchen dafür mindestens 0.9.3.
+
 Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Unter Einstellungen → Backup lässt sich zusätzlich eine passwortgeschützte Datei mit allen Daten speichern und auf jedem itzStats wiederherstellen, auch für den Umzug von oder zu Windows, macOS, Linux, NAS, Raspberry Pi oder Android. Vor dem Wiederherstellen legt die App eine Sicherheitskopie im Ordner `Backups` an.
 
 ## Updates
