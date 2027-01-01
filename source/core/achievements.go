@@ -85,6 +85,11 @@ func pinImage(key string) (string, error) {
 	}
 	return "data:image/webp;base64," + base64.StdEncoding.EncodeToString(b), nil
 }
+// From this day on a single print earns only one marathon medal of the lifetime collection: the
+// highest stage it reaches. Earlier prints keep every stage below as well, so nobody loses a medal.
+// The yearly collection always grants all stages.
+var marathonSingly = time.Date(2027, 1, 15, 0, 0, 0, 0, time.UTC).Unix()
+
 func collections(jobs []Job, t time.Time) []Collection {
  jobs=awardJobs(jobs,t)
 	const firstYear = 2027
@@ -149,15 +154,25 @@ func collections(jobs []Job, t time.Time) []Collection {
 				}
 			}
 			vals[3]++
+			single := 0.0
 			if j.Seconds > 0 {
 				vals[4] += float64(j.Seconds) / 3600
 				// Count only recorded running seconds; unobserved gaps are not added.
-				if j.Plausibility!="review" {vals[5] = max(vals[5], float64(j.Seconds)/3600)}
+				if j.Plausibility != "review" {
+					single = float64(j.Seconds) / 3600
+					vals[5] = max(vals[5], single)
+				}
 			}
 			for i := range c.Categories {
-				for k := range c.Categories[i].Pins {
-					p := &c.Categories[i].Pins[k]
-					if p.Date == 0 && vals[i]+1e-9 >= p.Goal {
+				pins := c.Categories[i].Pins
+				singly := year == 0 && c.Categories[i].Key == "marathon" && j.Last >= marathonSingly
+				for k := range pins {
+					p := &pins[k]
+					reached := vals[i]+1e-9 >= p.Goal
+					if singly {
+						reached = single+1e-9 >= p.Goal && (k+1 == len(pins) || single+1e-9 < pins[k+1].Goal)
+					}
+					if p.Date == 0 && reached {
 						p.Date = j.Last
 					}
 				}

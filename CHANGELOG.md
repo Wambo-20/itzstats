@@ -1,5 +1,9 @@
 # itzStats Versionshistorie
 
+## Nächste Version
+
+- **Marathondruck im Lebenswerk:** Jede Stufe will jetzt einzeln verdient werden. Ein Druck zählt nur noch für die höchste Stufe, die er erreicht: Ein Druck von 120 Stunden bringt die 120er-Medaille, aber nicht mehr alle kleineren dazu. Das gilt für Drucke ab dem 15. Januar 2027, schon verdiente Medaillen bleiben. In der Jahreskollektion bleibt alles wie bisher.
+
 ## 0.9.1
 
 - **Medaillen der gemeinsamen Reise:** Wer in itzStats Online an der gemeinsamen Reise teilnimmt und eine Etappe schafft, bekommt die Medaille jetzt auch hier, mit Meldung, Platz in der Vitrine und Story-Bild. Vorher ist davon nichts zu sehen. Dafür muss itzStats mit itzStats Online verbunden sein. Übertragen wird dadurch nichts Zusätzliches.
