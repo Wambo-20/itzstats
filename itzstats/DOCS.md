@@ -37,8 +37,8 @@ itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker
 
 itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
 
-- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
-- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Es gibt dort keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- Nach Auskunft von Anycubic darf itzStats die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
 - Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
 
 Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
@@ -74,7 +74,7 @@ Unter Einstellungen → Problem melden (ab Version 0.8.0) beschreibst du kurz, w
 
 ## Windows
 
-In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und itz1-Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Windows bleibt im Server-Modus lesend.
+In der Windows-App: Einstellungen → Datenquelle ändern → Home Assistant / NAS. In der App-Konfiguration von Home Assistant Port 8766/tcp auf 8766 stellen, speichern, neu starten. Private IP und Verbindungsschlüssel aus Einstellungen → Windows verbinden eingeben. Kein Router-Portforwarding. Der Leseschlüssel (itz1) erlaubt Windows nur das Ansehen. Sollen Drucker, Wartung und Kennzeichnungen auch aus Windows verwaltet werden, dort zusätzlich einen Verwaltungsschlüssel (itz2) erstellen. Er lässt sich getrennt widerrufen.
 
 ## Buddy und Filamentspule
 
@@ -88,7 +88,7 @@ Die Filamentspule zeigt den Verbrauch im gewählten Zeitraum und dreht sich, sol
 
 Medaillen der Jahreskollektion tragen das Jahr, Monatsherausforderungen den Monat und das Jahr. Die ersten vier Stufen einer Reihe sind silbern, die höheren golden. Ein Tippen auf eine Medaille zeigt sie groß mit ihrer Freischaltregel. Über „Story teilen“ entsteht daraus ein Bild im Format 1080 × 1920 mit einem von zehn Farbverläufen als Hintergrund. Der Jahresrückblick zeigt dein Druckjahr als Folge solcher Bilder: Rechts oder links ins Bild tippen blättert, speichern lassen sie sich einzeln oder alle auf einmal.
 
-Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen erfolgen in der Serveroberfläche.
+Aufträge mit Fehler oder Abbruch lassen sich im Druckverlauf als Testdruck oder bewusst abgebrochen kennzeichnen. Dies ändert nur die persönliche Erfolgsquote, nicht den ursprünglichen Druckstatus oder die erfasste Zeit. Der Windows-Client im Servermodus zeigt die Serverdaten; Änderungen sind dort nur mit Verwaltungsschlüssel möglich, sonst in der Serveroberfläche.
 
 Die täglichen lokalen Datenbanksicherungen behalten sieben Stände. Unter Einstellungen → Backup lässt sich zusätzlich eine passwortgeschützte Datei mit allen Daten speichern und auf jedem itzStats wiederherstellen, auch für den Umzug von oder zu Windows, macOS, Linux, NAS, Raspberry Pi oder Android. Vor dem Wiederherstellen legt die App eine Sicherheitskopie im Ordner `Backups` an.
 

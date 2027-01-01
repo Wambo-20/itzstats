@@ -1,6 +1,6 @@
 ### Installation auf dem Mac
 
-1. Lade die passende Datei oben herunter. Unter ** → Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
+1. Lade die passende Datei oben herunter. Im Apple-Menü unter **Über diesen Mac** siehst du, ob dein Mac einen Apple Chip oder einen Intel Prozessor hat.
 2. Öffne die Datei per Doppelklick und zieh das itzStats-Symbol im Fenster auf den Ordner **Programme**. Hast du schon eine ältere Version, beende sie vorher und wähle **Ersetzen**. Bis Version 0.7.1 ist es ein ZIP: entpacken und **itzStats.app** im Finder in **Programme** ziehen.
 3. Starte itzStats aus **Programme**. Falls macOS eine Sicherheitsmeldung zeigt, schließe sie und prüfe unter **Systemeinstellungen → Datenschutz & Sicherheit**, ob **Dennoch öffnen** für itzStats angeboten wird.
 

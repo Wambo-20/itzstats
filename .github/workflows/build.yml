@@ -60,8 +60,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ha nas hub-files hub-dist
+          # Echtheitsnachweis: neuer Schlüssel je Lauf, nur der öffentliche Teil wird weitergegeben.
+          seal="$(go run build/source/seal/main.go online-key.txt)"
+          test "${#seal}" = 43
+          echo "::add-mask::$seal"
           build() { # Quelle, Architektur, Version, Ziel
-            (cd "build/source/$1" && CGO_ENABLED=0 GOOS=linux GOARCH="$2" GOARM=6 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$3" -o "$GITHUB_WORKSPACE/$4" .)
+            (cd "build/source/$1" && CGO_ENABLED=0 GOOS=linux GOARCH="$2" GOARM=6 go build -buildvcs=false -trimpath -ldflags="-s -w -X main.serverVersion=$3 -X main.onlineSealSeed=$seal" -o "$GITHUB_WORKSPACE/$4" .)
+            grep -qFe "$seal" "$4"
           }
           build homeassistant amd64 "$VERSION-ha-beta1" ha/itzstats-amd64
           build homeassistant arm64 "$VERSION-ha-beta1" ha/itzstats-arm64
@@ -114,6 +119,8 @@ jobs:
         with: {name: pkg-nas, path: nas/, if-no-files-found: error}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: {name: pkg-hub, path: hub-dist/, if-no-files-found: error}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: seal-servers, path: online-key.txt, if-no-files-found: error}
 
   windows:
     needs: stage
@@ -138,8 +145,12 @@ jobs:
           $env:CGO_ENABLED='0'
           $dir = Join-Path $env:RUNNER_TEMP 'itzstats-package'
           New-Item -ItemType Directory -Force $dir | Out-Null
-          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui" -o "$dir/itzStats.exe" .
+          $seal = go run ../seal/main.go "$env:GITHUB_WORKSPACE/online-key.txt"
+          if ($LASTEXITCODE -ne 0 -or $seal.Length -ne 43) { throw 'Echtheitsnachweis fehlt' }
+          Write-Output "::add-mask::$seal"
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H windowsgui -X main.onlineSealSeed=$seal" -o "$dir/itzStats.exe" .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (![Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes("$dir/itzStats.exe")).Contains($seal)) { throw 'Echtheitsnachweis nicht eingebaut' }
           $meta = (Get-Item "$dir/itzStats.exe").VersionInfo
           if ($meta.ProductName -ne 'itzStats' -or $meta.ProductVersion -ne "$env:VERSION.0") { throw 'Windows version resource mismatch' }
           Copy-Item INSTALL-WINDOWS.txt "$dir/Anleitung.txt"
@@ -175,6 +186,8 @@ jobs:
           name: pkg-windows
           path: ${{ runner.temp }}/itzstats-release/
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: seal-windows, path: online-key.txt, if-no-files-found: error}
 
   macos:
     needs: stage
@@ -199,9 +212,13 @@ jobs:
         run: |
           set -euo pipefail
           python3 build/source/macos/prepare.py "$RUNNER_TEMP/mac-core"
+          seal="$(go run build/source/seal/main.go online-key.txt)"
+          test "${#seal}" = 43
+          echo "::add-mask::$seal"
           cd "$RUNNER_TEMP/mac-core"
           export CGO_ENABLED=0
-          GOOS=darwin GOARCH=${{ matrix.arch }} go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/itzstats-core" .
+          GOOS=darwin GOARCH=${{ matrix.arch }} go build -buildvcs=false -trimpath -ldflags="-s -w -X main.onlineSealSeed=$seal" -o "$RUNNER_TEMP/itzstats-core" .
+          grep -qFe "$seal" "$RUNNER_TEMP/itzstats-core"
           GOOS=darwin GOARCH=${{ matrix.arch }} go test -c -o "$RUNNER_TEMP/itzstats.test" .
           if [ "${{ matrix.arch }}" = amd64 ]; then
             cp -a "$RUNNER_TEMP/mac-core" "$RUNNER_TEMP/linux-test"
@@ -241,6 +258,8 @@ jobs:
           name: mac-app-${{ matrix.label }}
           path: ${{ runner.temp }}/mac-dist/*.zip
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: "seal-macos-${{ matrix.arch }}", path: online-key.txt, if-no-files-found: error}
 
   # Signieren und das Installationsfenster (DMG) gehen nur auf einem Mac.
   macos-package:
@@ -302,6 +321,8 @@ jobs:
           name: pkg-linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/linux-dist/*.deb
           if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: "seal-linux-${{ matrix.arch }}", path: online-key.txt, if-no-files-found: error}
 
   android:
     needs: stage
@@ -330,12 +351,16 @@ jobs:
         working-directory: build/source/nas
         run: |
           set -euo pipefail
+          seal="$(go run ../seal/main.go "$GITHUB_WORKSPACE/online-key.txt")"
+          test "${#seal}" = 43
+          echo "::add-mask::$seal"
           ndk="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           for entry in "arm64-v8a arm64 aarch64-linux-android26-clang" "armeabi-v7a arm armv7a-linux-androideabi26-clang" "x86_64 amd64 x86_64-linux-android26-clang"; do
             read -r abi arch compiler <<< "$entry"
             out="../android/app/src/main/jniLibs/$abi"
             mkdir -p "$out"
-            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildvcs=false -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w -X main.serverVersion=$VERSION" -o "$out/libitzstats.so" .
+            GOOS=android GOARCH="$arch" GOARM=7 CGO_ENABLED=1 CC="$ndk/$compiler" go build -buildvcs=false -tags timetzdata -buildmode=pie -trimpath -ldflags="-s -w -X main.serverVersion=$VERSION -X main.onlineSealSeed=$seal" -o "$out/libitzstats.so" .
+            grep -qFe "$seal" "$out/libitzstats.so"
             "$ndk/llvm-readelf" -h -l "$out/libitzstats.so"
           done
       # Ohne hinterlegten Schlüssel unterschreibt ein Wegwerfschlüssel. Das Release verlangt den echten.
@@ -375,3 +400,5 @@ jobs:
           cp "$apk" "android-dist/itzStats-Hub-$VERSION-beta1.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: {name: pkg-android, path: android-dist/, if-no-files-found: error}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: {name: seal-android, path: online-key.txt, if-no-files-found: error}

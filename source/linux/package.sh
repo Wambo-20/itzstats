@@ -5,7 +5,12 @@ electron="$2"
 root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 stage="$RUNNER_TEMP/linux-core"
 python3 "$root/source/linux/prepare.py" "$stage"
-(cd "$stage" && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/itzstats-core" .)
+# Echtheitsnachweis: neuer Schlüssel je Paket, nur der öffentliche Teil wird weitergegeben.
+seal="$(go run "$root/source/seal/main.go" "${GITHUB_WORKSPACE:-$PWD}/online-key.txt")"
+test "${#seal}" = 43
+echo "::add-mask::$seal"
+(cd "$stage" && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -buildvcs=false -trimpath -ldflags="-s -w -X main.onlineSealSeed=$seal" -o "$RUNNER_TEMP/itzstats-core" .)
+grep -qFe "$seal" "$RUNNER_TEMP/itzstats-core"
 if [ "$arch" = amd64 ]; then
  (cd "$stage" && go test ./...)
  sed 's/Dieser Mac/Dieser PC/' "$root/source/macos/smoke.py" > "$RUNNER_TEMP/smoke.py"

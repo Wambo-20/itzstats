@@ -9,7 +9,7 @@ Ab Version 0.9.0 zeigt itzStats beim Hinzufügen für jede Marke eine Checkliste
 - Schalte den Drucker ein und verbinde ihn mit deinem Heimnetz.
 - itzStats muss im selben erreichbaren Netzwerk laufen. Bei Windows im lokalen Modus ist das dein PC. Bei Home Assistant oder NAS ist es der Server. Ein Handy im gleichen WLAN allein reicht nicht aus, wenn der Server den Drucker nicht erreichen kann.
 - Ein Gast-WLAN oder eine WLAN-Client-Isolierung kann die Verbindung verhindern.
-- Wenn du den Windows-Client an Home Assistant oder NAS gekoppelt hast, richte Drucker in dieser Beta **direkt auf dem Server** ein. Der Windows-Client übernimmt die Statistik automatisch.
+- Wenn du den Windows-Client an Home Assistant oder NAS gekoppelt hast, richte Drucker am einfachsten **direkt auf dem Server** ein. Aus Windows geht es auch, wenn du den Client mit einem Verwaltungsschlüssel verbunden hast. Die Statistik übernimmt der Windows-Client automatisch.
 
 ## 2. Bambu Lab (A1, P1S, X1C, P3C, H3C und weitere)
 
@@ -60,7 +60,7 @@ Wenn die aktuelle Firmware Dateizugriffe verhindert, kann itzStats keine zuverl�
 
 ## 3. PrusaLink (Beta)
 
-Für Prusa XL und CORE ONE, experimentell in Windows, Home Assistant und NAS.
+Für Prusa XL und CORE ONE, experimentell auf allen Plattformen.
 
 1. Am Drucker **Einstellungen → Netzwerk** öffnen und die lokale IPv4 notieren.
 2. **Netzwerk → PrusaLink** öffnen. Dort den aktuellen **API-Schlüssel** bzw. das PrusaLink-Passwort notieren. Es ist nicht dein Prusa-Connect-Passwort.
@@ -72,7 +72,7 @@ Die Druckdaten kommen aus der lokalen PrusaLink-API. Materialwerte werden, sowei
 
 ## 4. Moonraker / Klipper (Beta)
 
-Für Drucker mit **wirklich erreichbarer Moonraker-API und aktiver Druckhistorie**. Diese Option ist derzeit in Windows und Home Assistant verfügbar, nicht im NAS-Collector. Sie bedeutet nicht, dass jeder Drucker mit einer angepassten Klipper-Firmware unterstützt wird.
+Für Drucker mit **wirklich erreichbarer Moonraker-API und aktiver Druckhistorie**. Diese Option gibt es derzeit unter Windows, macOS, Linux und Home Assistant, nicht auf NAS, Raspberry Pi und Android. Sie bedeutet nicht, dass jeder Drucker mit einer angepassten Klipper-Firmware unterstützt wird.
 
 1. IP des Druckers ermitteln.
 2. Im Browser im selben Heimnetz `http://<drucker-ip>:7125/server/info` aufrufen. Wenn der Drucker eine Authentifizierung verlangt, den für Moonraker vorgesehenen API-Schlüssel bereithalten. Port 7125 ist nur der Standard; bei deinem Modell kann er abweichen.
@@ -100,8 +100,8 @@ itzStats fragt nur den Status im Heimnetz ab (Port 9999) und steuert den Drucker
 
 itzStats unterstützt keine Anycubic-Drucker, auch nicht den Kobra S1. Technisch hatten wir einen Weg geprüft und Anycubic im Dezember 2026 um Erlaubnis gefragt. Die Antwort war eine Absage:
 
-- Es gibt keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
-- itzStats darf die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
+- Es gibt dort keine offizielle Schnittstelle und kein Entwicklerprogramm für Apps von Drittanbietern.
+- Nach Auskunft von Anycubic darf itzStats die Druckdaten weder aus der Anycubic Cloud noch über den lokalen LAN-Modus auslesen.
 - Anycubic kann nicht ausschließen, dass ein solcher Zugriff Folgen für Konto oder Drucker hat.
 
 Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch und euren Druckern. Falls Anycubic später eine offizielle Schnittstelle anbietet, prüfen wir das Thema neu.
@@ -114,7 +114,7 @@ Ohne diese Erlaubnis bauen wir keine Anbindung, denn das Risiko läge bei euch u
 | Zugriff wird verweigert | Richtiger Hersteller gewählt? Aktueller Code vom Drucker? IP und Seriennummer genau geprüft? |
 | Drucker war verbunden und ist jetzt offline | IP kann sich geändert haben. Im Router ggf. eine feste DHCP-Zuordnung für den Drucker einrichten. |
 | Druckzeit da, Filament fehlt | Geslicte Originaldatei bzw. Speicheroptionen prüfen. Fehlender Verbrauch ist kein Beweis für einen fehlgeschlagenen Druck. |
-| Windows kann Drucker nicht verwalten | Im Servermodus den Drucker auf Home Assistant oder NAS verwalten. |
+| Windows kann Drucker nicht verwalten | Im Servermodus den Drucker auf Home Assistant oder NAS verwalten oder Windows mit einem Verwaltungsschlüssel verbinden. |
 | Drucke fehlen nach Standby | Die Windows-App kann im echten Standby oder bei ausgeschaltetem PC nicht live erfassen. Für 24/7 den Serverbetrieb nutzen. |
 
 Wenn du weiterhin Probleme hast, nutze ab Version 0.8.0 **Einstellungen → Problem melden**: itzStats legt die nötigen Angaben selbst dazu. Oder [melde dich auf GitHub](https://github.com/Wambo-20/itzstats/issues). Nenne Druckermodell, Firmware, itzStats-Version, Betriebsart (Windows lokal, NAS oder Home Assistant) und die genaue Fehlermeldung. Screenshots bitte ohne IP, Seriennummer, Zugangscode, API-Schlüssel oder Verbindungsschlüssel.

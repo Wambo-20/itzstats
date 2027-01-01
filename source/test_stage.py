@@ -1,4 +1,4 @@
-import importlib.util, shutil, subprocess, tempfile, unittest
+import importlib.util, json, re, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 import stage as s
 
@@ -71,7 +71,17 @@ class StageTests(unittest.TestCase):
                     (dist / kind).mkdir(parents=True)
                     for name in names:
                         (dist / kind / name).write_text(name)
+                for i, name in enumerate(publish.SEALS):
+                    (dist / f"seal/seal-{name}").mkdir(parents=True)
+                    (dist / f"seal/seal-{name}/online-key.txt").write_text(version[-1] + str(i) + "k" * 41 + "\n")
                 publish.apply(root, dist)
+            keys = json.loads((root / "updates/online-keys.json").read_text())["keys"]
+            self.assertEqual([k["version"] for k in keys][-14:], ["99.0.0"] * 7 + ["99.0.1"] * 7)
+            # Die Baujobs müssen genau die Namen hochladen, auf die das Release wartet.
+            build = (REPO / ".github/workflows/build.yml").read_text(encoding="utf-8")
+            names = re.findall(r'name: "?seal-(.+?)"?, path', build)
+            found = {n.replace("${{ matrix.arch }}", a) for n in names for a in ("amd64", "arm64")}
+            self.assertEqual(found, set(publish.SEALS))
             readme = (root / "README.md").read_text(encoding="utf-8")
             self.assertEqual(readme.count("99.0.0"), 2)  # nur noch der Archivlink
             for arch in ("AppleSilicon", "Intel"):
