@@ -631,6 +631,10 @@
         "mode": 420,
         "kind": "core"
       },
+      "stored_title_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "creality_files.go": {
         "mode": 420,
         "kind": "core"
@@ -1259,6 +1263,10 @@
         "kind": "core"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stored_title_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1966,6 +1974,10 @@
         "kind": "adapter"
       },
       "slicer_time_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "stored_title_test.go": {
         "mode": 420,
         "kind": "core"
       },
