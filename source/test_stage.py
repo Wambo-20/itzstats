@@ -24,6 +24,16 @@ class StageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.apply_overlay(changed, hunk, "t")
 
+    def test_overlays_keep_called_functions(self):
+        """Ersetzt ein Overlay Core-Code, darf keine weiter aufgerufene Funktion fehlen."""
+        declared = lambda page: set(re.findall(r"\bfunction ([\w$]+)\(", page))
+        core = declared((s.SOURCE / "core/index.html").read_text(encoding="utf-8"))
+        for p, files in s.load_json("manifest.json")["platforms"].items():
+            page = next(data for path, data, _ in s.platform_files(p, files) if path == "index.html").decode("utf-8")
+            missing = {n for n in core - declared(page) if re.search(r"(?<![\w$.])" + re.escape(n) + r"\(", page)}
+            # Steht nur im Ansichtsmodus des Browsers, den es im Desktop-Fenster nicht gibt.
+            self.assertEqual(missing - {"browserBuddySettings"}, set(), p)
+
     def test_every_source_file_is_assigned(self):
         """Eine neue Datei darf nicht unbemerkt aus allen Paketen fehlen."""
         used = {"core": set(), "platforms": set(), "overlays": set()}

@@ -502,6 +502,8 @@
     ],
     "new": [
       "let recapYear=new Date().getFullYear();\n",
+      "// The desktop window saves the picture to the downloads folder and offers no share button.\n",
+      "function canShareImage(){return false}\n",
       "async function recapSave(canvas){return 'Gespeichert: '+await rpc('storyExport',{Secret:canvas.toDataURL('image/png')})}\n",
       "async function yearReview(){\n"
     ]
