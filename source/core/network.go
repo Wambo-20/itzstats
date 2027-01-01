@@ -163,7 +163,11 @@ func candidates(j Job) []string {
 			seen[v] = true
 		}
 	}
-	for _, v := range []string{j.File, j.Name} {
+	names := []string{j.File}
+	if !strings.Contains(j.Name, "://") {
+		names = append(names, storedTitleNames(j.Name)...)
+	}
+	for _, v := range names {
 		if strings.Contains(v, "://") && !strings.HasPrefix(v, "file:///") {
 			continue
 		}
