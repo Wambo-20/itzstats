@@ -203,6 +203,14 @@ button.wide{min-height:44px}
 #modalClose,html[data-theme="dark"] #modalClose{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--glassEdge);border-radius:50%;background:var(--glass);box-shadow:var(--glassShade);line-height:1;color:var(--muted)}
 #modalClose:hover,html[data-theme="dark"] #modalClose:hover{background:var(--glassHover);color:var(--blue)}
 #series{min-height:32px;padding:4px 11px}
+#medalCount{min-height:32px;padding:4px 11px;font-size:15px;white-space:nowrap}
+.medalTotal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;margin:4px 0 16px}
+.medalTotal b{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-.05em}
+.medalTotal strong{display:block;margin-top:5px;font-size:15px;font-weight:600}
+.medalTotal dl{display:flex;gap:22px;margin:0}.medalTotal dl div{display:flex;flex-direction:column-reverse}
+.medalTotal dt{color:var(--muted);font-size:12px}.medalTotal dd{margin:0;font-size:20px;font-weight:650;letter-spacing:-.03em}
+@media(max-width:520px){#medalCount{display:none}.medalTotal dl{width:100%;justify-content:space-between;gap:10px;margin-top:8px}
+.railBtn[data-medals]{flex-direction:column;gap:1px}.railBtn[data-medals]::after{content:attr(data-medals);font-size:10px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}}
 .jobrow,.awardMessage,.pinCell{border-radius:18px}
 .spoolLive,html[data-theme="dark"] .spoolLive,.pinCell,html[data-theme="dark"] .pinCell{background:transparent;box-shadow:none}
 .pinCell:not(:disabled):hover,html[data-theme="dark"] .pinCell:not(:disabled):hover{background:color-mix(in srgb,var(--blue) 9%,transparent)}
@@ -377,6 +385,7 @@ function lamps(){
  $('picked').innerHTML=(cur?light(cur):'')+esc($('filter').selectedOptions[0]?.textContent)+'　⌄'
  $('picker').innerHTML=Array.from($('filter').options).map((o,i)=>{let d=ds.find(x=>x.SN===o.value);return '<button onclick="pick('+i+')"><span>'+(d?light(d):'')+esc(o.textContent)+'</span><small>'+(d?(d.Online?(d.Printing?'Druckt '+d.Progress+' %':'Online'):'Offline'):'')+'</small></button>'}).join('')
  $('series').innerHTML=flame()+' '+(state.cur||0);$('series').title=flameLabel();$('series').setAttribute('aria-label',flameLabel()+' · '+(state.cur||0)+' Tage Druckserie')
+ updateMedalTotal()
 }
 function pick(i){$('filter').selectedIndex=i;$('picker').hidden=true;paint()}
 document.addEventListener('click',e=>{if(!e.target.closest('#choose'))$('picker').hidden=true})
@@ -468,6 +477,25 @@ const stageGoals=[100,400,1230,2850,20000],specialGoals=[1,30,60,100]
 function marathonSpan(g,p){const next=g.Pins[g.Pins.indexOf(p)+1];return next?fmt(p.Goal,0)+' bis unter '+fmt(next.Goal,0)+' Stunden':'mindestens '+fmt(p.Goal,0)+' Stunden'}
 function marathonState(g,p){return p.Year||p.Value+1e-9<p.Goal?longest(p.Value):'Fehlt: '+marathonSpan(g,p).replace(' Stunden',' h')}
 function pinRule(g,p){if(g.Key==='marathon'&&!p.Year)return 'Einen einzelnen Druck mit '+marathonSpan(g,p)+' erfasster Laufzeit erfolgreich abschließen. Im Lebenswerk zählt ein Druck nur für die höchste Stufe, die er erreicht. Für Drucke bis zum 14. Januar 2027 gelten auch alle Stufen darunter.';if(g.Key==='monthly'||g.Key==='special')return p.Rule;if(g.Key==='stage')return p.Name+'. Gemeinsam habt ihr '+pinLabel(g,p)+' Filament verdruckt, und du warst dabei.';if(g.Key==='secret')return p.Date?secretDisplayRule(p):'Wie du diesen Pin freischaltest, bleibt ein Geheimnis.';const target=pinLabel(g,p);return ({streak:'An '+target+' in Folge je mindestens einen Druck erfolgreich abschließen.',distance:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',weight:'Insgesamt '+target+' Filament bei erfolgreichen Drucken verbrauchen.',prints:target+' erfolgreich abschließen.',time:'Insgesamt '+target+' erfasste Druckzeit bei erfolgreichen Aufträgen sammeln.',marathon:'Einen einzelnen Druck mit mindestens '+target+' erfasster Laufzeit erfolgreich abschließen.'})[g.Key]||'Den angegebenen Meilenstein erreichen.'}
+// Every medal ever earned, over all years and collections: the same number the showcase shows.
+const medalTotal=list=>list.reduce((n,c)=>n+c.Earned,0)
+function showMedalTotal(list){
+ const n=medalTotal(list),text=fmt(n,0),label=text+(n===1?' Medaille':' Medaillen')+' gesammelt'
+ let b=$('medalCount');if(!b){b=document.createElement('button');b.id='medalCount';b.type='button';b.onclick=()=>showcase();$('series').after(b)}
+ b.textContent='🏅 '+text;b.title=label;b.setAttribute('aria-label',label+', Vitrine öffnen')
+ const rail=document.querySelector('.railBtn[data-nav="medals"]');if(rail){rail.dataset.medals=text;rail.setAttribute('aria-label','Medaillen, '+text+' gesammelt')}
+}
+// Asks again only when a print was added or finished, otherwise every ten minutes.
+let medalStamp=''
+async function updateMedalTotal(){
+ const stamp=[state.jobs.length,state.jobs.filter(j=>j.State==='FINISH').length,Math.floor(Date.now()/6e5)].join()
+ if(stamp===medalStamp)return;medalStamp=stamp
+ try{showMedalTotal(await rpc('achievements'))}catch{medalStamp=''}
+}
+function medalSummary(list){
+ const n=medalTotal(list),sum=f=>fmt(medalTotal(list.filter(f)),0),part=(title,f)=>'<div><dt>'+title+'</dt><dd>'+sum(f)+'</dd></div>'
+ return '<div class="medalTotal"><div><b>'+fmt(n,0)+'</b><strong>'+(n===1?'Medaille':'Medaillen')+' gesammelt</strong></div><dl>'+part('Herausforderungen',c=>c.Year<0)+part('Jahreskollektion',c=>c.Year>0)+part('Lebenswerk',c=>c.Year===0)+'</dl></div>'
+}
 let showcaseScroll=0,showcaseItems=[];
 async function showcase(){
  modal('Medaillenvitrine','<p class="tiny">Deine Auszeichnungen werden geladen …</p>');$('modal').classList.add('collection');
@@ -507,7 +535,8 @@ function monthlyProgress(p){return fmt(Math.min(p.Value,p.Target),2)+' / '+fmt(p
 function renderPins(restore=false){
  let c=pinCollections.find(x=>x.Year===selectedCollection)||pinCollections[0];if(!c)return
  selectedCollection=c.Year
- modal('Medaillen',collectionTabs(c)+'<div class="yearSelector"><small>'+c.Earned+' von '+c.Total+' Pins</small><button class="plain" onclick="showcase()">Vitrine ›</button>'+'</div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year===-2027?'Januar bis Dezember 2027':c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>[g,gi]).sort((a,b)=>(b[0].Key==='special')-(a[0].Key==='special')).map(([g,gi])=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><p class="awardRule">'+esc(awardRules[g.Key==='marathon'&&!c.Year?'marathonLifetime':g.Key]||'')+'</p><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b>'+(g.Key==='monthly'?'<small>'+esc(p.Rule)+'</small><small>Bis '+new Date(p.End*1000).toLocaleDateString('de-DE')+'</small>':'')+'<small>'+esc(p.Date?pinDate(p):g.Key==='secret'?'Noch geheim':g.Key==='monthly'?monthlyProgress(p):g.Key==='marathon'?marathonState(g,p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date||g.Key==='secret'||g.Key==='marathon'?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/(p.Target||p.Goal)*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
+ showMedalTotal(pinCollections)
+ modal('Medaillen',medalSummary(pinCollections)+collectionTabs(c)+'<div class="yearSelector"><small>'+c.Earned+' von '+c.Total+' Pins</small><button class="plain" onclick="showcase()">Vitrine ›</button>'+'</div><div class="yearSummary"><div><b>'+flame()+' '+(state.cur||0)+' Tage Druckserie</b><small>Rekord '+(state.best||0)+' Tage · über Jahreswechsel</small></div><small>'+(c.Year===-2027?'Januar bis Dezember 2027':c.Year?(c.Year>new Date().getFullYear()?'Start 01.01.'+c.Year:'Kalenderjahr '+c.Year):'Gesamter Zeitraum')+'</small></div>'+c.Categories.map((g,gi)=>[g,gi]).sort((a,b)=>(b[0].Key==='special')-(a[0].Key==='special')).map(([g,gi])=>'<section class="awardGroup"><h3>'+esc(g.Title)+'</h3><p class="awardRule">'+esc(awardRules[g.Key==='marathon'&&!c.Year?'marathonLifetime':g.Key]||'')+'</p><div class="pinGrid">'+g.Pins.map((p,i)=>'<button class="pinCell" onclick="pinDetails('+gi+','+i+')">'+pinArt(g,i,p)+'<b>'+esc(pinLabel(g,p))+'</b>'+(g.Key==='monthly'?'<small>'+esc(p.Rule)+'</small><small>Bis '+new Date(p.End*1000).toLocaleDateString('de-DE')+'</small>':'')+'<small>'+esc(p.Date?pinDate(p):g.Key==='secret'?'Noch geheim':g.Key==='monthly'?monthlyProgress(p):g.Key==='marathon'?marathonState(g,p):fmt(Math.min(p.Value,p.Goal),2)+' von '+pinLabel(g,p))+'</small>'+(p.Date||g.Key==='secret'||g.Key==='marathon'?'':'<span class="progress"><i style="width:'+Math.min(100,p.Value/(p.Target||p.Goal)*100)+'%"></i></span>')+'</button>').join('')+'</div></section>').join('')+'<p class="tiny">Jahreswerte basieren auf erfolgreichen Abschlüssen im Kalenderjahr. Lebenswerk umfasst alle Jahre. Freischaltdaten stammen aus dem lokalen Druckverlauf.</p>')
  $('modal').classList.add('collection');if(restore)$('body').scrollTop=collectionScroll;loadPinSheets().catch(e=>notify(e.message))
 }
 // Story cards are rendered locally from the selected, genuinely earned pin.

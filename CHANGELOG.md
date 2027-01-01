@@ -3,6 +3,7 @@
 ## Nächste Version
 
 - **Marathondruck im Lebenswerk:** Jede Stufe will jetzt einzeln verdient werden. Ein Druck zählt nur noch für die höchste Stufe, die er erreicht: Ein Druck von 120 Stunden bringt die 120er-Medaille, aber nicht mehr alle kleineren dazu. Das gilt für Drucke ab dem 15. Januar 2027, schon verdiente Medaillen bleiben. In der Jahreskollektion bleibt alles wie bisher.
+- **Alle Medaillen auf einen Blick:** Wie viele Medaillen du insgesamt gesammelt hast, steht jetzt neben der Druckserie auf der Übersicht und groß über deiner Sammlung. Am Handy steht die Zahl beim Medaillensymbol in der Leiste.
 
 ## 0.9.1
 
