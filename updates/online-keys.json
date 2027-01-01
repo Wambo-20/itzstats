@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "keys": [
+  {
+   "key": "rOerWQQ6XuH9MMZBgLWQM4wdATM3MddR--g6KSnGL30",
+   "version": "0.9.2",
+   "package": "android"
+  },
+  {
+   "key": "PF99woQ5j8-SGPIRxzAqGkOZLHAi9EJ_1ZqZfhTPnz0",
+   "version": "0.9.2",
+   "package": "linux-amd64"
+  },
+  {
+   "key": "052nNIPr0HKtyDLZEONvUoNrZp3572OyhqUKM6r8iQk",
+   "version": "0.9.2",
+   "package": "linux-arm64"
+  },
+  {
+   "key": "lGhKHwHq4tW1rQDnh8D_158LD7xUdzSeGSRpVGx4WCc",
+   "version": "0.9.2",
+   "package": "macos-amd64"
+  },
+  {
+   "key": "WyUTwCE5Z9tnokHqBe61oA2leZ8nm4rPBcyu0booejA",
+   "version": "0.9.2",
+   "package": "macos-arm64"
+  },
+  {
+   "key": "FMNb5_IqVfK5BtblgumYiUf_673qNmOncLZx83oG9iQ",
+   "version": "0.9.2",
+   "package": "servers"
+  },
+  {
+   "key": "hu1a8wxyTf_BrN9KzzjrOJY5L4LOA_jJOfBm3QwZ8Qo",
+   "version": "0.9.2",
+   "package": "windows"
+  }
+ ]
+}

@@ -1,3 +1,11 @@
+## 0.9.2-ha-beta1
+
+- **Marathondruck im Lebenswerk:** Jede Stufe will jetzt einzeln verdient werden. Ein Druck zählt nur noch für die höchste Stufe, die er erreicht: Ein Druck von 120 Stunden bringt die 120er-Medaille, aber nicht mehr alle kleineren dazu. Das gilt für Drucke ab dem 15. Januar 2027, schon verdiente Medaillen bleiben. In der Jahreskollektion bleibt alles wie bisher.
+- **Alle Medaillen auf einen Blick:** Wie viele Medaillen du insgesamt gesammelt hast, steht jetzt neben der Druckserie auf der Übersicht und groß über deiner Sammlung. Am Handy steht die Zahl beim Medaillensymbol in der Leiste.
+- **Filamentverbrauch bei Bambu Lab:** Enthält der Name eines Drucks Zeichen wie „/“, „:“ oder „&“, findet itzStats die passende Druckdatei jetzt zuverlässiger. Das betrifft vor allem Drucke vom Handy, bei denen der Verbrauch fehlte. Mit einem echten Drucker ist das noch nicht geprüft.
+- **itzStats Online (optional):** Offizielle Pakete weisen sich beim Abgleich jetzt als solche aus. Der Server kann damit Programme ablehnen, die jemand verändert hat. Das ist eine Hürde und kein sicherer Schutz. Zu Hause ändert sich nichts, auch selbst gebaute Fassungen zeichnen weiter alles auf.
+- **Texte:** Anleitungen, Datenschutz und Sicherheitshinweise auf GitHub sind durchgesehen, Veraltetes und Widersprüchliches ist berichtigt.
+
 ## 0.9.1-ha-beta1
 
 - **Medaillen der gemeinsamen Reise:** Wer in itzStats Online an der gemeinsamen Reise teilnimmt und eine Etappe schafft, bekommt die Medaille jetzt auch hier, mit Meldung, Platz in der Vitrine und Story-Bild. Vorher ist davon nichts zu sehen. Dafür muss itzStats mit itzStats Online verbunden sein. Übertragen wird dadurch nichts Zusätzliches.
