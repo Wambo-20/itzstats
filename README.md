@@ -112,6 +112,11 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.9
+
+- **Problem melden:** Das Formular sagt jetzt, wann wir dir antworten können: mit E-Mail-Adresse oder verbundenem Online-Konto.
+- **Bambu Lab:** Ein Druck steht nicht mehr doppelt im Verlauf, wenn der Drucker am Anfang noch die 100 % des vorigen meldet.
+
 ## Neu in 0.9.8
 
 - **Alle fehlenden prüfen:** Ein Knopf im Druckverlauf liest die Druckdateien aller Drucke ohne Verbrauch noch einmal, im Hintergrund und nur, wenn der Drucker frei ist. Gefundene Werte gehen auch an itzStats Online, wenn du es verbunden hast.

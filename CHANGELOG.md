@@ -1,5 +1,10 @@
 # itzStats Versionshistorie
 
+## 0.9.9
+
+- **Problem melden:** Beim Kontaktfeld steht jetzt, dass wir ohne E-Mail-Adresse oder verbundenes Online-Konto nicht antworten können. Nach dem Senden steht es noch einmal da, wenn beides gefehlt hat. Die Angabe bleibt freiwillig.
+- **Doppelte Drucke bei Bambu Lab:** Manche Drucker melden zu Beginn eines neuen Drucks noch kurz die 100 % des vorigen. Dann stand derselbe Druck zweimal im Verlauf, einmal „Fertig“ und einmal „Lücke · 100 %“. Jetzt bleibt es bei einem Eintrag. Schon vorhandene doppelte Einträge werden als „Nicht gewertet“ markiert und zählen in deiner Statistik zu Hause nicht mehr mit.
+
 ## 0.9.8
 
 - **Alle fehlenden prüfen:** Oben im Druckverlauf gibt es jetzt einen Knopf, der die Druckdateien aller Drucke ohne Verbrauch noch einmal liest. Das läuft im Hintergrund, einen Druck nach dem anderen und immer dann, wenn der jeweilige Drucker frei ist. Am Ende steht dort, wie viele Drucke ergänzt wurden und warum es bei den übrigen nicht ging. Drucke mit Verbrauch bleiben unverändert. Gefunden wird nur, was noch auf dem Drucker oder als Slicer-Datei auf dem Computer liegt. Das gilt für Bambu Lab und Prusa. Creality und Klipper liefern nachträglich nichts.

@@ -843,11 +843,15 @@ async function copyFrom(el){
 }
 async function problemView(){
  const ds=state.devices||[];
- modal('Problem melden','<p>Beschreibe kurz, was nicht klappt. itzStats legt Modell, Version und Verbindungsstatus dazu.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Kontakt für Rückfragen (freiwillig)<input id="problemContact" maxlength="120" placeholder="zum Beispiel dein Name in der Community"></label><label>Das wird gesendet<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Gesendet wird erst, wenn du auf „Senden“ tippst, verschlüsselt an itzStats Online. Ein Konto brauchst du nicht. Ist itzStats Online verbunden, steht dein Konto dabei.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemSend">Senden</button><button class="wide" id="problemCopy">Text kopieren</button>',settings);
+ modal('Problem melden','<p>Beschreibe kurz, was nicht klappt. itzStats legt Modell, Version und Verbindungsstatus dazu.</p>'+(ds.length?'<label>Drucker<select id="problemDevice">'+ds.map((d,i)=>'<option value="'+i+'">'+esc(d.Name)+'</option>').join('')+'<option value="">Kein bestimmter Drucker</option></select></label><label id="problemModelRow">Druckermodell<input id="problemModel" maxlength="80" placeholder="zum Beispiel P1S oder K2 Combo"></label>':'')+'<label>Was passiert?<textarea id="problemText" rows="3" maxlength="1500" placeholder="Was hast du gemacht und was hast du erwartet?"></textarea></label><label>Kontakt für Rückfragen (freiwillig)<input id="problemContact" maxlength="120" placeholder="zum Beispiel deine E-Mail-Adresse"></label><p id="problemReach" class="tiny">Ohne E-Mail-Adresse oder verbundenes Online-Konto können wir dir nicht antworten.</p><label>Das wird gesendet<textarea id="problemReport" rows="10" readonly></textarea></label><p class="tiny">Ohne IP-Adressen, Seriennummern, Zugangscodes, Druckernamen und Dateinamen. Gesendet wird erst, wenn du auf „Senden“ tippst, verschlüsselt an itzStats Online. Ein Konto brauchst du nicht. Ist itzStats Online verbunden, steht dein Konto dabei.</p><p id="problemNote" class="tiny" role="status"></p><button class="wide primary" id="problemSend">Senden</button><button class="wide" id="problemCopy">Text kopieren</button>',settings);
  const report=$('problemReport'),note=$('problemNote'),select=$('problemDevice'),model=$('problemModel'),text=$('problemText'),system=problemSystem();
  const device=()=>select&&select.value!==''?ds[+select.value]:null;
  const update=()=>{const d=device(),job=d&&state.jobs.filter(j=>j.SN===d.SN).sort((a,b)=>b.Start-a.Start)[0];report.value=buildProblemReport({problem:text.value,model:model?.value,device:d,job,devices:ds,system,labels:status,online})};
  let online=null;
+ // Replies are only possible to an e-mail address or to the connected account.
+ const reachable=()=>!!online?.enabled||/\S@\S+\.\S/.test($('problemContact')?.value||'');
+ const reach=()=>{if($('problemReach'))$('problemReach').hidden=reachable()};
+ $('problemContact').oninput=reach;
  const typed=()=>{note.textContent='';update()};
  let models={};
  const choose=()=>{const d=device();if(model){$('problemModelRow').style.display=d?'':'none';model.value=d&&models[d.SN]||''}note.textContent='';update()};
@@ -864,15 +868,15 @@ async function problemView(){
   if(!complete())return;
   const button=e.currentTarget,contact=$('problemContact').value.trim(),content=report.value+'\n'+contact;
   if(content!==sentText){sentText=content;id=problemNumber()}
-  button.disabled=true;note.textContent='Wird gesendet …';
-  try{await rpc('problemSend',{Secret:JSON.stringify({id,problem:text.value.trim(),report:report.value,contact})});if(note.isConnected)modal('Danke!','<p>Deine Meldung ist angekommen.</p><button class="wide primary" onclick="closeModal()">Fertig</button>')}
+  button.disabled=true;note.textContent='Wird gesendet …';const answer=reachable();
+  try{await rpc('problemSend',{Secret:JSON.stringify({id,problem:text.value.trim(),report:report.value,contact})});if(note.isConnected)modal('Danke!','<p>Deine Meldung ist angekommen.</p>'+(answer?'':'<p class="tiny">Antworten können wir dir darauf nicht, weil weder eine E-Mail-Adresse noch ein verbundenes Online-Konto dabei war. Sie hilft uns trotzdem.</p>')+'<button class="wide primary" onclick="closeModal()">Fertig</button>')}
   catch(err){note.textContent=err.message;button.disabled=false}
  };
  $('problemCopy').onclick=async()=>{
   if(!complete())return;
   note.textContent=await copyFrom(report)?'Kopiert. Jetzt nur noch einfügen.':'Bitte den markierten Text von Hand kopieren.';
  };
- rpc('onlineStatus').then(x=>{online=x;if(report.isConnected)update()}).catch(()=>{});
+ rpc('onlineStatus').then(x=>{online=x;if(report.isConnected){update();reach()}}).catch(()=>{});
  // Bambu printers name their own model; an older server simply leaves it empty.
  try{models=(await rpc('maintenanceState')).Models||{};if(model?.isConnected&&!model.value)choose()}catch(_){}
 }
