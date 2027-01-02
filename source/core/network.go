@@ -30,6 +30,8 @@ type Watch struct {
 	job           Job
 	fetching      string
 	attempt       int
+	planAt        int64 // last search for the file of a running print
+	planTries     int
 	seen, flushed int64
 	reported      string // letzter Druckerstatus seit dem Verbindungsaufbau
 	startSeen     string // Auftrag mit beobachtetem Beginn, Fortschritt noch nicht gemeldet
@@ -351,14 +353,22 @@ func (w *Watch) record(b []byte, code string) {
 	if w.fetching != j.ID || ((j.State == "FINISH" || j.State=="FAILED") && before != j.State) {
 		w.attempt = 0
 		w.fetching = j.ID
+		w.planAt, w.planTries = now(), 0
+	}
+	// Without a plan the file is looked for again, rarely, so that a long print does not stay unclear.
+	if active(j.State) && len(j.RunParts) == 0 && w.planTries < 3 && now()-w.planAt >= 600 {
+		w.attempt = 0
+		w.planAt = now()
+		w.planTries++
 	}
 	if w.attempt != 0 {
 		return
 	}
 	w.attempt++
+	again := w.planTries > 0 && active(j.State)
 	go func(d Device, x Job) {
 		tries := 3
-		if x.State == "FINISH" {
+		if x.State == "FINISH" || again {
 			tries = 1
 		}
 		for i := 0; i < tries; i++ {
@@ -376,7 +386,10 @@ func (w *Watch) record(b []byte, code string) {
 			}
 			x = w.job
 			mu.Unlock()
+			var run []Material
+			x.planSink = &run
 			parts, note, _ := extractWithCache(d, code, x)
+			x.planSink = nil
 			mu.Lock()
 			if fleet[d.SN] != w {
 				mu.Unlock()
@@ -407,6 +420,9 @@ func (w *Watch) record(b []byte, code string) {
  if x.State=="FAILED"&&old.State=="FAILED"&&len(parts)>0{old.LossParts=parts}
  } else {old.Parts=parts;old.setFileNozzle(parts)}
  if pred:=planFromNote(note);pred>0{old.CachePlan=pred}
+				if active(old.State) && len(run) > 0 {
+					old.RunParts = run
+				}
 				old.Note = note
 				save("jobs", old.ID, old)
 				if w.job.ID == old.ID {
@@ -419,7 +435,7 @@ func (w *Watch) record(b []byte, code string) {
 				}
 			}
 			mu.Unlock()
-			if len(parts) > 0 {
+			if len(parts) > 0 || len(run) > 0 {
 				return
 			}
 		}

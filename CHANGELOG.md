@@ -1,5 +1,11 @@
 # itzStats Versionshistorie
 
+## 0.9.7
+
+- **Filament schon während des Drucks:** Beim laufenden Druck steht jetzt, wie viel Filament laut Druckdatei geplant ist und dass itzStats die Datei erkannt hat. Du siehst es beim Drucker und im Druckverlauf. Findet itzStats die Datei noch nicht, steht kurz dabei, warum. Gezählt wird weiterhin erst nach dem Druckende.
+- **Neue geheime Medaillen:** 30 neue geheime Medaillen warten darauf, entdeckt zu werden. Es zählen Drucke ab diesem Update.
+- Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
+
 ## 0.9.6
 
 - **Kurze Aussetzer stören die Zeitmessung nicht mehr:** Bei Prusa reichte bisher eine einzige Abfrage ohne Antwort, und der Druck galt als „Zeitmessung unvollständig“. Jetzt gilt für alle Druckermarken: Ist die Verbindung nicht länger als zweieinhalb Minuten weg, zählt die Zeit weiter.
