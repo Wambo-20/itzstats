@@ -69,12 +69,12 @@ func readUISettings(dir string)(uiSettings,error){
  v:=uiSettings{Theme:"system"}
  b,e:=os.ReadFile(filepath.Join(dir,"ui-settings.json"))
  if os.IsNotExist(e){return v,nil};if e!=nil{return v,e}
- if len(b)>32000||json.Unmarshal(b,&v)!=nil||!validUISettings(v){return uiSettings{Theme:"system"},fmt.Errorf("Oberflächeneinstellungen ungültig")}
+ if len(b)>64000||json.Unmarshal(b,&v)!=nil||!validUISettings(v){return uiSettings{Theme:"system"},fmt.Errorf("Oberflächeneinstellungen ungültig")}
  return v,nil
 }
 func writeUISettings(dir,payload string)(uiSettings,error){
  var v uiSettings
- if len(payload)>28000||json.Unmarshal([]byte(payload),&v)!=nil||!validUISettings(v){return v,fmt.Errorf("Oberflächeneinstellungen ungültig")}
+ if len(payload)>60000||json.Unmarshal([]byte(payload),&v)!=nil||!validUISettings(v){return v,fmt.Errorf("Oberflächeneinstellungen ungültig")}
  uiSettingsMu.Lock();defer uiSettingsMu.Unlock()
  f,e:=os.CreateTemp(dir,"ui-settings-*.tmp");if e!=nil{return v,e};defer os.Remove(f.Name())
  e=json.NewEncoder(f).Encode(v)
