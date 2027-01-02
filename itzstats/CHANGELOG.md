@@ -1,3 +1,10 @@
+## 0.9.7-ha-beta1
+
+- **Filament schon während des Drucks:** Beim laufenden Druck steht jetzt, wie viel Filament laut Druckdatei geplant ist und dass itzStats die Datei erkannt hat. Du siehst es beim Drucker und im Druckverlauf. Findet itzStats die Datei noch nicht, steht kurz dabei, warum. Gezählt wird weiterhin erst nach dem Druckende.
+- **Filamentverbrauch bei Bambu Lab leichter einrichten:** Beim Hinzufügen stehen jetzt zwei deutlich markierte Punkte, ohne die kein Filament zählt: Im Drucker steckt ein USB-Stick oder eine microSD-Karte, und „Gesendete Dateien auf externem Speicher speichern“ ist am Drucker eingeschaltet. Dabei steht, welches Modell welchen Speicher nutzt. Fehlt der Verbrauch, weist itzStats beim Drucker auf genau diese beiden Punkte hin.
+- **Neue geheime Medaillen:** 30 neue geheime Medaillen warten darauf, entdeckt zu werden. Es zählen Drucke ab diesem Update. Ist itzStats Online verbunden, meldet itzStats dort nur, welche davon du erhalten hast und wann.
+- Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
+
 ## 0.9.6-ha-beta1
 
 - **Kurze Aussetzer stören die Zeitmessung nicht mehr:** Bei Prusa reichte bisher eine einzige Abfrage ohne Antwort, und der Druck galt als „Zeitmessung unvollständig“. Jetzt gilt für alle Druckermarken: Ist die Verbindung nicht länger als zweieinhalb Minuten weg, zählt die Zeit weiter.
