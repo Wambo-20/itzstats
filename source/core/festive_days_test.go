@@ -2,9 +2,12 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	bolt "go.etcd.io/bbolt"
 )
 
 var berlin = func() *time.Location {
@@ -222,5 +225,35 @@ func TestFestiveMessages(t *testing.T) {
 	}
 	if !(uiSettings{BuddyMute: []string{"days"}}).buddyMuted("Heute: Pi-Tag") || !(uiSettings{BuddyMute: []string{"medal"}}).buddyMuted(aprilTitle) {
 		t.Fatal("mute")
+	}
+}
+
+func TestFestiveTalkFollowsTheMessage(t *testing.T) {
+	old := db
+	defer func() { db = old }()
+	var e error
+	if db, e = bolt.Open(filepath.Join(t.TempDir(), "db"), 0600, nil); e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	now := time.Date(2027, 2, 14, 18, 0, 0, 0, berlin)
+	told := func(at time.Time) {
+		if e := save("notificationState", "state", NotificationState{Events: []Notification{{"Heute: Valentinstag", "x", at.Unix()}}}); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if len(festiveTalk(now)) != 0 {
+		t.Fatal("talks before the message")
+	}
+	told(now.AddDate(-1, 0, 0))
+	if len(festiveTalk(now)) != 0 {
+		t.Fatal("last year's message counts")
+	}
+	told(now.Add(-9 * time.Hour))
+	if got := festiveTalk(now); len(got) != 1 || len(got[0].Texts) != 4 {
+		t.Fatal(got)
+	}
+	if len(festiveTalk(now.AddDate(0, 0, 1))) != 0 {
+		t.Fatal("talks on the day after")
 	}
 }

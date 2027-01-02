@@ -8,7 +8,7 @@
 - **Sehr lange Projektnamen bei Bambu Lab:** Bambu Studio kürzt Namen über 100 Zeichen und hängt drei Punkte an. Solche Dateien fand itzStats nicht, der Verbrauch fehlte. Das klappt jetzt. Für Drucke der letzten 31 Tage liest itzStats den Verbrauch nach, wenn die Datei noch auf dem Drucker liegt.
 - **Abgleich auf Zuruf:** Tippst du in itzStats Online auf „Jetzt synchronisieren“, überträgt itzStats zu Hause kurz darauf, was noch fehlt. Dafür fragt es regelmäßig beim Server nach, ohne Druckdaten mitzuschicken. Ohne Online-Verbindung ändert sich nichts.
 - **Update-Hinweis:** itzStats sucht jetzt alle 6 statt alle 12 Stunden nach einer neuen Version und erinnert bis zu viermal am Tag daran, bis sie installiert ist.
-- **Buddy an besonderen Tagen:** Buddy erzählt an Feiertagen und besonderen Tagen, was dahintersteckt. Abschaltbar in den Buddy-Einstellungen unter Festtage.
+- **Buddy an besonderen Tagen:** Buddy erzählt an Feiertagen und besonderen Tagen, was dahintersteckt. Damit du alle Texte des Tages siehst, verteilt er sie über den Tag, abwechselnd mit normalen Sprüchen. Abschaltbar in den Buddy-Einstellungen unter Festtage.
 - **Neue geheime Medaillen:** Es gibt neue geheime Medaillen zu entdecken. Es zählen Drucke ab dem 2. Januar 2027.
 - **Meldungen nur einmal:** Ist itzStats in mehreren Fenstern oder auf mehreren Geräten offen, erscheint eine Meldung nur dort, wo du gerade bist. Einmal weggeklickt oder gelesen, ist sie überall weg. Das gilt für alle, die auf dieselbe itzStats-Installation zugreifen und sie auch verwalten dürfen.
 - **Buddy wiederholt sich nicht mehr:** Derselbe Spruch kommt frühestens nach einer Woche wieder. Zuerst nimmt Buddy Sprüche, die du noch nicht gehört hast.

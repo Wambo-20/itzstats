@@ -281,6 +281,32 @@ func (s *NotificationState) festiveInfos(t time.Time, fresh []Notification) []No
 	}
 	return out
 }
+
+type festiveTopic struct {
+	Title string
+	Texts []string
+}
+
+// festiveTalk gives the page all texts of today's occasions, so that Buddy can tell the others during the day.
+// It starts with the message itself and therefore keeps its waiting time, also the one on 1 April.
+func festiveTalk(t time.Time) []festiveTopic {
+	out, told := []festiveTopic{}, map[string]bool{}
+	ids := festiveInfoOn(t)
+	if len(ids) == 0 {
+		return out
+	}
+	for _, n := range notificationLog() {
+		if day(time.Unix(n.At, 0).In(t.Location())) == day(t) {
+			told[n.Title] = true
+		}
+	}
+	for _, id := range ids {
+		if info := festiveInfo[id]; told[info.Title] {
+			out = append(out, festiveTopic{info.Title, info.Texts})
+		}
+	}
+	return out
+}
 func festiveTitle(title string) bool { return strings.HasPrefix(title, "Heute") }
 
 // Written by Christopher. Shown on the day itself, whether someone prints or not, and never mentions a pin.

@@ -63,6 +63,13 @@ assert.equal(choose({...s,now:now+6*864e5},said,random),'');assert(choose({...s,
 assert(quips.filter(q=>String(q[1]).includes("'1-1'")).flatMap(q=>q[2]).includes(choose(base(at(2027,1,1,12)),[],random)))
 assert.equal(choose({...base(NaN),running:null},[],random)==='',false)
 
+// On a festive day every text comes once, in turn with normal remarks, and never over a fresh result.
+{const festive=['Fest A','Fest B','Fest C','Fest D'],heard=[],out=[];let t=at(2027,2,14,18)
+ for(let i=0;i<12;i++,t+=18*6e4){const x=choose({...base(t),festive},heard,random);out.push(x);heard.push([code(x),Math.floor(t/36e5)])}
+ assert.deepEqual(out.filter(x=>festive.includes(x)).sort(),festive);assert.deepEqual(out.slice(0,7).map(x=>festive.includes(x)),[true,false,true,false,true,false,true])
+ assert(!festive.includes(choose({...base(t,{finished:[done(t/1000-60)]}),festive},[],random)));assert(!festive.includes(choose({...base(t,{medals:[t/1000-30]}),festive},[],random)))
+ assert(festive.includes(choose({...base(at(2028,2,14,18)),festive},heard,random)))}
+
 // Every situation can happen.
 const reached=new Set(),pick=a=>a[Math.floor(random()*a.length)]
 for(let i=0;i<60000;i++){

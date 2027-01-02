@@ -412,7 +412,7 @@ function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(bo
 async function showBuddy(title,text){
  if(Buddies.muted(title)||Buddies.off())return;if(!Buddies.can()){if(buddyWaiting.length<20)buddyWaiting.push([title,text]);return}
  const token=++buddySerial;buddyTitle=title;buddyBody=text;buddyTarget=null;$('buddyPin').innerHTML='';
- $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;Buddies.message(title);
+ $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;Buddies.message(title);if(state.festive?.some(f=>f.Title===title))Buddies.told(text);
  armBuddyTimeout();
  if(title===aprilTitle){buddyTarget=true;$('buddyLink').textContent='Meine Medaillen ansehen';return}
  try{const c=await rpc('achievements');if(token!==buddySerial)return;const ref=awardReference(title,c);if(!ref)return;
@@ -1642,8 +1642,12 @@ const buddyCode=t=>{let h=7;for(const x of t.replace(/\d+/g,'#'))h=(h*31+x.codeP
 // "said" holds [code, hour] of earlier remarks, oldest first. Nothing returns within a week. Remarks never heard come first,
 // then the ones from the day heard longest ago; among those the most precise wins.
 // Without one he keeps quiet, unless someone asks for a remark: then the one heard longest ago comes back.
+// "festive" are the texts about today's occasion. Each comes once, in turn with a normal remark, until all were on the screen.
+const buddyFestive=(s,said)=>{const now=s.now/36e5,when=new Map(said);return (s.festive||[]).filter(t=>!(now-(when.get(buddyCode(t))??-Infinity)<buddyRest))}
 const buddyRest=168
 function buddyChoose(s,said=[],random=Math.random,asked=false){
+ const c=buddyFacts(s),festive=c.medal||c.age<=600?[]:buddyFestive(s,said),pause=(s.festive||[]).some(t=>buddyCode(t)===said.at(-1)?.[0])
+ if(festive.length&&(!pause||!buddyChoose({...s,festive:[]},said,random)))return festive[Math.min(festive.length-1,Math.floor(random()*festive.length))]
  const now=s.now/36e5,when=new Map(said),last=x=>when.get(buddyCode(x[1]))??-Infinity,list=buddyFitting(s),fresh=list.filter(x=>!(now-last(x)<buddyRest))
  if(!fresh.length){const turn=x=>said.findLastIndex(e=>e[0]===buddyCode(x[1]));return asked&&list.length?list.sort((a,b)=>turn(a)-turn(b))[0][1]:''}
  const oldest=Math.min(...fresh.map(last)),due=fresh.filter(x=>last(x)<=oldest+24),top=Math.max(...due.map(x=>x[0])),pool=due.filter(x=>x[0]===top);return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))][1]
@@ -1759,7 +1763,8 @@ const Buddies=(()=>{
   const running=busy.map(([d,j])=>{const parts=(j?.Parts||[]).filter(p=>p.Grams>0||p.Meters>0),left=j&&j.Remaining>0&&j.RemainingAt>0?j.Remaining*60-Math.max(0,now/1000-j.RemainingAt):null
    return {state:j?.State==='PAUSE'?'paused':'running',start:j?.Start,seconds:j?.Seconds,progress:j?.Progress??d.Progress,left,planned:j?.CachePlan||null,types:parts.map(p=>p.Type||'?'),colors:new Set(parts.map(p=>p.Color).filter(Boolean)).size||null,opened:j?opens[j.ID]:null,printer:d.SN}})
   const finished=jobs.filter(j=>(j.State==='FINISH'||j.State==='FAILED'&&!j.PersonalLabel)&&j.Last>0).sort((a,b)=>b.Last-a.Last).slice(0,99).map(j=>({ok:j.State==='FINISH',start:j.Start,end:j.Last,seconds:j.Seconds,grams:total([j],'Grams')||(j.LossPlanGrams*j.Progress/100)||null,progress:j.Progress,printer:j.SN}))
-  return {now,running,finished,printers:{total:ds.length,online:ds.filter(d=>d.Online).length},prints:jobs.filter(j=>j.State==='FINISH').length,streak:state.cur,streakStatus:state.seriesStatus,medals:events.filter(n=>medal(n.Title)).map(n=>n.At)}}
+  return {now,running,finished,printers:{total:ds.length,online:ds.filter(d=>d.Online).length},prints:jobs.filter(j=>j.State==='FINISH').length,streak:state.cur,streakStatus:state.seriesStatus,medals:events.filter(n=>medal(n.Title)).map(n=>n.At),
+   festive:uiPrefs.BuddyMute.includes('days')?[]:(state.festive||[]).flatMap(f=>f.Texts.filter(t=>!noticeList.some(n=>n.Title===f.Title&&n.Text===t&&now/1000-n.At<86400&&(readEvents.has(eventKey(n))||dismissedEvents.has(eventKey(n))))))}}
  // Remembers the last remarks beyond a restart, so that he does not open with the same one again.
  // Desktop windows have no localStorage; there the list is kept with the settings of this computer.
  const local=(()=>{try{localStorage.setItem('itzstats.buddy.test','1');localStorage.removeItem('itzstats.buddy.test');return true}catch{return false}})()
@@ -1775,10 +1780,10 @@ const Buddies=(()=>{
   remember(text)
   showPersonalComment(text);top.talk();mark(Date.now());return true
  }
- // First remark shortly after opening, then every 20 to 40 minutes, only in the window in front; reopening the page does not start over.
+ // First remark shortly after opening, then every 20 to 40 minutes, a little sooner while festive texts are left, only in the window in front; reopening the page does not start over.
  const later=ms=>{clearTimeout(jokeTimer);jokeTimer=setTimeout(()=>{
   let next=60000
-  try{if(!uiPrefs.BuddyQuiet&&!uiPrefs.BuddyAppOff&&state.devices?.length&&home()&&inFront()&&Date.now()-mark()>900000){if(seatable()&&joke())next=(20+Math.random()*20)*60000}}catch{}
+  try{if(!uiPrefs.BuddyQuiet&&!uiPrefs.BuddyAppOff&&state.devices?.length&&home()&&inFront()&&Date.now()-mark()>900000){if(seatable()&&joke())next=(buddyFestive(facts(),heard()).length?16+Math.random()*4:20+Math.random()*20)*60000}}catch{}
   later(next)},ms)}
  later(15000+Math.random()*15000)
  // Bubble beside Buddy when there is room, otherwise below. False when he is out of sight, then the card at the bottom speaks.
@@ -1796,7 +1801,7 @@ const Buddies=(()=>{
  $('buddyLauncher').addEventListener('click',()=>top.tap());card.host.parentNode.addEventListener('click',()=>card.tap())
  const kind=t=>t.startsWith('Wartung prüfen')?'care':t.startsWith('Heute')?'days':t.startsWith('Neue Monatsherausforderung')?'challenge':/^(Deine Druckserie|Serie gerettet|Druckserie unterbrochen)/.test(t)?'streak':medal(t)?'medal':''
  // Bubble and corner are separate choices; without a free place a message waits for the overview.
- return {sync,make,off:()=>uiPrefs.BuddyAppOff&&uiPrefs.DesktopBuddyOff,can:()=>!uiPrefs.DesktopBuddyOff||!uiPrefs.BuddyAppOff&&seatable(),muted:t=>uiPrefs.BuddyMute.includes(kind(t)),feel(list){if(list)events=list;top.mood(feeling());buddyNext()},seat,joke,facts,message(title){hidePersonalComment();if(seat($('buddy'))){top.mood(forMessage(title),true);top.talk()}else card.mood(forMessage(title),true)}}
+ return {sync,make,off:()=>uiPrefs.BuddyAppOff&&uiPrefs.DesktopBuddyOff,can:()=>!uiPrefs.DesktopBuddyOff||!uiPrefs.BuddyAppOff&&seatable(),muted:t=>uiPrefs.BuddyMute.includes(kind(t)),told:remember,feel(list){if(list)events=list;top.mood(feeling());buddyNext()},seat,joke,facts,message(title){hidePersonalComment();if(seat($('buddy'))){top.mood(forMessage(title),true);top.talk()}else card.mood(forMessage(title),true)}}
 })()
 
 // One menu for everything about Buddy, shared by all platforms. "test" lets desktop apps use their own notification.
