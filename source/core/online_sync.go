@@ -12,6 +12,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -24,6 +25,7 @@ import (
 // explicitly supplies a scoped Online hub key. No credentials in the UI response.
 const onlineEndpoint = "https://app.itzstats.de/v1/sync"
 const onlineLiveEndpoint = "https://app.itzstats.de/v1/live"
+const onlineWakeEndpoint = "https://app.itzstats.de/v1/wake"
 const onlineBucket = "onlineSync"
 const onlineSentBucket = "onlineSyncSent"
 
@@ -723,6 +725,70 @@ func onlinePause(r onlineResult, failures int) time.Duration {
 	return onlineIdleEvery
 }
 
+// onlineAsk asks whether somebody tapped "Jetzt synchronisieren" in itzStats Online. Nothing about prints is sent.
+// It returns how long to wait before the next question. The regular synchronisation reports errors, this one stays silent.
+func onlineAsk(ctx context.Context, key string) (bool, time.Duration) {
+	req, e := http.NewRequestWithContext(ctx, "GET", onlineWakeEndpoint, nil)
+	if e != nil {
+		return false, onlineIdleEvery
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("X-ItzStats-Version", onlineVersion)
+	onlineSeal(req, key, nil)
+	response, e := onlineClient.Do(req)
+	if e != nil {
+		return false, onlineIdleEvery
+	}
+	defer response.Body.Close()
+	switch response.StatusCode {
+	case http.StatusOK:
+	case http.StatusNotFound, http.StatusMethodNotAllowed:
+		// The server does not offer this yet.
+		return false, time.Hour
+	default:
+		seconds, _ := strconv.Atoi(response.Header.Get("Retry-After"))
+		return false, min(max(onlineIdleEvery, time.Duration(min(max(seconds, 0), 3600))*time.Second), time.Hour)
+	}
+	var reply struct {
+		Sync  bool `json:"sync"`
+		Again int  `json:"again"`
+	}
+	if json.NewDecoder(io.LimitReader(response.Body, 1024)).Decode(&reply) != nil {
+		return false, onlineIdleEvery
+	}
+	return reply.Sync, time.Duration(min(max(reply.Again, 15), 300)) * time.Second
+}
+
+// onlineListen keeps asking while a key is stored. A new key is asked about at once, whatever the old one was told.
+func onlineListen(ctx context.Context) {
+	asked := ""
+	var next time.Time
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(5 * time.Second):
+		}
+		cfg, e := onlineRead()
+		if e != nil || cfg.Cipher == "" {
+			asked = ""
+			continue
+		}
+		if cfg.Cipher == asked && time.Now().Before(next) {
+			continue
+		}
+		key, e := protect(cfg.Cipher, false)
+		if e != nil {
+			continue
+		}
+		sync, wait := onlineAsk(ctx, key)
+		asked, next = cfg.Cipher, time.Now().Add(wait)
+		if sync {
+			onlineNudge(true)
+		}
+	}
+}
+
 func monitorOnline(stop <-chan struct{}) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -733,6 +799,7 @@ func monitorOnline(stop <-chan struct{}) {
 		case <-ctx.Done():
 		}
 	}()
+	go onlineListen(ctx)
 	t := time.NewTicker(onlineTick)
 	defer t.Stop()
 	failures := 0

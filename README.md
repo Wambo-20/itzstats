@@ -118,6 +118,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Filamentverbrauch bei Bambu Lab:** Auch Druckdateien mit sehr langen Projektnamen werden gefunden.
 - **Buddy und Medaillen:** Buddy erzählt an besonderen Tagen, was dahintersteckt, und es gibt neue geheime Medaillen zu entdecken.
 - **Weniger Wiederholungen:** Eine Meldung erscheint nur noch in dem Fenster, in dem du gerade bist, und ist nach dem Wegklicken überall weg. Derselbe Buddy-Spruch kommt frühestens nach einer Woche wieder, und aus 140 Sprüchen sind 922 geworden.
+- **itzStats Online:** „Jetzt synchronisieren“ dort stößt auch den Abgleich zu Hause an.
 - **Update-Hinweis:** itzStats erinnert bis zu viermal am Tag an eine neue Version.
 
 ## Neu in 0.9.5
