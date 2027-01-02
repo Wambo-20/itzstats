@@ -40,12 +40,14 @@ class StageTests(unittest.TestCase):
         for p, files in s.load_json("manifest.json")["platforms"].items():
             page = next(data for path, data, _ in s.platform_files(p, files) if path == "index.html").decode("utf-8")
             self.assertIn('onclick="chooseUsage(', page, p)
+            self.assertIn('id="recheckBox"', page, p)
         for path in ("core/server.go", "platforms/windows/main_windows.go", "macos/main.go"):
+            self.assertIn('case "recheckAll":', (s.SOURCE / path).read_text(encoding="utf-8"), path)
             self.assertIn(f"case {ops}:", (s.SOURCE / path).read_text(encoding="utf-8"), path)
         for path in ("platforms/windows/main_windows.go", "macos/main.go"):
-            self.assertIn(f'"retry", {ops}', (s.SOURCE / path).read_text(encoding="utf-8"), path)
+            self.assertIn(f'"retry", "recheckAll", {ops}', (s.SOURCE / path).read_text(encoding="utf-8"), path)
         for path in ("core/sync.go", "platforms/windows/hub_admin_windows.go"):
-            self.assertIn('"retry",' + ops.replace(" ", ""), (s.SOURCE / path).read_text(encoding="utf-8"), path)
+            self.assertIn('"retry","recheckAll",' + ops.replace(" ", ""), (s.SOURCE / path).read_text(encoding="utf-8"), path)
 
     def test_help_opens_in_every_app(self):
         for p, files in s.load_json("manifest.json")["platforms"].items():

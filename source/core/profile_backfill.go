@@ -95,6 +95,7 @@ func retryFilamentProfile(j Job)error{
  return recoverFilamentProfile(j,true)
 }
 func profileBackfillLoop(stop <-chan struct{}){
+ recheckMu.Lock();recheckClose=stop;recheckMu.Unlock()
  // A small bounded background pass after startup, then gradually through the history.
  last:=map[string]time.Time{}
  tick:=time.NewTicker(12*time.Second);defer tick.Stop()
