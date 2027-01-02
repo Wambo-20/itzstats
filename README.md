@@ -101,7 +101,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 ## Was kann itzStats?
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
-- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
+- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und über 80 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** dein Druckjahr als Bilderfolge im Story-Format zum Ansehen und Speichern.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
@@ -116,6 +116,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 
 - **Zeitmessung:** Kurze Verbindungsaussetzer machen einen Druck nicht mehr unvollständig, bei allen Druckermarken. Ältere Drucke zählen nachträglich, wenn kaum Zeit fehlt.
 - **Filamentverbrauch bei Bambu Lab:** Auch Druckdateien mit sehr langen Projektnamen werden gefunden.
+- **Buddy und Medaillen:** Buddy erzählt an besonderen Tagen, was dahintersteckt, und es gibt neue geheime Medaillen zu entdecken.
 - **Update-Hinweis:** itzStats erinnert bis zu viermal am Tag an eine neue Version.
 
 ## Neu in 0.9.5

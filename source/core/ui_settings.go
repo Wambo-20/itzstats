@@ -38,9 +38,9 @@ func validUISettings(v uiSettings) bool {
  if !validBuddySeconds(v.BuddySeconds)||!validBubbleSeconds(v.BuddyAppSeconds){return false}
  if v.Theme!="system"&&v.Theme!="light"&&v.Theme!="dark"{return false}
  if !uiStoryLook.MatchString(v.StoryLook)||!uiStoryLook.MatchString(v.RecapLook){return false}
- if len(v.BuddyMute)>4||len(v.BuddySaid)>200{return false}
+ if len(v.BuddyMute)>5||len(v.BuddySaid)>200{return false}
  for _,n:=range v.BuddySaid{if n<0||n>=1000000007{return false}}
- for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"{return false}}
+ for _,k:=range v.BuddyMute{if k!="medal"&&k!="streak"&&k!="challenge"&&k!="care"&&k!="days"{return false}}
  for _,keys:=range [][]string{v.Read,v.Dismissed}{
   if len(keys)>180{return false}
   for _,k:=range keys{if !uiEventKey.MatchString(k){return false}}
@@ -54,9 +54,10 @@ func (v uiSettings) buddyMuted(title string)bool{
  kind:=""
  switch{
  case strings.HasPrefix(title,"Wartung prüfen"):kind="care"
+ case festiveTitle(title):kind="days"
  case strings.HasPrefix(title,"Neue Monatsherausforderung"):kind="challenge"
  case strings.HasPrefix(title,"Deine Druckserie"),strings.HasPrefix(title,"Serie gerettet"),strings.HasPrefix(title,"Druckserie unterbrochen"):kind="streak"
- case strings.HasPrefix(title,"Monatliche Herausforderung · "),strings.HasPrefix(title,"Geheime Medaille · "),buddyMedalTitle.MatchString(title):kind="medal"
+ case strings.HasPrefix(title,"Monatliche Herausforderung · "),strings.HasPrefix(title,"Geheime Medaille · "),title==aprilTitle,title=="Neue geheime Medaillen",buddyMedalTitle.MatchString(title):kind="medal"
  }
  for _,k:=range v.BuddyMute{if k==kind{return true}}
  return false
