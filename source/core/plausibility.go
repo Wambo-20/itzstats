@@ -89,11 +89,12 @@ func checkedJobs(jobs []Job,t time.Time) []Job {
  // Short 100% fragments next to a confirmed finish are not new prints.
  for i:=range out {
   j:=&out[i]
-  if j.State!="UNKNOWN" || !j.Partial || j.Progress!=100 || j.Seconds<0 || j.Seconds>5 || j.Start<=0 || j.Last<j.Start || j.Last-j.Start>20 {continue}
+  if j.State!="UNKNOWN" || !j.Partial || j.Progress!=100 || j.Seconds<0 || j.Start<=0 || j.Last<j.Start {continue}
+  short:=j.Seconds<=5 && j.Last-j.Start<=20
   for k:=range out {
    if i==k {continue}
    other:=out[k]
-   if other.State!="FINISH" || other.Plausibility=="excluded" || other.Start<=0 || other.Last<other.Start || difference(j.Start,other.Start)>30 || difference(j.Last,other.Start)>30 || !sameBambuFile(*j,other) {continue}
+   if other.State!="FINISH" || other.Plausibility=="excluded" || other.Start<=0 || other.Last<other.Start || !(short&&difference(j.Start,other.Start)<=30&&difference(j.Last,other.Start)<=30) && !bambuCarryOver(*j,other) || !sameBambuFile(*j,other) {continue}
    j.Plausibility="excluded";j.PlausibilityReason="Doppelter 100-%-Statuseintrag neben abgeschlossenem Druck";j.RankCandidate=false;break
   }
  }

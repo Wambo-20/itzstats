@@ -3,6 +3,7 @@
 ## 0.9.9
 
 - **Problem melden:** Beim Kontaktfeld steht jetzt, dass wir ohne E-Mail-Adresse oder verbundenes Online-Konto nicht antworten können. Nach dem Senden steht es noch einmal da, wenn beides gefehlt hat. Die Angabe bleibt freiwillig.
+- **Doppelte Drucke bei Bambu Lab:** Manche Drucker melden zu Beginn eines neuen Drucks noch kurz die 100 % des vorigen. Dann stand derselbe Druck zweimal im Verlauf, einmal „Fertig“ und einmal „Lücke · 100 %“. Jetzt bleibt es bei einem Eintrag. Schon vorhandene doppelte Einträge werden als „Nicht gewertet“ markiert und zählen in deiner Statistik zu Hause nicht mehr mit.
 
 ## 0.9.8
 

@@ -35,6 +35,7 @@ type Watch struct {
 	seen, flushed int64
 	reported      string // letzter Druckerstatus seit dem Verbindungsaufbau
 	startSeen     string // Auftrag mit beobachtetem Beginn, Fortschritt noch nicht gemeldet
+	carried       string // Auftrag, der noch die 100 % des vorigen Drucks meldet
 }
 
 var mu sync.Mutex
@@ -282,7 +283,9 @@ func (w *Watch) record(b []byte, code string) {
 	j := &w.job
 	// The printer was idle a moment ago: this start is observed, even if
 	// P1 and A1 omit an unchanged progress of 0 from the first message.
-	startObserved := contact && w.reported != "" && !active(w.reported) && active(p.State) && (p.Progress == nil || *p.Progress <= 2)
+	idle := w.reported != "" && !active(w.reported)
+	observedIdle := idle
+	startObserved := contact && idle && active(p.State) && (p.Progress == nil || *p.Progress <= 2)
 	if p.State != "" {
 		w.reported = p.State
 	}
@@ -302,10 +305,29 @@ func (w *Watch) record(b []byte, code string) {
  if staleBambuCompletion(*j,p,now()) {return}
  // A changing task at the same terminal progress is not evidence of a new print.
  if sameBambuTail(*j,p) {p.Task=j.Task}
+	full := p.Progress != nil && *p.Progress == 100 && (active(p.State) || p.State == "")
+	if active(j.State) && w.carried == j.ID && samePacketOrDelta(*j, p) {
+		if full {
+			p.Progress = nil
+			if p.State == "" {
+				p.State = j.State
+			}
+		} else if p.Progress != nil {
+			w.carried = ""
+		}
+	}
  if active(j.State) && active(p.State) && ((p.Task != "" && p.Task != "0" && j.Task != "" && j.Task != "0" && p.Task != j.Task) || (p.Progress != nil && *p.Progress+5 < j.Progress)) {
 		j.State = "UNKNOWN"
 		j.Partial = true
 		save("jobs", j.ID, j)
+		idle = idle || active(p.State)
+	}
+	// A new print can still report the 100 % of the one before until it really
+	// starts. Taken as its own progress, the later drop would look like a second print.
+	carry := full && p.Progress != nil && active(p.State) && (!active(j.State) && (idle || p.State == "PREPARE") || active(j.State) && p.State == "PREPARE" && j.Progress < 100)
+	if carry {
+		p.Progress = nil
+		startObserved = contact && observedIdle
 	}
 	if now()-j.Last > 150 {
 		w.startSeen = ""
@@ -319,6 +341,9 @@ func (w *Watch) record(b []byte, code string) {
 	prevRemaining := j.Remaining
 	if !j.step(p, w.d.SN, now()) {
 		return
+	}
+	if carry {
+		w.carried = j.ID
 	}
 	if j.ID != prevID {
 		w.startSeen = ""

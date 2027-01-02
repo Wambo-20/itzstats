@@ -115,6 +115,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 ## Neu in 0.9.9
 
 - **Problem melden:** Das Formular sagt jetzt, wann wir dir antworten können: mit E-Mail-Adresse oder verbundenem Online-Konto.
+- **Bambu Lab:** Ein Druck steht nicht mehr doppelt im Verlauf, wenn der Drucker am Anfang noch die 100 % des vorigen meldet.
 
 ## Neu in 0.9.8
 

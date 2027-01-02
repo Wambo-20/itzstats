@@ -17,6 +17,16 @@ func samePacketFile(j Job,p Packet) bool {
  if p.Name!=""&&j.Name!=""&&j.Name!="Druckauftrag" {return strings.EqualFold(j.Name,p.Name)}
  return p.Task!=""&&p.Task!="0"&&p.Task==j.Task
 }
+// Most messages are deltas without any name of the print.
+func samePacketOrDelta(j Job,p Packet) bool {
+ return p.File==""&&p.Name==""&&p.Task==""||samePacketFile(j,p)
+}
+// bambuCarryOver finds the entry that an older itzStats made of the first
+// minutes of a print, while the printer still reported the 100 % of the one
+// before. It ends where the real entry of the same file begins.
+func bambuCarryOver(j,next Job) bool {
+ return j.Last-j.Start<=600 && j.Seconds<=600 && j.Last<=next.Start && next.Start-j.Last<=30
+}
 func staleBambuCompletion(j Job,p Packet,t int64) bool {
  return j.State=="FINISH" && t>=j.Last && t-j.Last<=30 && p.State=="RUNNING" && p.Progress!=nil && *p.Progress==100 && samePacketFile(j,p)
 }
