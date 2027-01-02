@@ -210,6 +210,41 @@
    "key": "Matdg7Fc2G1jvTWLlhQUzRocWLodfXjMguSukPJwUQE",
    "version": "0.9.7",
    "package": "windows"
+  },
+  {
+   "key": "ADE0ueM3DNThFfPQ8NXT3VmNAlhNXPpIVejzEyjwHfE",
+   "version": "0.9.8",
+   "package": "android"
+  },
+  {
+   "key": "8voan8qe1zwJvX0B48WFAVySYYvqNSFNx5l52y043z4",
+   "version": "0.9.8",
+   "package": "linux-amd64"
+  },
+  {
+   "key": "Zn_tocYdos4hb8f1kQl8hMkJaaxGK9wBPfRIQoZsc2Q",
+   "version": "0.9.8",
+   "package": "linux-arm64"
+  },
+  {
+   "key": "Vy-PPWm_Aq6frGNU6SRCw6FCypvhYN-y0oyAXvHLW8w",
+   "version": "0.9.8",
+   "package": "macos-amd64"
+  },
+  {
+   "key": "FWOXZcZeLy298mhG1VDUexN_4Iri3oSwyWrqpm6jE-M",
+   "version": "0.9.8",
+   "package": "macos-arm64"
+  },
+  {
+   "key": "-TCyqEPwp2NoJqoJBKF12cVM2l5oajqYLqKpAYdlSYs",
+   "version": "0.9.8",
+   "package": "servers"
+  },
+  {
+   "key": "MUYGN1dh0p8mM1FQQ8yyKhCOyVD7CfQnfhxw43EqOTg",
+   "version": "0.9.8",
+   "package": "windows"
   }
  ]
 }

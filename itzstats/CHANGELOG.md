@@ -1,3 +1,9 @@
+## 0.9.8-ha-beta1
+
+- **Alle fehlenden prüfen:** Oben im Druckverlauf gibt es jetzt einen Knopf, der die Druckdateien aller Drucke ohne Verbrauch noch einmal liest. Das läuft im Hintergrund, einen Druck nach dem anderen und immer dann, wenn der jeweilige Drucker frei ist. Am Ende steht dort, wie viele Drucke ergänzt wurden und warum es bei den übrigen nicht ging. Drucke mit Verbrauch bleiben unverändert. Gefunden wird nur, was noch auf dem Drucker oder als Slicer-Datei auf dem Computer liegt. Das gilt für Bambu Lab und Prusa. Creality und Klipper liefern nachträglich nichts.
+- **itzStats Online:** Ergänzte Werte gehen automatisch auch an itzStats Online, wenn du es verbunden hast. In den Monats-Ranglisten zählen dabei Drucke, die im laufenden Monat begonnen haben.
+- Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
+
 ## 0.9.7-ha-beta1
 
 - **Filament schon während des Drucks:** Beim laufenden Druck steht jetzt, wie viel Filament laut Druckdatei geplant ist und dass itzStats die Datei erkannt hat. Du siehst es beim Drucker und im Druckverlauf. Findet itzStats die Datei noch nicht, steht kurz dabei, warum. Gezählt wird weiterhin erst nach dem Druckende.
