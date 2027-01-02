@@ -112,6 +112,12 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
 
+## Neu in 0.9.6
+
+- **Zeitmessung:** Kurze Verbindungsaussetzer machen einen Druck nicht mehr unvollständig, bei allen Druckermarken. Ältere Drucke zählen nachträglich, wenn kaum Zeit fehlt.
+- **Filamentverbrauch bei Bambu Lab:** Auch Druckdateien mit sehr langen Projektnamen werden gefunden.
+- **Update-Hinweis:** itzStats erinnert bis zu viermal am Tag an eine neue Version.
+
 ## Neu in 0.9.5
 
 - **Hilfe:** Antworten auf häufige Fragen findest du jetzt unter Einstellungen → Hilfe.

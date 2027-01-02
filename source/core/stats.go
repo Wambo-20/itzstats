@@ -118,7 +118,7 @@ func (j *Job) step(p Packet, sn string, now int64) bool {
 		}
 		*j = Job{SN: sn, ID: fmt.Sprintf("%013d-%s", now, sn), Name: "Druckauftrag", Start: now, Last: now, Partial: p.Progress == nil || *p.Progress > 0}
 	}
-	if now-j.Last > 150 {
+	if now-j.Last > outageLimit {
 		j.Partial = true
 	} else if now > j.Last && j.State == "RUNNING" {
 		j.Seconds += now - j.Last

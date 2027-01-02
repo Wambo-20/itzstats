@@ -1951,9 +1951,18 @@ if(viewerMode){
 }
 // END viewer
 let updateRetry=0;
+// Four times a day at most, also when the page is reloaded in between.
+function updateHint(version){
+ if(typeof viewerMode!=='undefined'&&viewerMode)return
+ const t=Date.now();let last=0
+ try{last=+localStorage.getItem('itzUpdateHint')||0}catch{}
+ if(t-last<6*60*60*1000-60000&&t>=last)return
+ try{localStorage.setItem('itzUpdateHint',t)}catch{}
+ buddyInApp('itzStats · Update verfügbar','Version '+version+' steht bereit. Unter Einstellungen → Nach Updates suchen steht, wie du sie installierst.')
+}
 async function maybePlatformUpdate(){
  if(state.androidHub)return;
- try{const x=await rpc('platformUpdate');const b=$('platformUpdateNotice');if(!b)return;b.textContent='Version '+x.Latest+' verfügbar';b.style.display=x.Available?'':'none'}catch{clearTimeout(updateRetry);updateRetry=setTimeout(maybePlatformUpdate,10*60*1000)}
+ try{const x=await rpc('platformUpdate');const b=$('platformUpdateNotice');if(!b)return;b.textContent='Version '+x.Latest+' verfügbar';b.style.display=x.Available?'':'none';if(x.Available)updateHint(x.Latest)}catch{clearTimeout(updateRetry);updateRetry=setTimeout(maybePlatformUpdate,10*60*1000)}
 }
 async function platformUpdateView(){
  modal('Softwareupdate','<p>Prüfe veröffentlichte Version …</p>');
@@ -1980,7 +1989,7 @@ async function onlineSettings(){
  }catch(e){modal('itzStats Online','<p>'+esc(e.message)+'</p>',settings)}
 }
 function settings(){modal('Einstellungen','<button class="wide" onclick="onlineSettings()">itzStats Online</button><button class="wide" onclick="themeView()">Darstellung</button><button class="wide" onclick="browserBuddySettings()">Buddy</button><button class="wide" onclick="platformUpdateView()">Nach Updates suchen</button><button class="wide" onclick="storySettings()">Benutzername für Storys</button><p class="tiny">Die Erfassung läuft auf deinem Home Assistant weiter, auch wenn du den Browser schließt.</p><button class="wide" onclick="reminderSettings()">Benachrichtigungen</button><button class="wide" onclick="backupView()">Backup</button><button class="wide" onclick="syncView()">Windows verbinden</button><button class="wide" id="export">Alle Drucke als CSV exportieren</button><label>Geslicte 3MF importieren<input id="importFile" type="file" accept=".3mf"></label><p class="tiny">Automatische Prüfung von Dateiname, Platte, Prüfsumme und Druckzeit. Maximal 96 MiB.</p><p id="fileStatus" class="tiny"></p><button class="wide" onclick="openOnline(\'hilfe\')">Hilfe</button><button class="wide" onclick="problemView()">Problem melden</button><p class="tiny">itzStats '+esc(state.version||'Version unbekannt')+' · Home Assistant Beta</p>');$('export').onclick=()=>location.href=ingressBase+'export.csv';$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let el=$('fileStatus');el.textContent='Prüfe Datei …';try{let r=await fetch(ingressBase+'import',{method:'POST',headers:{'X-ItzStats-Token':'SESSIONKEY','X-File-Name':encodeURIComponent(f.name)},body:f});el.textContent=await r.text()}catch(err){el.textContent=err.message}}}
-initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,12*60*60*1000);
+initUIPrefs().then(()=>{pollBuddy();refresh().then(maybePlatformUpdate)});setInterval(pollBuddy,8000);setInterval(maybePlatformUpdate,6*60*60*1000);
 setInterval(()=>{if(!document.hidden&&!$('modal').open)refresh()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('drop',e=>e.preventDefault());window.addEventListener('dragover',e=>e.preventDefault())
 </script></html>
 

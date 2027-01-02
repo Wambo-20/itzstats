@@ -181,7 +181,7 @@ func candidates(j Job) []string {
 		v = strings.TrimPrefix(v, "/")
 		v = strings.TrimPrefix(v, "sdcard/")
 		v = strings.TrimPrefix(v, "mnt/sdcard/")
-		if v == "" || strings.ContainsAny(v, "\r\n\\\x00") || strings.Contains(v, "..") {
+		if v == "" || strings.ContainsAny(v, "\r\n\\\x00") || leavesFolder(v) {
 			continue
 		}
 		low := strings.ToLower(v)

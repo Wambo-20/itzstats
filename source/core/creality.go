@@ -199,12 +199,16 @@ func crealityJob(old Job, s, delta crealityFrame, sn string, t int64) (Job, *Job
 			return old, interrupted, false
 		}
 	}
-	if t-old.Last > 150 {
-		old.Partial = true
+	if t-old.Last > outageLimit {
+		// The printer's own clock covers an outage, but only while the very same
+		// print, identified by its start time, is still going on.
+		if !running || task == "" || task != old.Task || !hasElapsed || !resumedRuntime(old, int64(elapsed), t) || (hasProgress && progress < old.Progress) {
+			old.Partial = true
+		}
 	}
 	if hasElapsed && int64(elapsed) >= old.Seconds && elapsed <= float64(t-old.Start+120) {
 		old.Seconds = int64(elapsed)
-	} else if !fresh && old.State == "RUNNING" && t > old.Last && t-old.Last <= 150 && !hasElapsed {
+	} else if !fresh && old.State == "RUNNING" && t > old.Last && t-old.Last <= outageLimit && !hasElapsed {
 		old.Seconds += t - old.Last
 	}
 	if hasProgress {

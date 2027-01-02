@@ -214,7 +214,7 @@ func desktopRefresh(force bool) (desktopUpdateInfo, error) {
 	if !force && time.Since(desktopUpdateAt) < 5*time.Minute {
 		return desktopUpdateLast, desktopUpdateError
 	}
-	if !force && desktopUpdateError == nil && desktopUpdateLast.Latest != "" && time.Since(desktopUpdateAt) < 12*time.Hour {
+	if !force && desktopUpdateError == nil && desktopUpdateLast.Latest != "" && time.Since(desktopUpdateAt) < 6*time.Hour {
 		return desktopUpdateLast, nil
 	}
 	x, e := desktopCheck()
@@ -336,15 +336,28 @@ func desktopDownload(version string) (string, error) {
 	return dest, nil
 }
 func monitorDesktopUpdates(stop <-chan struct{}) {
-	_, _ = desktopRefresh(false)
-	timer := time.NewTicker(12 * time.Hour)
+	// Reminds four times a day until the update is installed.
+	run := func() {
+		if x, e := desktopRefresh(true); e == nil && x.Available {
+			ui.Dispatch(func() {
+				enqueueDesktopBuddy("itzStats · Update verfügbar", "Version "+x.Latest+" steht bereit. In den Einstellungen kannst du sie installieren.")
+			})
+		}
+	}
+	timer := time.NewTicker(6 * time.Hour)
 	defer timer.Stop()
+	select {
+	case <-stop:
+		return
+	case <-time.After(4 * time.Second):
+	}
+	run()
 	for {
 		select {
 		case <-stop:
 			return
 		case <-timer.C:
-			_, _ = desktopRefresh(false)
+			run()
 		}
 	}
 }

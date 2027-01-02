@@ -655,15 +655,14 @@ func main() {
 func monitorRelease(stop <-chan struct{}) {
 	tick := time.NewTicker(releaseInterval)
 	defer tick.Stop()
-	notified := ""
 	run := func() {
 		x, e := refreshRelease()
 		if e != nil {
 			return
 		}
 		ui.Dispatch(func() { ui.Eval("if(typeof checkUpdate==='function')checkUpdate(false)") })
-		if x.Available && x.Latest != notified {
-			notified = x.Latest
+		// Reminds four times a day until the update is installed.
+		if x.Available {
 			buddy("itzStats · Update verfügbar", "Version "+x.Latest+" steht bereit. In den Einstellungen kannst du sie installieren.")
 		}
 	}

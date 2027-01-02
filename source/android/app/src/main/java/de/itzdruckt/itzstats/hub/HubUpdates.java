@@ -68,7 +68,7 @@ final class HubUpdates {
     void check(){check(true);}
     void autoCheck(){
         long now=System.currentTimeMillis();
-        if(now-HubPrefs.get(activity).getLong("updateLastChecked",0)<12L*60*60*1000)return;
+        if(now-HubPrefs.get(activity).getLong("updateLastChecked",0)<6L*60*60*1000)return;
         HubPrefs.get(activity).edit().putLong("updateLastChecked",now).apply();
         check(false);
     }
