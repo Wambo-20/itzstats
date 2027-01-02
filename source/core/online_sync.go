@@ -706,7 +706,7 @@ func onlineRound(ctx context.Context, full bool) onlineResult {
 		}
 	}
 	if onlineTakesMedals {
-		onlineTellMedals(ctx, key, onlineMedals(jobs, now))
+		onlineTellMedals(ctx, key, onlineMedals(jobs, now), now)
 	}
 	onlineLast = time.Now().Unix()
 	onlineMessage = fmt.Sprintf("Synchronisiert: %d neue/geänderte Aufträge.", sentCount)

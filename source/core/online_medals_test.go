@@ -66,13 +66,14 @@ func TestOnlineMedalsSentOnlyWhenTakenAndChanged(t *testing.T) {
 	s := &medalServer{code: 503}
 	onlineClient = &http.Client{Transport: s}
 	key, ctx := strings.Repeat("x", 43), context.Background()
+	now := time.Date(2027, 3, 2, 12, 0, 0, 0, berlin)
 	one := []onlineMedal{{83, 1803909600}}
 	tell := func(list []onlineMedal, want int) {
 		t.Helper()
 		if e := onlineSend(ctx, key, []onlineJob{}); e != nil {
 			t.Fatal(e)
 		}
-		onlineTellMedals(ctx, key, list)
+		onlineTellMedals(ctx, key, list, now)
 		if len(s.sent) != want {
 			t.Fatal(len(s.sent), "instead of", want, s.sent)
 		}
@@ -94,4 +95,9 @@ func TestOnlineMedalsSentOnlyWhenTakenAndChanged(t *testing.T) {
 	tell(one, 4)
 	key = strings.Repeat("y", 43) // another account
 	tell(one, 5)
+	now = now.Add(23 * time.Hour)
+	tell(one, 5)
+	now = now.Add(time.Hour) // once a day without news
+	tell(one, 6)
+	tell(one, 6)
 }

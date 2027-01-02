@@ -40,7 +40,8 @@ func onlineMedals(jobs []Job, now time.Time) []onlineMedal {
 
 // onlineTellMedals sends the whole list whenever it has changed. The list replaces the former one, so a
 // medal also disappears again when its print is excluded. A failure is simply tried again next time.
-func onlineTellMedals(ctx context.Context, key string, list []onlineMedal) {
+// Once a day it is sent anyway, in case the server had to be restored from an older backup.
+func onlineTellMedals(ctx context.Context, key string, list []onlineMedal, now time.Time) {
 	if !onlineTakesMedals || db == nil {
 		return
 	}
@@ -49,14 +50,19 @@ func onlineTellMedals(ctx context.Context, key string, list []onlineMedal) {
 		return
 	}
 	sum := sha256.Sum256(append([]byte(key+"\n"), data...))
-	hash, known := hex.EncodeToString(sum[:]), ""
+	hash := hex.EncodeToString(sum[:])
+	var known struct {
+		Hash string
+		At   int64
+	}
 	_ = db.View(func(tx *bolt.Tx) error {
 		if b := tx.Bucket([]byte(onlineBucket)); b != nil && b.Get([]byte("medals")) != nil {
 			return json.Unmarshal(b.Get([]byte("medals")), &known)
 		}
 		return nil
 	})
-	if known == hash || (known == "" && len(list) == 0) {
+	age := now.Unix() - known.At
+	if (known.Hash == hash && age >= 0 && age < 86400) || (known.Hash == "" && len(list) == 0) {
 		return
 	}
 	req, e := http.NewRequestWithContext(ctx, "PUT", onlineMedalsEndpoint, bytes.NewReader(data))
@@ -74,6 +80,7 @@ func onlineTellMedals(ctx context.Context, key string, list []onlineMedal) {
 	defer response.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 8192))
 	if response.StatusCode == http.StatusOK || response.StatusCode == http.StatusNoContent {
-		_ = save(onlineBucket, "medals", hash)
+		known.Hash, known.At = hash, now.Unix()
+		_ = save(onlineBucket, "medals", known)
 	}
 }
