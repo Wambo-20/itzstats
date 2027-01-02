@@ -38,7 +38,7 @@ Nur mit zusätzlicher Freigabe (ab Version 0.8.0, standardmäßig aus): **laufen
 
 Fertige Drucke werden wenige Sekunden nach dem Ende übertragen. Gibt es nichts Neues, meldet sich itzStats etwa alle fünf Minuten beim Server (ab Version 0.8.0, davor alle 30 Sekunden).
 
-Einige geheime Medaillen rechnet itzStats nur zu Hause aus, weil die Angaben dafür dein Gerät nicht verlassen. An itzStats Online meldet es dann nur, **welche dieser Medaillen du erhalten hast und wann** (ab Version 0.9.7): eine Nummer und einen Zeitpunkt. Welcher Druck dazu geführt hat, steht nicht dabei.
+Einige geheime Medaillen rechnet itzStats nur zu Hause aus, weil die Angaben dafür dein Gerät nicht verlassen. An itzStats Online meldet es dann nur, **welche dieser Medaillen du erhalten hast und wann** (ab Version 0.9.7): eine Nummer und einen Zeitpunkt. Welcher Druck dazu geführt hat, steht nicht dabei. Am Zeitpunkt ließe es sich erkennen, das wertet itzStats Online nicht aus.
 
 Damit „Jetzt synchronisieren“ in itzStats Online auch zu Hause ankommt, fragt itzStats zusätzlich beim Server nach, ob du darauf getippt hast (ab Version 0.9.6). Wie oft, gibt der Server vor: frühestens alle 15 Sekunden, spätestens alle fünf Minuten. Druckdaten gehen dabei nicht mit, nur dein Schlüssel, die Versionsnummer und der Echtheitsnachweis. Der Server erkennt daran, dass dein itzStats gerade läuft.
 
