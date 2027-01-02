@@ -7,9 +7,9 @@ func TestNineSecretPins(t *testing.T){
  loc:=time.FixedZone("CET",3600);now:=time.Date(2027,12,31,23,59,59,0,loc);at:=time.Date(2027,8,13,12,0,0,0,loc);var jobs []Job
  for i:=0;i<25;i++{last:=at.Add(time.Duration(i)*time.Minute).Unix();j:=Job{ID:fmt.Sprint(i),State:"FINISH",Start:last-420,Last:last,Seconds:420,CachePlan:2520,Parts:[]Material{{Grams:500,Type:[]string{"PLA","PETG","ASA"}[i%3]}},MakerWorld:&MakerWorldMetadata{DesignerUserId:"682904995",DesignModelId:fmt.Sprint(i%5)}};jobs=append(jobs,j)}
  jobs=append(jobs,Job{ID:"birthday",State:"FINISH",Last:time.Date(2027,8,20,12,0,0,0,loc).Unix()},Job{ID:"loss1",State:"FAILED",Last:at.Add(30*time.Minute).Unix(),Progress:50,LossPlanGrams:1000},Job{ID:"loss2",State:"FAILED",Last:at.Add(31*time.Minute).Unix(),Progress:100,LossPlanGrams:500})
- got:=secretAwards(jobs,now);for _,p:=range got.Pins {if p.Goal>=23&&p.Date==0{t.Fatal(p.Goal)}}
+ got:=secretAwards(jobs,now);for _,p:=range got.Pins {if p.Goal>=23&&p.Goal<=31&&p.Date==0{t.Fatal(p.Goal)}}
  jobs[10].PersonalLabel="test";got=secretAwards(jobs,now);for _,p:=range got.Pins{if p.Goal==27&&p.Date!=0{t.Fatal("test print did not interrupt run")}}
- for i:=23;i<=31;i++{if _,e:=pinImage(fmt.Sprintf("secret-%d",i));e!=nil{t.Fatal(e)}}
+ for i:=23;i<=82;i++{if _,e:=pinImage(fmt.Sprintf("secret-%d",i));e!=nil{t.Fatal(e)}}
 }
 func TestMonthlyYearAndNotice(t *testing.T){
  loc:=time.FixedZone("CET",3600);now:=time.Date(2027,12,31,23,59,59,0,loc);var jobs []Job
