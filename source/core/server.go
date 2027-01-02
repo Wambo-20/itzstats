@@ -185,6 +185,8 @@ func request(op string, d Device) (_ any, requestErr error) {
 			return nil, e
 		}
 		return syncService.pairCode(), nil
+	case "recheckAll":
+		return recheckRequest(d.Name)
 	case "usageChoices", "usagePreview", "usageAssign":
 		return usageChoice(op, d)
 	case "retry":

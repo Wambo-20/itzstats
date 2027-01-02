@@ -1031,6 +1031,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "usage_recheck.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "usage_recheck_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "usage_hand_test.go": {
         "mode": 420,
         "kind": "core"
@@ -2095,6 +2103,14 @@
         "kind": "core"
       },
       "usage_choice_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "usage_recheck.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "usage_recheck_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -3194,6 +3210,14 @@
         "kind": "core"
       },
       "usage_choice_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "usage_recheck.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "usage_recheck_test.go": {
         "mode": 420,
         "kind": "core"
       },

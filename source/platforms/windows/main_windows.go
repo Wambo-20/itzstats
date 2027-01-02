@@ -406,7 +406,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "buddyMarks", "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
+		case "buddyMarks", "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "recheckAll", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -418,6 +418,8 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
  return setPersonalPrintMark(d.Name,d.Secret)
 	case "maintenanceState", "maintenanceSelect", "maintenanceDone":
 		return maintenanceRequest(op, d)
+	case "recheckAll":
+		return recheckRequest(d.Name)
 	case "usageChoices", "usagePreview", "usageAssign":
 		return usageChoice(op, d)
 	case "retry":
