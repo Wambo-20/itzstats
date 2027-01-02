@@ -162,6 +162,10 @@ func (p crealityPlan) apply(j Job, t int64) (Job, bool) {
 		j.CachePlan = p.seconds
 		changed = true
 	}
+	if active(j.State) && len(j.RunParts) == 0 && len(p.parts) > 0 {
+		j.RunParts = append([]Material(nil), p.parts...)
+		changed = true
+	}
 	if j.State != "FINISH" || len(p.parts) == 0 || plannedGrams(j.Parts) > 0 {
 		return j, changed
 	}

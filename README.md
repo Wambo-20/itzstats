@@ -101,7 +101,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 ## Was kann itzStats?
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
-- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und über 80 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
+- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und über 110 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** dein Druckjahr als Bilderfolge im Story-Format zum Ansehen und Speichern.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
@@ -111,6 +111,12 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.9.7
+
+- **Filament schon während des Drucks:** Beim laufenden Druck siehst du das geplante Filament und ob die Druckdatei erkannt ist. Gezählt wird weiterhin erst nach dem Druckende.
+- **Bambu Lab einrichten:** Beim Hinzufügen zeigt itzStats deutlich die zwei Punkte, ohne die kein Filament zählt: Speicher im Drucker und die Speicheroption.
+- **Medaillen:** 30 neue geheime Medaillen warten darauf, entdeckt zu werden.
 
 ## Neu in 0.9.6
 
@@ -415,7 +421,7 @@ Weitere Antworten stehen auf der [Hilfeseite](https://app.itzstats.de/hilfe), au
 
 Druckstatus und Druckzeit werden unabhängig von den Materialdaten erfasst. Für die Schätzung des Filamentverbrauchs benötigt itzStats zusätzlich die passende geslicte Druckdatei (3MF/G-Code) mit Verbrauchsdaten. Ein Strich bedeutet daher nicht automatisch null Verbrauch.
 
-Aktiviere am Bambu Lab Drucker in den Druckoptionen **„Speichern gesendeter Dateien auf externem Speicher“** bzw. die entsprechende Speicheroption für dein Modell. Falls der Drucker dafür eine SD-Karte oder einen USB-Stick benötigt, muss dieser vorhanden und einsatzbereit sein. Je nach Modell und Firmware unterscheidet sich die Verfügbarkeit des Druckerspeichers.
+Aktiviere am Bambu Lab Drucker in den Druckoptionen **„Speichern gesendeter Dateien auf externem Speicher“** bzw. die entsprechende Speicheroption für dein Modell. Außerdem muss ein Speicher im Drucker stecken: ein USB-Stick bei P2S, P3C, X2D, H2 und H3C, eine microSD-Karte bei A1, A1 mini, A2L, P1 und X1. Ohne beides gibt es keinen Filamentverbrauch. Je nach Modell und Firmware unterscheidet sich die Verfügbarkeit des Druckerspeichers.
 
 ### Kann ich Bambu-Verbrauchsdaten nachträglich ergänzen?
 

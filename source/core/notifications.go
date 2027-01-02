@@ -190,6 +190,10 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 			fresh = append(fresh, Notification{aprilTitle, aprilText, t.Unix()})
 			continue
 		}
+		if v.g.Key == "secret" && lostMedal(pin, t) {
+			fresh = append(fresh, Notification{lostTitle, lostText, t.Unix()})
+			continue
+		}
 		if v.g.Key == "secret" {
 			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i), t.Unix()})
 			continue

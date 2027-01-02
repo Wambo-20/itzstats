@@ -2,7 +2,7 @@
 
 1. App starten und in der Seitenleiste öffnen.
 2. Drucker mit lokaler IP, Seriennummer und LAN-Zugangscode hinzufügen. LAN-Only ist nicht generell erforderlich. Ab Version 0.9.0 führt dich dabei eine Checkliste zum Abhaken.
-3. Am Drucker die Option zum Speichern gesendeter Druckdateien aktivieren, sofern verfügbar. Je nach Modell wird eine SD-Karte oder USB-Speicher benötigt. Verbrauchswerte aus 3MF sind Schätzungen; fehlende Daten werden nicht als Null gewertet.
+3. Ohne diese zwei Punkte gibt es keinen Filamentverbrauch: Im Drucker steckt ein USB-Stick (P2S, P3C, X2D, H2, H3C) oder eine microSD-Karte (A1, A2L, P1, X1), und „Gesendete Dateien auf externem Speicher speichern“ ist am Drucker eingeschaltet, sofern das Modell die Option hat. Verbrauchswerte aus 3MF sind Schätzungen; fehlende Daten werden nicht als Null gewertet.
 4. App bei Bedarf automatisch starten lassen. Die Statistik bleibt auf Home Assistant.
 
 ## PrusaLink (Beta)

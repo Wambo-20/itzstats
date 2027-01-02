@@ -9,7 +9,7 @@ func TestNineSecretPins(t *testing.T){
  jobs=append(jobs,Job{ID:"birthday",State:"FINISH",Last:time.Date(2027,8,20,12,0,0,0,loc).Unix()},Job{ID:"loss1",State:"FAILED",Last:at.Add(30*time.Minute).Unix(),Progress:50,LossPlanGrams:1000},Job{ID:"loss2",State:"FAILED",Last:at.Add(31*time.Minute).Unix(),Progress:100,LossPlanGrams:500})
  got:=secretAwards(jobs,now);for _,p:=range got.Pins {if p.Goal>=23&&p.Goal<=31&&p.Date==0{t.Fatal(p.Goal)}}
  jobs[10].PersonalLabel="test";got=secretAwards(jobs,now);for _,p:=range got.Pins{if p.Goal==27&&p.Date!=0{t.Fatal("test print did not interrupt run")}}
- for i:=23;i<=82;i++{if _,e:=pinImage(fmt.Sprintf("secret-%d",i));e!=nil{t.Fatal(e)}}
+ for i:=23;i<=112;i++{if _,e:=pinImage(fmt.Sprintf("secret-%d",i));e!=nil{t.Fatal(e)}}
 }
 func TestMonthlyYearAndNotice(t *testing.T){
  loc:=time.FixedZone("CET",3600);now:=time.Date(2027,12,31,23,59,59,0,loc);var jobs []Job

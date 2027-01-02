@@ -283,6 +283,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_stages.go": {
         "mode": 420,
         "kind": "core"
@@ -623,6 +631,126 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/secret-83.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-84.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-85.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-86.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-87.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-88.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-89.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-90.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-91.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-92.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-93.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-94.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-95.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-96.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-97.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-98.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-99.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-101.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-102.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-103.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-104.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-105.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-106.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-107.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-108.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-109.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-110.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-111.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-112.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/secret.webp": {
         "mode": 420,
         "kind": "core"
@@ -763,6 +891,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "running_plan.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "running_plan_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "recover_old_test.go": {
         "mode": 420,
         "kind": "core"
@@ -840,6 +976,14 @@
         "kind": "core"
       },
       "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -1202,6 +1346,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_stages.go": {
         "mode": 420,
         "kind": "core"
@@ -1542,6 +1694,126 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/secret-83.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-84.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-85.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-86.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-87.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-88.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-89.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-90.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-91.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-92.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-93.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-94.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-95.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-96.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-97.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-98.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-99.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-101.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-102.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-103.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-104.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-105.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-106.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-107.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-108.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-109.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-110.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-111.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-112.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/secret.webp": {
         "mode": 420,
         "kind": "core"
@@ -1682,6 +1954,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "running_plan.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "running_plan_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "recover_old_test.go": {
         "mode": 420,
         "kind": "core"
@@ -1762,6 +2042,14 @@
         "kind": "core"
       },
       "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -2148,6 +2436,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_stages.go": {
         "mode": 420,
         "kind": "core"
@@ -2488,6 +2784,126 @@
         "mode": 420,
         "kind": "core"
       },
+      "pins/secret-83.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-84.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-85.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-86.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-87.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-88.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-89.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-90.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-91.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-92.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-93.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-94.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-95.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-96.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-97.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-98.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-99.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-100.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-101.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-102.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-103.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-104.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-105.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-106.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-107.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-108.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-109.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-110.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-111.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "pins/secret-112.webp": {
+        "mode": 420,
+        "kind": "core"
+      },
       "pins/secret.webp": {
         "mode": 420,
         "kind": "core"
@@ -2620,6 +3036,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "running_plan.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "running_plan_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "recover_old_test.go": {
         "mode": 420,
         "kind": "core"
@@ -2717,6 +3141,14 @@
         "kind": "core"
       },
       "story.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "story_medals_test.go": {
         "mode": 420,
         "kind": "core"
       },

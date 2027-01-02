@@ -168,6 +168,7 @@ func loadMedia(c *ftp.ServerConn, p string, j Job) (media, string, error) {
 func readMedia(c *ftp.ServerConn, p string, j Job) ([]Material, string, error) {
  m,why,err:=loadMedia(c,p,j);if err!=nil||why!=""{return nil,why,err}
  parts,note,pred,hash:=m.parts,m.note,m.pred,m.hash
+ j.planned(parts,pred,hash)
  if hash && (active(j.State)||j.State=="FAILED") && len(parts)>0 {return parts,withPlan("FTPS · Prüfsumme · Sollverbrauch",pred),nil}
  if why:=filePlanCheck(j,pred,hash);why!=""{return nil,withPlan(why,pred),nil}
  if len(parts)==0{return nil,"Datei ohne Verbrauchswerte",nil}

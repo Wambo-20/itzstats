@@ -168,6 +168,7 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 			if strings.EqualFold(c.MD5, j.MD5) {
 				if a := cacheParts(c, j); len(a) > 0 {
 					pred:=cachePrediction(c,j)
+ j.planned(a,pred,true)
  if j.State!="" {if why:=filePlanCheck(j,pred,true);why!=""{return nil,why,pred}}
  return a, "PC-Cache · Prüfsumme", pred
 				}
@@ -218,7 +219,8 @@ func cacheMatch(j Job, entries []CacheEntry) ([]Material, string, int64) {
 		return nil, "PC-Cache · Name, Platte oder Druckzeit passen nicht", 0
 	}
 	if active(j.State) {
-		return nil, "PC-Cache · passende Datei gefunden, Druckende abwarten", pred
+		j.planned(found, pred, false)
+		return nil, "PC-Cache · Druckdatei gefunden, Verbrauch zählt nach dem Druckende", pred
 	}
 	return found, "PC-Cache · Name, Platte und Zeit plausibel (Schätzung)", pred
 }
@@ -385,8 +387,14 @@ func cacheLoop(root string, stop <-chan struct{}) {
      if (j.NozzlePlan!=beforeNozzle||(beforeMW==nil&&jobMakerWorld(j)!=nil))&&save("jobs",j.ID,j)==nil {if w:=fleet[j.SN];w!=nil&&w.job.ID==j.ID{w.job=j}}
     }
    } else if j.ID != "" && len(j.Parts) == 0 && (active(j.State) || j.State == "FINISH") {
+				var run []Material
+				j.planSink = &run
 				a, n, p := cacheMatch(j, entries)
+				j.planSink = nil
 				changed := j.CacheNote != n || j.CachePlan != p
+				if len(j.RunParts) == 0 && len(run) > 0 {
+					j.RunParts, changed = run, true
+				}
 				j.CacheNote = n
 				j.CachePlan = p
 				if j.State == "FINISH" && len(a) > 0 {
@@ -445,7 +453,7 @@ func planFromNote(note string)int64{
 // identifies the file even when the time differs; assessPrint separately
 // marks the job as unverified for rankings.
 func filePlanCheck(j Job,pred int64,hash bool)string{
- if active(j.State){return "Druckende abwarten"}
+ if active(j.State){return "Druckdatei gefunden, Verbrauch zählt nach dem Druckende"}
  if j.State=="FAILED"{
   if lossDone(j)<=0{return "Abbruch vor dem ersten Fortschritt"}
   if !hash&&(pred<=0||!plausibleLoss(j,pred)){return "Abbruch · Druckzeit und Fortschritt passen nicht zur Datei"}

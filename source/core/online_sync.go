@@ -330,12 +330,13 @@ func onlineSend(ctx context.Context, key string, jobs []onlineJob, materialProfi
 		Protocol         int  `json:"protocol"`
 		MaterialProfiles bool `json:"material_profiles"`
 		Unclear          bool `json:"unclear"`
+		Medals           bool `json:"medals"`
 		Stages           *[]onlineStage `json:"stages"`
 	}
 	if e = json.NewDecoder(io.LimitReader(response.Body, 8192)).Decode(&reply); e != nil || reply.Accepted != len(jobs) || reply.Protocol < 2 {
 		return fmt.Errorf("Unvollständige Online-Bestätigung")
 	}
-	onlineUnclear = reply.Unclear
+	onlineUnclear, onlineTakesMedals = reply.Unclear, reply.Medals
 	onlineKeepStages(reply.Stages, time.Now())
 	if len(materialProfiles) > 0 && materialProfiles[0] != nil {
 		*materialProfiles[0] = reply.MaterialProfiles
@@ -703,6 +704,9 @@ func onlineRound(ctx context.Context, full bool) onlineResult {
 			onlineMessage = e.Error()
 			return onlineFailed
 		}
+	}
+	if onlineTakesMedals {
+		onlineTellMedals(ctx, key, onlineMedals(jobs, now), now)
 	}
 	onlineLast = time.Now().Unix()
 	onlineMessage = fmt.Sprintf("Synchronisiert: %d neue/geänderte Aufträge.", sentCount)

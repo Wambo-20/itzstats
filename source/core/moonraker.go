@@ -192,7 +192,13 @@ func moonJob(d Device, h moonHistory, st moonStatus, current int64) (Job, bool) 
 		}
 	}
 	j.NozzlePlan=nozzleJSON(h.Metadata.Nozzle)
- if j.State == "FINISH" {
+ if active(j.State) {
+		g, m := h.Metadata.Weight, h.Metadata.FilamentTotal
+		if moonFinite(g, 1e6) && moonFinite(m, 1e9) && (g > 0 || m > 0) {
+			j.RunParts = []Material{{ID: "gesamt", Type: "Unbekannt", Grams: g, Meters: m / 1000}}
+		}
+	}
+	if j.State == "FINISH" {
 		// History's length is reported by the printer. Slicer weight is a separate estimate.
 		// Never invent a weight or attribute a multicolor total to an individual tool.
 		g, m := h.Metadata.Weight, h.Used

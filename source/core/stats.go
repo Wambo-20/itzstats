@@ -55,6 +55,10 @@ type Job struct {
 	Plausibility, PlausibilityReason                     string `json:",omitempty"`
 	RankCandidate                                        bool `json:",omitempty"`
 	Parts                                                []Material
+	// What the file of a running print will use. Only for display: statistics, medals and
+	// itzStats Online look at Parts, which are filled when the print has ended.
+	RunParts []Material `json:",omitempty"`
+	planSink *[]Material // receives RunParts while a file is being read
 }
 type Packet struct {
 	State     string `json:"gcode_state"`
@@ -72,6 +76,13 @@ var db *bolt.DB
 
 func encode(v any) []byte { b, _ := json.Marshal(v); return b }
 func save(bucket, key string, v any) error {
+	if p, ok := v.(*Job); ok && p != nil {
+		v = *p
+	}
+	if j, ok := v.(Job); ok && !active(j.State) && j.RunParts != nil {
+		j.RunParts = nil
+		v = j
+	}
 	e := db.Update(func(tx *bolt.Tx) error {
 		b, e := tx.CreateBucketIfNotExists([]byte(bucket))
 		if e != nil {
