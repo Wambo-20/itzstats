@@ -406,7 +406,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
+		case "buddyMarks", "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -453,6 +453,8 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("%s", note)
 		}
 		return true, amendUsage(j.ID, parts, note)
+	case "buddyMarks":
+		return markBuddy(d.Name, d.Secret)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 	"fmt"
 	"image"
@@ -170,6 +172,9 @@ func buddyWindowProc(h, m, w, l uintptr) uintptr {
 			buddyQueue = buddyQueue[1:]
 			closeHit := buddyCloseHit(buddyDrawWidth, buddyDrawScale, int(int16(l&0xffff)), int(int16((l>>16)&0xffff)))
 			refreshDesktopBuddy()
+			if closeHit && !msg.Comment {
+				go markDesktopBuddy(msg)
+			}
 			if closeHit || msg.Comment {
 				return 0
 			}
@@ -241,6 +246,51 @@ func refreshDesktopBuddy() {
 		}
 		call("SetWindowPos", buddyWindow, ^uintptr(0), 0, 0, 0, 0, 0x0010|0x0040|0x0001|0x0002)
 	}
+}
+// A message closed in the corner counts as read everywhere.
+func markDesktopBuddy(msg buddyMessage) {
+	items, g := []Notification{}, currentGreen()
+	if desktopMode == "server" && g != nil {
+		raw, e := g.read("notificationLog")
+		if e != nil || json.Unmarshal(raw, &items) != nil {
+			return
+		}
+	} else {
+		items = notificationLog()
+	}
+	for _, n := range items {
+		if n.Title != msg.Title || n.Text != msg.Text {
+			continue
+		}
+		if desktopMode == "server" && g != nil {
+			g.buddyMark("read", []string{buddyKey(n)})
+		} else {
+			markBuddy("read", buddyKey(n))
+		}
+		return
+	}
+}
+
+// Messages read or removed elsewhere leave the corner, too.
+func clearSharedBuddy(items []Notification, m buddyMarksReply) {
+	gone := map[string]bool{}
+	for _, n := range items {
+		if k := buddyKey(n); slices.Contains(m.Read, k) || slices.Contains(m.Gone, k) {
+			gone[n.Title+"\x00"+n.Text] = true
+		}
+	}
+	ui.Dispatch(func() {
+		kept := buddyQueue[:0]
+		for _, q := range buddyQueue {
+			if q.Comment || !gone[q.Title+"\x00"+q.Text] {
+				kept = append(kept, q)
+			}
+		}
+		if len(kept) != len(buddyQueue) {
+			buddyQueue = kept
+			refreshDesktopBuddy()
+		}
+	})
 }
 func clearDesktopBuddy() { buddyQueue = nil; refreshDesktopBuddy() }
 func applyDesktopBuddySettings(v uiSettings) {

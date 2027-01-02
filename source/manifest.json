@@ -902,6 +902,14 @@
       "viewer_test.go": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "buddy_marks.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy_marks_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     },
     "nas": {
@@ -1807,6 +1815,14 @@
         "kind": "core"
       },
       "view_only.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy_marks.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy_marks_test.go": {
         "mode": 420,
         "kind": "core"
       }
@@ -2752,6 +2768,14 @@
       "version_resource.py": {
         "mode": 420,
         "kind": "adapter"
+      },
+      "buddy_marks.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "buddy_marks_test.go": {
+        "mode": 420,
+        "kind": "core"
       }
     }
   }

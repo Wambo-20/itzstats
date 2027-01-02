@@ -349,7 +349,7 @@ button.setRow:active{transform:none!important;background:#7e9fd422!important}
 <div class="stats"><div><small>Druckzeit</small><b id="duration">–</b></div><div><small>Druckaufträge</small><b id="count">–</b></div><div><small>Erfolgsquote</small><b id="success">–</b></div></div>
 <section id="graph"></section><footer class="appStatus"><span class="tiny">▣ &nbsp; Lokal auf Home Assistant</span></footer></section>
 <section id="quick"></section></div><section id="maintenanceScreen" hidden></section></main>
-<dialog id="modal"><div class="flex modalHead"><h2 id="title"></h2><button id="modalClose" class="plain" onclick="closeModal()" aria-label="Schließen">✕</button></div><div id="body"></div></dialog><div id="notice"></div><aside id="buddyComment" hidden role="status"><span id="buddyCommentText"></span><button class="commentClose" onclick="hidePersonalComment()" aria-label="Kommentar schließen">✕</button></aside><aside id="buddy" hidden><div class="buddyFace"><span class="buddyMascot" aria-hidden="true"></span></div><div id="buddyPin"></div><div class="buddyCopy"><b id="buddyTitle"></b><small id="buddyText"></small><button class="plain" id="buddyLink" onclick="openBuddyMessage()">Meldungen</button></div><button class="plain buddyClose" onclick="hideBuddyOverlay()" aria-label="Schließen">✕</button></aside>
+<dialog id="modal"><div class="flex modalHead"><h2 id="title"></h2><button id="modalClose" class="plain" onclick="closeModal()" aria-label="Schließen">✕</button></div><div id="body"></div></dialog><div id="notice"></div><aside id="buddyComment" hidden role="status"><span id="buddyCommentText"></span><button class="commentClose" onclick="hidePersonalComment()" aria-label="Kommentar schließen">✕</button></aside><aside id="buddy" hidden><div class="buddyFace"><span class="buddyMascot" aria-hidden="true"></span></div><div id="buddyPin"></div><div class="buddyCopy"><b id="buddyTitle"></b><small id="buddyText"></small><button class="plain" id="buddyLink" onclick="openBuddyMessage()">Meldungen</button></div><button class="plain buddyClose" onclick="closeBuddy()" aria-label="Schließen">✕</button></aside>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 let seq=0,pending={},state={devices:[],jobs:[]},period=3,shown=[],timer
@@ -401,15 +401,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('#choose'))$('picker'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('picker').hidden=true})
 
 let pinSheets={},pinCollections=[],selectedCollection=null,pinRequest=0
-let buddyWaiting=[],buddySerial=0,buddyTarget=null,buddyTitle='',buddyTimeout=null,webBuddyQueue=[]
+let buddyWaiting=[],buddySerial=0,buddyTarget=null,buddyTitle='',buddyBody='',buddyTimeout=null,webBuddyQueue=[]
 function hideBuddyOverlay(){clearTimeout(buddyTimeout);buddySerial++;$('buddy').hidden=true;if(buddyWaiting.length)setTimeout(buddyNext,500)}
+// Closed by hand counts as read, here and in every other window and device on the same data.
+async function closeBuddy(){const title=buddyTitle,text=buddyBody;hideBuddyOverlay();let n=noticeOf(title,text);if(!n){try{noticeList=(await rpc('notificationLog'))||[]}catch(e){}n=noticeOf(title,text)}if(n){markOne(n)}}
 // Messages for the open window: one after the other, never over a dialog.
 function buddyInApp(title,text){if(Buddies.muted(title))return;buddyWaiting.push([title,text]);buddyNext()}
 function buddyNext(){if(buddyWaiting.length&&!$('modal').open&&$('buddy').hidden&&Buddies.can())showBuddy(...buddyWaiting.shift())}
 function armBuddyTimeout(){clearTimeout(buddyTimeout);const box=$('buddy');if(box.hidden)return;if(box.classList.contains('speech')){const go=()=>{if(box.matches(':hover')||document.hidden)buddyTimeout=setTimeout(go,2000);else hideBuddyOverlay()};if(bubbleStay())buddyTimeout=setTimeout(go,bubbleStay())}else if(uiPrefs.BuddySeconds>0)buddyTimeout=setTimeout(hideBuddyOverlay,uiPrefs.BuddySeconds*1000)}
 async function showBuddy(title,text){
  if(Buddies.muted(title)||Buddies.off())return;if(!Buddies.can()){if(buddyWaiting.length<20)buddyWaiting.push([title,text]);return}
- const token=++buddySerial;buddyTitle=title;buddyTarget=null;$('buddyPin').innerHTML='';
+ const token=++buddySerial;buddyTitle=title;buddyBody=text;buddyTarget=null;$('buddyPin').innerHTML='';
  $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;Buddies.message(title);
  armBuddyTimeout();
  if(title===aprilTitle){buddyTarget=true;$('buddyLink').textContent='Meine Medaillen ansehen';return}
@@ -1237,8 +1239,28 @@ function awardReference(title,collections){
  const i=g.Pins.findIndex(p=>p.Goal===Number(goal)&&p.Date>0);if(i>=0)return {year:c.Year,gi,i,g,p:g.Pins[i]}}}
  return null
 }
+// itzStats itself remembers which messages were shown, read or removed, so that all open windows and devices agree.
+// Older servers and the view-only page do not know this; there every window keeps its own memory.
+let noticeList=[],marksSent=false
+const noticeOf=(title,text)=>noticeList.find(n=>n.Title===title&&n.Text===text)
+function inFront(){if(document.hidden)return false;try{if(window.top!==window&&window.top.document.hasFocus())return true}catch(e){}return document.hasFocus()}
+async function shareMarks(kind='',keys=[]){
+ try{const m=await rpc('buddyMarks',{Name:kind,Secret:keys.slice(0,180).join(',')});let changed=false
+  for(const [list,own] of [[m.Read,readEvents],[m.Gone,dismissedEvents]])for(const k of list||[])if(!own.has(k)){own.add(k);changed=true}
+  const done=n=>n&&(readEvents.has(eventKey(n))||dismissedEvents.has(eventKey(n)))
+  buddyWaiting=buddyWaiting.filter(([title,text])=>!done(noticeOf(title,text)))
+  if(!$('buddy').hidden&&done(noticeOf(buddyTitle,buddyBody)))hideBuddyOverlay()
+  if(changed)updateBuddyCount(noticeList)
+  return m
+ }catch(e){return null}
+}
+async function syncMarks(){
+ if(!await shareMarks()||marksSent)return
+ marksSent=true;const own=set=>noticeList.map(eventKey).filter(k=>set.has(k));await shareMarks('read',own(readEvents));await shareMarks('gone',own(dismissedEvents))
+}
+function markOne(n){const k=eventKey(n);if(!readEvents.has(k)){readEvents.add(k);saveUIPrefs()}updateBuddyCount(noticeList);shareMarks('read',[k])}
 function updateBuddyCount(list){const n=list.filter(n=>!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).length;$('buddyCount').hidden=!n;$('buddyCount').textContent=n>99?'99+':n;Buddies.feel(list)}
-function markRead(list){let changed=false;for(const n of list){const k=eventKey(n);if(!readEvents.has(k)){readEvents.add(k);changed=true}}if(changed)saveUIPrefs();buddyWaiting=[];updateBuddyCount(list)}
+function markRead(list){const fresh=list.map(eventKey).filter(k=>!readEvents.has(k));for(const k of fresh)readEvents.add(k);if(fresh.length){saveUIPrefs();shareMarks('read',fresh)}buddyWaiting=[];updateBuddyCount(list)}
 async function notificationHistory(restore=false,openTitle=null){
  hideBuddyOverlay();
  modal('Meldungen','<p class="tiny">Deine Meldungen werden geladen …</p>');$('modal').classList.add('messages');
@@ -1257,12 +1279,13 @@ async function notificationHistory(restore=false,openTitle=null){
  if(openTitle){const name=openTitle.replace(/ \(\+\d+ Meldungen\)$/, '');const i=notificationItems.findIndex(x=>x.ref&&x.n.Title===name);if(i>=0)openNotificationPin(i)}
 }
 function storeDismissed(){saveUIPrefs()}
-function dismissMessage(i){const n=notificationItems[i]?.n;if(!n)return;dismissedEvents.add(eventKey(n));storeDismissed();notificationHistory()}
-function dismissAllMessages(){if(!confirm('Alle sichtbaren Meldungen entfernen? Deine Medaillen bleiben erhalten.'))return;for(const x of notificationItems)dismissedEvents.add(eventKey(x.n));storeDismissed();notificationHistory()}
+function dismissMessage(i){const n=notificationItems[i]?.n;if(!n)return;dismissedEvents.add(eventKey(n));storeDismissed();shareMarks('gone',[eventKey(n)]);notificationHistory()}
+function dismissAllMessages(){if(!confirm('Alle sichtbaren Meldungen entfernen? Deine Medaillen bleiben erhalten.'))return;for(const x of notificationItems)dismissedEvents.add(eventKey(x.n));storeDismissed();shareMarks('gone',notificationItems.map(x=>eventKey(x.n)));notificationHistory()}
 function openNotificationPin(i){const ref=notificationItems[i]?.ref;if(!ref)return;messageScroll=$('body').scrollTop;selectedCollection=ref.year;pinDetails(ref.gi,ref.i,()=>notificationHistory(true),'Meldungen')}
-async function pollBuddy(){if(!uiReady)return;try{const list=(await rpc('notificationLog'))||[];updateBuddyCount(list);const keys=new Set(list.map(eventKey));
- if(lastEvents!==null&&!Buddies.off()){for(const n of list.filter(n=>!Buddies.muted(n.Title)&&!lastEvents.has(eventKey(n))&&!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).reverse())webBuddyQueue.push(n);if(webBuddyQueue.length>180)webBuddyQueue=webBuddyQueue.slice(-180)}
- if(Buddies.off())webBuddyQueue=[];else if(!$('modal').open&&$('buddy').hidden&&Buddies.can()){while(webBuddyQueue.length){const n=webBuddyQueue.shift();if(!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))){showBuddy(n.Title,n.Text);break}}}
+async function pollBuddy(){if(!uiReady)return;try{const list=(await rpc('notificationLog'))||[];noticeList=list;await syncMarks();updateBuddyCount(list);const keys=new Set(list.map(eventKey));
+ if(lastEvents!==null&&!Buddies.off()){for(const n of list.filter(n=>!Buddies.muted(n.Title)&&!lastEvents.has(eventKey(n))&&!readEvents.has(eventKey(n))&&!dismissedEvents.has(eventKey(n))).reverse())webBuddyQueue.push({n,at:Date.now()});if(webBuddyQueue.length>180)webBuddyQueue=webBuddyQueue.slice(-180)}
+ if(Buddies.off())webBuddyQueue=[];else if(!$('modal').open&&$('buddy').hidden&&Buddies.can()){// The window in front speaks. One that is only visible waits half a minute, a hidden one until someone looks at it.
+  while(webBuddyQueue.length&&!document.hidden&&(inFront()||Date.now()-webBuddyQueue[0].at>30000)){const {n}=webBuddyQueue.shift(),k=eventKey(n);if(readEvents.has(k)||dismissedEvents.has(k))continue;const m=await shareMarks('shown',[k]);if(m&&!m.Fresh||readEvents.has(k)||dismissedEvents.has(k))continue;showBuddy(n.Title,n.Text);break}}
  lastEvents=keys}catch(e){}}
 
 async function reminderSettings(){
@@ -1284,7 +1307,7 @@ async function syncView(){
 
 const themeQuery=matchMedia('(prefers-color-scheme: dark)');
 function validTheme(value){return ['system','light','dark'].includes(value)?value:'system'}
-let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,BuddySaid:null,StoryLook:'',RecapLook:'',Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
+let uiPrefs={Theme:'system',Expanded:false,DesktopBuddyOff:false,BuddyStill:false,BuddyQuiet:false,BuddyMute:[],BuddyAppOff:false,BuddySeconds:0,BuddyAppSeconds:0,BuddySaid:null,BuddySaidAt:null,StoryLook:'',RecapLook:'',Read:[],Dismissed:[]},uiSaveQueue=Promise.resolve(),uiReady=false;
 function validBuddySeconds(value){return [0,10,20,60].includes(Number(value))?Number(value):0}
 function buddyDurationOptions(){return [[0,'Bis zum Wegklicken (Standard)'],[10,'10 Sekunden'],[20,'20 Sekunden'],[60,'60 Sekunden']].map(([value,label])=>'<option value="'+value+'" '+(uiPrefs.BuddySeconds===value?'selected':'')+'>'+label+'</option>').join('')}
 // Speech bubble in the app: 0 is the short default, -1 stays until it is closed.
@@ -1301,7 +1324,7 @@ function saveUIPrefs(){
  return uiSaveQueue
 }
 async function initUIPrefs(){
- try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),BuddySaid:p.BuddySaid||[],StoryLook:p.StoryLook||'',RecapLook:p.RecapLook||'',Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
+ try{const p=await rpc('uiSettings');if(p){uiPrefs={Theme:validTheme(p.Theme),Expanded:!!p.Expanded,DesktopBuddyOff:!!p.DesktopBuddyOff,BuddyStill:!!p.BuddyStill,BuddyQuiet:!!p.BuddyQuiet,BuddyMute:p.BuddyMute||[],BuddyAppOff:p.BuddyAppOff??!!p.DesktopBuddyOff,BuddySeconds:validBuddySeconds(p.BuddySeconds),BuddyAppSeconds:validBubbleSeconds(p.BuddyAppSeconds),BuddySaid:p.BuddySaid||[],BuddySaidAt:p.BuddySaidAt||[],StoryLook:p.StoryLook||'',RecapLook:p.RecapLook||'',Read:p.Read||[],Dismissed:p.Dismissed||[]};for(const k of uiPrefs.Read)readEvents.add(k);for(const k of uiPrefs.Dismissed)dismissedEvents.add(k)}}
  catch(e){notify('Oberflächeneinstellungen konnten nicht geladen werden.')}
  finally{uiReady=true;applyTheme();applyRail();Buddies.sync()}
 }
@@ -1574,11 +1597,12 @@ function buddyFitting(s){
  return c.medal?list.filter(x=>x[0]>=5):c.age<=600?list.filter(x=>x[2]):list
 }
 const buddyCode=t=>{let h=7;for(const x of t.replace(/\d+/g,'#'))h=(h*31+x.codePointAt(0))%1000000007;return h}
-// "said" holds the codes of earlier remarks, oldest first. The most precise unheard remark wins; nothing repeats before all fitting ones had their turn.
-function buddyChoose(s,said=[],random=Math.random){
- const list=buddyFitting(s),fresh=list.filter(x=>!said.includes(buddyCode(x[1])))
- if(!list.length)return ''
- if(!fresh.length)return list.sort((a,b)=>said.lastIndexOf(buddyCode(a[1]))-said.lastIndexOf(buddyCode(b[1])))[0][1]
+// "said" holds [code, hour] of earlier remarks, oldest first. The most precise remark wins that was not heard for a week.
+// Without one he keeps quiet, unless someone asks for a remark: then the one heard longest ago comes back.
+const buddyRest=168
+function buddyChoose(s,said=[],random=Math.random,asked=false){
+ const now=s.now/36e5,when=new Map(said),last=x=>when.get(buddyCode(x[1]))??-Infinity,list=buddyFitting(s),fresh=list.filter(x=>!(now-last(x)<buddyRest))
+ if(!fresh.length){const turn=x=>said.findLastIndex(e=>e[0]===buddyCode(x[1]));return asked&&list.length?list.sort((a,b)=>turn(a)-turn(b))[0][1]:''}
  const top=Math.max(...fresh.map(x=>x[0])),pool=fresh.filter(x=>x[0]===top);return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))][1]
 }
 // END buddy-quips
@@ -1698,20 +1722,20 @@ const Buddies=(()=>{
  const local=(()=>{try{localStorage.setItem('itzstats.buddy.test','1');localStorage.removeItem('itzstats.buddy.test');return true}catch{return false}})()
  const code=buddyCode
  let said=[],jokeTimer=0
- const heard=()=>{try{const v=local?JSON.parse(localStorage.getItem('itzstats.buddy.said')||'[]'):uiPrefs.BuddySaid;if(Array.isArray(v))said=v.filter(Number.isInteger)}catch{}return said}
- const remember=t=>{said=[...heard().filter(x=>x!==code(t)),code(t)].slice(-200);try{if(local)localStorage.setItem('itzstats.buddy.said',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said;saveUIPrefs()}}catch{}}
+ const heard=()=>{try{const v=local?JSON.parse(localStorage.getItem('itzstats.buddy.heard')||'[]'):(uiPrefs.BuddySaid||[]).map((c,i)=>[c,uiPrefs.BuddySaidAt?.[i]||0]);if(Array.isArray(v))said=v.filter(x=>Array.isArray(x)&&x.every(Number.isInteger))}catch{}return said}
+ const remember=t=>{said=[...heard().filter(x=>x[0]!==code(t)),[code(t),Math.floor(Date.now()/36e5)]].slice(-400);try{if(local)localStorage.setItem('itzstats.buddy.heard',JSON.stringify(said));else if(uiPrefs.BuddySaid){uiPrefs.BuddySaid=said.map(x=>x[0]);uiPrefs.BuddySaidAt=said.map(x=>x[1]);saveUIPrefs()}}catch{}}
  const mark=v=>{try{if(v)localStorage.setItem('itzstats.buddy.joke',v);return +localStorage.getItem('itzstats.buddy.joke')||0}catch{return 0}}
  const home=()=>!document.hidden&&!document.body.classList.contains('maintenancePage')&&!$('modal').open&&$('picker').hidden
- const joke=()=>{
+ const joke=asked=>{
   if(!$('buddy').hidden||!$('buddyComment').hidden)return false
-  const text=buddyChoose(facts(),heard());if(!text)return false
+  const text=buddyChoose(facts(),heard(),Math.random,asked);if(!text)return false
   remember(text)
   showPersonalComment(text);top.talk();mark(Date.now());return true
  }
- // First remark shortly after opening, then every 12 to 25 minutes; reopening the page does not start over.
+ // First remark shortly after opening, then every 20 to 40 minutes, only in the window in front; reopening the page does not start over.
  const later=ms=>{clearTimeout(jokeTimer);jokeTimer=setTimeout(()=>{
   let next=60000
-  try{if(!uiPrefs.BuddyQuiet&&!uiPrefs.BuddyAppOff&&state.devices?.length&&home()&&Date.now()-mark()>600000){if(seatable()&&joke())next=(12+Math.random()*13)*60000}}catch{}
+  try{if(!uiPrefs.BuddyQuiet&&!uiPrefs.BuddyAppOff&&state.devices?.length&&home()&&inFront()&&Date.now()-mark()>900000){if(seatable()&&joke())next=(20+Math.random()*20)*60000}}catch{}
   later(next)},ms)}
  later(15000+Math.random()*15000)
  // Bubble beside Buddy when there is room, otherwise below. False when he is out of sight, then the card at the bottom speaks.
@@ -1754,7 +1778,7 @@ function buddyMenu(back,test,corner='Wenn du gerade nicht auf der Startseite bis
  $('buddyJokes').onchange=e=>{uiPrefs.BuddyQuiet=!e.target.checked;if(e.target.checked)stage.talk();saveUIPrefs()}
  $('buddyMoves').onchange=e=>{uiPrefs.BuddyStill=!e.target.checked;Buddies.sync();if(e.target.checked)stage.tap();saveUIPrefs()}
  $('buddyTry').onclick=async()=>{leave();if(test)return test();showBuddy('Buddy · Testbenachrichtigung',await rpc('buddyTest',{Name:'frech'}))}
- $('buddyJoke').onclick=()=>{leave();Buddies.joke()}
+ $('buddyJoke').onclick=()=>{leave();Buddies.joke(true)}
  $('buddyTimes').onclick=()=>reminderSettings()
  show()
 }
@@ -1945,6 +1969,7 @@ if(viewerMode){
   if(op==='storyNameSave'){const n=String(d.Name||'').trim();local('story',n);return n}
   if(op==='buddyTest')return 'Na, läuft doch! Dein kleiner Druck-Buddy meldet sich zum Dienst.'
   if(op==='platformUpdate')return {Available:false}
+  if(op==='buddyMarks')throw Error('Nur ansehen')
   return send(op,d)
  }
  const why=viewerMode==='lan'?'Du siehst die Statistik deines itzStats Hubs. Ändern geht nur dort in der App.':viewerMode==='supervisor'?'Home Assistant konnte nicht bestätigen, wer du bist. Bis dahin kann hier niemand etwas ändern. Bitte den Home Assistant Supervisor auf 2026.12.0 oder neuer aktualisieren.':'Du kannst alles ansehen. Drucker, Wartung und Backup verwaltet ein Administrator von Home Assistant.'

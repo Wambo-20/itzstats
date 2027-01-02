@@ -9,6 +9,8 @@
 - **Update-Hinweis:** itzStats sucht jetzt alle 6 statt alle 12 Stunden nach einer neuen Version und erinnert bis zu viermal am Tag daran, bis sie installiert ist.
 - **Buddy an besonderen Tagen:** Buddy erzählt an Feiertagen und besonderen Tagen, was dahintersteckt. Abschaltbar in den Buddy-Einstellungen unter Festtage.
 - **Neue geheime Medaillen:** Es gibt neue geheime Medaillen zu entdecken. Es zählen Drucke ab dem 2. Januar 2027.
+- **Meldungen nur einmal:** Ist itzStats in mehreren Fenstern oder auf mehreren Geräten offen, erscheint eine Meldung nur dort, wo du gerade bist. Einmal weggeklickt oder gelesen, ist sie überall weg. Das gilt für alle, die auf dieselbe itzStats-Installation zugreifen und sie auch verwalten dürfen.
+- **Buddy wiederholt sich nicht mehr:** Derselbe Spruch kommt frühestens nach einer Woche wieder. Passt gerade keiner, hält Buddy die Klappe.
 - Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
 
 ## 0.9.5

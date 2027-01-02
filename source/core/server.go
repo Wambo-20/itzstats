@@ -227,6 +227,8 @@ func request(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("%s", note)
 		}
 		return true, amendUsage(j.ID, parts, note)
+	case "buddyMarks":
+		return markBuddy(d.Name, d.Secret)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":

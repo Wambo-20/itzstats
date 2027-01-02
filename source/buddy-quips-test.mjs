@@ -41,10 +41,13 @@ assert(has(base(now,{finished:[done(now/1000-5*H)]}),'Miete fällig'));assert(!h
 assert(has(base(wed(21),{streakStatus:'pending',finished:[done(wed(12)/1000-86400)]}),'Mitternacht kommt'));assert(!has(base(wed(17),{streakStatus:'pending'}),'seidenen'))
 assert(has(base(at(2026,12,31,20)),'Raketen'));assert(!has(base(at(2026,12,31,12)),'Raketen'));assert(has(base(at(2027,1,1,12)),'Neues Jahr'))
 
-// The most precise remark comes first and nothing repeats before all fitting ones were heard.
+// The most precise remark comes first. Nothing repeats within a week, then he keeps quiet unless asked.
 let seed=7;const random=()=>(seed=seed*16807%2147483647)/2147483647
 now=wed(14);s=base(now);const all=say(s),said=[]
-for(let round=0;round<3;round++){const seen=new Set();for(let i=0;i<all.length;i++){const t=choose(s,said,random);assert(!seen.has(t),t);seen.add(t);said.splice(0,said.length,...said.filter(x=>x!==code(t)),code(t))}assert.equal(seen.size,all.length)}
+const hour=Math.floor(now/36e5),seen=new Set()
+for(let i=0;i<all.length;i++){const t=choose(s,said,random);assert(t&&!seen.has(t),t);seen.add(t);said.push([code(t),hour])}
+assert.equal(seen.size,all.length);assert.equal(choose(s,said,random),'');assert(all.includes(choose(s,said,random,true)))
+assert.equal(choose({...s,now:now+6*864e5},said,random),'');assert(choose({...s,now:now+7*864e5+36e5},said,random))
 assert(choose(base(at(2027,1,1,12)),[],random).includes('Neues Jahr'))
 assert.equal(choose({...base(NaN),running:null},[],random)==='',false)
 

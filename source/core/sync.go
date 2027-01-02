@@ -169,7 +169,7 @@ func (s *syncState) handler() http.Handler {
   s.mu.RUnlock()
   if !readOK&&!adminOK{http.Error(w,"Nicht autorisiert",401);return}
   if write&&!adminOK{http.Error(w,"Nur lesender Zugriff",403);return}
-  max:=int64(1024);if write {max=16<<10}
+  max:=int64(8<<10);if write {max=16<<10}
   r.Body=http.MaxBytesReader(w,r.Body,max)
   var msg struct {Op string;Data Device}
   d:=json.NewDecoder(r.Body)
@@ -186,6 +186,10 @@ func (s *syncState) handler() http.Handler {
   }
   switch msg.Op {
   case "syncAccess": json.NewEncoder(w).Encode(adminOK);return
+  case "buddyMarks": // shown, read or removed messages, no statistics and no settings
+   value,e:=markBuddy(msg.Data.Name,msg.Data.Secret)
+   if e!=nil{http.Error(w,"Ungültige Anfrage",400);return}
+   json.NewEncoder(w).Encode(value);return
   case "coreSnapshot","status","achievements","notificationLog","reminderPrefs","maintenanceState":
   default: http.Error(w,"Nur lesender Zugriff",403);return
   }

@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -62,8 +63,12 @@ func newGreen(ip, code string) (*greenLink, error) {
 	c := &http.Client{Transport: tr, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return &greenLink{cfg: greenConfig{IP:ip, Code:code}, client: c, token: hex.EncodeToString(token)}, nil
 }
-func (g *greenLink) read(op string) (json.RawMessage, error) {
-	b, _ := json.Marshal(map[string]string{"Op": op})
+func (g *greenLink) read(op string) (json.RawMessage, error) { return g.readWith(op, Device{}) }
+func (g *greenLink) readWith(op string, d Device) (json.RawMessage, error) {
+	b, _ := json.Marshal(map[string]any{"Op": op, "Data": map[string]string{"Name": d.Name, "Secret": d.Secret}})
+	if d.Name == "" && d.Secret == "" {
+		b, _ = json.Marshal(map[string]string{"Op": op})
+	}
 	req, e := http.NewRequest("POST", "https://"+net.JoinHostPort(g.cfg.IP, "8766")+"/v1/read", bytes.NewReader(b))
 	if e != nil {
 		return nil, e
@@ -175,6 +180,12 @@ func remoteRequest(op string, d Device) (any, error) {
 	case "quit":
 		ui.Dispatch(func() { ui.Terminate() })
 		return true, nil
+	case "buddyMarks":
+		g := currentGreen()
+		if g == nil {
+			return nil, fmt.Errorf("Bitte zuerst mit einem itzStats-Server verbinden.")
+		}
+		return g.readWith(op, Device{Name: d.Name, Secret: d.Secret})
 	case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState":
 		g := currentGreen()
 		if g == nil {
@@ -202,12 +213,24 @@ func remoteRequest(op string, d Device) (any, error) {
 		return nil, fmt.Errorf("Nur Lesezugriff. Einstellungen und Drucker auf dem Server verwalten.")
 	}
 }
+type waitingNotice struct {
+	n     Notification
+	since time.Time
+}
+
+// buddyMark reports to the server and returns what other windows did. False: the server does not know this yet.
+func (g *greenLink) buddyMark(kind string, keys []string) (buddyMarksReply, bool) {
+	var m buddyMarksReply
+	raw, e := g.readWith("buddyMarks", Device{Name: kind, Secret: strings.Join(keys, ",")})
+	return m, e == nil && json.Unmarshal(raw, &m) == nil
+}
 func monitorGreenBuddy(stop <-chan struct{}) {
 	tick := time.NewTicker(20 * time.Second)
 	defer tick.Stop()
 	var previous *greenLink
 	seen := map[string]bool{}
 	initial := true
+	waiting := []waitingNotice{}
 	run := func() {
 		g := currentGreen()
 		if g == nil {
@@ -217,6 +240,7 @@ func monitorGreenBuddy(stop <-chan struct{}) {
 			previous = g
 			seen = map[string]bool{}
 			initial = true
+			waiting = nil
 		}
 		raw, e := g.read("notificationLog")
 		if e != nil {
@@ -237,7 +261,21 @@ func monitorGreenBuddy(stop <-chan struct{}) {
 		}
 		seen = next
 		initial = false
-		for i:=len(fresh)-1;i>=0;i-- {buddy(fresh[i].Title,fresh[i].Text)}
+		for i:=len(fresh)-1;i>=0;i-- {waiting=append(waiting,waitingNotice{fresh[i],time.Now()})}
+		if len(items)==0 {return}
+		// Older servers do not share marks; then every message is shown here as before.
+		marks,known:=g.buddyMark("",nil)
+		if known {clearSharedBuddy(items,marks)}
+		// In front it speaks at once. In the background another open window gets the first chance.
+		left:=waiting[:0]
+		for _,w:=range waiting {
+			if known&&!desktopInFront()&&time.Since(w.since)<15*time.Second {left=append(left,w);continue}
+			k:=buddyKey(w.n)
+			if slices.Contains(marks.Read,k)||slices.Contains(marks.Gone,k){continue}
+			if m,ok:=g.buddyMark("shown",[]string{k});ok&&!m.Fresh{continue}
+			buddy(w.n.Title,w.n.Text)
+		}
+		waiting=left
 	}
 	run()
 	for {
