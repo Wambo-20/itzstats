@@ -117,6 +117,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Zeitmessung:** Kurze Verbindungsaussetzer machen einen Druck nicht mehr unvollständig, bei allen Druckermarken. Ältere Drucke zählen nachträglich, wenn kaum Zeit fehlt.
 - **Filamentverbrauch bei Bambu Lab:** Auch Druckdateien mit sehr langen Projektnamen werden gefunden.
 - **Buddy und Medaillen:** Buddy erzählt an besonderen Tagen, was dahintersteckt, und es gibt neue geheime Medaillen zu entdecken.
+- **Weniger Wiederholungen:** Eine Meldung erscheint nur noch in dem Fenster, in dem du gerade bist, und ist nach dem Wegklicken überall weg. Derselbe Buddy-Spruch kommt frühestens nach einer Woche wieder.
 - **Update-Hinweis:** itzStats erinnert bis zu viermal am Tag an eine neue Version.
 
 ## Neu in 0.9.5
