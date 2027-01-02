@@ -29,11 +29,27 @@ type onlineFake struct {
 	start time.Time
 	down  bool
 	seen  []onlineContact
+	// Answers to "should I synchronise now?": status, body and when it was asked.
+	wakeCode int
+	wake     string
+	asked    []time.Duration
 }
 
 func (f *onlineFake) RoundTrip(q *http.Request) (*http.Response, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if q.URL.Path == "/v1/wake" {
+		if q.Method != "GET" || q.Body != nil || !strings.HasPrefix(q.Header.Get("Authorization"), "Bearer ") {
+			panic("unexpected question")
+		}
+		f.asked = append(f.asked, time.Since(f.start))
+		code, reply := f.wakeCode, f.wake
+		if code == 0 {
+			code = 404
+		}
+		f.wake = strings.Replace(f.wake, "true", "false", 1) // delivered once
+		return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader(reply)), Header: http.Header{"Retry-After": {"600"}}, Request: q}, nil
+	}
 	var body struct {
 		Jobs   []onlineJob       `json:"jobs"`
 		Prints []onlineLivePrint `json:"prints"`
@@ -296,4 +312,69 @@ func TestOnlineHistoryAndManualSync(t *testing.T) {
 	if v = ask("onlineDisable", ""); v["last"].(int64) != 0 || v["errorAt"].(int64) != 0 {
 		t.Fatal(v)
 	}
+}
+
+func TestOnlineSynchronisesOnRequest(t *testing.T) {
+	onlineScene(t, onlineSettings{}, func(f *onlineFake) {
+		set := func(code int, reply string) int {
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			n := len(f.asked)
+			f.wakeCode, f.wake, f.asked = code, reply, nil
+			return n
+		}
+		// An older server is asked about once an hour.
+		time.Sleep(61 * time.Minute)
+		synctest.Wait()
+		if n := set(200, `{"sync":false,"again":20}`); n != 2 {
+			t.Fatal("older server asked", n)
+		}
+		time.Sleep(time.Hour)
+		f.take()
+		set(200, `{"sync":false,"again":20}`)
+		time.Sleep(4 * time.Minute)
+		synctest.Wait()
+		quiet := len(f.take())
+		if n := set(200, `{"sync":true,"again":1}`); n < 11 || n > 13 || quiet > 1 {
+			t.Fatal("questions must not synchronise", n, quiet)
+		}
+		asked := time.Since(f.start)
+		time.Sleep(time.Minute)
+		synctest.Wait()
+		got := f.take()
+		if len(got) == 0 || got[0].path != "/v1/sync" || got[0].at-asked > 35*time.Second || len(got) > 2 {
+			t.Fatal("request not followed", got, asked)
+		}
+		if n := set(429, ""); n > 4 {
+			t.Fatal("asked too often", n)
+		}
+		time.Sleep(30 * time.Minute)
+		synctest.Wait()
+		if n := set(200, ""); n < 3 || n > 4 {
+			t.Fatal("Retry-After ignored", n)
+		}
+		// Without a key nobody is asked; a new key is asked about at once.
+		if e := save(onlineBucket, "settings", nil); e != nil {
+			t.Fatal(e)
+		}
+		time.Sleep(6 * time.Second)
+		set(401, "")
+		time.Sleep(time.Hour)
+		synctest.Wait()
+		if n := set(200, `{"sync":false,"again":300}`); n != 0 {
+			t.Fatal("asked without a key", n)
+		}
+		cipher, e := protect(strings.Repeat("y", 43), true)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = save(onlineBucket, "settings", onlineSettings{Cipher: cipher}); e != nil {
+			t.Fatal(e)
+		}
+		time.Sleep(6 * time.Second)
+		synctest.Wait()
+		if n := set(200, ""); n != 1 {
+			t.Fatal("new key not asked about", n)
+		}
+	})
 }
