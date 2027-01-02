@@ -101,7 +101,7 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 ## Was kann itzStats?
 
 - **Druckstatistik:** Verbrauch in Gramm und Metern, Druckzeit, Auftragsverlauf, Erfolgsquote, Material-, Profil- und Farbstatistik sowie Filter nach Drucker und Zeitraum.
-- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und 30 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
+- **Medaillen & Druckserien:** Jahreskollektionen mit eingelassener Jahreszahl, Monatsherausforderungen, Lebenswerk, Medaillenvitrine, Freischaltregeln und über 80 geheime Pins, gestaltet wie polierte Emaille. Die Story-Bilder im Format 1080 × 1920 lassen sich mit eigenem Benutzernamen und wechselnden Sprüchen teilen.
 - **Jahresrückblick:** dein Druckjahr als Bilderfolge im Story-Format zum Ansehen und Speichern.
 - **Buddy:** Dein leicht sarkastischer Begleiter auf der Startseite. Er bewegt sich, zeigt den Stand deiner Drucke und meldet Medaillen, Druckserie, Monatsherausforderungen und Wartung in einer Sprechblase, unter Windows auch auf dem Desktop. Unter Einstellungen → Buddy legst du fest, wo, wie lange und worüber er sich meldet; Sprüche und Bewegung sind abschaltbar.
 - **Filamentspule:** zeigt den Filamentverbrauch auf der Startseite und dreht sich, solange ein Drucker arbeitet.
@@ -111,6 +111,15 @@ Die Downloads für Windows, macOS und Linux tragen noch keine Herausgeber-Signat
 - **Darstellung:** heller und dunkler Modus, einklappbare Navigation, transparente Pins und an die Bildschirmgröße angepasste Weboberfläche.
 - **Datensicherung:** tägliche lokale Datenbanksicherungen (sieben Stände), eine passwortgeschützte Backup-Datei für Sicherung und Umzug auf allen Plattformen und verschlüsselter Lese- oder ausdrücklich freigegebener Verwaltungszugriff für den Windows-Client. Kein Cloudkonto nötig.
 - **itzStats Online (optional):** Auf Wunsch lassen sich beendete Aufträge mit `app.itzstats.de` synchronisieren, mit eigener Freigabe auch laufende. Das ist ausgeschaltet, bis du es mit einem eigenen Schlüssel einschaltest: [So verbindest du es](#mit-itzstats-online-verbinden). Was dabei übertragen wird, steht unter [Datenschutz](PRIVACY.md).
+
+## Neu in 0.9.6
+
+- **Zeitmessung:** Kurze Verbindungsaussetzer machen einen Druck nicht mehr unvollständig, bei allen Druckermarken. Ältere Drucke zählen nachträglich, wenn kaum Zeit fehlt.
+- **Filamentverbrauch bei Bambu Lab:** Auch Druckdateien mit sehr langen Projektnamen werden gefunden.
+- **Buddy und Medaillen:** Buddy erzählt an besonderen Tagen, was dahintersteckt, und es gibt neue geheime Medaillen zu entdecken.
+- **Weniger Wiederholungen:** Eine Meldung erscheint nur noch in dem Fenster, in dem du gerade bist, und ist nach dem Wegklicken überall weg. Derselbe Buddy-Spruch kommt frühestens nach einer Woche wieder, und aus 140 Sprüchen sind 922 geworden.
+- **itzStats Online:** „Jetzt synchronisieren“ dort stößt auch den Abgleich zu Hause an.
+- **Update-Hinweis:** itzStats erinnert bis zu viermal am Tag an eine neue Version.
 
 ## Neu in 0.9.5
 

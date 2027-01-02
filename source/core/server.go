@@ -227,6 +227,8 @@ func request(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("%s", note)
 		}
 		return true, amendUsage(j.ID, parts, note)
+	case "buddyMarks":
+		return markBuddy(d.Name, d.Secret)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":
@@ -272,7 +274,7 @@ func request(op string, d Device) (_ any, requestErr error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"Home Assistant", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "version":serverVersion, "platform":"Home Assistant", "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now), "festive": festiveTalk(now)}, nil
 	case "scan":
 		return discover(), nil
 	case "scanSubnet":

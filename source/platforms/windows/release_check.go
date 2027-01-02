@@ -114,5 +114,5 @@ func refreshRelease() (releaseInfo, error) {
 	return x, e
 }
 
-const releaseInterval = 12 * time.Hour
+const releaseInterval = 6 * time.Hour
 

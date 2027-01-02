@@ -104,9 +104,18 @@ func profileBackfillLoop(stop <-chan struct{}){
   func(){
    defer profileBackfillMu.Unlock()
    jobs:=rows[Job]("jobs");sort.Slice(jobs,func(a,b int)bool{return jobs[a].Last>jobs[b].Last})
+   settleTimes(jobs)
    t:=time.Now();checks:=0
    for _,j:=range jobs {
     select {case <-stop:return;default:}
+    if cutNameMissing(j,t){
+     // Once per start: the file is either still on the printer or gone.
+     if !last[j.ID].IsZero(){continue}
+     if _,e:=profileDevice(j);e!=nil{continue}
+     last[j.ID]=t
+     _=recoverCutName(j)
+     return
+    }
     if (!profileMissing(j)&&!profilePrusaMissing(j))||t.Sub(last[j.ID])<time.Hour{continue}
     if checks>=20{return};checks++
     if !strings.HasPrefix(j.SN,"PRUSA") {if a,_:=cached(j);len(a)>0&&saveBackfilledProfiles(j.ID,a){last[j.ID]=t;continue}}

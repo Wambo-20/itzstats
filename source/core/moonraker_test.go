@@ -80,3 +80,12 @@ func TestMoonAPI(t *testing.T) {
 		t.Fatal(jobs, e)
 	}
 }
+
+// Klipper keeps its own history, so an outage of any length costs nothing.
+func TestMoonrakerOutages(t *testing.T) {
+	d := Device{SN: "MOON0123456789abcdef0123", HistorySince: outageBase}
+	h := moonHistory{ID: "1", Filename: "a.gcode", Status: "completed", Start: float64(outageBase), End: float64(outageBase + 3600), Duration: 3500}
+	if j, ok := moonJob(d, h, moonStatus{}, outageBase+7200); !ok || j.Partial || j.State != "FINISH" || j.Seconds != 3500 {
+		t.Fatalf("%+v", j)
+	}
+}

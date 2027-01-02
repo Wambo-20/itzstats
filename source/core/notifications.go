@@ -165,6 +165,16 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 			}
 		}
 	}
+	// New hidden pins that were earned long ago arrive in one message instead of a flood.
+	older := 0
+	for _, k := range order {
+		if v := found[k]; v.g.Key == "secret" && v.g.Pins[v.i].Goal >= 32 && v.g.Pins[v.i].Date < t.Add(-24*time.Hour).Unix() {
+			older++
+		}
+	}
+	if older > 3 {
+		fresh = append(fresh, Notification{"Neue geheime Medaillen", fmt.Sprintf("%d geheime Medaillen hattest du dir mit früheren Drucken längst verdient. Sie liegen jetzt in deiner Vitrine.", older), t.Unix()})
+	}
 	for _, k := range order {
 		v := found[k]
 		pin := v.g.Pins[v.i]
@@ -173,14 +183,24 @@ func (s *NotificationState) advance(jobs []Job, t time.Time, p ReminderPrefs, in
 			fresh = append(fresh, Notification{"Besondere Auszeichnung · " + pin.Name, awardText(v.g, v.i), t.Unix()})
 			continue
 		}
- if v.g.Key == "secret" {
+		if v.g.Key == "secret" && pin.Goal >= 32 && older > 3 && pin.Date < t.Add(-24*time.Hour).Unix() {
+			continue
+		}
+		if v.g.Key == "secret" && aprilFool(pin, t) {
+			fresh = append(fresh, Notification{aprilTitle, aprilText, t.Unix()})
+			continue
+		}
+		if v.g.Key == "secret" {
 			fresh = append(fresh, Notification{"Geheime Medaille · " + pin.Name + " (Lebenswerk)", awardText(v.g,v.i), t.Unix()})
 			continue
 		}
 		fresh = append(fresh, Notification{fmt.Sprintf("%s · %g %s (%s)", v.g.Title, pin.Goal, v.g.Unit, strings.Join(v.scopes, " / ")), awardText(v.g, v.i), t.Unix()})
 	}
 	if p.Enabled&&t.Year()==2027{key:=fmt.Sprintf("monthly-start/2027/%02d",t.Month());if !s.Seen[key]{s.Seen[key]=true;d:=monthlyDefinitions[int(t.Month())-1];fresh=append(fresh,Notification{"Neue Monatsherausforderung · "+d.Name,d.Rule,t.Unix()})}}
- today := t.Format("2006-01-02")
+	if p.Enabled {
+		fresh = append(fresh, s.festiveInfos(t, fresh)...)
+	}
+	today := t.Format("2006-01-02")
 	yesterday := t.AddDate(0, 0, -1).Format("2006-01-02")
 	if p.Enabled && !initial && s.Reminder.Day != "" && s.Resolved != s.Reminder.Day {
 		mark := s.Reminder.Day

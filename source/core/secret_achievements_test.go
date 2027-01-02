@@ -33,8 +33,8 @@ func TestSecretAwards(t *testing.T) {
 	jobs = append(jobs, Job{SN: "a", Name: "newyear", State: "FINISH", Last: newyear})
 	c := secretAwards(jobs, now)
 	want := []int64{early, overlap + 3720, long, fail, done, early, newyear, done + 5*3600, newyear, fail + 120}
-	if len(c.Pins) != 30 || len(secretQuotes) != 30 {
-		t.Fatal("30 pins required")
+	if len(c.Pins) != 81 || len(secretQuotes) != 81 {
+		t.Fatal("81 pins required")
 	}
 	for i, p := range c.Pins[:len(want)] {
 		if p.Date != want[i] || p.Name != secretDefinitions[i].Name || p.Rule == "" {

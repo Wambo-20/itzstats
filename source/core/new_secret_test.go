@@ -32,7 +32,7 @@ func TestNewSecretPins(t *testing.T) {
 		jobs = append(jobs, job("black", fmt.Sprint(i), last+int64(i*100), 60, black))
 	}
 	c := secretAwards(jobs, now)
-	if len(c.Pins) != 30 {
+	if len(c.Pins) != 81 {
 		t.Fatal(len(c.Pins))
 	}
 	for _, p := range c.Pins {

@@ -406,7 +406,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
+		case "buddyMarks", "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -453,6 +453,8 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("%s", note)
 		}
 		return true, amendUsage(j.ID, parts, note)
+	case "buddyMarks":
+		return markBuddy(d.Name, d.Secret)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":
@@ -498,7 +500,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "version":desktopVersion, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "version":desktopVersion, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now), "festive": festiveTalk(now)}, nil
 	case "scan":
 		return discover(), nil
 	case "pair":
@@ -655,15 +657,14 @@ func main() {
 func monitorRelease(stop <-chan struct{}) {
 	tick := time.NewTicker(releaseInterval)
 	defer tick.Stop()
-	notified := ""
 	run := func() {
 		x, e := refreshRelease()
 		if e != nil {
 			return
 		}
 		ui.Dispatch(func() { ui.Eval("if(typeof checkUpdate==='function')checkUpdate(false)") })
-		if x.Available && x.Latest != notified {
-			notified = x.Latest
+		// Reminds four times a day until the update is installed.
+		if x.Available {
 			buddy("itzStats · Update verfügbar", "Version "+x.Latest+" steht bereit. In den Einstellungen kannst du sie installieren.")
 		}
 	}

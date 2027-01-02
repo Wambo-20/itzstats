@@ -35,8 +35,14 @@ func TestBuddyRemembersRemarks(t *testing.T){
  dir:=t.TempDir()
  if _,e:=writeUISettings(dir,`{"Theme":"system","BuddySaid":[5,1000000006]}`);e!=nil{t.Fatal(e)}
  got,e:=readUISettings(dir);if e!=nil||len(got.BuddySaid)!=2||got.BuddySaid[1]!=1000000006{t.Fatal(got,e)}
- b,_:=json.Marshal(uiSettings{Theme:"system",BuddySaid:make([]int,201)})
- for _,bad:=range []string{string(b),`{"Theme":"system","BuddySaid":[-1]}`,`{"Theme":"system","BuddySaid":[1000000007]}`}{if _,e:=writeUISettings(dir,bad);e==nil{t.Fatal("accepted",bad)}}
+ // A full memory together with all message marks must still be saved and read back.
+ full:=uiSettings{Theme:"system"}
+ for range 1500{full.BuddySaid=append(full.BuddySaid,1000000006);full.BuddySaidAt=append(full.BuddySaidAt,499680)}
+ for range 180{full.Read=append(full.Read,"1799000000:0123456789abcdef");full.Dismissed=append(full.Dismissed,"1799000000:0123456789abcdef")}
+ if _,e:=writeUISettings(dir,string(encode(full)));e!=nil{t.Fatal("full memory refused",e)}
+ if got,e=readUISettings(dir);e!=nil||len(got.BuddySaidAt)!=1500||len(got.Dismissed)!=180{t.Fatal("full memory lost",e)}
+ b,_:=json.Marshal(uiSettings{Theme:"system",BuddySaid:make([]int,1501)})
+ for _,bad:=range []string{string(b),`{"Theme":"system","BuddySaidAt":[-1]}`,`{"Theme":"system","BuddySaid":[-1]}`,`{"Theme":"system","BuddySaid":[1000000007]}`}{if _,e:=writeUISettings(dir,bad);e==nil{t.Fatal("accepted",bad)}}
 }
 
 func TestBuddyMotionSetting(t *testing.T){

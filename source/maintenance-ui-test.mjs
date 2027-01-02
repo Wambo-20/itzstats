@@ -57,18 +57,19 @@ for(const [platform,mode,theme,width,height] of [
  buddyInApp('Deine Druckserie','Stumm');assert(!buddyWaiting.length,'muted kind stays silent');assert(Buddies.muted('Serie gerettet!')&&!Buddies.muted('Wartung prüfen'),'only the chosen kind');
  $('buddyEnabled').click();assert(!$('buddyKind-care').disabled&&$('buddyDuration').disabled,'bubble still on');$('buddyApp').click();assert($('bubbleDuration').disabled&&Buddies.off()&&$('buddyKind-care').disabled&&$('buddyDuration').disabled,'details off when both places are off');$('buddyApp').click();$('buddyEnabled').click();assert(Buddies.can(),'both places back');$('buddyKind-streak').click();await uiSaveQueue;assert(sent.at(-1).BuddyMute.length===0,'kind back on');rpc=saveRPC;$('modal').close();
 uiPrefs.BuddyStill=false;Buddies.sync();
- {// No remark twice before all were heard, and the memory outlives a restart.
+ {// Nothing twice within a week unless asked, and the memory outlives a restart.
   const old=rpc,kept=[];rpc=async(op,d)=>{if(op==='uiSettingsSave'){kept.push(JSON.parse(d.Secret));return true}return old(op,d)};
-  let stored=true;try{localStorage.removeItem('itzstats.buddy.said')}catch{stored=false}
+  let stored=true;try{localStorage.removeItem('itzstats.buddy.heard')}catch{stored=false}
   assert(stored===${platform!=='windows'},'storage as in the real app');
   uiPrefs.BuddySaid=[];state={devices:[],jobs:[{State:'FAILED',Last:Math.floor(Date.now()/1000)}],cur:0};Buddies.feel([]);
-  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(),'remark shown');return $('buddyCommentText').textContent},heard=[],count=buddyFitting(Buddies.facts()).length;assert(count>=8,'remarks after a failed print');
-  for(let i=0;i<30;i++)heard.push(say());
+  const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(true),'remark shown');return $('buddyCommentText').textContent},heard=[],count=buddyFitting(Buddies.facts()).length;assert(count>=8,'remarks after a failed print');
+  const rounds=count+22;for(let i=0;i<rounds;i++)heard.push(say());
   assert(new Set(heard.slice(0,count)).size===count,'every remark once first');
   assert(heard.every((x,i)=>!i||x!==heard[i-1])&&heard.every((x,i)=>i<2||x!==heard[i-2]),'never the same again right away: '+heard);
-  await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.said')):kept.at(-1).BuddySaid;
-  assert(memory.length===count&&(stored?!kept.length:kept.length===30),'remarks remembered');
-  hidePersonalComment();rpc=old;uiPrefs.BuddySaid=null;
+  await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.heard')):kept.at(-1).BuddySaid;
+  assert(memory.length===count&&(stored?!kept.length:kept.length===rounds),'remarks remembered');
+  hidePersonalComment();assert(!Buddies.joke()&&$('buddyComment').hidden,'quiet when everything was heard');
+  rpc=old;uiPrefs.BuddySaid=uiPrefs.BuddySaidAt=null;
  }
  {// Checklist for new printers: ticks what itzStats sees itself, and asks for the rest before connecting.
   state={devices:[{SN:'x',Name:'P1S',Online:true,Files:'Kein Dateizugriff'},{SN:'y',Name:'P1P',Online:true,Files:''}],jobs:[{SN:'y',State:'FINISH',Parts:[{Grams:5}]},{SN:'x',State:'FINISH',Parts:[]}]};

@@ -185,7 +185,7 @@ func (w *Watch) prusaLoop(key string) {
 	verified := false
  var nozzle string
  var nozzleTask string
-	lastSeen := int64(0)
+	lastSeen, lost := int64(0), false
 	nextFile := int64(0)
 	var finishedRetryID string
 	var nextFinishedRetry int64
@@ -210,7 +210,7 @@ func (w *Watch) prusaLoop(key string) {
 		var st prusaStatus
 		if e := c.json("/api/v1/status", &st); e != nil || st.Printer.State == "" {
 			verified = false
-			lastSeen = 0
+			lost = true
 			w.prusaOffline("PrusaLink · offline")
 			if !w.prusaWait(5) {
 				return
@@ -235,37 +235,15 @@ func (w *Watch) prusaLoop(key string) {
 			w.s.Progress = *p.Progress
 		}
 		j := &w.job
-		// Never label an unobserved, terminal job as completed. After gaps or a changed job ID, keep the old job unknown.
-		gap := lastSeen == 0 || t-lastSeen > 15
-		wasActive := active(j.State)
-		if wasActive && ((p.Task != "" && p.Task != j.Task) || p.State == "UNKNOWN" || (!active(p.State) && gap) || (gap && p.Progress != nil && *p.Progress+5 < j.Progress)) {
-			j.State = "UNKNOWN"
-			j.Partial = true
-			j.Note = "PrusaLink · Ende nicht eindeutig beobachtet"
-			_ = save("jobs", j.ID, j)
+		closed, changed, fresh := prusaTrack(j, p, valid, st, w.d.SN, t, lastSeen, lost)
+		if closed != nil {
+			_ = save("jobs", closed.ID, closed)
 		}
-		if valid && (active(p.State) || active(j.State)) {
-			oldID := j.ID
-			if active(j.State) && gap {
-				j.Partial = true
-				j.Last = t
-			}
-			if j.step(p, w.d.SN, t) {
-				if oldID != j.ID {
-					j.Note = "PrusaLink · Materialdaten noch offen"
-					nextFile = 0
-					if st.Job != nil && st.Job.TimePrinting != nil && *st.Job.TimePrinting > 15 {
-						j.Partial = true
-					}
-				}
-				if lastSeen == 0 || t-lastSeen > 15 {
-					j.Partial = true
-				}
-				if p.State == "FINISH" {
-					j.Progress = 100
-				}
-				_ = save("jobs", j.ID, j)
-			}
+		if fresh {
+			nextFile = 0
+		}
+		if changed {
+			_ = save("jobs", j.ID, j)
 		}
 		current := *j
 		shouldFetch := valid && current.Task != "" && p.Task == current.Task && active(current.State) && (current.File == "" || len(current.Parts) == 0) && t >= nextFile
@@ -282,7 +260,7 @@ func (w *Watch) prusaLoop(key string) {
 			w.fetching = current.ID
 			nextFinishedRetry = t + 45
 		}
-		lastSeen = t
+		lastSeen, lost = t, false
 		mu.Unlock()
 		if recoverFinished { go w.prusaFinishedMaterial(key, current) }
 		if shouldFetch {

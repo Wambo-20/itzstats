@@ -48,6 +48,9 @@ func startup(change string)(bool,error) {
  return false,nil
 }
 func applyDesktopBuddySettings(v uiSettings) {}
+// The page notices by itself when a message was read elsewhere.
+func clearSharedBuddy([]Notification,buddyMarksReply) {}
+func desktopInFront() bool { return false }
 func clearDesktopBuddy() { ui.Eval("hideBuddyOverlay()") }
 func enqueueDesktopBuddy(title,msg string) { ui.Eval(fmt.Sprintf("showBuddy(%s,%s)",encode(title),encode(msg))) }
 func routePersonalBuddyComment(msg string) { ui.Eval(fmt.Sprintf("showPersonalComment(%s)",encode(msg))) }
@@ -254,7 +257,7 @@ func request(op string, d Device) (any, error) {
 	}
 	if desktopMode == "server" {
 		switch op {
-		case "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
+		case "buddyMarks", "coreSnapshot", "status", "achievements", "notificationLog", "reminderPrefs", "maintenanceState", "scan", "pair", "remove", "maintenanceDone", "maintenanceSelect", "personalMark", "retry", "usageChoices", "usagePreview", "usageAssign", "reminderSave":
 			return remoteRequest(op, d)
 		}
 	}
@@ -301,6 +304,8 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 			return nil, fmt.Errorf("%s", note)
 		}
 		return true, amendUsage(j.ID, parts, note)
+	case "buddyMarks":
+		return markBuddy(d.Name, d.Secret)
 	case "notificationLog":
 		return notificationLog(), nil
 	case "buddyTest":
@@ -346,7 +351,7 @@ func localRequest(op string, d Device) (_ any, requestErr error) {
 		now := time.Now()
  jobs=withPersonalMarks(checkedJobs(jobs,now))
 		cur, best := series(jobs, now)
-		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "version":desktopVersion, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now)}, nil
+		return map[string]any{"devices": ss, "jobs": jobs, "auto": a, "version":desktopVersion, "cur": cur, "best": best, "seriesStatus": streakStatus(cur, jobs, now), "festive": festiveTalk(now)}, nil
 	case "scan":
 		return discover(), nil
 	case "pair":

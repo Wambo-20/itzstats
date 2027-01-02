@@ -50,7 +50,18 @@ func reason(err error) string {
 }
 func safeFile(s string) bool {
 	l := strings.ToLower(s)
-	return (strings.HasSuffix(l, ".3mf") || strings.HasSuffix(l, ".gcode")) && !strings.ContainsAny(s, "\x00\r\n\\") && !strings.Contains(s, "..")
+	return (strings.HasSuffix(l, ".3mf") || strings.HasSuffix(l, ".gcode")) && !strings.ContainsAny(s, "\x00\r\n\\") && !leavesFolder(s)
+}
+
+// leavesFolder finds "..", but only as a whole path segment: Bambu Studio cuts
+// long project names to 97 characters and adds "...".
+func leavesFolder(s string) bool {
+	for _, part := range strings.Split(s, "/") {
+		if part == ".." {
+			return true
+		}
+	}
+	return false
 }
 func canonical(s string) string {
 	if v, e := url.PathUnescape(s); e == nil {

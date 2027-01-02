@@ -1,5 +1,20 @@
 # itzStats Versionshistorie
 
+## 0.9.6
+
+- **Kurze Aussetzer stören die Zeitmessung nicht mehr:** Bei Prusa reichte bisher eine einzige Abfrage ohne Antwort, und der Druck galt als „Zeitmessung unvollständig“. Jetzt gilt für alle Druckermarken: Ist die Verbindung nicht länger als zweieinhalb Minuten weg, zählt die Zeit weiter.
+- **Längere Aussetzer bei Prusa und Creality:** War itzStats länger weg, zum Beispiel bei einem Neustart, übernimmt es die Laufzeit, die der Drucker selbst meldet. Das geht nur, wenn sicher noch derselbe Druck läuft. Bambu Lab meldet keine eigene Laufzeit, dort bleibt nach längeren Aussetzern der Hinweis. Klipper war nicht betroffen.
+- **Schon gemachte Drucke:** Steht dort „Zeitmessung unvollständig“, obwohl höchstens zweieinhalb Minuten fehlen und die Zeit zur Druckdatei passt, nimmt itzStats den Hinweis nach dem Update zurück. Der Druck zählt dann normal, auch in itzStats Online. Verpasst itzStats das Ende eines Drucks, zählt er weiterhin nicht als vollständig.
+- **Sehr lange Projektnamen bei Bambu Lab:** Bambu Studio kürzt Namen über 100 Zeichen und hängt drei Punkte an. Solche Dateien fand itzStats nicht, der Verbrauch fehlte. Das klappt jetzt. Für Drucke der letzten 31 Tage liest itzStats den Verbrauch nach, wenn die Datei noch auf dem Drucker liegt.
+- **Abgleich auf Zuruf:** Tippst du in itzStats Online auf „Jetzt synchronisieren“, überträgt itzStats zu Hause kurz darauf, was noch fehlt. Dafür fragt es regelmäßig beim Server nach, ohne Druckdaten mitzuschicken. Ohne Online-Verbindung ändert sich nichts.
+- **Update-Hinweis:** itzStats sucht jetzt alle 6 statt alle 12 Stunden nach einer neuen Version und erinnert bis zu viermal am Tag daran, bis sie installiert ist.
+- **Buddy an besonderen Tagen:** Buddy erzählt an Feiertagen und besonderen Tagen, was dahintersteckt. Damit du alle Texte des Tages siehst, verteilt er sie über den Tag, abwechselnd mit normalen Sprüchen. Abschaltbar in den Buddy-Einstellungen unter Festtage.
+- **Neue geheime Medaillen:** Es gibt neue geheime Medaillen zu entdecken. Es zählen Drucke ab dem 2. Januar 2027.
+- **Meldungen nur einmal:** Ist itzStats in mehreren Fenstern oder auf mehreren Geräten offen, erscheint eine Meldung nur dort, wo du gerade bist. Einmal weggeklickt oder gelesen, ist sie überall weg. Das gilt für alle, die auf dieselbe itzStats-Installation zugreifen und sie auch verwalten dürfen.
+- **Buddy wiederholt sich nicht mehr:** Derselbe Spruch kommt frühestens nach einer Woche wieder. Zuerst nimmt Buddy Sprüche, die du noch nicht gehört hast.
+- **Viele neue Buddy-Sprüche:** Aus 140 Sprüchen sind 922 geworden. 100 davon passen immer, der Rest richtet sich nach Uhrzeit, Wochentag, Fortschritt, Material und Ergebnis.
+- Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
+
 ## 0.9.5
 
 - **Hilfe:** Unter Einstellungen → Hilfe öffnet sich jetzt eine Seite mit Antworten auf häufige Fragen, zum Beispiel zum Verbinden oder wenn der Filamentverbrauch fehlt. Sie öffnet sich in deinem Browser und braucht kein Konto.
