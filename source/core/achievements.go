@@ -73,7 +73,7 @@ func pinImage(key string) (string, error) {
 	for _, a := range specialAwards {
 		known = known || key == fmt.Sprintf("special-%g", a.Goal)
 	}
-	for i := 1; i <= 82; i++ {
+	for i := 1; i <= 112; i++ {
 		known = known || (i <= 13 && key == fmt.Sprintf("monthly-%d", i)) || (i >= 23 && key == fmt.Sprintf("secret-%d", i))
 	}
 	if !known {

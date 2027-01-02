@@ -415,6 +415,7 @@ async function showBuddy(title,text){
  $('buddyTitle').textContent=title;$('buddyText').textContent=text;$('buddyLink').textContent='Meldungen';$('buddy').hidden=false;Buddies.message(title);if(state.festive?.some(f=>f.Title===title))Buddies.told(text);
  armBuddyTimeout();
  if(title===aprilTitle){buddyTarget=true;$('buddyLink').textContent='Meine Medaillen ansehen';return}
+ if(title===lostTitle){buddyTarget=true;$('buddyLink').textContent='Noch einmal versuchen';return}
  try{const c=await rpc('achievements');if(token!==buddySerial)return;const ref=awardReference(title,c);if(!ref)return;
  buddyTarget=ref;$('buddyTitle').textContent='Meilenstein erreicht';$('buddyText').textContent=ref.g.Title+' · '+pinLabel(ref.g,ref.p)+' | '+text;
  $('buddyPin').innerHTML=pinArt(ref.g,ref.i,ref.p);$('buddyLink').textContent='Medaille ansehen';await loadPinSheets()}catch(e){}
@@ -1221,10 +1222,11 @@ function hashEvent(raw){let h=14695981039346656037n;for(let i=0;i<raw.length;i++
 function eventKey(n){return String(n.At)+':'+hashEvent(JSON.stringify([n.At,n.Title,n.Text]))}
 function readLegacyEvents(name){try{return new Set(JSON.parse(localStorage.getItem(name)||'[]').map(raw=>{if(/^\d+:[a-f0-9]{16}$/.test(raw))return raw;const e=JSON.parse(raw);return eventKey({At:e[0],Title:e[1],Text:e[2]})}))}catch(e){return new Set()}}
 let notificationItems=[],messageScroll=0,readEvents=readLegacyEvents('itzstats.buddy.read'),dismissedEvents=readLegacyEvents('itzstats.buddy.dismissed'),lastEvents=null;
-// On 1 April the message keeps its secret until someone follows the link.
-const aprilTitle='Danke für deine Treue!'
+// Two messages keep their secret until someone follows the link: on 1 April and the medal that is not found.
+const aprilTitle='Danke für deine Treue!',lostTitle='Fehler 404'
 function awardReference(title,collections){
  if(title.replace(/ \(\+\d+ Meldungen\)$/,'')===aprilTitle)title='Geheime Medaille · Reingelegt (Lebenswerk)'
+ if(title.replace(/ \(\+\d+ Meldungen\)$/,'')===lostTitle)title='Geheime Medaille · Fehler 404 (Lebenswerk)'
  const month=title.match(/^Monatliche Herausforderung · (.+) \(2027\)$/);if(month){const c=collections.find(c=>c.Year===-2027),g=c?.Categories[0],i=g?.Pins.findIndex(p=>p.Date&&p.Name===month[1])??-1;return i<0?null:{year:-2027,gi:0,i,g,p:g.Pins[i]}}
 
  const special=title.match(/^Besondere Auszeichnung · (.+)$/);if(special){const c=(collections||[]).find(c=>c.Year===0),gi=c?.Categories.findIndex(g=>g.Key==='special')??-1,g=c?.Categories[gi],i=g?.Pins.findIndex(p=>p.Name===special[1])??-1;return i<0?null:{year:0,gi,i,g,p:g.Pins[i]}}
@@ -1272,7 +1274,7 @@ async function notificationHistory(restore=false,openTitle=null){
  modal('Meldungen',notificationItems.length?'<div class="noticeActions"><button class="plain" onclick="dismissAllMessages()">Alle Meldungen entfernen</button></div>'+notificationItems.map(({n,ref},i)=>{
  const time=esc(new Date(n.At*1000).toLocaleString('de-DE'));
  const remove='<div class="noticeActions"><button class="plain" onclick="dismissMessage('+i+')">Entfernen</button></div></div>';if(!ref)return '<div class="noticeItem"><div class="row"><div><b>'+esc(n.Title)+'</b><p style="margin:5px 0">'+esc(n.Text)+'</p><small>'+time+'</small></div></div>'+remove;
- if(n.Title===aprilTitle)return '<div class="noticeItem"><div class="row"><div><b>'+esc(n.Title)+'</b><p style="margin:5px 0">'+esc(n.Text)+'</p><small>'+time+'</small><p style="margin:10px 0 0"><button class="blue" onclick="openNotificationPin('+i+')">Meine Medaillen ansehen</button></p></div></div>'+remove;
+ if(n.Title===aprilTitle||n.Title===lostTitle)return '<div class="noticeItem"><div class="row"><div><b>'+esc(n.Title)+'</b><p style="margin:5px 0">'+esc(n.Text)+'</p><small>'+time+'</small><p style="margin:10px 0 0"><button class="blue" onclick="openNotificationPin('+i+')">'+(n.Title===lostTitle?'Noch einmal versuchen':'Meine Medaillen ansehen')+'</button></p></div></div>'+remove;
  return '<div class="noticeItem"><button class="awardMessage" onclick="openNotificationPin('+i+')">'+pinArt(ref.g,ref.i,ref.p)+'<span class="messageCopy"><span class="awardEyebrow">Meilenstein erreicht</span><strong>'+esc(ref.g.Title+' · '+pinLabel(ref.g,ref.p))+'</strong><p>'+esc(n.Text)+'</p><span class="messageDate">'+esc(ref.year?'Kollektion '+ref.year:'Lebenswerk')+' · '+time+'</span><span class="messageLink">Medaille ansehen und teilen ›</span></span></button>'+remove
  }).join(''):'<p>Hier erscheinen deine neuen Meilensteine und Druckserien-Meldungen.</p>');
  $('modal').classList.add('messages');if(restore)$('body').scrollTop=messageScroll;markRead(list||[]);loadPinSheets().catch(e=>notify(e.message));
@@ -1736,7 +1738,7 @@ const Buddies=(()=>{
  const sync=()=>{for(const b of all)b.sync()}
  document.addEventListener('visibilitychange',sync);calmQuery.addEventListener('change',sync)
  // What he feels follows the prints and messages that itzStats already knows. Fresh events win for five minutes.
- const medal=t=>/^(Monatliche Herausforderung|Geheime Medaille) · /.test(t)||t===aprilTitle||t==='Neue geheime Medaillen'||/ · [0-9.e+]+ .+ \([^)]+\)/.test(t)
+ const medal=t=>/^(Monatliche Herausforderung|Geheime Medaille) · /.test(t)||t===aprilTitle||t===lostTitle||t==='Neue geheime Medaillen'||/ · [0-9.e+]+ .+ \([^)]+\)/.test(t)
  const forMessage=t=>medal(t)?'medaille':t.startsWith('Serie gerettet')?'fertig':t==='Druckserie unterbrochen'?'fehldruck':t==='Deine Druckserie'?'streak':'ruhig'
  let events=[]
  const feeling=()=>{

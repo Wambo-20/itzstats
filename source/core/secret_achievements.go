@@ -90,6 +90,36 @@ var secretDefinitions = []struct{ Name, Rule string }{
 	{"Totgesagt", "Einen Drucker nach mindestens 90 Tagen Pause wieder erfolgreich drucken lassen."},
 	{"Schaltjahreskind", "Am 29. Februar einen Druck erfolgreich abschließen."},
 	{"Feiertagszuschlag", "Alle 37 Festtagsmedaillen und dazu den 29. Februar gesammelt haben."},
+	{"Kapitän", "Zehn Benchys erfolgreich drucken."},
+	{"Ordnungswahn", "Zehn Gridfinity-Drucke erfolgreich abschließen."},
+	{"Haarspalter", "Zehn Drucke mit einer 0,2-mm-Düse erfolgreich abschließen."},
+	{"Grobmotoriker", "Zehn Drucke mit einer 0,8-mm-Düse erfolgreich abschließen."},
+	{"Weichei", "Zehn Drucke mit TPU erfolgreich abschließen."},
+	{"Unschuldslamm", "Zehn erfolgreiche Drucke hintereinander ausschließlich mit weißem Filament."},
+	{"Doppelgänger", "Zwei Drucker beenden in derselben Minute erfolgreich einen Druck."},
+	{"Überstunden", "Ein erfolgreicher Druck ab einer Stunde Planzeit dauert samt Pausen mindestens anderthalbmal so lang, wie der Slicer geschätzt hat."},
+	{"Dornröschen", "Einen Druck erfolgreich abschließen, der insgesamt mindestens acht Stunden pausiert hat."},
+	{"Fremdgänger", "An einem Tag Modelle von fünf verschiedenen Designern auf MakerWorld erfolgreich drucken."},
+	{"Abgezählt", "Einen Druck genau um 12:34 Uhr erfolgreich abschließen."},
+	{"Kohlekumpel", "Einen Druck mit Carbon-Filament erfolgreich abschließen."},
+	{"Holzwurm", "Einen Druck mit Holz-Filament erfolgreich abschließen."},
+	{"Elster", "Zehn Drucke mit glänzendem Silk-Filament erfolgreich abschließen."},
+	{"Stützstrumpf", "Einen Druck mit eigenem Stützmaterial erfolgreich abschließen."},
+	{"Schneckentempo", "Ein erfolgreicher Druck läuft mindestens fünf Stunden und verbraucht weniger als 20 g Filament."},
+	{"Bleifuß", "Mindestens 100 g Filament in einem erfolgreichen Druck verarbeiten, den der Slicer auf weniger als anderthalb Stunden schätzt."},
+	{"Versuchskaninchen", "Zehn als Testdruck gekennzeichnete Drucke erfolgreich abschließen."},
+	{"Zweigleisig", "An einem Tag auf Druckern von zwei verschiedenen Herstellern erfolgreich drucken."},
+	{"Halbe Sachen", "Einen Fehldruck bei genau 50 Prozent erleben."},
+	{"Zeitdieb", "Ein erfolgreicher Druck läuft durch die Zeitumstellung."},
+	{"Partymuffel", "An fünf Samstagen zwischen 22 und 2 Uhr einen Druck starten."},
+	{"Teufelsbraten", "Einen Druck mit genau 66,6 g Filament erfolgreich abschließen (auf ein Zehntel Gramm gerundet)."},
+	{"Jungfernfahrt", "Mindestens ein halbes Jahr nach dem ersten erfassten Druck auf einem neuen Drucker den ersten Druck erfolgreich abschließen."},
+	{"Elfmeter", "Einen Druck mit genau 11,0 m Filament erfolgreich abschließen (auf einen Zehntelmeter gerundet)."},
+	{"Aufgewärmt", "Ein Modell nach mindestens einem halben Jahr Pause wieder erfolgreich drucken."},
+	{"SITZfleisch", "Ein Modell von itzdruckt erfolgreich drucken, das mindestens acht Stunden läuft."},
+	{"Überdosis ITZ", "Zehn verschiedene Modelle von itzdruckt erfolgreich drucken."},
+	{"Alaaf und Helau", "Am 11. November einen Druck erfolgreich abschließen."},
+	{"Fehler 404", "Einen Druck mit genau 40,4 g Filament erfolgreich abschließen (auf ein Zehntel Gramm gerundet)."},
 }
 var secretQuotes = [][]string{
 	{"Andere zählen Schafe. Du zählst Schichten.", "Nachts um drei noch drucken. Ganz normales Verhalten.", "Schlaf ist was für Leute ohne 3D-Drucker.", "Dein Drucker hat offenbar andere Öffnungszeiten als du."},
@@ -173,12 +203,44 @@ var secretQuotes = [][]string{
 	{"Totgesagte drucken länger.", "90 Tage Stille. Und dann steht das Ding einfach wieder auf.", "Den Staub hätte man vorher abwischen können.", "Er lebt! Und er hat Fragen, wo du warst."},
 	{"Den Tag gibt es nur alle vier Jahre. Und du stehst am Drucker.", "Ein geschenkter Tag. Natürlich geht er fürs Drucken drauf.", "Die nächste Chance kommt in vier Jahren. Du hast geliefert.", "Der 29. Februar. Der Kalender hat Resteverwertung betrieben."},
 	{"Jeden Feiertag gedruckt. Deine Familie erkennt dich nur noch am Lüftergeräusch.", "Der Zuschlag wird ausgezahlt. In Filament.", "Urlaub kennst du nur noch aus dem Kalender.", "Alle Festtage durch. Sogar der 29. Februar hat sich ergeben."},
+	{"Zehn Benchys. Die Küstenwache hat nachgefragt.", "Andere haben eine Badeente. Du hast eine Flotte.", "Ahoi, Käpt’n. Keins davon schwimmt gerade.", "Du wolltest nur kurz etwas testen. Zehnmal."},
+	{"Alles hat jetzt seinen Platz. Nur der Drucker steht im Weg.", "Zehn Kästchen, um Ordnung in die anderen Kästchen zu bringen.", "Die Schublade ist perfekt. Der Rest der Wohnung weint.", "Du sortierst Schrauben nach Gefühlslage, oder?"},
+	{"Feiner geht es nur noch mit Lupe und Lebenskrise.", "0,2 Millimeter. Und du siehst die Schichten trotzdem.", "Der Druck dauert ewig. Aber schau dir diese Kante an!", "Andere atmen neben dem Drucker. Du nicht."},
+	{"Details werden überbewertet. Hauptsache, fertig.", "Das ist keine Düse mehr. Das ist ein Gartenschlauch.", "Schichtlinien? Nein, das sind Treppenstufen.", "Aus zwei Metern Entfernung sieht es richtig gut aus."},
+	{"Zehnmal TPU. Du hast für alles Verständnis, sogar für Fäden.", "Weich, biegsam und gibt immer nach. Das Filament auch.", "Hart im Nehmen, weich im Drucken.", "Gummi im Extruder, Nerven aus Stahl."},
+	{"Zehnmal Weiß. Was versuchst du zu verbergen?", "Reinweiß. Bis du es mit deinen Fingern anfasst.", "Ich war das nicht. Das war schon so gedruckt.", "Weiß passt zu allem. Besonders zu Staub."},
+	{"Zwei Drucker, eine Minute. Die haben sich abgesprochen.", "Synchrondrucken. Bald olympisch.", "Jetzt piepsen sie schon im Chor.", "Du hast nur zwei Hände. Ein Glück, dass es nicht drei waren."},
+	{"Der Slicer sagte: gleich fertig. Der Slicer hat gelogen.", "Nur noch fünf Minuten. Seit zwei Stunden.", "Überstunden werden mit Filament vergütet.", "Zeitpläne sind auch nur Vorschläge."},
+	{"Acht Stunden geschlafen. Der Drucker, nicht du.", "Wachgeküsst mit einem Druck auf Fortsetzen.", "Er war nur kurz die Augen zumachen.", "Hundert Jahre wären auch drin gewesen. Du hast ja Zeit."},
+	{"Fünf Designer an einem Tag. Treue sieht anders aus.", "Es ist nicht das, wonach es aussieht. Doch, ist es.", "Sag deinem Lieblingsdesigner nichts. Ich schweige auch.", "Binden willst du dich offenbar nur ans Druckbett."},
+	{"Eins, zwei, drei, vier. Fertig ist das Teil von dir.", "12:34 Uhr. Dein Drucker kann zählen. Respekt.", "Mehr Ordnung wird es heute nicht mehr.", "Ab 12:35 Uhr herrscht wieder Chaos."},
+	{"Glück auf! Die Düse geht heute unter Tage.", "Schwarz, hart und schlecht für Messing.", "Kohle im Filament. Auf dem Konto eher nicht.", "Die Düse hat gekündigt. Sie nennt es Verschleiß."},
+	{"Es riecht nach Sägewerk. Die Nachbarn sind verwirrt.", "Massivholz. Also fast. Also eher Plastik.", "Der Tischler weint. Der Wurm freut sich.", "Bitte nicht ölen. Oder doch? Nein. Lass es."},
+	{"Es glänzt. Du musstest es haben. Ich verstehe das.", "Zehnmal Silk. Dein Regal braucht eine Sonnenbrille.", "Nicht alles, was glänzt, hält. Aber schön ist es.", "Gold für Arme. Und du bist steinreich."},
+	{"Im Alter braucht jeder ein bisschen Halt.", "Teures Filament, das nur zum Wegwerfen da ist. Klingt nach dir.", "Lösen, ohne zu fluchen. So fühlt sich Luxus an.", "Gute Unterstützung ist durch nichts zu ersetzen."},
+	{"Fünf Stunden für das bisschen Plastik. Hast du mitgeholfen?", "Gut Ding will Weile haben. Sehr, sehr viel Weile.", "Die Schnecke ist schon wieder zurück.", "Geschwindigkeit 100 Prozent. Von was, bleibt geheim."},
+	{"100 Gramm in unter 90 Minuten. Führerschein und Druckpapiere, bitte.", "Der Tisch ist zehn Zentimeter gewandert.", "Der Extruder riecht nach Autobahn.", "Tempolimit? Nicht auf deinem Druckbett."},
+	{"Zehn Tests. Und immer noch kein Ergebnis, dem du glaubst.", "Nur noch ein Test. Der letzte. Wirklich.", "Für die Wissenschaft! Und für die Mülltonne.", "Kalibrieren ist auch ein Hobby."},
+	{"Zwei Hersteller, ein Haushalt. Das geht nie lange gut.", "Du kannst dich nicht entscheiden. Dein Konto hat es für dich getan.", "Die beiden reden nicht miteinander.", "Markentreue ist was für Leute mit nur einer Steckdose."},
+	{"Die gute Nachricht: Die Hälfte ist fertig.", "Das Glas ist halb voll. Der Mülleimer jetzt ganz.", "Genau in der Mitte aufgegeben. Fast schon elegant.", "Die andere Hälfte musst du dir einfach vorstellen."},
+	{"Eine Stunde weg oder dazu. Den Drucker juckt das nicht.", "Die Uhr wurde umgestellt. Der Slicer weint leise.", "Wer hat an der Uhr gedreht? Du jedenfalls nicht, du hast gedruckt.", "Die Backofenuhr stimmt jetzt wieder. Immerhin."},
+	{"Samstagnacht. Und du kratzt das Druckbett sauber.", "Die anderen tanzen. Dein Druckkopf auch.", "Eingeladen warst du. Aber die erste Schicht ging vor.", "Der einzige Bass heute Nacht kommt vom Lüfter."},
+	{"66,6 Gramm. Riecht es hier nach Schwefel oder nach ABS?", "Der Teufel steckt im Detail. Und jetzt auch in deinem Regal.", "Heiß wie die Hölle. Also ungefähr 220 Grad.", "Die Seele hast du schon für Filament verkauft."},
+	{"Noch einer. Du hast gesagt, der letzte wäre der letzte.", "Leinen los! Die Schutzfolie ist endlich ab.", "Der Neue riecht noch gut. Das legt sich.", "Und wo genau soll der jetzt stehen?"},
+	{"Elf Meter. Und er ist drin!", "Der Torwart war in der falschen Ecke. Das Filament nicht.", "Anlauf, Schuss, Haftung.", "Verwandelt. Der Videobeweis ist schon gedruckt."},
+	{"Aufgewärmt schmeckt es am besten.", "Das hattest du doch schon. Oder ist es kaputtgegangen?", "Alte Liebe rostet nicht. PLA auch nicht.", "Ein halbes Jahr später und die Datei war noch da. Ein Wunder."},
+	{"Acht Stunden ITZ. Dafür braucht man SITZfleisch.", "Nicht aufstehen. Es könnte ja etwas passieren.", "So lange hat mich noch keiner ausgehalten.", "BesITZt du keinen Fernseher oder warum schaust du zu?"},
+	{"Zehnmal ITZ. Zu Risiken und Nebenwirkungen frag deinen Drucker.", "Die Packungsbeilage hätte eins empfohlen.", "Entzug zwecklos. Ich lade bald wieder was hoch.", "Zehn Modelle von mir. WITZig, dass du noch Platz hast."},
+	{"Elfter Elfter. Der Drucker trägt schon mal Pappnase.", "Alaaf oder Helau? Hauptsache, kein Stringing.", "Die fünfte Jahreszeit beginnt. Die erste Schicht auch.", "Schunkeln nennt man beim Drucker Layershift."},
+	{"Ach, da ist sie ja. Lag unter dem Druckbett.", "Medaille nicht gefunden. Dein Blutdruck schon.", "Hast du kurz gedacht, itzStats ist kaputt? Schön.", "Kein Fehler. Ein Feature mit 40,4 Gramm."},
 }
 
 // Retired ID 4 remains reserved; existing notification identities never move.
 var secretIDs = []int{1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
 	32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57,
-	58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82}
+	58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82,
+	83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
+	98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112}
 
 // Exact times count by the slicer estimate, recorded times are not precise enough for that.
 // Until this day the recorded time counts as well, so that nobody loses a pin already earned.
@@ -427,6 +489,7 @@ func secretAwards(jobs []Job, now time.Time) Category {
 	}
 	newSecretAwards(sortJobs, now, unlock)
 	festiveAwards(sortJobs, now, unlock)
+	storyAwards(sortJobs, now, unlock)
 	// The holiday bonus needs every festive pin and the 29th of February, in whichever years they were earned.
 	var latest int64
 	for i, id := range secretIDs {

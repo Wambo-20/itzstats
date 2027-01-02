@@ -59,7 +59,7 @@ func (v uiSettings) buddyMuted(title string)bool{
  case festiveTitle(title):kind="days"
  case strings.HasPrefix(title,"Neue Monatsherausforderung"):kind="challenge"
  case strings.HasPrefix(title,"Deine Druckserie"),strings.HasPrefix(title,"Serie gerettet"),strings.HasPrefix(title,"Druckserie unterbrochen"):kind="streak"
- case strings.HasPrefix(title,"Monatliche Herausforderung · "),strings.HasPrefix(title,"Geheime Medaille · "),title==aprilTitle,title=="Neue geheime Medaillen",buddyMedalTitle.MatchString(title):kind="medal"
+ case strings.HasPrefix(title,"Monatliche Herausforderung · "),strings.HasPrefix(title,"Geheime Medaille · "),title==aprilTitle,title==lostTitle,title=="Neue geheime Medaillen",buddyMedalTitle.MatchString(title):kind="medal"
  }
  for _,k:=range v.BuddyMute{if k==kind{return true}}
  return false
