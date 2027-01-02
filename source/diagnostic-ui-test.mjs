@@ -30,6 +30,7 @@ for(const module of ['windows','homeassistant','nas']){
  assert.ok(!synced({enabled:false,last:5,error:'x'}).includes('itzStats Online'),module+' reports a disconnected account');
  assert.ok(!problem({problem:'x',devices:[],system:'NAS 0.8.0'}).includes('\nDrucker: '),module+' problem report invents a printer');
  assert.ok(html.includes('onclick="problemView()">Problem melden</button>'),module+' problem button absent');
+ for(const part of ['id="problemReach"','Ohne E-Mail-Adresse oder verbundenes Online-Konto können wir dir nicht antworten.','placeholder="zum Beispiel deine E-Mail-Adresse"'])assert.ok(html.includes(part),module+' reply hint absent');
  console.log(module+' diagnostic privacy and fields OK');
 }
 // The showcase lists earned pins by origin and never reveals locked secret pins.
