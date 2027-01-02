@@ -35,7 +35,7 @@ func TestBuddyRemembersRemarks(t *testing.T){
  dir:=t.TempDir()
  if _,e:=writeUISettings(dir,`{"Theme":"system","BuddySaid":[5,1000000006]}`);e!=nil{t.Fatal(e)}
  got,e:=readUISettings(dir);if e!=nil||len(got.BuddySaid)!=2||got.BuddySaid[1]!=1000000006{t.Fatal(got,e)}
- b,_:=json.Marshal(uiSettings{Theme:"system",BuddySaid:make([]int,401)})
+ b,_:=json.Marshal(uiSettings{Theme:"system",BuddySaid:make([]int,1501)})
  for _,bad:=range []string{string(b),`{"Theme":"system","BuddySaidAt":[-1]}`,`{"Theme":"system","BuddySaid":[-1]}`,`{"Theme":"system","BuddySaid":[1000000007]}`}{if _,e:=writeUISettings(dir,bad);e==nil{t.Fatal("accepted",bad)}}
 }
 

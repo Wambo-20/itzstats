@@ -63,11 +63,11 @@ uiPrefs.BuddyStill=false;Buddies.sync();
   assert(stored===${platform!=='windows'},'storage as in the real app');
   uiPrefs.BuddySaid=[];state={devices:[],jobs:[{State:'FAILED',Last:Math.floor(Date.now()/1000)}],cur:0};Buddies.feel([]);
   const say=()=>{hidePersonalComment();$('buddy').hidden=true;assert(Buddies.joke(true),'remark shown');return $('buddyCommentText').textContent},heard=[],count=buddyFitting(Buddies.facts()).length;assert(count>=8,'remarks after a failed print');
-  for(let i=0;i<30;i++)heard.push(say());
+  const rounds=count+22;for(let i=0;i<rounds;i++)heard.push(say());
   assert(new Set(heard.slice(0,count)).size===count,'every remark once first');
   assert(heard.every((x,i)=>!i||x!==heard[i-1])&&heard.every((x,i)=>i<2||x!==heard[i-2]),'never the same again right away: '+heard);
   await uiSaveQueue;const memory=stored?JSON.parse(localStorage.getItem('itzstats.buddy.heard')):kept.at(-1).BuddySaid;
-  assert(memory.length===count&&(stored?!kept.length:kept.length===30),'remarks remembered');
+  assert(memory.length===count&&(stored?!kept.length:kept.length===rounds),'remarks remembered');
   hidePersonalComment();assert(!Buddies.joke()&&$('buddyComment').hidden,'quiet when everything was heard');
   rpc=old;uiPrefs.BuddySaid=uiPrefs.BuddySaidAt=null;
  }
