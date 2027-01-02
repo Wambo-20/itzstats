@@ -3,7 +3,7 @@
 ## 0.9.7
 
 - **Filament schon während des Drucks:** Beim laufenden Druck steht jetzt, wie viel Filament laut Druckdatei geplant ist und dass itzStats die Datei erkannt hat. Du siehst es beim Drucker und im Druckverlauf. Findet itzStats die Datei noch nicht, steht kurz dabei, warum. Gezählt wird weiterhin erst nach dem Druckende.
-- **Neue geheime Medaillen:** 30 neue geheime Medaillen warten darauf, entdeckt zu werden. Es zählen Drucke ab diesem Update.
+- **Neue geheime Medaillen:** 30 neue geheime Medaillen warten darauf, entdeckt zu werden. Es zählen Drucke ab diesem Update. Ist itzStats Online verbunden, meldet itzStats dort nur, welche davon du erhalten hast und wann.
 - Mit echten Druckern ist das noch nicht geprüft. Rückmeldungen sind willkommen.
 
 ## 0.9.6

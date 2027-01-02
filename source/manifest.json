@@ -283,6 +283,14 @@
         "mode": 420,
         "kind": "core"
       },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
       "online_stages.go": {
         "mode": 420,
         "kind": "core"
@@ -1335,6 +1343,14 @@
         "kind": "core"
       },
       "online_seal_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
         "mode": 420,
         "kind": "core"
       },
@@ -2417,6 +2433,14 @@
         "kind": "core"
       },
       "online_seal_test.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals.go": {
+        "mode": 420,
+        "kind": "core"
+      },
+      "online_medals_test.go": {
         "mode": 420,
         "kind": "core"
       },
